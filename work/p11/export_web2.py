@@ -14,6 +14,7 @@ os.chdir(ROOT)
 from naming.strokes import strokes                       # noqa: E402
 from naming.rarity import freq, scarce                   # noqa: E402
 from naming.gender import FEM, MASC                      # noqa: E402
+from naming.nameable import T1, T2                        # noqa: E402  P142：名感层名单
 from naming.taboo import BAD_PINYIN, SURNAME_PY, POLYPHONES  # noqa: E402
 from naming.duplication import u_char, surname_share, BIRTHS_DEFAULT  # noqa: E402
 
@@ -150,6 +151,8 @@ if os.path.exists(_gp):
 from naming import __version__ as ENGINE_VER            # noqa: E402
 from naming import dialect_cover                        # noqa: E402
 
+_libp = __import__("naming.service", fromlist=["get_lib"]).get_lib()   # P142：可达性池子
+
 data = {"meta": {"ver": "v" + ENGINE_VER, "engine": ENGINE_VER, "pool": len(chars), "tier": dict(cnt),
                  "surname": len(surnames), "taste": "P11 扩表 1,223 字",
                  # P73：方言覆盖随数据一起走，页面里引用的覆盖率就不会和表脱节
@@ -240,6 +243,10 @@ data = {"meta": {"ver": "v" + ENGINE_VER, "engine": ENGINE_VER, "pool": len(char
                    for k, v in __import__("naming.duplication", fromlist=["AA_HOMO"]).AA_HOMO.items()},
         "genEx": GENEX,
         "chars": chars, "surnames": surnames, "surnameChar": surname_char,
+        # P142：笔画带可达性用的池子＝名感层 T1/T2 且「可用于起名」的字（1,007 字）。
+        # 只输出一份名单，页面照着数组合，避免两端各按各的池子各算一套数。
+        "tier12": "|".join("".join(sorted(c.ch for c in _libp.chars
+                                          if c.usable and c.tier == tk)) for tk in ("T1", "T2")),
         "fem": sorted(c for c in FEM if c in set(POOL)),
         "masc": sorted(c for c in MASC if c in set(POOL))}
 

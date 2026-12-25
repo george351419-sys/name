@@ -323,6 +323,21 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
       bandInfo: { mode: "off", x: rec.x, top3: rec.top3 } }));
     ok("P140 详情有笔画带且写明 6 点/缺地格",
       /笔画带（NameEvaluation 前半段）/.test(b3) && /只用 6 个能量点/.test(b3) && /地格这一层算不了/.test(b3));
+    /* P142：可达性刻度——数字必须与 Python naming/tests.py 的 t_band_span 四个数完全一致，
+       否则「两端同口径」这句话在这里就破了。 */
+    const sp0 = APP.spanOf("kx");
+    ok("P142 池子规模与笔画和分布两端一致",
+      sp0.n === 1007 && sp0.total === 506521 && sp0.byX[17] === 20008 && (sp0.byX[5] || 0) === 8 && !sp0.byX[2],
+      "n=" + sp0.n + " total=" + sp0.total + " x17=" + sp0.byX[17] + " x5=" + (sp0.byX[5] || 0));
+    const bp0 = APP.bandPoints(rec.x, "kx");
+    ok("P142 带宽刻度按组数从多到少排、窄的那一档被标出来",
+      bp0.points.length === rec.x.length
+      && bp0.points.every((p, i) => i === 0 || bp0.points[i - 1].n >= p.n)
+      && bp0.points.some(p => p.thin === (p.n < 50)),
+      JSON.stringify(bp0.points));
+    const b4 = REPORT.body(Object.assign({}, ctx, { list: rOnly, band: "only",
+      bandInfo: { mode: "only", x: rec.x, top3: rec.top3 } }));
+    ok("P142 报告里写明池子有多宽", /池子有多宽/.test(b4) && /两字组合/.test(b4) && /几乎出不了名字/.test(b4));
   }
   ok("P39 口径表「打分」数字 = 权重表", CAL.filter(r => /^打分 [0-9.]+$/.test(r.use)).every(r => {
     const v = Number(r.use.replace("打分 ", ""));

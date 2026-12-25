@@ -1294,6 +1294,26 @@ def t_band_modes():
     assert ps["prefer"][1][0].score <= ps["off"][1][0].score          # 带内优先会让最高分下降
 
 
+def t_band_span():
+    """P142：可达性刻度钉住四个数——池 1,007 字、两字组合 506,521 组、x＝17 有 20,008、x＝5 只有 8。"""
+    from .bandreach import pool_span, band_points
+    from .service import get_lib
+    lib = get_lib()
+    sp = pool_span([c for c in lib.chars if c.usable], "kx")
+    assert sp["n"] == 1007, sp["n"]
+    assert sp["total"] == 506521, sp["total"]
+    assert sp["byX"].get(17) == 20008, sp["byX"].get(17)
+    assert sp["byX"].get(5) == 8, sp["byX"].get(5)
+    assert not sp["byX"].get(2), "x＝2 一组都不该有"
+    bp = band_points(sp, [17, 5])
+    assert [p["x"] for p in bp["points"]] == [17, 5], "按组数从多到少排"
+    assert bp["points"][1]["thin"] is True and bp["points"][1]["n"] == 8
+    assert bp["points"][0]["thin"] is False and round(bp["points"][0]["pct"], 2) == 3.95
+    # 简体口径只换笔画，不改池子
+    spc = pool_span([c for c in lib.chars if c.usable], "cn")
+    assert spc["n"] == 1007 and spc["total"] == 506521
+
+
 if __name__ == "__main__":
     for fn in (t_lib, t_profile, t_taboo, t_homophone, t_style, t_avoid_require,
                t_shape, t_rarity, t_dual, t_dialect, t_shuli81,
@@ -1301,7 +1321,7 @@ if __name__ == "__main__":
                t_report, t_generate, t_chart_mode, t_euphony, t_gen_char, t_diversity_dup, t_radical, t_semclass, t_collocation,
                test_dup, test_dup_prov, test_dup_sound, t_surname_clash, t_cohort_anchor, t_sound_age, t_interval, t_pen_iv, t_sound_iv, t_caliber, t_caliber_live, t_caliber_page, t_caliber_cover, t_caliber_cases, t_cant_check, t_yinyun_check, t_dual_check, t_cred_page, t_changelog_page, t_pits_page, t_dial_syll, t_print_page, t_print_plates, t_pool_no_ghost,
                t_single_dup, t_q_bound, t_p90_consistency, t_caliber_single,
-               t_band_scan, t_band_modes):
+               t_band_scan, t_band_modes, t_band_span):
         fn()
         print("  ✓", fn.__name__)
     print("\n全部自检通过")

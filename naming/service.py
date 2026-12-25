@@ -70,7 +70,14 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
                      gen=gen, gen_pos=gen_pos,
                      dup_w=dup_w, dup_mode=dup_mode, dup_prov=dup_prov, rad_q=rad_q, sem_q=sem_q,
                      stroke_mode=stroke_mode, use_shape=use_shape, pool_mode=pool_mode,
-                     dual=dual, shape_w=shape_w, band=band, band_x=band_x)
+                     dual=dual, shape_w=shape_w, band=band, band_x=band_x, )
+    # P142：顺手把「池子有多宽」算出来——带里每个 x 有多少组、哪个 x 一组都没有
+    try:
+        from .bandreach import pool_span, band_points
+        _span = pool_span([c for c in lib.chars if c.usable], stroke_mode)   # 与页面同一份池子（1,007 字）
+        p.band["span"] = band_points(_span, _rec["recommended"])
+    except Exception as _e:      # 数不出来就不显示，别因为一行提示把整次生成搞挂
+        p.notes.append(f"笔画带可达性没算出来（{_e}），界面不显示这行")
     _stat_set = band_x or (set(p.band["x"]) if getattr(p, "band", None) else None)
     if _stat_set:
         # P140：最终名单里各有几个落在带内（报告要能用一话说清「这一版是被带筛过的」）
@@ -81,4 +88,5 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         p.band["hitPicked"] = sum(1 for r in cands
                                   if sum(_st(c.ch, stroke_mode) for c in r.chars) in _stat_set)
         p.band["dist"] = dict(sorted(dist.items()))
+
     return p, cands
