@@ -75,7 +75,7 @@ td.n{color:#5b6572}
 <h1>反例集：什么时候这份报告不该当真</h1>
 <div class="lead">
   口径页讲的是「每个分怎么算」，这一页讲「它什么时候会算错」。六个情况全部用引擎<b>现算</b>的真实数字，
-  不是举例说明。引擎 <b>2.21.0</b>　·　生成于 2026-12-25 20:31
+  不是举例说明。引擎 <b>2.22.0</b>　·　生成于 2026-12-25 21:53
 </div>
 
 <div class="note">
@@ -114,15 +114,15 @@ td.n{color:#5b6572}
 </div>
 <div class="case">
   <div class="ct"><span class="num">5</span>差 0.001 分不是「略好」，是并列</div>
-  <table class="mini-t"><tbody><tr><td class="k">李琳菡</td><td class="v">综合分 0.9499</td><td class="n">第 1 名</td></tr><tr><td class="k">李柔玉</td><td class="v">综合分 0.9480</td><td class="n">第 2 名，差 0.0019</td></tr></tbody></table>
+  <table class="mini-t"><tbody><tr><td class="k">李明蔚</td><td class="v">综合分 0.9568</td><td class="n">第 1 名</td></tr><tr><td class="k">李明菡</td><td class="v">综合分 0.9555</td><td class="n">第 2 名，差 0.0013</td></tr></tbody></table>
   <p class="lab">为什么是这样</p><p>同一个名字的同名区间，换 Python 引擎算还是换浏览器里那套 JS 算，结果最多差 0.268%（实测）；换算成分数就是千分之几。差 0.001 这种量级，落在模型自己的误差里。</p>
   <p class="lab">如果你家是这种情况，怎么看这份报告</p><p class="read">前两名差在 0.003 以内时，别按名次选。这一版报告会说「实际等于并列」，你可以按读音、按字义、按家里人的偏好定，而不是按那 0.001。</p>
   <p class="calref">对应口径表：dup_char 一行 + 报告「差一条」的容差说明</p>
 </div>
 <div class="case">
   <div class="ct"><span class="num">6</span>把配额放宽，买不到更好的名字，只换掉几个</div>
-  <table class="mini-t"><tbody><tr><td class="k">默认（部首 ≤4／义类 ≤3）</td><td class="v">前 10 名</td><td class="n">陈蕾瑶、陈翠荷、陈昱仁、陈蕾莹、陈玉仁 …</td></tr><tr><td class="k">放宽（部首 ≤5／义类 ≤5）</td><td class="v">前 10 名</td><td class="n">陈蕾瑶、陈翠荷、陈昱仁、陈蕾莹、陈玉仁 …</td></tr></tbody></table>
-  <p class="lab">为什么是这样</p><p>配额不是「门槛」，是「同一个部首／义类最多进几个」。放宽它不会让被拦下的名字变好，只会让原来排在后面的同部首名字挤进来。同一副命盘实测：前 10 名里 8 个重合，换掉的是 陈夏兰、陈筱天，进来的是 陈芷琳、陈馨璐。</p>
+  <table class="mini-t"><tbody><tr><td class="k">默认（部首 ≤4／义类 ≤3）</td><td class="v">前 10 名</td><td class="n">陈玉仁、陈璐仁、陈玉梅、陈秀珍、陈羽梅 …</td></tr><tr><td class="k">放宽（部首 ≤5／义类 ≤5）</td><td class="v">前 10 名</td><td class="n">陈玉仁、陈璐仁、陈玉梅、陈瑾梅、陈瑾柔 …</td></tr></tbody></table>
+  <p class="lab">为什么是这样</p><p>配额不是「门槛」，是「同一个部首／义类最多进几个」。放宽它不会让被拦下的名字变好，只会让原来排在后面的同部首名字挤进来。同一副命盘实测：前 10 名里 7 个重合，换掉的是 陈秀珍、陈羽梅、陈燕柔，进来的是 陈瑾梅、陈瑾柔、陈羽薇。</p>
   <p class="lab">如果你家是这种情况，怎么看这份报告</p><p class="read">「为什么没有我喜欢的那个字」十有八九不是门槛问题，是那个字本身在这一盘里分不够，或者和已有的字撞了部首／义类配额。放宽只能换来「更挤」，换不来「更好」。</p>
   <p class="calref">对应口径表：配额不进口径表（它是筛子，不是分项）；报告里有「每道闸拦掉多少」</p>
 </div>
