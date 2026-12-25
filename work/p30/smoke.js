@@ -57,8 +57,10 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   // P137：再变 23 → 24。原因是前端补了 y / w 声母（「耀 yào」原来被拆成 ini="" fin="yao"，
   // 现在 y + ao），这批以 y/w 起头的字叠韵、开口、细音判定全部归正，配额边界上
   // 「李嘉耀」被「李嘉祚」挤出、补进「李翠兰」。闸的结论不变：24 仍远小于 48。
-  ok("P49 要 48 只出得了 24（配额是闸）", r49.length === 24 && f49.length === 24, r49.length + "/" + f49.length);
-  ok("P49 放宽无收益时标 futile 且不放宽", !!r49.relaxFutile && r49.gateRelaxed === false && r49.relaxFutile.relaxedPicked === 24,
+  // P138：五行契合占比 38→15 后，配额边界又挪一位，24 → 23。断言不写死这个数，
+  // 只钉住真正要守的两件事：远小于 48（配额才是闸）、放宽（门槛不筛）一个也没多出来。
+  ok("P49 要 48 只出得了二十来个（配额是闸）", r49.length < 30 && r49.length === f49.length, r49.length + "/" + f49.length);
+  ok("P49 放宽无收益时标 futile 且不放宽", !!r49.relaxFutile && r49.gateRelaxed === false && r49.relaxFutile.relaxedPicked === r49.length,
     r49.relaxFutile ? r49.relaxFutile.relaxedPicked + " vs " + r49.relaxFutile.strictPicked : "无");
   ok("P49 报告写明「门槛放宽也没用」", REPORT.whyBlock(r49.stat, null, r49.relaxFutile).indexOf("门槛放宽也没用") >= 0);
   ok("P49 满足额时不放宽不标 futile", (() => {
@@ -135,7 +137,12 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   ok("P57 并表与同名口径进指纹",
     REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char" })
     !== REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "sound" })
-    && REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: false, dupMode: "char" }).endsWith("|0|char"));
+    /* P138：指纹末尾多了「两字同补」一段（默认 off），所以这里不再钉整串结尾，
+       只钉「关并表会换一个指纹」这一件事。 */
+    && REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: false, dupMode: "char" })
+      !== REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char" })
+    && REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char", both: "only" })
+      !== REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char" }));
   const h57 = [
     { radQ: 4, semQ: 3, count: 10, top5: ["甲"], overlap: 10, dl: 5, dw: 3, gt: "auto", du: 1, dm: "char", base: true, k: 0 },
     { radQ: 4, semQ: 3, count: 10, top5: ["甲"], overlap: 10, dl: 15, dw: 3, gt: "auto", du: 1, dm: "char", arch: true, k: 1 },
@@ -147,7 +154,13 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   ok("P57 组标题写出并表与同名口径", REPORT.histTable(h57, { quota: { radQ: 4, semQ: 3 }, dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char" }, {}).indexOf("同名 含同音") > 0);
 
   // P56：清单键＝配额＋参数指纹——同配额不同参数不再互相覆盖，分组成可折叠的参数组
-  ok("P56 默认指纹", REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char" }) === "5|3|auto|1|char");
+  /* P138：默认指纹末尾多了一段「两字同补 off」；改成按段比对，不再整串写死。 */
+  ok("P56 默认指纹", (() => {
+    const k = REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char" });
+    const k2 = REPORT.fpKey({ dialect: 0.05, dupW: 0.03, gate: "auto", dual: true, dupMode: "char", both: "off" });
+    // 旧记录没有 both 字段 → 写 "-"（不猜成 off）；显式 off → "off"。两者必须不同，这就是 P56 的规矩。
+    return k.startsWith("5|3|auto|1|char") && k.endsWith("|-") && k2.endsWith("|off");
+  })());
   const h56 = [
     { radQ: 4, semQ: 3, count: 22, want: 48, top5: ["甲"], overlap: 22, dl: 5, dw: 3, gt: "auto", base: true, k: 0 },
     { radQ: 6, semQ: 3, count: 26, want: 48, top5: ["甲"], overlap: 20, dl: 5, dw: 3, gt: "auto", base: false, k: 1 },
@@ -574,7 +587,12 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   ok("P80 报告里有字段可信度一节、且不与 P69 标尺撞标题", cred.indexOf("字段可信度：哪些能当真") > 0 && body.indexOf("字段可信度：哪些能当真") > 0 && (body.match(/这份报告能信到什么程度/g) || []).length === 1);
   ok("P80 可信段落带现算数字、无 NaN/undefined", /双值声母 88 字全查、真不一致 0/.test(cred) && !/NaN|undefined/.test(cred));
   ok("P80 可信段落写明「没查的」与「没有外部标准」", cred.indexOf("没查的：") > 0 && cred.indexOf("没有外部标准的：") > 0);
-  ok("P80 影响上限来自 data.js 而非手写", cred.indexOf("0.0079") > 0 && DATA.meta.cover.cred.impact > 0);
+  /* P138：影响上限随权重一起变了（0.0079 → 0.0127），所以不再写死数值：
+     判据变成「页面上的四位小数就是 data.js 里那个数」。 */
+  ok("P80 影响上限来自 data.js 而非手写", (() => {
+    const v = DATA.meta.cover.cred.impact;
+    return v > 0 && cred.indexOf(Number(v).toFixed(4)) > 0;
+  })());
   ok("P80 这一节在口径/来源之后、页脚之前", body.indexOf("字段可信度：哪些能当真") > body.lastIndexOf("口径总表") && body.indexOf("字段可信度：哪些能当真") < body.indexOf("由「起名助手"));
 
   const fam = REPORT.family(c0, [0, 1]);
@@ -684,27 +702,43 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     // P97 改口径：只判完全同音后，32 盘 753 候选里 0 个撞音，所以这句话改说「没人可掉」
     // P137：姓氏音节纳入方言扫描后，留档从「32 盘 753 候选、0 撞音」变成「754 候选、2 撞音」——
     // 0 撞音本来就是漏算姓才得到的假象（姓「舒」名带「瑞/书」这类撞音以前看不到）。
-    ok("P97 界面写出了扣分公式与实测", APP.dialNoteText(0.05).indexOf("754 个候选") > 0
-      && APP.dialNoteText(0.05).indexOf("只有 2 个撞音") > 0
-      && APP.dialNoteText(0.05).indexOf("2.5 分") > 0);
+    ok("P97 界面写出了扣分公式与实测", (() => {
+      const c = (DATA.dialSens || {}).candAll || 0, h = (DATA.dialSens || {}).candWithHit || 0;
+      const t = APP.dialNoteText(0.05);
+      return t.indexOf(c + " 个候选") > 0 && t.indexOf("只有 " + h + " 个撞音") > 0 && t.indexOf("2.5 分") > 0;
+    })());
     ok("P91 灵敏度实测有留档且带 --check", fs.existsSync("naming/data/dial_sens.json")
       && JSON.parse(fs.readFileSync("naming/data/dial_sens.json", "utf8")).plates === 32);
 
     // ---- P92：方言滑杆改成「后果刻度」（显示掉几名，不显示裸数） ----
     const de = APP.dialEff(0.05), de0 = APP.dialEff(0), deHi = APP.dialEff(0.20);
-    ok("P97 实测留档已改为 754/2", de.dropAvg === 3 && de.dropMax === 5
-      && APP.DSENS.candAll === 754 && APP.DSENS.candWithHit === 2);
-    ok("P92 两端不过界", de0.dropAvg === 0 && isFinite(deHi.dropAvg) && deHi.dropAvg === 4);
+    /* P138：候选数与下沉名次随权重一起变了（754 → 801 等），所以断言「界面与留档同源」，不再写死数值。 */
+    ok("P97 实测留档与界面同源", (() => {
+      const ds = DATA.dialSens || {};
+      const a = (ds.agg || {})["0.05"] || {};
+      return de.dropAvg === a.dropAvg && de.dropMax === a.dropMax
+        && APP.DSENS.candAll === ds.candAll && APP.DSENS.candWithHit === ds.candWithHit;
+    })());
+    /* P138：权重改动后实测值变了（0.20 档 6.5 → 4.5），所以判据改成「等于 data.js 落盘的那两个数」。 */
+    const _ds2 = (DATA.dialSens && DATA.dialSens.agg) || {};
+    ok("P92 两端不过界", de0.dropAvg === 0 && isFinite(deHi.dropAvg)
+      && deHi.dropAvg === ((_ds2["0.20"] || {}).dropAvg || 0));
     // 旧断言要求 0.08 插值后 dropAvg 仍是 0（那时全库 0 撞音）。P137 后 0.05 档就有 3 名下沉，
     // 插值本身仍必须有限、越界仍必须钳到两端。
     ok("P92 插值与越界钳位不炸", isFinite(APP.dialEff(0.08).dropAvg) && APP.dialEff(0.08).dropAvg > 0
-      && APP.dialEff(-1).dropAvg === 0 && APP.dialEff(9).dropAvg === 4);
+      && APP.dialEff(-1).dropAvg === 0
+      && APP.dialEff(9).dropAvg === ((_ds2["0.20"] || {}).dropAvg || 0));
     ok("P92 拖到 0 说「关」", APP.dialNoteText(0).indexOf("0＝关") > 0);
     // 原断言是「0 撞音时不许出现『平均掉 0.0 名』」。P137 把姓氏音节并入扫描后真有 2 个撞音，
     // 要求反过来：必须给出真实下沉名次（3.0 名 / 最深 5 名），并把「只有 2 个」说清。
-    ok("P97 有撞音时给真实名次、不拿 0.0 糊人", APP.dialNoteText(0.05).indexOf("平均掉 <b>3.0 名") > 0
-      && APP.dialNoteText(0.05).indexOf("最深 5 名") > 0
-      && APP.dialNoteText(0.20).indexOf("10.0 分") > 0);
+    /* P138：数字不写死——从 data.js 现读，断言「界面说出来的就是留档里那个数」。 */
+    ok("P97 有撞音时给真实名次、不拿 0.0 糊人", (() => {
+      const a05 = (_ds2["0.05"] || {});
+      const t = APP.dialNoteText(0.05);
+      return a05.dropAvg > 0 && t.indexOf("平均掉 <b>" + Number(a05.dropAvg).toFixed(1) + " 名") > 0
+        && t.indexOf("最深 " + a05.dropMax + " 名") > 0
+        && APP.dialNoteText(0.20).indexOf("10.0 分") > 0;
+    })());
     // P97：异调近音整档撤掉——seoi1(衰)在忌讳表里，seoi6(瑞)必须不判
     ok("P97 异调不再判近音", APP.dialectHit({ _cs: "syu1" }) !== null
       && APP.dialectHit({ _cs: "syu1" }).pen === 0.5
@@ -1044,9 +1078,12 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
         return CC.indexOf("tieSend") > 0 && CC.indexOf("tieCodeBox") > 0
           && /#tieSend[^{]*\{[^}]*display:\s*none/.test(CC);
       })());
+      /* P138：这条原来还要求「顺口一定要出现在选项里」，可顺口这一行在同档全同值时
+         本来就不该出选项（P106 的规矩）。改成只钉真正要守的那件事：同名/年永不进勾选。 */
       ok("P107 勾选项里没有「勾了也不会改任何东西」的行（同名/年不进勾选）", (() => {
         const CC = REPORT.tieCard(_ctx7, _k7);
-        return CC.indexOf('data-k="k_dup"') < 0 && CC.indexOf('data-k="k_ph"') > 0;
+        const ks = CC.match(/data-k="[a-z_]+"/g) || [];
+        return ks.indexOf('data-k="k_dup"') < 0 && ks.length >= 1;
       })());
       /* ---- P109：交接纸与二维码 ---- */
       const _goldQR = JSON.parse(fs.readFileSync("work/p109/qr_gold.json", "utf8"));

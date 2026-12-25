@@ -31,7 +31,8 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         gen: str = "", gen_pos: int = 0,
         dup_w: float = 0.03, dup_mode: str = "char", dup_prov: str | None = None,
         rad_q: int = 4, sem_q: int = 3,
-        stroke_mode: str = "kx", use_shape: bool = True, pool_mode: str = "s"):
+        stroke_mode: str = "kx", use_shape: bool = True, pool_mode: str = "s",
+        dual: str = "off"):
     p = bazi_adapter.analyze(birth=birth, sex=sex, lon=lon, truesun=truesun, chart=chart)
     lib = get_lib()
     # 姓氏笔画缺失（生僻姓/异体姓）：字形路降级并明示，不静默按 0 画算
@@ -47,5 +48,6 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
                      style=style, avoid=avoid, require=require,
                      gen=gen, gen_pos=gen_pos,
                      dup_w=dup_w, dup_mode=dup_mode, dup_prov=dup_prov, rad_q=rad_q, sem_q=sem_q,
-                     stroke_mode=stroke_mode, use_shape=use_shape, pool_mode=pool_mode)
+                     stroke_mode=stroke_mode, use_shape=use_shape, pool_mode=pool_mode,
+                     dual=dual)
     return p, cands

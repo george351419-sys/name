@@ -1,10 +1,10 @@
 {
- "engine": "2.20.0",
+ "engine": "2.21.0",
  "plates": 32,
  "platesWithHit": 1,
  "hitShare": 0.031,
  "candWithHit": 2,
- "candAll": 754,
+ "candAll": 801,
  "topN": 10,
  "wds": [
   0,
@@ -22,31 +22,31 @@
    "hitDropMax": 0
   },
   "0.05": {
-   "top10OverlapAvg": 9.88,
-   "top10OverlapMin": 9,
-   "platesChanged": 4,
-   "hitDropAvg": 3,
-   "hitDropMax": 5
-  },
-  "0.1": {
    "top10OverlapAvg": 9.97,
    "top10OverlapMin": 9,
    "platesChanged": 1,
-   "hitDropAvg": 3.5,
-   "hitDropMax": 5
+   "hitDropAvg": 2.5,
+   "hitDropMax": 4
+  },
+  "0.1": {
+   "top10OverlapAvg": 10,
+   "top10OverlapMin": 10,
+   "platesChanged": 0,
+   "hitDropAvg": 3,
+   "hitDropMax": 4
   },
   "0.15": {
-   "top10OverlapAvg": 9.91,
+   "top10OverlapAvg": 9.97,
    "top10OverlapMin": 9,
-   "platesChanged": 3,
+   "platesChanged": 1,
    "hitDropAvg": 4,
-   "hitDropMax": 6
+   "hitDropMax": 5
   },
   "0.2": {
-   "top10OverlapAvg": 9.88,
-   "top10OverlapMin": 9,
-   "platesChanged": 4,
-   "hitDropAvg": 4,
+   "top10OverlapAvg": 10,
+   "top10OverlapMin": 10,
+   "platesChanged": 0,
+   "hitDropAvg": 4.5,
    "hitDropMax": 6
   }
  },
@@ -54,7 +54,7 @@
   {
    "sn": "陈",
    "sex": "male",
-   "n": 22,
+   "n": 25,
    "hit": 0,
    "at": {
     "0": {
@@ -63,7 +63,7 @@
      "hitDropMax": 0
     },
     "0.05": {
-     "top10Overlap": 9,
+     "top10Overlap": 10,
      "hitDropAvg": 0,
      "hitDropMax": 0
     },
@@ -73,12 +73,12 @@
      "hitDropMax": 0
     },
     "0.15": {
-     "top10Overlap": 9,
+     "top10Overlap": 10,
      "hitDropAvg": 0,
      "hitDropMax": 0
     },
     "0.2": {
-     "top10Overlap": 9,
+     "top10Overlap": 10,
      "hitDropAvg": 0,
      "hitDropMax": 0
     }
@@ -87,7 +87,7 @@
   {
    "sn": "欧阳",
    "sex": "male",
-   "n": 21,
+   "n": 23,
    "hit": 0,
    "at": {
     "0": {
@@ -120,7 +120,7 @@
   {
    "sn": "张",
    "sex": "male",
-   "n": 22,
+   "n": 25,
    "hit": 0,
    "at": {
     "0": {
@@ -153,7 +153,7 @@
   {
    "sn": "黄",
    "sex": "male",
-   "n": 22,
+   "n": 26,
    "hit": 0,
    "at": {
     "0": {
@@ -186,7 +186,7 @@
   {
    "sn": "李",
    "sex": "male",
-   "n": 21,
+   "n": 23,
    "hit": 0,
    "at": {
     "0": {
@@ -219,7 +219,7 @@
   {
    "sn": "王",
    "sex": "male",
-   "n": 22,
+   "n": 25,
    "hit": 0,
    "at": {
     "0": {
@@ -252,7 +252,7 @@
   {
    "sn": "刘",
    "sex": "male",
-   "n": 22,
+   "n": 24,
    "hit": 0,
    "at": {
     "0": {
@@ -318,7 +318,7 @@
   {
    "sn": "吴",
    "sex": "male",
-   "n": 22,
+   "n": 26,
    "hit": 0,
    "at": {
     "0": {
@@ -351,7 +351,7 @@
   {
    "sn": "周",
    "sex": "male",
-   "n": 21,
+   "n": 24,
    "hit": 0,
    "at": {
     "0": {
@@ -384,7 +384,7 @@
   {
    "sn": "郑",
    "sex": "male",
-   "n": 21,
+   "n": 26,
    "hit": 0,
    "at": {
     "0": {
@@ -417,7 +417,7 @@
   {
    "sn": "徐",
    "sex": "male",
-   "n": 21,
+   "n": 22,
    "hit": 0,
    "at": {
     "0": {
@@ -450,7 +450,7 @@
   {
    "sn": "孙",
    "sex": "male",
-   "n": 21,
+   "n": 26,
    "hit": 0,
    "at": {
     "0": {
@@ -483,7 +483,7 @@
   {
    "sn": "朱",
    "sex": "male",
-   "n": 21,
+   "n": 25,
    "hit": 0,
    "at": {
     "0": {
@@ -516,7 +516,7 @@
   {
    "sn": "高",
    "sex": "male",
-   "n": 21,
+   "n": 25,
    "hit": 0,
    "at": {
     "0": {
@@ -549,7 +549,7 @@
   {
    "sn": "林",
    "sex": "male",
-   "n": 21,
+   "n": 22,
    "hit": 2,
    "at": {
     "0": {
@@ -559,22 +559,22 @@
     },
     "0.05": {
      "top10Overlap": 10,
-     "hitDropAvg": 3,
-     "hitDropMax": 5
+     "hitDropAvg": 2.5,
+     "hitDropMax": 4
     },
     "0.1": {
      "top10Overlap": 10,
-     "hitDropAvg": 3.5,
-     "hitDropMax": 5
+     "hitDropAvg": 3,
+     "hitDropMax": 4
     },
     "0.15": {
      "top10Overlap": 10,
      "hitDropAvg": 4,
-     "hitDropMax": 6
+     "hitDropMax": 5
     },
     "0.2": {
      "top10Overlap": 10,
-     "hitDropAvg": 4,
+     "hitDropAvg": 4.5,
      "hitDropMax": 6
     }
    }
@@ -582,7 +582,7 @@
   {
    "sn": "陈",
    "sex": "female",
-   "n": 25,
+   "n": 26,
    "hit": 0,
    "at": {
     "0": {
@@ -614,336 +614,6 @@
   },
   {
    "sn": "欧阳",
-   "sex": "female",
-   "n": 25,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "张",
-   "sex": "female",
-   "n": 27,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "黄",
-   "sex": "female",
-   "n": 25,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "李",
-   "sex": "female",
-   "n": 25,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "王",
-   "sex": "female",
-   "n": 27,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "刘",
-   "sex": "female",
-   "n": 26,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 9,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 9,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 9,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "赵",
-   "sex": "female",
-   "n": 25,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "吴",
-   "sex": "female",
-   "n": 27,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "周",
-   "sex": "female",
-   "n": 28,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "郑",
-   "sex": "female",
-   "n": 26,
-   "hit": 0,
-   "at": {
-    "0": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.05": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.1": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.15": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    },
-    "0.2": {
-     "top10Overlap": 10,
-     "hitDropAvg": 0,
-     "hitDropMax": 0
-    }
-   }
-  },
-  {
-   "sn": "徐",
    "sex": "female",
    "n": 24,
    "hit": 0,
@@ -976,6 +646,336 @@
    }
   },
   {
+   "sn": "张",
+   "sex": "female",
+   "n": 28,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "黄",
+   "sex": "female",
+   "n": 27,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "李",
+   "sex": "female",
+   "n": 26,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "王",
+   "sex": "female",
+   "n": 26,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "刘",
+   "sex": "female",
+   "n": 25,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "赵",
+   "sex": "female",
+   "n": 28,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "吴",
+   "sex": "female",
+   "n": 26,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "周",
+   "sex": "female",
+   "n": 26,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "郑",
+   "sex": "female",
+   "n": 26,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
+   "sn": "徐",
+   "sex": "female",
+   "n": 25,
+   "hit": 0,
+   "at": {
+    "0": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.05": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.1": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.15": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    },
+    "0.2": {
+     "top10Overlap": 10,
+     "hitDropAvg": 0,
+     "hitDropMax": 0
+    }
+   }
+  },
+  {
    "sn": "孙",
    "sex": "female",
    "n": 25,
@@ -1002,7 +1002,7 @@
      "hitDropMax": 0
     },
     "0.2": {
-     "top10Overlap": 9,
+     "top10Overlap": 10,
      "hitDropAvg": 0,
      "hitDropMax": 0
     }
@@ -1011,7 +1011,7 @@
   {
    "sn": "朱",
    "sex": "female",
-   "n": 25,
+   "n": 24,
    "hit": 0,
    "at": {
     "0": {
@@ -1077,7 +1077,7 @@
   {
    "sn": "林",
    "sex": "female",
-   "n": 26,
+   "n": 25,
    "hit": 0,
    "at": {
     "0": {
@@ -1086,12 +1086,12 @@
      "hitDropMax": 0
     },
     "0.05": {
-     "top10Overlap": 9,
+     "top10Overlap": 10,
      "hitDropAvg": 0,
      "hitDropMax": 0
     },
     "0.1": {
-     "top10Overlap": 9,
+     "top10Overlap": 10,
      "hitDropAvg": 0,
      "hitDropMax": 0
     },
@@ -1101,7 +1101,7 @@
      "hitDropMax": 0
     },
     "0.2": {
-     "top10Overlap": 9,
+     "top10Overlap": 10,
      "hitDropAvg": 0,
      "hitDropMax": 0
     }

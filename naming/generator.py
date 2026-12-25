@@ -19,13 +19,25 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
              stroke_mode: str = "kx", use_shape: bool = True,
              pool_mode: str = "s", gen: str = "", gen_pos: int = 0,
              dup_w: float = 0.03, dup_mode: str = "char",
-             dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3) -> List[Scored]:
+             dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3,
+             dual: str = "off") -> List[Scored]:
     """生成候选名。
 
     规则：
-    - 名中至少 1 字取「首用五行」，其余字取次用/中立；
+    - 名中至少 1 字取「首用五行」，其余字取次用/中立；P138 起**其余字也可以再取首用**；
     - 整体五行平均权重 ≥ min_element（默认 0.5，杜绝整体走忌）；
     - 禁用字、虚词、pending 已在字库层剔除。
+
+    P138 dual：第二个字能不能也落在首用五行。三态——
+      · "off"  旧行为，第二个字只能取次用/中立（默认，保证通用榜的覆盖恒满）；
+      · "allow" 第二个字也可以取首用，但和次用/中立一起竞争（实测会被部首配额挤掉，
+               所以基本只在放宽配额时才看得出差别）；
+      · "only" 两个字都取首用——「双补水」专榜。此时部首配额自动关掉：
+               整批字都带氵，按 rad_q=4 限部首等于只给 4 个名额。
+    放开的两条理由：
+    ① 命理上「双补水」是真实且常见的诉求（八字极缺一行的盘尤其如此），旧结构下永远生成不出来；
+    ② 五行契合名义 38% 却只造成 0.0072 的分差，根因是结构上把取值压成两个点（0.93/0.95）。
+       放开之后 1.00 这一档才存在，这个权重才不再是一句空话。
     """
     if not p.favored:
         raise ValueError("喜用为空，无法生成")
@@ -37,6 +49,10 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
         o_pool += _pool_for(w, lib, pool_size)
     if allow_neutral:
         o_pool += lib.neutral_pool(pool_size)
+    if dual == "allow":
+        o_pool += p_pool      # P138：第二个字也允许取首用池（双补水／双补土…）
+    if dual == "only":
+        o_pool = list(p_pool)  # P138：双主用专榜——第二个字只能同取首用五行
     # 名池分层：默认只从 S 精挑（400 字）里组名，A/B 需显式放开（治"能当字不能当名"）
     from .nameable import pick_pool
     _allow = pick_pool(pool_mode)
@@ -168,6 +184,8 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
         vals = [r for r in vals if all(ch in r.given for ch in require)]
         if not vals:
             raise ValueError(f"没有同时包含「{require}」的合规候选，请放宽条件或换用字")
+    if dual == "only":
+        rad_q = 0            # 整批同部首（都是氵），限部首等于限名额，必须关掉
     ranked = sorted(vals, key=lambda x: (-x.score, x.given))
     # P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）。
     # 旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。

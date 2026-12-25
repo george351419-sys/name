@@ -1062,7 +1062,12 @@ def t_caliber_cases():
     for must in ("老名字会被", "同音区间有多宽", "五格数整组变成另一套",
                  "粤语这一项只扣分", "不是「略好」，是并列", "买不到更好的名字"):
         assert must in html, "反例集缺一条：" + must
-    assert "0.001" in html and "0.9557" in html, "并列那条的真实分数没进页面"
+    # P138：权重改过之后「差 0.001」那两名的真实分数会跟着变，所以不再写死数值，
+    # 改成从页面里把「综合分 x.xxxx」抓出来，验证前两名确实存在且差 ≤ 0.003（= 误差带）。
+    import re as _re
+    _sc = [float(x) for x in _re.findall(r"综合分 (\d\.\d{4})", html)]
+    assert len(_sc) >= 2, "并列那条的两个真实分数没进页面"
+    assert abs(_sc[0] - _sc[1]) <= 0.003, "并列案例的前两名差了 %.4f，超出 0.003 误差带" % abs(_sc[0] - _sc[1])
 
     # 反向核对：页面上的数字必须由引擎复现
     from . import duplication as _D, service as _S, shuli81 as _S81, dialect as _Dl

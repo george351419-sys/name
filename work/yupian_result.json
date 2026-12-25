@@ -1,0 +1,74 @@
+{
+"匼": {
+"label": "韻會",
+"up": "鄔",
+"sm": null,
+"wx": null,
+"ev": "post_qieyun",
+"via": null
+},
+"屙": {
+"label": "玉篇",
+"up": "烏",
+"sm": "影",
+"wx": "土",
+"ev": "qieyun",
+"via": null
+},
+"爷": {
+"label": "玉篇",
+"up": "以",
+"sm": "以",
+"wx": "土",
+"ev": "qieyun",
+"via": null
+},
+"皈": {
+"label": "唐韻",
+"up": "舉",
+"sm": "見",
+"wx": "木",
+"ev": "qieyun",
+"via": "歸"
+},
+"碈": {
+"label": "唐韻",
+"up": "武",
+"sm": null,
+"wx": null,
+"ev": "qieyun",
+"via": "珉"
+},
+"褟": {
+"label": "玉篇",
+"up": "丁",
+"sm": "端",
+"wx": "火",
+"ev": "qieyun",
+"via": null
+},
+"锘": {
+"label": "玉篇",
+"up": "他",
+"sm": "透",
+"wx": "火",
+"ev": "qieyun",
+"via": null
+},
+"鲾": {
+"label": "玉篇",
+"up": "彼",
+"sm": null,
+"wx": null,
+"ev": "qieyun",
+"via": null
+},
+"鸻": {
+"label": "玉篇",
+"up": "戸",
+"sm": null,
+"wx": null,
+"ev": "qieyun",
+"via": null
+}
+}

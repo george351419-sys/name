@@ -186,7 +186,7 @@
     .wtag{border-radius:6px;font-weight:600;padding:1px 6px}
     code{background:#eef2fa;color:#3d4a63;border-radius:6px;padding:1.5px 6px}
     .foot{font-size:12px;color:#7b8698;line-height:1.9}
-    /* P134：122 条改动原来是紧贴卡片的一整段灰墙，把首页拉出很长。折进 details。 */
+    /* P134：123 条改动原来是紧贴卡片的一整段灰墙，把首页拉出很长。折进 details。 */
     .foot details>summary{cursor:pointer;list-style:none;font-size:13px;color:#25314a;
       padding:5px 0;outline:0;user-select:none}
     .foot details>summary::-webkit-details-marker{display:none}
@@ -279,6 +279,12 @@
         <option value="strict">严格剔除</option>
         <option value="off">完全不筛</option>
       </select></div>
+      <div><label>两字同补主用（P138）</label><select id="both">
+        <option value="off" selected>关（默认，与引擎一致）</option>
+        <option value="allow">允许（能出「双补水」这类）</option>
+        <option value="only">只看双补（专榜）</option>
+      </select>
+        <div class="mini" id="bothnote">关＝两个字不会同时落在主用五行；允许＝放开这一条；专榜＝两个字都取主用五行（部首配额自动关掉，否则整批同部首只会剩 4 个名额）。专榜的代价写在结果区。</div></div>
       <div class="wide"><label>粤语方言权重 <b id="dwv">0.05</b></label>
         <input id="dialect" type="range" min="0" max="20" step="1" value="5" style="padding:0;height:26px;width:100%">
         <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判（第 89 条已撤）；没有「建议值」——那个数没有外部出处。详见页脚第 89 条"></div>
@@ -329,7 +335,7 @@
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">122 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">123 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -486,6 +492,7 @@
   <b>120. 三种「没日子」不是一件事。</b><span class="mini" style="color:#8b95a6">上一版有个失真：他说「同意」但码里没带 `sd`，跟你记的是<b>上一版存的</b>（那时还不存他的日子）——两种都解析成「没有日子」，页面一律说「他那天没带日子」。可前者是<b>他没填</b>，后者是<b>我们当时没记</b>，一句话把我们的漏记推给了他。<b>①存储上加一位。</b>新版一律写第四段：有日子写 6 位，<b>没有就写一个 `-`</b>——占位，明确表示「他确实没填」。有 `a` 但后面什么都没有的，才是上一版留下的老记录。<b>②三种说法分开。</b>有日子 →「他 X 说的，你 Y 抄的」；第四段是 `-` →「他那天没带日子，你 Y 抄的」；没有第四段 →「<b>这格是上一版存的，他那天说的日子当时没记</b>（你 Y 抄的）」。<b>③旧记录不用改。</b>照读，只是多一句说明；不需要让任何人重记一遍。<b>边界</b>：`-` 只能证明「当时没有」，不能证明「他那天没确认过」——他可能确认了，只是那一格的日期从来没填过。</span><br>
   <b>121. 抄来的那一格，不能靠「重发一次码」洗白。</b><span class="mini" style="color:#8b95a6">把「照他记的填上」做通之后，冒出来的问题不在抄，在<b>抄完再发出去</b>：码里没有位置记「这是抄的」，你重发时它跟你自己确认过的那格一模一样。对方收到看到「回了：同意（12-24 点的）」，会当成<b>你今天问到了</b>。<b>①重发就说实话。</b>点「把我记的这一步带上」时，若这一格是抄来的，提示改成「对方收到只会看见『回了：同意（12-24 点的）』，<b>看不见它是抄来的</b>」——码不变，话不能省。<b>②「两边一样」也要标明。</b>抄来的那一格跟他对上时，不再只写「两边一样」，而是「两边一样——但<b>你这格是照他记的填的</b>，这个『一样』是抄来的，不是你问到的」。这一条跟第 118 条自检层的说法对齐，两处不能一处严一处松。<b>③他后来改了，要说清你抄的是哪一版。</b>两边不一致且你这格是抄的时，红字下面补一句「你这边那格是 <b>12-21</b> 照他 <b>12-14</b> 填的——他现在的码已经不一样了，可能是他后来改过」。<b>边界</b>：这些全是<b>提示</b>，不是拦截——抄来的照样能重发、照样能进码。机器只能保证「它说过这件事」，不能保证对方看了那句提示。</span><br>
   <b>122. 复姓的音，以前根本没进音韵。四字名平仄是假的。</b><span class="mini" style="color:#8b95a6">一直说「音韵算了姓氏」，其实只算单姓：拼音源按 <b>姓的最后一个字</b> 取，复姓第二个字永远被丢掉。拿「欧阳」试，平仄链只有 <b>3 个音节</b>（阳+名1+名2），四字名被当成三字名在评；粤语撞音扫描也只吃名字两个字，姓那一段没人看。<b>①补数据。</b>81 个复姓逐字带调拼音（<b>万俟 mò qí</b>、<b>尉迟 yù chí</b>、<b>子车 zǐ jū</b> 这类多音姓按传统读法定，依据写进表里），字库（3,603 字，带调）仍是单姓的第一顺位，复姓则<b>核定表压过字库</b>——单看一个字只会得到 wàn / wèi / chē 这些常用音。<b>②平仄按音节对分档。</b>1 对（单姓单名）+0.04／−0.10；2 对（单姓双名、复姓单名）+0.16／+0.06／−0.20；3 对（复姓双名）+0.16／+0.10／+0.04／−0.20，全同 −0.20。同调连读三字 −0.08、四字 −0.12。<b>③双声叠韵分位置。</b>「姓首—姓末」「姓末与首字」「名内相邻」三种标签分开写，不再把复姓两字之间的叠韵算到名上。<b>④粤语把姓也扫进去。</b>忌讳音 −0.5/字、整名同音节 −0.3/对，姓与名之间也算；顺手修了 ng / m 这种「声母比韵母长」的解析（吴 ng4 曾被拆成 n+g）。<b>⑤前后端对齐。</b>前端补 y / w 声母（「阳 yáng」原被拆成 ini=""、fin="yang"，与引擎的 y+ang 不一致），复姓四个音节的平仄、方言、字形三路各取同例对账，四个案例分项全等。<b>边界</b>：四音节平仄那套阈值是这次定的，没有外部出处；81 个复姓读音依据常识与传统读法，未逐条查权威辞书（相关站点本机网络不通）；复姓里「闾丘／亓官／颛孙／轩辕」等 20 个字缺笔画，字形路仍整条跳过并明示。</span><br>
+  <b>123. 五行契合占了 38% 的名义权重，实测只值 0.007 分；这一版把它砍到 15%，并把「双补水」放出来。</b><span class="mini" style="color:#8b95a6">这一条是被问出来的：<b>「五行契合好像没啥用，直接取主次喜用不就好了，为什么还给它这么高权重」</b>。先承认问题，再改。<b>①先量，别先改。</b>同一个盘（林·男·2026-12-18 08:30）全池只有 22 个候选，<b>五行契合这一项只取到 0.93 和 0.95 两个值</b>（跨度 0.02），喜用覆盖恒等于 1；八项各自「权重×分差」的实际贡献：字形 0.0665（占全部差距 <b>50%</b>）、雅度 0.0457（35%）、字质 0.0273（21%）、顺口 0.016、方言 0.015、<b>五行 0.0072（5.5%）</b>、稀缺 0.0019、覆盖 0。三组重排实验（五行归零、五行归零全给覆盖、五行降到 0.15）<b>top10 全部 10/10 重合</b>，只有内部名次互换。结论一句话：<b>名义 49.4% 的两项只解释了 0.0072 的分差；有效权重 = 权重 × 候选集方差，而池结构和门槛先把方差削平了。</b><b>②为什么它会被压成两个点。</b>不是算错，是结构：旧生成器规定「第一个字取首用五行、第二个字只取次用／中立」，两字全属主用（「双补水」）这个组合<b>根本不存在</b>，所以 1.00 这一档从来没出现；再加上门槛 0.5 等价于「两字权重之和 ≥1.0」，剩下的空间就只剩 0.93／0.95 两个点。<b>③降权。</b>占比 38→<b>15</b>，腾出来的按比例上浮：雅度 13→22、顺口 12→20、字质 7→13、字形 7→10、搭配 5→8、稀缺 4→6、覆盖 14→<b>6</b>（覆盖恒为 1，留着也是对空权重）。<b>④把「双补水」放出来（三态）。</b>关（默认，与引擎一致）／允许（两字可以同时是主用五行）／只看双补（专榜）。专榜时<b>部首配额自动关掉</b>——整批都是氵，按「同部首 ≤4」限等于只给 4 个名额。专榜实测：<b>海泽 0.900、沐冬 0.894、海冰、清沐、浩冰</b>，与通用榜（宥泽 0.948 等）<b>零重合</b>。它比通用榜低约 0.05，代价是真的：<b>喜用覆盖只算到主用那 0.6</b>（别的喜用五行没落到名字上）——所以它是「专榜」，不是「更好的榜」。<b>边界照旧说清</b>：① 15% 这个占比是新定的，<b>没有外部出处</b>，它只是「让这一项不再白占 38%」的一个选择；② 实测里「允许」与「关」出的名单<b>完全一样</b>——双主用组合被部首配额挤掉了，所以「关」不等于更严，它只是不开这扇门；③ 专榜覆盖上不去是结构性的，不是字库缺字：想两者兼得，只能两字里一个字主用、一个字次用。</span><br>
   
   
   
@@ -521,7 +528,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-12/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-13/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -702,7 +709,8 @@ function recordHist(list, p) {
   HIST_VOID = null;
   const dl = Math.round(((p && p.dialect) || 0) * 100), dw = Math.round(((p && p.dupW) || 0) * 100), gt = (p && p.gate) || "auto";
   const du = (p && p.dual) ? 1 : 0, dm = (p && p.dupMode) || "char";
-  const fp = REPORT.fpKey({ dl, dw, gt, du, dm });
+  const bo = (p && p.both) || "off";                 // P138：两字同补进指纹，否则专榜会静默覆盖通用榜那一行
+  const fp = REPORT.fpKey({ dl, dw, gt, du, dm, both: bo });
   // P58：先查命盘指纹——不一样就把旧清单整体作废（并记住作废了几条、为什么），不混着比
   const cx = (p && p.cx) || null, cxTxt = (p && p.cxTxt) || "";
   if (cx && HIST.some(x => x.cx && x.cx !== cx)) {
@@ -724,7 +732,7 @@ function recordHist(list, p) {
   const st = list.stat || {};
   const sameG = HIST.filter(x => x.fp === fp && x.key !== k);
   const isBase = idxOld >= 0 ? !!HIST[idxOld].base : (!baseRow);
-  const row = { key: k, fp, dl, dw, gt, du, dm, cx: cx, cxTxt: cxTxt, arch: idxOld >= 0 ? !!HIST[idxOld].arch : false, radQ: list.quota.radQ, semQ: list.quota.semQ, count: list.length,
+  const row = { key: k, fp, dl, dw, gt, du, dm, cx: cx, cxTxt: cxTxt, arch: idxOld >= 0 ? !!HIST[idxOld].arch : false, radQ: list.quota.radQ, semQ: list.quota.semQ, both: list.quota.both || null, count: list.length,
     want: list.topAsked || list.length, top5: all.slice(0, 5), all: isBase ? all : null, overlap: overlap,
     best: list.length ? list[0].total : null,                       // P60：这一档最高分（不同盘不可横比）
     at: new Date().toTimeString().slice(0, 8),                      // P60：记录时刻，只在悬停里出现
@@ -765,14 +773,14 @@ function histVoidHtml() {
   const rows = HIST_VOID.rows || [];
   const tb = rows.length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px">作废的是哪 ${rows.length} 条（点开看：条件／时刻／配额／出几名／最高分／前 3 名）</summary>
     <table class="tbl" style="margin-top:6px;font-size:12px"><thead><tr><th>来自哪一盘</th><th>时刻</th><th>参数</th><th>配额</th><th>出几名</th><th>最高分</th><th>前 3 名</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td class="mini">${r.cxTxt || "—"}</td><td class="mini">${r.at || "—"}</td><td class="mini">${(REPORT.fpShort(r) || "").replace(/^・/, "").split("・").join("／") || "默认参数"}</td><td>义类 ≤${r.semQ || "不限"}／部首 ≤${r.radQ || "不限"}</td><td class="sc">${r.count}</td><td class="sc">${r.best != null ? r.best.toFixed(3) : "—"}</td><td class="mini">${(r.top5 || []).slice(0, 3).join("、") || "—"}</td></tr>`).join("")}
+    ${rows.map(r => `<tr><td class="mini">${r.cxTxt || "—"}</td><td class="mini">${r.at || "—"}</td><td class="mini">${(REPORT.fpShort(r) || "").replace(/^・/, "").split("・").join("／") || "默认参数"}</td><td>义类 ≤${r.semQ || "不限"}／部首 ≤${r.radQ || "不限"}${r.both === "only" ? '<span class="mini">（专榜自动关）</span>' : ""}</td><td class="sc">${r.count}</td><td class="sc">${r.best != null ? r.best.toFixed(3) : "—"}</td><td class="mini">${(r.top5 || []).slice(0, 3).join("、") || "—"}</td></tr>`).join("")}
     </tbody></table></details>` : "";
   return `<div class="warn" style="margin-bottom:6px;background:#fff7f7;border-color:#f0c2c2;color:#7a2020">⚠ <b>命盘／姓氏／字库／省份变了</b>：上面对照里的 <b>${HIST_VOID.n}</b> 条<b>已作废</b>，不参与本次比较。作废时的条件变化：${HIST_VOID.why}。跨盘比分数没有意义——喜用、字库都换了，只能各自看「为什么是这么多」。
     ${rows.length ? `<button id="voidCompare" style="margin-left:8px;font-size:12px;padding:1px 8px;width:auto;min-width:0">仍然要和它比（标 ⚠，只读）</button>` : ""}
     ${tb}</div>`;
 }
 function histProj(x) {
-  return { semQ: x.semQ, radQ: x.radQ, count: x.count, top5: x.top5, overlap: x.overlap,
+  return { semQ: x.semQ, radQ: x.radQ, both: x.both || null, count: x.count, top5: x.top5, overlap: x.overlap,
     want: x.want, quotaBlocked: x.quotaBlocked, homoBlocked: x.homoBlocked, gateBlocked: x.gateBlocked,
     relaxed: x.relaxed, relaxedIn: x.relaxedIn, futile: x.futile,
     dl: x.dl, dw: x.dw, gt: x.gt, du: x.du, dm: x.dm, arch: x.arch, base: !!x.base, k: x.k,
@@ -789,8 +797,8 @@ function cmpPrevLine() {
   const qa = PREV_L.quota || {}, qb = CURRENT.quota || {};
   const qtxt = q => "义类 ≤" + (q.semQ || "不限") + "／部首 ≤" + (q.radQ || "不限");
   // P56：参数变了要说出来，否则「同配额却出了不同名数」看着像 bug
-  const fa = REPORT.fpKey({ dialect: PREV_L.dialect, dupW: PREV_L.dupW, gate: PREV_L.gate, dual: PREV_L.dual, dupMode: PREV_L.dupMode });
-  const fb = REPORT.fpKey({ dialect: CURRENT.dialect, dupW: CURRENT.dupW, gate: CURRENT.gate, dual: CURRENT.dual, dupMode: CURRENT.dupMode });
+  const fa = REPORT.fpKey({ dialect: PREV_L.dialect, dupW: PREV_L.dupW, gate: PREV_L.gate, dual: PREV_L.dual, dupMode: PREV_L.dupMode, both: PREV_L.both });
+  const fb = REPORT.fpKey({ dialect: CURRENT.dialect, dupW: CURRENT.dupW, gate: CURRENT.gate, dual: CURRENT.dual, dupMode: CURRENT.dupMode, both: CURRENT.both });
   const pTxt = fa === fb ? "" : `；<b>参数也变了</b>：${REPORT.fpTxt({ dialect: PREV_L.dialect, dupW: PREV_L.dupW, gate: PREV_L.gate, dual: PREV_L.dual, dupMode: PREV_L.dupMode })} → ${REPORT.fpTxt({ dialect: CURRENT.dialect, dupW: CURRENT.dupW, gate: CURRENT.gate, dual: CURRENT.dual, dupMode: CURRENT.dupMode })}`;
   return `<div class="warn" style="margin-bottom:6px;background:#eef4ff;border-color:#b9cdf5;color:#123">对照上一版：配额 ${qtxt(qa)} 出 <b>${a.length}</b> 名 → 这一版 ${qtxt(qb)} 出 <b>${b.length}</b> 名；两版重合 <b>${keep}</b> 名，旧版有 <b>${a.length - keep}</b> 名掉出、新版多 <b>${b.length - keep}</b> 名${pTxt}。<button id="backPrev" style="margin-left:8px;font-size:12px;padding:1px 8px;width:auto;min-width:0">回到上一版</button></div>`;
 }
@@ -835,7 +843,8 @@ $("go").onclick = () => {
     const QM = { strict: [2, 3], std: [3, 4], loose: [4, 5], off: [0, 0] };
     const _qv = QM[($("quota") || {}).value] || QM.std;
     const gateMode = ($("gate") || {}).value || "auto";
-    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode,
+    const bothMode = ($("both") || {}).value || "off";          // P138：两字同补三态
+    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode,
                                          len: Number((($("namelen") || {}).value) || 2),
                                          radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
                                          semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
@@ -849,11 +858,12 @@ $("go").onclick = () => {
   const _cx = cxOf(surname, prof, tier, prov);
   window.__CX = _cx.key; window.__CXTXT = _cx.txt;
   // P58：先记这一档，再拍 CURRENT——否则导出的报告里永远缺最新一行（P52 起的旧账）
-  recordHist(list, { dialect, dupW, gate: ($("gate") || {}).value || "auto", dual, dupMode, cx: _cx.key, cxTxt: _cx.txt });
+  recordHist(list, { dialect, dupW, gate: ($("gate") || {}).value || "auto", dual, dupMode, both: ($("both") || {}).value || "off", cx: _cx.key, cxTxt: _cx.txt });
   CURRENT = {
     prof, list, mode, surname, tier, top, dialect, dual, sex, prov, dupMode, gen, genPos, dupW,
     quota: ($("quota") || {}).value || "std",
     gate: ($("gate") || {}).value || "auto",
+    both: ($("both") || {}).value || "off",                         // P138：两字同补三态（进报告与分享码）
     birth: `${y}年${m}月${d}日 ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
     stat: list.stat || null, strictStat: list.strictStat || null,   // P48：为什么只凑出这么几个
     relaxFutile: list.relaxFutile || null,                          // P49：门槛放宽了也没用（真闸是配额）
@@ -905,6 +915,9 @@ $("go").onclick = () => {
     ${histVoidHtml()}
     ${cmpPrevLine()}
     ${histTableHtml()}
+    ${(list.both && list.both !== "off") ? `<div class="warn" style="margin-bottom:6px;background:#eef4ff;border-color:#c9d8f7;color:#1c3f8f">两字同补：<b>${list.both === "only" ? "专榜" : "允许"}</b>${list.both === "only"
+      ? "——两个字都落在主用五行（部首配额已自动关掉，否则整批同部首只会剩 4 个名额）。代价是<b>喜用覆盖这一项通常只算到主用那 0.6</b>（其余喜用五行没落到名字上），所以专榜的头名比通用榜低约 0.05 分；这不是它更差，是它没去凑「别的喜用也占一个字」。"
+      : "——两字可以同时是主用五行，但它和次用／中立一起竞争，通常会被部首配额挤掉：想真看到「双补水」，用「只看双补」那一档，或把「名额松紧」调松。"}</div>` : ""}
     <div style="margin-bottom:8px"><b>候选 ${list.length} 个</b>
       <span class="mini">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项</span></div>
     ${window.REPORT && REPORT.blindLine ? REPORT.blindLine(list, CURRENT) : ""}

@@ -557,7 +557,14 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + "　·　名额约束 " + (qz && (qz.radQ != null || qz.semQ != null)
         ? "同义类 ≤" + (qz.semQ || "不限") + "／同部首 ≤" + (qz.radQ || "不限")
         : "<b>未记录</b>（旧版分享码，生成时用的约束没带过来）")
-      + (qz && qz.want ? "（要 " + qz.want + " 个，实出 " + qz.got + " 个）" : "");
+      + (qz && qz.want ? "（要 " + qz.want + " 个，实出 " + qz.got + " 个）" : "")
+      /* P138：两字同补三态随报告走——专榜的名字气质和通用榜完全不同（整批同部首），
+         不写这一句，读者只会看到一串「海泽／浩泽／沐冬」以为系统只会取氵字。 */
+      + "　·　两字同补 " + (qz && qz.both === "only"
+        ? "<b>专榜</b>（两个字都取主用五行，部首配额已自动关掉）"
+        : qz && qz.both === "allow" ? "允许（可以出「双补水」这类两个同属主用五行的名字）"
+        : qz && qz.both === "off" ? "关（两个字不会同时落在主用五行）"
+        : "<b>未记录</b>（旧版分享码）");
   }
   /* P47：门槛三态写进报告正文——以前它只是页面上的控件，报告里查不到「这次用的是哪一态」 */
   var GATE_TXT = { auto: "自动放宽（凑不够才放宽，放宽过的名单会标）", strict: "严格剔除（不出整名走忌的名）", off: "完全不筛（走忌的名字也上榜）" };
@@ -900,7 +907,11 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     var gt = p.gt || p.gate || "auto";
     var du = p.du != null ? p.du : (p.dual != null ? (p.dual ? 1 : 0) : null);
     var dm = p.dm || p.dupMode || "char";
-    return dl + "|" + dw + "|" + gt + "|" + (du == null ? "-" : du) + "|" + dm;
+    /* P138：两字同补也进指纹——它和方言／降权一样会换名单（专榜与通用榜零重合），
+       不进指纹就会被静默覆盖在同一行里，那正是 P56 定的规矩要防的事。
+       旧记录没有这个字段 → 记 "-"，不猜成 off。 */
+    var bo = (p.both != null) ? p.both : (p.bo != null ? p.bo : "-");
+    return dl + "|" + dw + "|" + gt + "|" + (du == null ? "-" : du) + "|" + dm + "|" + bo;
   }
   function fpShort(p) {   // 短标签，用在组标题后（省得标题太长）
     var parts = [];
@@ -910,6 +921,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     if (du === 0) parts.push("并表 关");
     var dm = p.dm || p.dupMode || "char";
     if (dm === "sound") parts.push("同名 含同音");
+    var bo = (p.both != null) ? p.both : (p.bo != null ? p.bo : null);
+    if (bo === "only") parts.push("两字同补 专榜");
+    else if (bo === "allow") parts.push("两字同补 允许");
     return parts.length ? "・" + parts.join("・") : "";
   }
   function fpTxt(p) {
@@ -922,7 +936,11 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     var du = p.du != null ? p.du : (p.dual != null ? (p.dual ? 1 : 0) : null);
     var dm = p.dm || p.dupMode || "char";
     return "方言 " + dl + "%／降权 " + (dw ? "−" + (dw / 100).toFixed(2) : "关") + "／门槛 " + g
-      + "／并表 " + (du === 0 ? "关" : "开") + "／同名 " + (dm === "sound" ? "含同音" : "只算同字");
+      + "／并表 " + (du === 0 ? "关" : "开") + "／同名 " + (dm === "sound" ? "含同音" : "只算同字")
+      + (function () {
+        var bo = (p.both != null) ? p.both : (p.bo != null ? p.bo : null);
+        return bo === "only" ? "／两字同补 专榜" : bo === "allow" ? "／两字同补 允许" : "";
+      })();
   }
   function fpDefault(p) {
     if (p.dl == null && p.dialect == null) return false;
@@ -931,14 +949,17 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     var gt = p.gt || p.gate || "auto";
     var du = p.du != null ? p.du : (p.dual != null ? (p.dual ? 1 : 0) : null);
     var dm = p.dm || p.dupMode || "char";
-    return dl === 5 && dw === 3 && gt === "auto" && du !== 0 && dm === "char";
+    var bo = (p.both != null) ? p.both : (p.bo != null ? p.bo : null);
+    return dl === 5 && dw === 3 && gt === "auto" && du !== 0 && dm === "char" && (bo == null || bo === "off");
   }
   // 按指纹分组，保持第一次出现的顺序（同一组里的若干档＝同一个参数组合下改配额）
   function histGroups(h) {
     var out = [], map = {};
     (h || []).forEach(function (r) {
       var k = fpKey(r);
-      if (!map[k]) { map[k] = { key: k, dl: r.dl, dw: r.dw, gt: r.gt, du: r.du, dm: r.dm, arch: !!r.arch, rows: [] }; out.push(map[k]); }
+      // P138：bo 也要带进组，否则 fpShort／fpTxt／fpDefault 拿不到「两字同补」这一维，
+      // 三个参数组会全写成「（默认）」、看起来像同一件事的三次重复。
+      if (!map[k]) { map[k] = { key: k, dl: r.dl, dw: r.dw, gt: r.gt, du: r.du, dm: r.dm, bo: r.both || null, arch: !!r.arch, rows: [] }; out.push(map[k]); }
       map[k].rows.push(r);
     });
     out.forEach(function (g) { g.text = fpTxt(g); g.short = fpShort(g); g.dflt = fpDefault(g); });
@@ -1267,6 +1288,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       gt: ctx.gate || "auto",
       q1: ctx.singleQ == null ? null : Math.round(ctx.singleQ * 1000) / 1000,   // P88：q 随码走，否则分享页会按默认 0.06 重算
       rq: ctx.quota ? ctx.quota.radQ : null, sq: ctx.quota ? ctx.quota.semQ : null,   // P51：名额约束随码走
+      b2: (ctx.quota && ctx.quota.both) || (ctx.both || null),   // P138：两字同补三态随码走（老码没有 → null → 报告写「未记录」）
       gx: ctx.gen ? [ctx.gen, ctx.genPos || 0] : null,
       pr: [pr.bazi, pr.version || "", pr.dayGan || "", pr.dayWx || "", pr.tag || "", pr.geju || "",
         pr.favored || [], ((pr.caution || []).concat(pr.disliked || [])), pr.tiaohou || [],
@@ -1307,7 +1329,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
              gen: p.gx ? p.gx[0] : "", genPos: p.gx ? p.gx[1] : 0,
              compare: !!p.cq, gate: p.gt || "auto",
              singleQ: p.q1 == null ? null : p.q1,
-             quota: (p.rq != null || p.sq != null) ? { radQ: p.rq, semQ: p.sq } : null,
+             quota: (p.rq != null || p.sq != null || p.b2) ? { radQ: p.rq, semQ: p.sq, both: p.b2 || null } : null,
              prof, list, MAP };
   }
 

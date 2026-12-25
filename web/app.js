@@ -1498,6 +1498,14 @@
     const dupMode = opt.dupMode === "sound" ? "sound" : "char";
     const Wt = weightsOf(wd);
     const useDual = opt.dual !== false;
+    /* P138「双补主用」三态（opt.both，避开已有的 opt.dual＝音韵路并表）：
+       off  —— 两个字不会同时落在首用五行（与 Python 引擎 generator(dual="off") 同口径，默认）；
+       allow—— 允许「双补水／双补土」这类（放开后 1.00 这一档才存在）；
+       only —— 只看双补（专榜）：池里只留首用五行的字，且部首配额自动关掉。 */
+    const both = opt.both === "allow" ? "allow" : (opt.both === "only" ? "only" : "off");
+    /* 注意：热循环体里另有一个 const prim（覆盖率那次），同块声明会遮蔽外层并造成 TDZ，
+       所以这里换个名字，不用 prim。 */
+    const dualPrim = favored[0] || "";
     const need = favored.reduce((a, w) => a + Math.max(0.01, wmap[w] || 0), 0) || 1;
     const fem = new Set(DATA.fem), masc = new Set(DATA.masc);
 
@@ -1517,6 +1525,8 @@
     funnel.sex = pool.length;
     if (opt.avoid) pool = pool.filter(c => !opt.avoid.includes(c.c));
     funnel.avoid = pool.length;
+    if (both === "only" && dualPrim) pool = pool.filter(c => c.w === dualPrim);
+    funnel.dualOnly = (both === "only") ? pool.length : null;
     const warm = pool.filter(c => idealWarm(wmap, c));
     funnel.warm = warm.length;
     const P = warm.length >= 12 ? warm : pool;
@@ -1533,7 +1543,7 @@
     }
     const N = P.length;
     const buckets = new Array(1001);
-    let blockedCount = 0, gateBlocked = 0, quotaBlocked = 0;
+    let blockedCount = 0, gateBlocked = 0, quotaBlocked = 0, dualBlocked = 0;   // P138：dualBlocked＝双主用被 off 拦掉
     const blockedSample = [];
 
     const vOf = c => (c.w === "无定向" ? UNDIRECT : (wmap[c.w] || 0));
@@ -1553,6 +1563,7 @@
           if (blockedSample.length < 5) blockedSample.push({ name: surname + a.c + b.c, word: bad });
           continue;
         }
+        if (both === "off" && dualPrim && a.w === dualPrim && b.w === dualPrim) { dualBlocked++; continue; }   // P138
         const vb = vOf(b);
         const rawA = a.w === "无定向" ? UNDIRECT_W : Math.max(-0.4, Math.min(1, 0.3 + 0.7 * va));
         const rawB = b.w === "无定向" ? UNDIRECT_W : Math.max(-0.4, Math.min(1, 0.3 + 0.7 * vb));
@@ -1650,8 +1661,10 @@
        旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。 */
     const picked = [], seen = {}, seenRad = {};
     const genC = out.genChar ? out.genChar.ch : "";
-    const radQ = opt.radQ == null ? 4 : opt.radQ;      // P22：同部首候选配额（0＝不限）
-    const semQ = opt.semQ == null ? 3 : opt.semQ;      // P23：同义类候选配额（0＝不限）
+    /* P138：only 专榜整批都是同一个部首（都是氵），按 rad_q=4 限部首等于只给 4 个名额，
+       所以只在这一态把它关掉（与引擎 generator 里 dual=="only" → rad_q=0 同一条理由）。 */
+    const radQ = (both === "only") ? 0 : (opt.radQ == null ? 4 : opt.radQ);      // P22：同部首候选配额（0＝不限）
+    const semQ = (both === "only") ? 0 : (opt.semQ == null ? 3 : opt.semQ);      // P23：同义类候选配额（0＝不限）
     const seenSem = {};
     for (const s of out) {
       const cnt = {}, rads = {}, sems = {};
@@ -1706,13 +1719,15 @@
     picked.gate = GATE;
     picked.gateMode = gateMode;
     picked.relaxedIn = picked.filter(x => x.belowGate).length;   // 其中低于标准门槛的（放宽才进来的）
-    picked.quota = { radQ: radQ, semQ: semQ };                   // P51：这次实际用的名额约束（进分享码与报告）
+    picked.quota = { radQ: radQ, semQ: semQ, both: both };       // P51：这次实际用的名额约束（P138 加两字同补三态）
+    picked.both = both;                                          // P138：双补三态（报告与分享码要看得出这一版是哪种）
+    picked.dualBlocked = dualBlocked;
     picked.poolSize = P.length;
     picked.scanned = N * (N - 1);
     picked.stat = Object.assign({}, funnel, {
       scanned: N * (N - 1), homoBlocked: blockedCount, gateBlocked: gateBlocked,
       cands: cands.length, quotaBlocked: quotaBlocked, outCount: out.length,
-      picked: picked.length, want: picked.topAsked, gate: GATE, gateMode: gateMode
+      picked: picked.length, want: picked.topAsked, gate: GATE, gateMode: gateMode, dualBlocked: dualBlocked
     });
     return picked;
   }
