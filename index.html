@@ -348,11 +348,39 @@ window.addEventListener("load", function () {
   }
 })();
 </script>
-<script src="lib/pyodide/pyodide.js"></script>
-<script src="data.js"></script>
-<script src="app.js"></script>
-<script src="report.js"></script>
-<script src="kernel.js"></script>
+<script>
+/* P130c：只让这份 HTML 自己走静态托管，其余脚本与数据一律走 jsDelivr 的同仓库镜像。
+   为什么：GitHub Pages 对同一 IP 的并发请求会随机返回 503 —— 实测一次页面加载里
+   index.html 是 200，同一个文件夹里的 app.js 却 503，于是 inline 代码里 APP 未定义，
+   页面永远停在「内核加载中」。而 jsDelivr 拿同一份文件是 4.2MB/s 且带 CORS。
+   两处来源是同一个仓库同一个 commit，文件逐字一致。
+   本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
+(function () {
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@v2.19.0/";
+  var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+    location.protocol === "file:";
+  var B = isLocal ? "" : CDN;
+  window.__BASE = B;
+  ["lib/pyodide/pyodide.js", "data.js", "app.js", "report.js", "kernel.js"]
+    .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
+})();
+</script>
+<script>
+/* 兜底：上面哪个没成，就从本目录再要一次（同源），不让页面停在半死状态 */
+(function () {
+  var miss = [];
+  if (typeof window.DATA === "undefined") miss.push("data.js");
+  if (typeof window.APP === "undefined") miss.push("app.js");
+  if (typeof window.REPORT === "undefined") miss.push("report.js");
+  if (typeof window.KERNEL === "undefined") miss.push("kernel.js");
+  if (typeof window.loadPyodide === "undefined") miss.push("lib/pyodide/pyodide.js");
+  if (miss.length) {
+    document.write(miss.map(function (f) {
+      return '<script src="' + f + '"><\/script>';
+    }).join(""));
+  }
+})();
+</script>
 <script>
 const D = window.DATA;
 /* P39 权重唯一事实源：页面不再手写 0.40／0.13，全部从 DATA.prop 算（与 naming/caliber.py 同源） */

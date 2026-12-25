@@ -103,7 +103,7 @@ def _run(q):
   /* 远程源用「我们自己仓库的 gh-pages 分支」而不是官方包：版本锁死在这份代码里，
      官方包哪天更新也不会把这里的 lock 冲掉。实测同一份 wasm：Pages 20KB/s、
      jsDelivr 4.2MB/s，差 200 倍，所以联网时远程优先。 */
-  const GH = "gh/george351419-sys/name@gh-pages/lib/pyodide/";
+  const GH = "gh/george351419-sys/name@v2.19.0/lib/pyodide/";
   const REMOTE = [
     "https://cdn.jsdelivr.net/" + GH,
     "https://fastly.jsdelivr.net/" + GH,
@@ -185,7 +185,8 @@ def _run(q):
       step("内核就绪，加载时区数据…");
       await withTimeout(py.loadPackage("tzdata", { messageCallback: () => {} }), T_PKG, "时区数据加载超时");
       step("装载 bazi_core 与 lunar_python 源码…");
-      const bundle = await withTimeout((await fetch("py_src.json")).json(), T_SRC, "源码包读取超时");
+      const srcBase = (global.__BASE || "");
+      const bundle = await withTimeout((await fetch(srcBase + "py_src.json")).json(), T_SRC, "源码包读取超时");
       for (const p in bundle) {
         const dir = p.split("/").slice(0, -1).join("/");
         py.FS.mkdirTree("/src/" + dir);
