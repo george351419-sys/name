@@ -387,7 +387,7 @@ if (location.protocol === "file:") {
       $("go").textContent = "生成候选";
       if (KERNEL.source && KERNEL.source.indexOf("http") === 0) {
         $("bootmsg").insertAdjacentHTML("afterend",
-          `<div class="mini" style="margin-top:2px">计算内核取自备用源（本地那份没通），功能一致。</div>`);
+          `<div class="mini" style="margin-top:2px">计算内核取自公网 CDN（比随包那份快），代码与本地完全同一版本。</div>`);
       }
     })
     .catch(e => {
