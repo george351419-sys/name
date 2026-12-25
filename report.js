@@ -14,7 +14,10 @@
   const TIER = { S: "精挑", A: "可用", B: "慎用" };
   const CONF = { A: "A 说文本义明确", B: "B 通行字书本义明确", C: "C 仅常用义可推", D: "D 弃权" };
   // P63：分享链接必须落在「只读报告页」上，不是生成页——生成页要等 Pyodide，手机上只会卡在「正在准备计算内核…」
-  const SHARE_BASE = "https://george351419-sys.github.io/naming-report/share.html";
+  /* P138：分享链接原来指向老站 naming-report/share.html，而老站停在 v2.19.0 —— 等于
+     每分享一次，收到的人看到的都是一份「两字同补」「复姓音韵」全都没有的旧报告。
+     新站 name/share.html 的脚本走 CDN tag、跟着发版走，所以把链接改到新站。 */
+  const SHARE_BASE = "https://george351419-sys.github.io/name/share.html";
   const CAL_URL = "https://george351419-sys.github.io/naming-report/caliber.html";   // P67 口径页
   const CRED_URL = "https://george351419-sys.github.io/naming-report/cred.html";   // P80 字段可信度卡
 
