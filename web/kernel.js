@@ -157,7 +157,7 @@ def _run(q):
     let curBase = "";
     for (let i = 0; i < cands.length; i++) {
       const base = cands[i];
-      const label = base.startsWith("http") ? "备用源" + (i) : "本地";
+      const label = base.startsWith("http") ? "公网镜像 " + (i + 1) : "本地";
       try {
         step("检查计算内核来源（" + label + "）…");
         await probe(base);
