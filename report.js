@@ -552,8 +552,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   function neWu(s) {
     const ne = s.shapeNE;
     if (!ne || ne.ok === false || !ne.pts) return null;
-    const g = k => { const p = ne.pts.find(x => x.k === k); return p ? p.v : null; };
-    return { tian: g("天格"), ren: g("人格"), di: g("地格"), zong: g("总格"), ling: g("灵格"), cai: g("财格"), ji: g("机缘宫") };
+    const g = k => { const p = ne.pts.find(x => x.k === k); return p && p.v != null ? p.v : null; };
+    const w = { tian: g("天格"), ren: g("人格"), di: g("地格"), zong: g("总格"), ling: g("灵格"), cai: g("财格"), ji: g("机缘宫") };
+    return (w.tian == null || w.ren == null || w.di == null) ? null : w;   // 缺值就整列给「—」，不拿 undefined 冒充数
   }
   function neWuTxt(s, withZong) {
     const w = neWu(s);
@@ -1325,7 +1326,10 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
           : [s.shapeNE.score, s.shapeNE.energy, s.shapeNE.plum,
              s.shapeNE.pts.map(p => FT_CODE(p.f)).join(""), s.shapeNE.pts.map(p => p.k).join("/"),
              s.shapeNE.upper + s.shapeNE.lower, s.shapeNE.moving,
-             s.shapeNE.stages.map(g => g.hex + "|" + FT_CODE(g.f)).join("/")])
+             s.shapeNE.stages.map(g => g.hex + "|" + FT_CODE(g.f)).join("/"),
+             /* 每个能量点的笔画数——只读页要显示「天 8／人 26」就必须把值也带上，
+                否则远端 unpack 出来的点只有吉凶、没有数（P139 上线后第一眼就撞见）。 */
+             s.shapeNE.pts.map(p => p.v).join("/")])
       };
     });
     const pr = ctx.prof;
@@ -1368,7 +1372,10 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       cl: (o.p && o.p.cl) || null,
       shapeNE: !o.sn ? null : (o.sn[0] === "x" ? { ok: false, why: o.sn[1] }
         : { ok: true, score: o.sn[0], energy: o.sn[1], plum: o.sn[2],
-            pts: String(o.sn[3] || "").split("").map((f, i) => ({ f: f, k: String(o.sn[4] || "").split("/")[i] || "" })),
+            pts: (() => {
+              const ks = String(o.sn[4] || "").split("/"), vs = String(o.sn[8] || "").split("/");
+              return String(o.sn[3] || "").split("").map((f, i) => ({ f: f, k: ks[i] || "", v: vs[i] === "" || vs[i] == null ? null : Number(vs[i]) }));
+            })(),
             gzGua: o.sn[5], moving: o.sn[6],
             stages: String(o.sn[7] || "").split("/").filter(Boolean).map(x => { const a = x.split("|"); return { hex: a[0], f: a[1] }; }) }),
       euph: o.eu ? { score: o.eu[0], pattern: o.eu[1], notes: o.eu[2] || [] } : null
