@@ -91,25 +91,105 @@ def _run(q):
     }, ensure_ascii=False)
 `;
 
-  let py = null, ready = false, bootError = null;
+  /* P130：内核改为「多源 + 超时 + 说清失败」
+     为什么：GitHub Pages 的 CDN 会在短时间内连续要几个大文件时返回 503 或把
+     传输截断（实测 python_stdlib.zip 2341872 字节只下来 601088，浏览器报
+     ERR_CONTENT_LENGTH_MISMATCH），页面就永远停在「初始化排盘模块…」。
+     现在：本地同源优先（离线可用），不通自动换 jsdelivr / fastly 的同版本内核；
+     每一步都有超时，失败会把「卡在哪一步、试过哪些源」原样写出来。
+     注意：内核版本必须与 web/lib/pyodide 完全一致，否则 lock 文件对不上。 */
+  const VER = "0.26.4";
+  const LOCAL_BASE = "lib/pyodide/";
+  const REMOTE = [
+    "https://cdn.jsdelivr.net/pyodide/v" + VER + "/full/",
+    "https://fastly.jsdelivr.net/pyodide/v" + VER + "/full/"
+  ];
+  const T_PROBE = 9000, T_LOADER = 30000, T_BOOT = 150000, T_PKG = 90000, T_SRC = 60000;
+
+  let py = null, ready = false, bootError = null, usedSrc = "";
+
+  function withTimeout(p, ms, msg) {
+    return Promise.race([
+      p,
+      new Promise((_, rej) => setTimeout(() => rej(new Error(msg + "（" + Math.round(ms / 1000) + " 秒没完成）")), ms))
+    ]);
+  }
+
+  function injectScript(src, ms) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      const t = setTimeout(() => rej(new Error("脚本超时：" + src)), ms);
+      s.src = src;
+      s.onload = () => { clearTimeout(t); res(); };
+      s.onerror = () => { clearTimeout(t); rej(new Error("脚本加载失败：" + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function probe(base) {
+    const u = base + "pyodide-lock.json";
+    const r = await withTimeout(fetch(u, { cache: "no-store" }), T_PROBE, "源探测失败：" + u);
+    if (!r.ok) throw new Error("源不可用（HTTP " + r.status + "）：" + u);
+    const j = await r.json();
+    const v = (j.info || {}).version;
+    if (v && v !== VER) throw new Error("源的内核版本是 " + v + "，这里要 " + VER + "：" + base);
+    return true;
+  }
 
   async function boot(onStep) {
     if (ready) return;
     const step = (t) => { if (onStep) onStep(t); };
-    step("加载计算内核（WebAssembly，约 13MB，仅首次）…");
-    py = await loadPyodide({ indexURL: "lib/pyodide/" });
-    step("加载时区数据…");
-    await py.loadPackage("tzdata", { messageCallback: () => {} });
-    step("装载 bazi_core 与 lunar_python 源码…");
-    const bundle = await (await fetch("py_src.json")).json();
-    for (const p in bundle) {
-      const dir = p.split("/").slice(0, -1).join("/");
-      py.FS.mkdirTree("/src/" + dir);
-      py.FS.writeFile("/src/" + p, bundle[p]);
+    const forced = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
+    let cands = [LOCAL_BASE].concat(REMOTE);
+    if (forced === "cdn1") cands = [REMOTE[0], LOCAL_BASE, REMOTE[1]];
+    if (forced === "cdn2") cands = [REMOTE[1], LOCAL_BASE, REMOTE[0]];
+
+    const tried = [];
+    for (let i = 0; i < cands.length; i++) {
+      const base = cands[i];
+      const label = base.startsWith("http") ? "备用源 " + (base.indexOf("fastly") >= 0 ? "2" : "1") : "本地";
+      try {
+        step("检查计算内核来源（" + label + "）…");
+        await probe(base);
+        step("加载计算内核（WebAssembly，约 13MB，仅首次；" + label + "）…");
+        if (typeof global.loadPyodide !== "function") {
+          await injectScript(base + "pyodide.js", T_LOADER);
+        }
+        py = await withTimeout(global.loadPyodide({ indexURL: base }), T_BOOT,
+          "内核下载超时（" + label + "）");
+        break;
+      } catch (e) {
+        tried.push(label + "：" + (e && e.message ? e.message : e));
+        py = null;
+        if (i === cands.length - 1) {
+          bootError = new Error("三个来源都没成 —— " + tried.join("；"));
+          throw bootError;
+        }
+        step("这个来源不成，换下一个…（" + label + "）");
+      }
     }
-    step("初始化排盘模块…");
-    py.runPython(PY_BOOT);
-    ready = true;
+    if (!py) { bootError = new Error("内核未建立"); throw bootError; }
+    usedSrc = py._indexURL || (py.pyodide_py ? "" : "");
+
+    try {
+      step("内核就绪，加载时区数据…");
+      await withTimeout(py.loadPackage("tzdata", { messageCallback: () => {} }), T_PKG, "时区数据加载超时");
+      step("装载 bazi_core 与 lunar_python 源码…");
+      const bundle = await withTimeout((await fetch("py_src.json")).json(), T_SRC, "源码包读取超时");
+      for (const p in bundle) {
+        const dir = p.split("/").slice(0, -1).join("/");
+        py.FS.mkdirTree("/src/" + dir);
+        py.FS.writeFile("/src/" + p, bundle[p]);
+      }
+      step("初始化排盘模块…");
+      py.runPython(PY_BOOT);
+      ready = true;
+      bootError = null;
+    } catch (e) {
+      bootError = new Error("内核已下载，但装源码这一步失败：" + (e && e.message ? e.message : e) +
+        "。刷新页面重试即可（内核已进浏览器缓存）。");
+      throw bootError;
+    }
   }
 
   function analyze(y, m, d, h, mi, sex) {
@@ -120,5 +200,10 @@ def _run(q):
     return r;
   }
 
-  global.KERNEL = { boot, analyze, get ready() { return ready; }, get error() { return bootError; } };
+  global.KERNEL = {
+    boot, analyze,
+    get ready() { return ready; },
+    get error() { return bootError; },
+    get source() { return usedSrc; }
+  };
 })(typeof window !== "undefined" ? window : globalThis);
