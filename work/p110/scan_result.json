@@ -2,11 +2,11 @@
  "n": 55,
  "ok300": 55,
  "ok150": 55,
- "vMin": 14,
- "vMax": 21,
- "perModMin": 0.33,
- "perModMax": 0.44,
- "cv2ok": 44,
+ "vMin": 13,
+ "vMax": 20,
+ "perModMin": 0.34,
+ "perModMax": 0.47,
+ "cv2ok": 36,
  "rows": [
   {
    "tag": "李_male_n2",
@@ -15,7 +15,7 @@
    "perMod": 0.42,
    "ok300": true,
    "ok150": true,
-   "got300len": 519,
+   "got300len": 501,
    "cv2ok": true
   },
   {
@@ -25,7 +25,7 @@
    "perMod": 0.39,
    "ok300": true,
    "ok150": true,
-   "got300len": 630,
+   "got300len": 609,
    "cv2ok": false
   },
   {
@@ -35,37 +35,37 @@
    "perMod": 0.42,
    "ok300": true,
    "ok150": true,
-   "got300len": 519,
+   "got300len": 494,
    "cv2ok": true
   },
   {
-   "tag": "王_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 638,
-   "cv2ok": true
-  },
-  {
-   "tag": "张_male_n4",
-   "mode": "url",
-   "v": 20,
-   "perMod": 0.34,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 811,
-   "cv2ok": true
-  },
-  {
-   "tag": "张_female_n4",
+   "tag": "王_female_n7",
    "mode": "url",
    "v": 19,
    "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 775,
+   "got300len": 755,
+   "cv2ok": false
+  },
+  {
+   "tag": "张_male_n2",
+   "mode": "url",
+   "v": 16,
+   "perMod": 0.4,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 521,
+   "cv2ok": true
+  },
+  {
+   "tag": "张_female_n7",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 754,
    "cv2ok": true
   },
   {
@@ -75,161 +75,61 @@
    "perMod": 0.37,
    "ok300": true,
    "ok150": true,
-   "got300len": 659,
-   "cv2ok": false
-  },
-  {
-   "tag": "陈_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 622,
-   "cv2ok": false
-  },
-  {
-   "tag": "刘_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 657,
+   "got300len": 649,
    "cv2ok": true
   },
   {
-   "tag": "刘_female_n4",
+   "tag": "陈_female_n7",
    "mode": "url",
    "v": 19,
    "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 774,
+   "got300len": 755,
+   "cv2ok": false
+  },
+  {
+   "tag": "刘_male_n2",
+   "mode": "url",
+   "v": 15,
+   "perMod": 0.42,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 503,
    "cv2ok": true
   },
   {
-   "tag": "欧阳_male_n2",
+   "tag": "刘_female_n7",
    "mode": "url",
-   "v": 16,
-   "perMod": 0.4,
+   "v": 19,
+   "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 523,
-   "cv2ok": true
+   "got300len": 755,
+   "cv2ok": false
   },
   {
-   "tag": "欧阳_female_n4",
+   "tag": "欧阳_male_n4",
    "mode": "url",
-   "v": 20,
-   "perMod": 0.34,
+   "v": 19,
+   "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 798,
+   "got300len": 785,
+   "cv2ok": false
+  },
+  {
+   "tag": "欧阳_female_n5",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 769,
    "cv2ok": true
   },
   {
    "tag": "林_male_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 629,
-   "cv2ok": true
-  },
-  {
-   "tag": "林_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 622,
-   "cv2ok": true
-  },
-  {
-   "tag": "黄_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 670,
-   "cv2ok": true
-  },
-  {
-   "tag": "黄_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 627,
-   "cv2ok": true
-  },
-  {
-   "tag": "周_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 659,
-   "cv2ok": true
-  },
-  {
-   "tag": "周_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 638,
-   "cv2ok": false
-  },
-  {
-   "tag": "吴_male_n2",
-   "mode": "url",
-   "v": 15,
-   "perMod": 0.42,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 498,
-   "cv2ok": true
-  },
-  {
-   "tag": "吴_female_n2",
-   "mode": "url",
-   "v": 15,
-   "perMod": 0.42,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 466,
-   "cv2ok": true
-  },
-  {
-   "tag": "徐_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 659,
-   "cv2ok": true
-  },
-  {
-   "tag": "徐_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 617,
-   "cv2ok": false
-  },
-  {
-   "tag": "孙_male_n3",
    "mode": "url",
    "v": 18,
    "perMod": 0.37,
@@ -239,187 +139,97 @@
    "cv2ok": true
   },
   {
-   "tag": "孙_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 622,
-   "cv2ok": true
-  },
-  {
-   "tag": "马_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 670,
-   "cv2ok": true
-  },
-  {
-   "tag": "马_female_n3",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 635,
-   "cv2ok": false
-  },
-  {
-   "tag": "朱_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 650,
-   "cv2ok": true
-  },
-  {
-   "tag": "朱_female_n4",
+   "tag": "林_female_n8",
    "mode": "url",
    "v": 19,
    "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 774,
+   "got300len": 754,
    "cv2ok": true
   },
   {
-   "tag": "胡_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 650,
-   "cv2ok": false
-  },
-  {
-   "tag": "胡_female_n2",
+   "tag": "黄_male_n2",
    "mode": "url",
    "v": 15,
    "perMod": 0.42,
    "ok300": true,
    "ok150": true,
-   "got300len": 481,
-   "cv2ok": true
+   "got300len": 518,
+   "cv2ok": false
   },
   {
-   "tag": "郭_male_n3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 670,
-   "cv2ok": true
-  },
-  {
-   "tag": "郭_female_n4",
+   "tag": "黄_female_n7",
    "mode": "url",
    "v": 19,
    "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 783,
-   "cv2ok": true
+   "got300len": 755,
+   "cv2ok": false
   },
   {
-   "tag": "李_male_n2_raw",
-   "mode": "raw",
-   "v": 14,
-   "perMod": 0.44,
+   "tag": "周_male_n3",
+   "mode": "url",
+   "v": 18,
+   "perMod": 0.37,
    "ok300": true,
    "ok150": true,
-   "got300len": 442,
-   "cv2ok": true
+   "got300len": 655,
+   "cv2ok": false
   },
   {
-   "tag": "王_female_n3_raw",
-   "mode": "raw",
-   "v": 16,
-   "perMod": 0.4,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 578,
-   "cv2ok": true
-  },
-  {
-   "tag": "欧阳_male_n2_raw",
-   "mode": "raw",
-   "v": 14,
-   "perMod": 0.44,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 446,
-   "cv2ok": true
-  },
-  {
-   "tag": "郭_female_n4_raw",
-   "mode": "raw",
+   "tag": "周_female_n7",
+   "mode": "url",
    "v": 19,
    "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 723,
+   "got300len": 750,
    "cv2ok": true
   },
   {
-   "tag": "陈_male_n3_old15",
+   "tag": "吴_male_n4",
    "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
+   "v": 19,
+   "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 642,
-   "cv2ok": true
-  },
-  {
-   "tag": "周_female_n3_old15",
-   "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 638,
+   "got300len": 790,
    "cv2ok": false
   },
   {
-   "tag": "孙_male_n3_old15",
+   "tag": "吴_female_n7",
    "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
+   "v": 19,
+   "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 627,
+   "got300len": 754,
    "cv2ok": true
   },
   {
-   "tag": "胡_female_n2_old15",
+   "tag": "徐_male_n4",
    "mode": "url",
-   "v": 15,
-   "perMod": 0.42,
+   "v": 19,
+   "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 481,
-   "cv2ok": true
+   "got300len": 790,
+   "cv2ok": false
   },
   {
-   "tag": "吴_male_n2_r2",
+   "tag": "徐_female_n7",
    "mode": "url",
-   "v": 15,
-   "perMod": 0.42,
+   "v": 19,
+   "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 507,
-   "cv2ok": true
+   "got300len": 755,
+   "cv2ok": false
   },
   {
-   "tag": "徐_female_n3_r2",
+   "tag": "孙_male_n3",
    "mode": "url",
    "v": 17,
    "perMod": 0.39,
@@ -429,87 +239,37 @@
    "cv2ok": false
   },
   {
-   "tag": "林_male_n3_r2",
+   "tag": "孙_female_n7",
    "mode": "url",
-   "v": 17,
-   "perMod": 0.39,
+   "v": 19,
+   "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 621,
-   "cv2ok": true
-  },
-  {
-   "tag": "黄_female_n3_r2",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 654,
+   "got300len": 755,
    "cv2ok": false
   },
   {
-   "tag": "郭_male_n3_r4",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 662,
-   "cv2ok": true
-  },
-  {
-   "tag": "马_female_n3_r4",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 662,
-   "cv2ok": true
-  },
-  {
-   "tag": "罗_female_n7_r3",
-   "mode": "url",
-   "v": 20,
-   "perMod": 0.34,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 813,
-   "cv2ok": true
-  },
-  {
-   "tag": "谢_male_n3_r3",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 662,
-   "cv2ok": true
-  },
-  {
-   "tag": "何_female_n3_r6",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 647,
-   "cv2ok": true
-  },
-  {
-   "tag": "吴_male_n2_w_老大",
+   "tag": "马_male_n2",
    "mode": "url",
    "v": 15,
    "perMod": 0.42,
    "ok300": true,
    "ok150": true,
-   "got300len": 515,
+   "got300len": 491,
    "cv2ok": true
   },
   {
-   "tag": "林_male_n3_r2_w_老二",
+   "tag": "马_female_n2",
+   "mode": "url",
+   "v": 15,
+   "perMod": 0.42,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 474,
+   "cv2ok": true
+  },
+  {
+   "tag": "朱_male_n3",
    "mode": "url",
    "v": 17,
    "perMod": 0.39,
@@ -519,44 +279,284 @@
    "cv2ok": true
   },
   {
-   "tag": "何_female_n3_r4_w_还没生",
-   "mode": "url",
-   "v": 18,
-   "perMod": 0.37,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 669,
-   "cv2ok": true
-  },
-  {
-   "tag": "张_male_n4_r2_ch",
-   "mode": "url",
-   "v": 21,
-   "perMod": 0.33,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 902,
-   "cv2ok": true
-  },
-  {
-   "tag": "朱_female_n4_ch",
-   "mode": "url",
-   "v": 20,
-   "perMod": 0.34,
-   "ok300": true,
-   "ok150": true,
-   "got300len": 843,
-   "cv2ok": true
-  },
-  {
-   "tag": "马_female_n3_r4_w_还没生_ch",
+   "tag": "朱_female_n7",
    "mode": "url",
    "v": 19,
    "perMod": 0.36,
    "ok300": true,
    "ok150": true,
-   "got300len": 737,
+   "got300len": 754,
+   "cv2ok": true
+  },
+  {
+   "tag": "胡_male_n4",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 790,
    "cv2ok": false
+  },
+  {
+   "tag": "胡_female_n7",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 754,
+   "cv2ok": false
+  },
+  {
+   "tag": "郭_male_n3",
+   "mode": "url",
+   "v": 17,
+   "perMod": 0.39,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 627,
+   "cv2ok": true
+  },
+  {
+   "tag": "郭_female_n7",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 755,
+   "cv2ok": false
+  },
+  {
+   "tag": "李_male_n2_raw",
+   "mode": "raw",
+   "v": 13,
+   "perMod": 0.47,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 423,
+   "cv2ok": true
+  },
+  {
+   "tag": "王_female_n7_raw",
+   "mode": "raw",
+   "v": 18,
+   "perMod": 0.37,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 695,
+   "cv2ok": true
+  },
+  {
+   "tag": "欧阳_male_n4_raw",
+   "mode": "raw",
+   "v": 18,
+   "perMod": 0.37,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 707,
+   "cv2ok": true
+  },
+  {
+   "tag": "郭_female_n7_raw",
+   "mode": "raw",
+   "v": 18,
+   "perMod": 0.37,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 695,
+   "cv2ok": false
+  },
+  {
+   "tag": "陈_male_n3_old15",
+   "mode": "url",
+   "v": 17,
+   "perMod": 0.39,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 631,
+   "cv2ok": true
+  },
+  {
+   "tag": "周_female_n7_old15",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 750,
+   "cv2ok": true
+  },
+  {
+   "tag": "孙_male_n3_old15",
+   "mode": "url",
+   "v": 17,
+   "perMod": 0.39,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 609,
+   "cv2ok": false
+  },
+  {
+   "tag": "胡_female_n7_old15",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 754,
+   "cv2ok": true
+  },
+  {
+   "tag": "吴_male_n4_r2",
+   "mode": "url",
+   "v": 20,
+   "perMod": 0.34,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 799,
+   "cv2ok": true
+  },
+  {
+   "tag": "徐_female_n7_r2",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 765,
+   "cv2ok": true
+  },
+  {
+   "tag": "林_male_n3_r2",
+   "mode": "url",
+   "v": 17,
+   "perMod": 0.39,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 637,
+   "cv2ok": true
+  },
+  {
+   "tag": "黄_female_n7_r2",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 782,
+   "cv2ok": false
+  },
+  {
+   "tag": "郭_male_n3_r4",
+   "mode": "url",
+   "v": 17,
+   "perMod": 0.39,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 619,
+   "cv2ok": true
+  },
+  {
+   "tag": "马_female_n2_r4",
+   "mode": "url",
+   "v": 15,
+   "perMod": 0.42,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 501,
+   "cv2ok": true
+  },
+  {
+   "tag": "罗_female_n7_r3",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 782,
+   "cv2ok": true
+  },
+  {
+   "tag": "谢_male_n2_r3",
+   "mode": "url",
+   "v": 15,
+   "perMod": 0.42,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 482,
+   "cv2ok": true
+  },
+  {
+   "tag": "何_female_n7_r6",
+   "mode": "url",
+   "v": 19,
+   "perMod": 0.36,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 782,
+   "cv2ok": true
+  },
+  {
+   "tag": "吴_male_n4_w_老大",
+   "mode": "url",
+   "v": 20,
+   "perMod": 0.34,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 807,
+   "cv2ok": true
+  },
+  {
+   "tag": "林_male_n3_r2_w_老二",
+   "mode": "url",
+   "v": 18,
+   "perMod": 0.37,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 654,
+   "cv2ok": true
+  },
+  {
+   "tag": "何_female_n7_r4_w_还没生",
+   "mode": "url",
+   "v": 20,
+   "perMod": 0.34,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 803,
+   "cv2ok": true
+  },
+  {
+   "tag": "张_male_n2_r2_ch",
+   "mode": "url",
+   "v": 17,
+   "perMod": 0.39,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 611,
+   "cv2ok": true
+  },
+  {
+   "tag": "朱_female_n7_ch",
+   "mode": "url",
+   "v": 20,
+   "perMod": 0.34,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 823,
+   "cv2ok": true
+  },
+  {
+   "tag": "马_female_n2_r4_w_还没生_ch",
+   "mode": "url",
+   "v": 16,
+   "perMod": 0.4,
+   "ok300": true,
+   "ok150": true,
+   "got300len": 575,
+   "cv2ok": true
   }
  ]
 }

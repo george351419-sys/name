@@ -1690,7 +1690,30 @@
         out.push(mk(P[i], P[j]));
       }
     }
-    out.sort((x, y) => y.total - x.total || x.given.localeCompare(y.given));
+    /* P140 笔画带（NameEvaluation 前半段）：推荐 x＝名+字总笔画，先算出来（报告要能解释），
+       再按 opt.band 决定不干预 / 带内优先 / 只看带内。与引擎 generator(band=…) 同口径。 */
+    const bandMode = opt.band === "prefer" ? "prefer" : (opt.band === "only" ? "only" : "off");
+    const stCh = ch => ((MAP[ch] && MAP[ch][mode === "kx" ? "_kx" : "_cn"]) || 0);
+    const xOf = given => Array.from(given).reduce((a, ch) => a + stCh(ch), 0);
+    let bandSet = null, bandInfo = null;
+    if (global.NAME_EVAL && global.NAME_EVAL.recommend) {
+      const zn = global.NAME_EVAL.zodiacOf(String(prof.bazi || "").split(/\s+/)[0]);
+      const sSt = Array.from(surname).reduce((a, ch) => a + stCh(ch), 0);
+      const rec = global.NAME_EVAL.recommend(sSt, zn);
+      if (rec.ok) {
+        bandSet = new Set(rec.x);
+        bandInfo = { mode: bandMode, x: rec.x, top3: rec.top3, skipped: rec.skipped,
+          scanKeys: rec.scanKeys, surnameStrokes: sSt, zodiac: zn, plum: rec.plum };
+      }
+    }
+    if (bandSet && bandMode === "only") {
+      const kept = out.filter(s => bandSet.has(xOf(s.given)));
+      if (kept.length) out.splice(0, out.length, ...kept);
+      else if (bandInfo) { bandInfo.fellBack = true; bandInfo.mode = "prefer"; }   // 带内一个都不剩 → 退回优先
+    }
+    const bandFirst = (bandSet && bandInfo && bandInfo.mode === "prefer")
+      ? (s => (bandSet.has(xOf(s.given)) ? 0 : 1)) : (() => 0);
+    out.sort((x, y) => bandFirst(x) - bandFirst(y) || y.total - x.total || x.given.localeCompare(y.given));
     /* P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）；辈分字豁免。
        旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。 */
     const picked = [], seen = {}, seenRad = {};
@@ -1754,6 +1777,13 @@
     picked.gateMode = gateMode;
     picked.relaxedIn = picked.filter(x => x.belowGate).length;   // 其中低于标准门槛的（放宽才进来的）
     picked.quota = { radQ: radQ, semQ: semQ, both: both };       // P51：这次实际用的名额约束（P138 加两字同补三态）
+    if (bandInfo) {                                              // P140：这一版有没有被笔画带动过
+      const dist = {};
+      for (const s of picked) { const k = xOf(s.given); dist[k] = (dist[k] || 0) + 1; }
+      bandInfo.hitPicked = picked.filter(s => bandSet.has(xOf(s.given))).length;
+      bandInfo.dist = dist;                       // 最终名单的 x 分布（不是全池）
+      picked.band = bandInfo;
+    }
     picked.both = both;                                          // P138：双补三态（报告与分享码要看得出这一版是哪种）
     picked.dualBlocked = dualBlocked;
     picked.poolSize = P.length;

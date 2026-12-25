@@ -4,6 +4,9 @@ const R = process.cwd() + "/";
 global.window = global;
 eval(fs.readFileSync(R + "web/data.js", "utf8"));
 const D = global.DATA;
+/* P139：字形换成 NameEvaluation 那套后，app.js 里的 shapeOf 要调 global.NAME_EVAL。
+   漏了这一行，冒烟里的字形分会全部落回 0、五格·梅花明细永远不出现（线上是好的，测试是瞎的）。 */
+eval(fs.readFileSync(R + "web/nameeval.js", "utf8"));
 eval(fs.readFileSync(R + "web/app.js", "utf8"));
 eval(fs.readFileSync(R + "web/report.js", "utf8"));
 global.DATA = D;
@@ -263,11 +266,64 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const P = D.prop || {}, PS = D.propSum || 100;
   const psum = Object.keys(P).reduce((a, k) => a + P[k], 0);
   ok("P39 权重比例合计 100", psum === 100 && PS === 100, psum + "/" + PS);
-  const wl = /打分权重：([^<]*)</.exec(full);
+  /* P139：p40 那条旧分享链没有字形权重（老码不带 sw），权重行会诚实写「未记录」。
+     所以「九项合计＝1」要用一条带 shapeW 的报告来测——顺带验证「字形调到 5% 时分母仍然归 1」。 */
+  const fullW = REPORT.build(Object.assign({}, ctx, { shapeW: 0.05, dialect: 0.05 }));
+  const wl = /打分权重：([^<]*)</.exec(fullW) || /打分权重：([^<]*)</.exec(full);
   const wn = wl ? (wl[1].match(/\d\.\d\d/g) || []).map(Number) : [];
-  const wsum = wn.slice(0, 8).reduce((a, b) => a + b, 0) + (D.dialectW || 0.05);
+  /* P139：权重行现在是「七项固定 ＋ 方言 ＋ 字形」共 9 个数（字形 0 时也写成 0.00，后缀注明不进分），
+     九个数直接相加必须等于 1——不能再像以前那样另加一个默认方言值，那会把方言算两遍。 */
+  const wsum = wn.slice(0, 9).reduce((a, b) => a + b, 0);
   ok("P39 报告权重行合计 ≈1.00", wn.length >= 9 && Math.abs(wsum - 1) <= 0.021,
-    wn.slice(0, 8).join("+") + "+" + (D.dialectW || 0.05) + "=" + wsum.toFixed(3));
+    wn.slice(0, 9).join("+") + "=" + wsum.toFixed(3));
+  /* P139：字形换成 NameEvaluation 之后，两个只在真机上才暴露的坑各钉一条——
+     ① 明细里的三卦字段名是 stage/type/hexagram/fortune（差点写成 name/kind/hex → 满屏 undefined）；
+     ② 分享码必须带每个能量点的笔画数，否则远端只读页只能显示吉凶、显示不了「天 8／人 26」。 */
+  ok("P139 三卦字段名映射对（NAME_EVAL 用 stage/hexagram/fortune）",
+    /stages: ne\.plum\.stages\.map\(g => \(\{ name: g\.stage, kind: g\.type, hex: g\.hexagram, f: g\.fortune \}\)\)/.test(fs.readFileSync("web/app.js", "utf8")));
+  ok("P139 分享码带五格·梅花每点笔画数",
+    /s\.shapeNE\.pts\.map\(p => p\.v\)\.join\("\/"\)/.test(fs.readFileSync("web/report.js", "utf8")));
+  {
+    const ctx2 = Object.assign({}, ctx, { list: list, shapeW: 0.05 });
+    const b2 = REPORT.body(ctx2);
+    /* 注意：report.js 源码里本来就有「typeof APP !== "undefined"」这种句子，
+       所以不能拿 /undefined/ 全篇找——只看「渲染出来会让人看见的 undefined」：
+       >undefined< 这种裸标签，或「undefined 大吉/卦名」这种拼进句子的。 */
+    ok("P139 详情里有五格·梅花且看不到 undefined",
+      /五格·梅花，NameEvaluation/.test(b2) && !/>undefined</.test(b2)
+      && !/undefined (大吉|吉|小吉|小凶|大凶)/.test(b2),
+      (() => { const m = b2.match(/.{40}undefined.{40}/); return m ? m[0].replace(/\s+/g, " ") : "无"; })());
+  }
+  /* P140：笔画带——① 两端 recommend 同序（JS 与 Python 都算出 17/5）；
+     ② 三态真起作用（only 的 x 全在带内、prefer 首位在带内、off 不动）；
+     ③ 详情里必须交代「6 个点／缺地格」这句缺口，不然家长会以为与原作者站一致。 */
+  {
+    /* Python 侧同一组数在 naming/tests.py 的 t_band_scan 里钉着（8 画＋生肖 7 → 11/5/2 与 17/5） */
+    const rec0 = global.NAME_EVAL.recommend(8, 7);
+    ok("P140 笔画带扫描 top3 与推荐带同序", JSON.stringify(rec0.top3) === "[11,5,2]" && JSON.stringify(rec0.x) === "[17,5]",
+      JSON.stringify(rec0.top3) + " / " + JSON.stringify(rec0.x));
+    const S = ctx.surname, PR = ctx.prof;
+    const st = c => ((APP.MAP[c] && APP.MAP[c]._kx) || 0);
+    const xOf = g => Array.from(g).reduce((a, c) => a + st(c), 0);
+    const rec = global.NAME_EVAL.recommend(Array.from(S).reduce((a, c) => a + st(c), 0),
+      global.NAME_EVAL.zodiacOf(String(PR.bazi || "").split(/\s+/)[0]));
+    const base = { sex: "male", tier: "s", top: 6, dialect: 0.05, dual: true };
+    const rOff = APP.generate(S, PR, Object.assign({}, base, { band: "off" }));
+    const rNone = APP.generate(S, PR, Object.assign({}, base));
+    const rPre = APP.generate(S, PR, Object.assign({}, base, { band: "prefer" }));
+    const rOnly = APP.generate(S, PR, Object.assign({}, base, { band: "only" }));
+    const set = new Set(rec.x);
+    ok("P140 only 全在带内 / prefer 首位在带内 / off 与不传等价",
+      rOnly.every(s => set.has(xOf(s.given))) && set.has(xOf(rPre[0].given))
+      && rNone.map(s => s.given).join() === rOff.map(s => s.given).join()
+      && rPre[0].total <= rOff[0].total,
+      "带=" + rec.x.join("、") + " off=" + rOff[0].given + " pre=" + rPre[0].given
+      + " pre分=" + rPre[0].total.toFixed(3) + " off分=" + rOff[0].total.toFixed(3));
+    const b3 = REPORT.body(Object.assign({}, ctx, { list: rOff, band: "off",
+      bandInfo: { mode: "off", x: rec.x, top3: rec.top3 } }));
+    ok("P140 详情有笔画带且写明 6 点/缺地格",
+      /笔画带（NameEvaluation 前半段）/.test(b3) && /只用 6 个能量点/.test(b3) && /地格这一层算不了/.test(b3));
+  }
   ok("P39 口径表「打分」数字 = 权重表", CAL.filter(r => /^打分 [0-9.]+$/.test(r.use)).every(r => {
     const v = Number(r.use.replace("打分 ", ""));
     return Object.keys(P).some(k => Math.abs(P[k] / PS - v) < 0.005);
@@ -452,7 +508,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   {
     const dir = "naming-report-site";
     const files = fs.readdirSync(dir).filter(f => f !== ".git").sort();
-    const allow = ["README.md", "app.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "kernel.js", "num_audit.html", "pits.html", "qr.js", "qr_tables.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html"];
+    const allow = ["README.md", "app.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "kernel.js", "nameeval.js", "num_audit.html", "pits.html", "qr.js", "qr_tables.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html"];
     ok("P66 站点根目录只有白名单文件", JSON.stringify(files) === JSON.stringify(allow), files.join(","));
     ok("P66 孤儿目录 reports/ 已删除", !fs.existsSync(dir + "/reports"));
     // 站内引用的本地文件必须真实存在（别只证明「页面能开」，要证明「每个 script 都落得住」）

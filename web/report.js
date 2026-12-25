@@ -577,6 +577,40 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + `　·　梅花：上${esc(gh[0] || "")}下${esc(gh[1] || "")} 动爻第 ${ne.moving} 爻，${st} → ${ne.plum.toFixed(3)}`
       + `　·　合计 ${ne.score.toFixed(3)}<span class="mini">（吉凶→分数换算 大吉1／吉0.8／小吉0.6／小凶0.3／大凶0 是本仓库补的，原仓库只给吉凶档；每个数字都是「这个字段的笔画数」直接查表，不是五行相生推的）</span></div>`;
   }
+  /* P140：笔画带——这个名的 x（名＋字总笔画）在不在推荐带里。带子优先用生成页算好的（ctx.bandInfo），
+     分享页没有就当场按姓名笔画 + 年柱生肖重算（与引擎 recommend() 同一份代码路径）。 */
+  function bandStrokes(chs, mode, map) {
+    const M = map || (global.APP && APP.MAP) || {};
+    let sum = 0;
+    for (const c of chs) {
+      const m = M[c];
+      if (!m) return null;
+      const v = mode === "kx" ? (m._kx != null ? m._kx : m.kx) : (m._cn != null ? m._cn : m.cn);
+      if (!v) return null;
+      sum += v;
+    }
+    return sum;
+  }
+  function bandInfoOf(ctx) {
+    if (ctx && ctx.bandInfo) return ctx.bandInfo;
+    if (!(global.NAME_EVAL && NAME_EVAL.recommend)) return null;
+    const sur = (ctx && ctx.surname) || "";
+    const zn = NAME_EVAL.zodiacOf(String((ctx && ctx.prof && ctx.prof.bazi) || "").split(/\s+/)[0]);
+    const sSt = bandStrokes(Array.from(sur), (ctx && ctx.mode) || "kx", ctx && ctx.MAP);
+    const rec = NAME_EVAL.recommend(sSt, zn);
+    if (!rec.ok) return null;
+    return { mode: (ctx && ctx.band) || "off", x: rec.x, top3: rec.top3, recomputed: true };
+  }
+  function bandTxt(s, ctx) {
+    const bi = bandInfoOf(ctx);
+    if (!bi) return "";
+    const x = bandStrokes(Array.from(s.given || ""), (ctx && ctx.mode) || "kx", ctx && ctx.MAP);
+    const inb = x != null && (bi.x || []).indexOf(x) >= 0;
+    const modeTxt = ({ off: "不干预", prefer: "带内优先", only: "只看带内" })[bi.mode] || "不干预";
+    return `<div>笔画带（NameEvaluation 前半段）：x＝名＋字＝<b>${x == null ? "—" : x}</b>，`
+      + `${inb ? "落在推荐带" : "不在推荐带"}（带：${(bi.x || []).join("、")}；前 3：${(bi.top3 || []).join("、")}；本次 ${modeTxt}）`
+      + `<span class="mini">扫描只用 6 个能量点（配偶／财帛宫／事业宫要父母姓，本引擎没有），地格这一层算不了，带子可能与原作者站上给的不同；这一项默认不参与排序，也不改分</span></div>`;
+  }
   /* P139：字形（五格·梅花）退出固定配额，变成与方言并列的可调档。
      一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
   function wEff(k, wd, ws) { return (_WP[k] || 0) / _WS * (1 - wd - (ws || 0)); }
@@ -1232,6 +1266,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     ${sageTxt(s) ? `<div>${sageTxt(s)}</div>` : ""}
     <div class="mini" style="color:#8b95a6">旧五格（熊崎氏，本版已不进分，只留作对照·${modeTxt}）：天 ${s.wuge.天格}／人 ${s.wuge.人格}／地 ${s.wuge.地格}／外 ${s.wuge.外格}／总 ${s.wuge.总格}　·　三才 ${esc(s.sancai)}</div>
     ${nevTxt(s)}
+    ${bandTxt(s, ctx)}
     <div>粤拼：${chars.map((c, k) => `${esc(c.c)} ${esc((s.cant || [])[k] || c.j || "—")}`).join("｜")}${(s.cantHit || []).length ? `　<span style="color:#a2540a">忌讳命中：${esc(s.cantHit.join("、"))}</span>` : "　连读无撞音"}${(() => {
       if (!(typeof APP !== "undefined" && APP.dialBlind)) return "";
       const b = APP.dialBlind([s], ctx.surname || "", dialect);
@@ -1341,6 +1376,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       q1: ctx.singleQ == null ? null : Math.round(ctx.singleQ * 1000) / 1000,   // P88：q 随码走，否则分享页会按默认 0.06 重算
       rq: ctx.quota ? ctx.quota.radQ : null, sq: ctx.quota ? ctx.quota.semQ : null,   // P51：名额约束随码走
       b2: (ctx.quota && ctx.quota.both) || (ctx.both || null),   // P138：两字同补三态随码走（老码没有 → null → 报告写「未记录」）
+      bd: ctx.band || null,   // P140：笔画带三态随码走（老码没有 → null → 报告按「不干预」写）
       gx: ctx.gen ? [ctx.gen, ctx.genPos || 0] : null,
       pr: [pr.bazi, pr.version || "", pr.dayGan || "", pr.dayWx || "", pr.tag || "", pr.geju || "",
         pr.favored || [], ((pr.caution || []).concat(pr.disliked || [])), pr.tiaohou || [],
@@ -1391,6 +1427,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
              compare: !!p.cq, gate: p.gt || "auto",
              singleQ: p.q1 == null ? null : p.q1,
              quota: (p.rq != null || p.sq != null || p.b2) ? { radQ: p.rq, semQ: p.sq, both: p.b2 || null } : null,
+             band: p.bd || null,
              prof, list, MAP };
   }
 

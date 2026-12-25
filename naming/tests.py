@@ -1265,13 +1265,43 @@ def t_caliber_single():
     assert "%.2f" % 0.06 in r["note"] or "0.06" in r["note"], r["note"]
 
 
+def t_band_scan():
+    """P140：笔画带扫描层要与 NameEvaluation 的 Step 1—4 同序（钉住三个数）。"""
+    from . import nameeval as ne
+    r = ne.recommend(8, 7)                      # 林（8 画）＋马（生肖 7）
+    assert len(r["rows"]) == 12, len(r["rows"])
+    assert all(len(x["points"]) == 6 for x in r["rows"]), "扫描层只能算 6 个点（缺父母姓那三个）"
+    assert r["top3"] == [11, 5, 2], r["top3"]
+    assert len(r["plum_candidates"]) == 6, len(r["plum_candidates"])
+    assert r["recommended"] == [17, 5], r["recommended"]
+    assert "地格" in r["skipped"] and "配偶" in r["skipped"]
+
+
+def t_band_modes():
+    """P140：三态必须真起作用——only 全在带内、prefer 首位在带内、off 不被带影响。"""
+    from . import service
+    ps = {}
+    for band in ("off", "prefer", "only"):
+        p, c = service.run("林", birth="2026-12-18 08:30", sex="male", top=6, band=band)
+        ps[band] = (p, c)
+    band_x = set(ps["off"][0].band["x"])
+    assert band_x == {17, 5}, band_x
+    from .strokes import strokes as _st
+    xs = lambda lst: [sum(_st(ch, "kx") for ch in r.given) for r in lst]
+    assert all(x in band_x for x in xs(ps["only"][1])), xs(ps["only"][1])
+    assert xs(ps["prefer"][1])[0] in band_x, xs(ps["prefer"][1])
+    assert ps["off"][1][0].given == "沐高", ps["off"][1][0].given     # 默认榜不受带影响
+    assert ps["prefer"][1][0].score <= ps["off"][1][0].score          # 带内优先会让最高分下降
+
+
 if __name__ == "__main__":
     for fn in (t_lib, t_profile, t_taboo, t_homophone, t_style, t_avoid_require,
                t_shape, t_rarity, t_dual, t_dialect, t_shuli81,
                t_gender, t_compound_surname, t_surname_syl, t_missing_surname, t_pool_stability,
                t_report, t_generate, t_chart_mode, t_euphony, t_gen_char, t_diversity_dup, t_radical, t_semclass, t_collocation,
                test_dup, test_dup_prov, test_dup_sound, t_surname_clash, t_cohort_anchor, t_sound_age, t_interval, t_pen_iv, t_sound_iv, t_caliber, t_caliber_live, t_caliber_page, t_caliber_cover, t_caliber_cases, t_cant_check, t_yinyun_check, t_dual_check, t_cred_page, t_changelog_page, t_pits_page, t_dial_syll, t_print_page, t_print_plates, t_pool_no_ghost,
-               t_single_dup, t_q_bound, t_p90_consistency, t_caliber_single):
+               t_single_dup, t_q_bound, t_p90_consistency, t_caliber_single,
+               t_band_scan, t_band_modes):
         fn()
         print("  ✓", fn.__name__)
     print("\n全部自检通过")

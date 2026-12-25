@@ -227,7 +227,7 @@ if (process.argv.includes("--check")) {
   if (h.indexOf(S.ver) < 0) bad.push("版本不是 " + S.ver);
   if (h.indexOf(String(S.cand)) < 0) bad.push("页面缺候选数");
   if (h.indexOf(S.ov10min + "/10") >= 0) bad.push("最差重叠写法被判成平均");
-  console.log("read_shape 自检：" + (bad.length ? "；".join(bad) : "通过"));
+  console.log("read_shape 自检：" + (bad.length ? bad.join("；") : "通过"));
   process.exit(bad.length ? 1 : 0);
 }
 fs.writeFileSync(statPath, JSON.stringify(S, null, 1));

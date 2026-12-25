@@ -153,5 +153,62 @@
     return { ok: true, score: r3((ep.score + pl.score) / 2) / 1000, energy: ep, plum: pl, x: gSt, mode: mode || "kx" };
   }
 
-  global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS };
+  /* ── 笔画带（P140）：源码 namingSuggestion.ts 的前半段 ──────────────────
+     扫描 x＝名+字总笔画 1—12 → 按吉凶计数取前 3 → 再取「前 3」与「前 3+12」共 6 个
+     → 梅花三卦再取前 2。与 naming/nameeval.py recommend() 同一份口径。
+     两处口径差（同 Python）：① 源码扫描 9 点含配偶/财帛宫/事业宫（要父母姓与母亲生肖），
+     这里只算 6 点；② 地格＝第二字笔画，扫描时 x 没拆成两个字，这一层算不了。 */
+  const SCAN_KEYS = ["天格", "人格", "财格", "灵格", "总格", "机缘宫"];
+  const SCAN_SKIPPED = ["地格", "配偶", "财帛宫", "事业宫"];
+
+  function scanRow(x, sSt, zn) {
+    const defs = [["天格", sSt], ["人格", x], ["财格", sSt + x], ["灵格", zn],
+      ["总格", sSt + x + zn], ["机缘宫", zn + x]];
+    const rw = DZWX[dz(x)], fc = {}, pts = [];
+    for (const [key, v] of defs) {
+      const f = key === "人格" ? "大吉" : cmpWx(DZWX[dz(v)], rw);
+      fc[f] = (fc[f] || 0) + 1;
+      pts.push({ key, value: v, fortune: f });
+    }
+    return { x, points: pts, fc };
+  }
+
+  function sortKey(fc) {
+    const g = k => fc[k] || 0;
+    return [g("小凶") + g("凶") + g("大凶"), g("大凶"), -g("大吉"), -g("吉"), -g("小吉")];
+  }
+  function cmpKeys(a, b) {
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return 0;
+  }
+  function topN(items, n) {
+    const s = items.slice().sort((a, b) => cmpKeys(sortKey(a.fc), sortKey(b.fc)));
+    const out = [];
+    for (const it of s) {
+      if (out.length < n || cmpKeys(sortKey(it.fc), sortKey(s[n - 1].fc)) === 0) out.push(it.x);
+      else break;
+    }
+    return out;
+  }
+
+  /* recommend(surnameStrokes, zodiac)：返回 {ok,x:[…],top3:[…],rows:[…],plum:[…]} */
+  function recommend(surnameStrokes, zodiac) {
+    if (!surnameStrokes || !zodiac) return { ok: false, why: "笔画带要姓氏笔画与生肖" };
+    const rows = [];
+    for (let x = 1; x <= 12; x++) rows.push(scanRow(x, surnameStrokes, zodiac));
+    const top3 = topN(rows, 3);
+    const pc = [];
+    for (const x of top3) {
+      for (const y of [x, x + 12]) {
+        const pl = plum(surnameStrokes, y, zodiac), fc = {};
+        for (const st of pl.stages) fc[st.fortune] = (fc[st.fortune] || 0) + 1;
+        pc.push({ x: y, plum: pl, fc });
+      }
+    }
+    return { ok: true, surnameStrokes, zodiac, rows, top3,
+      plum: pc.map(c => ({ x: c.x, score: c.plum.score, hex: c.plum.stages.map(s => s.hexagram), fc: c.fc })),
+      x: topN(pc, 2), scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
+  }
+
+  global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED };
 })(typeof window !== "undefined" ? window : global);

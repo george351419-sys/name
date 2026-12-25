@@ -84,7 +84,24 @@ def render_name(s: Scored, p: BaziProfile, surname: str, lib=None) -> str:
     for n, v, w, note in rows:
         L.append(f"| {n} | {v:+.2f} | {w:.2f} | {note} |")
     L.append("")
-    # 字形：两口径对照
+    # P140 笔画带：NameEvaluation 前半段（扫描 x→top3→+12→梅花取 2）的结果，默认只说明、不干预
+    band = getattr(p, "band", None)
+    if band:
+        from .strokes import strokes as _st
+        _m = (d.get("shape_detail") or {}).get("mode") or "kx"
+        x = sum(_st(c.ch, _m) for c in chs)
+        inb = x in set(band.get("x") or [])
+        mode_txt = {"off": "不干预", "prefer": "带内优先", "only": "只看带内"}.get(band.get("mode"), "不干预")
+        L.append("### 笔画带（NameEvaluation 前半段 · 可选约束）")
+        L.append("")
+        L.append(f"- 扫描：x＝名＋字总笔画，1—12 逐个算 {'／'.join(band.get('scan_keys') or [])}，"
+                 f"按「凶数少→大凶少→大吉多→吉多→小吉多」取前 3：{'、'.join(str(v) for v in band.get('top3') or [])}")
+        L.append(f"- 梅花：前 3 与「前 3＋12」共 {len(band.get('plum') or [])} 个候选，"
+                 f"按三卦吉凶再取前 2 → 推荐带 **{'、'.join(str(v) for v in band.get('x') or [])}**")
+        L.append(f"- 本名 x＝**{x}**，{'落在带内' if inb else '不在带内'}；本次模式：{mode_txt}")
+        L.append(f"- 缺的口径：源码扫描 9 个点（含配偶／财帛宫／事业宫，要父母姓笔画与母亲生肖），"
+                 f"本引擎只有孩子姓与生辰，只能用 6 个点；地格＝第二字笔画，扫描时 x 还没拆成两个字，这一层算不了")
+        L.append("")
     cmp = shape_compare(surname, s.given)
     L.append("### 字形（五格·双口径）")
     L.append("")

@@ -32,7 +32,7 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         dup_w: float = 0.03, dup_mode: str = "char", dup_prov: str | None = None,
         rad_q: int = 4, sem_q: int = 3,
         stroke_mode: str = "kx", use_shape: bool = True, pool_mode: str = "s",
-        dual: str = "off", shape_w: float = 0.0):
+        dual: str = "off", shape_w: float = 0.0, band: str = "off"):
     p = bazi_adapter.analyze(birth=birth, sex=sex, lon=lon, truesun=truesun, chart=chart)
     lib = get_lib()
     # 姓氏笔画缺失（生僻姓/异体姓）：字形路降级并明示，不静默按 0 画算
@@ -43,11 +43,42 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
             p.notes.append(f"姓氏「{''.join(_m)}」缺笔画数据（字库 3,590 字未收），字形路已跳过，"
                            f"不影响五行与音韵结论")
             use_shape = False
+    # P140 笔画带：先算推荐带（总是算，报告要能解释），再按 band 决定要不要干预排序/过滤
+    band_x = None
+    from . import nameeval as _ne
+    from .strokes import strokes as _st
+    if surname:
+        _s_st = sum(_st(c, stroke_mode) for c in surname)
+        _zn = p.zodiac_num()
+        if _s_st > 0 and _zn:
+            _rec = _ne.recommend(_s_st, _zn)
+            band_x = set(_rec["recommended"])
+            p.band = {"mode": band if band in ("prefer", "only") else "off",
+                      "x": _rec["recommended"], "top3": _rec["top3"],
+                      "skipped": _rec["skipped"], "scan_keys": _rec["scan_keys"],
+                      "surname_strokes": _s_st, "zodiac": _zn,
+                      "plum": [{"x": c["x"], "score": c["score"], "hex": c["hex"]}
+                               for c in _rec["plum_candidates"]]}
+        else:
+            p.notes.append("笔画带要姓氏笔画与生肖才算得出，本次缺一项，按「不干预」处理")
+            band = "off"
+    if band not in ("prefer", "only"):
+        band, band_x = "off", None
     cands = generate(p, lib, surname=surname, length=length, top=top,
                      pool_size=pool_size, allow_neutral=allow_neutral,
                      style=style, avoid=avoid, require=require,
                      gen=gen, gen_pos=gen_pos,
                      dup_w=dup_w, dup_mode=dup_mode, dup_prov=dup_prov, rad_q=rad_q, sem_q=sem_q,
                      stroke_mode=stroke_mode, use_shape=use_shape, pool_mode=pool_mode,
-                     dual=dual, shape_w=shape_w)
+                     dual=dual, shape_w=shape_w, band=band, band_x=band_x)
+    _stat_set = band_x or (set(p.band["x"]) if getattr(p, "band", None) else None)
+    if _stat_set:
+        # P140：最终名单里各有几个落在带内（报告要能用一话说清「这一版是被带筛过的」）
+        dist = {}
+        for r in cands:
+            k = sum(_st(c.ch, stroke_mode) for c in r.chars)
+            dist[k] = dist.get(k, 0) + 1
+        p.band["hitPicked"] = sum(1 for r in cands
+                                  if sum(_st(c.ch, stroke_mode) for c in r.chars) in _stat_set)
+        p.band["dist"] = dict(sorted(dist.items()))
     return p, cands

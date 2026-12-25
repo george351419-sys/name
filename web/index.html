@@ -293,6 +293,12 @@
         <span class="mini" style="font-weight:400">（默认 0＝不进分，最高 5%）</span></label>
         <input id="shapew" type="range" min="0" max="5" step="1" value="0" style="padding:0;height:26px;width:100%">
         <div class="mini">用你指定的 NameEvaluation 那套：天格＝姓、人格＝名＋字、地格＝字、财格＝姓+名+字、灵格＝生肖、总格＝姓+名+字+生肖，外加梅花易数本卦/互卦/变卦三阶段。默认 0 是因为这套算法没有大样本验证；拖大它，其余七项等比让出预算。详见页脚第 124 条。</div></div>
+      <div class="wide"><label>笔画带（NameEvaluation 前半段）</label><select id="band">
+        <option value="off" selected>不干预（默认）</option>
+        <option value="prefer">带内优先</option>
+        <option value="only">只看带内</option>
+      </select>
+        <div class="mini" id="bandnote">按你那套的前半段算：x＝名＋字总笔画，1—12 逐个测算取前 3，再取「前 3」与「前 3＋12」共 6 个，梅花三卦再筛出 2 个 → 推荐带。扫描层只能用 6 个能量点（配偶／财帛宫／事业宫要父母姓，本引擎没有），地格这一层也算不了，所以带子可能与原作者站上给的不同。默认不干预，因为字义路不按笔画选字。</div></div>
       <div><label>音韵路并表</label><select id="dual">
         <option value="1">开（中古五音旁证）</option><option value="0">关</option></select></div>
       <div><label>爆款降权 <b id="dpw">0.03</b></label>
@@ -498,6 +504,7 @@
   <b>122. 复姓的音，以前根本没进音韵。四字名平仄是假的。</b><span class="mini" style="color:#8b95a6">一直说「音韵算了姓氏」，其实只算单姓：拼音源按 <b>姓的最后一个字</b> 取，复姓第二个字永远被丢掉。拿「欧阳」试，平仄链只有 <b>3 个音节</b>（阳+名1+名2），四字名被当成三字名在评；粤语撞音扫描也只吃名字两个字，姓那一段没人看。<b>①补数据。</b>81 个复姓逐字带调拼音（<b>万俟 mò qí</b>、<b>尉迟 yù chí</b>、<b>子车 zǐ jū</b> 这类多音姓按传统读法定，依据写进表里），字库（3,603 字，带调）仍是单姓的第一顺位，复姓则<b>核定表压过字库</b>——单看一个字只会得到 wàn / wèi / chē 这些常用音。<b>②平仄按音节对分档。</b>1 对（单姓单名）+0.04／−0.10；2 对（单姓双名、复姓单名）+0.16／+0.06／−0.20；3 对（复姓双名）+0.16／+0.10／+0.04／−0.20，全同 −0.20。同调连读三字 −0.08、四字 −0.12。<b>③双声叠韵分位置。</b>「姓首—姓末」「姓末与首字」「名内相邻」三种标签分开写，不再把复姓两字之间的叠韵算到名上。<b>④粤语把姓也扫进去。</b>忌讳音 −0.5/字、整名同音节 −0.3/对，姓与名之间也算；顺手修了 ng / m 这种「声母比韵母长」的解析（吴 ng4 曾被拆成 n+g）。<b>⑤前后端对齐。</b>前端补 y / w 声母（「阳 yáng」原被拆成 ini=""、fin="yang"，与引擎的 y+ang 不一致），复姓四个音节的平仄、方言、字形三路各取同例对账，四个案例分项全等。<b>边界</b>：四音节平仄那套阈值是这次定的，没有外部出处；81 个复姓读音依据常识与传统读法，未逐条查权威辞书（相关站点本机网络不通）；复姓里「闾丘／亓官／颛孙／轩辕」等 20 个字缺笔画，字形路仍整条跳过并明示。</span><br>
   <b>123. 五行契合占了 38% 的名义权重，实测只值 0.007 分；这一版把它砍到 15%，并把「双补水」放出来。</b><span class="mini" style="color:#8b95a6">这一条是被问出来的：<b>「五行契合好像没啥用，直接取主次喜用不就好了，为什么还给它这么高权重」</b>。先承认问题，再改。<b>①先量，别先改。</b>同一个盘（林·男·2026-12-18 08:30）全池只有 22 个候选，<b>五行契合这一项只取到 0.93 和 0.95 两个值</b>（跨度 0.02），喜用覆盖恒等于 1；八项各自「权重×分差」的实际贡献：字形 0.0665（占全部差距 <b>50%</b>）、雅度 0.0457（35%）、字质 0.0273（21%）、顺口 0.016、方言 0.015、<b>五行 0.0072（5.5%）</b>、稀缺 0.0019、覆盖 0。三组重排实验（五行归零、五行归零全给覆盖、五行降到 0.15）<b>top10 全部 10/10 重合</b>，只有内部名次互换。结论一句话：<b>名义 49.4% 的两项只解释了 0.0072 的分差；有效权重 = 权重 × 候选集方差，而池结构和门槛先把方差削平了。</b><b>②为什么它会被压成两个点。</b>不是算错，是结构：旧生成器规定「第一个字取首用五行、第二个字只取次用／中立」，两字全属主用（「双补水」）这个组合<b>根本不存在</b>，所以 1.00 这一档从来没出现；再加上门槛 0.5 等价于「两字权重之和 ≥1.0」，剩下的空间就只剩 0.93／0.95 两个点。<b>③降权。</b>占比 38→<b>15</b>，腾出来的按比例上浮：雅度 13→22、顺口 12→20、字质 7→13、字形 7→10、搭配 5→8、稀缺 4→6、覆盖 14→<b>6</b>（覆盖恒为 1，留着也是对空权重）。<b>④把「双补水」放出来（三态）。</b>关（默认，与引擎一致）／允许（两字可以同时是主用五行）／只看双补（专榜）。专榜时<b>部首配额自动关掉</b>——整批都是氵，按「同部首 ≤4」限等于只给 4 个名额。专榜实测：<b>海泽 0.900、沐冬 0.894、海冰、清沐、浩冰</b>，与通用榜（宥泽 0.948 等）<b>零重合</b>。它比通用榜低约 0.05，代价是真的：<b>喜用覆盖只算到主用那 0.6</b>（别的喜用五行没落到名字上）——所以它是「专榜」，不是「更好的榜」。<b>边界照旧说清</b>：① 15% 这个占比是新定的，<b>没有外部出处</b>，它只是「让这一项不再白占 38%」的一个选择；② 实测里「允许」与「关」出的名单<b>完全一样</b>——双主用组合被部首配额挤掉了，所以「关」不等于更严，它只是不开这扇门；③ 专榜覆盖上不去是结构性的，不是字库缺字：想两者兼得，只能两字里一个字主用、一个字次用。</span><br>
   <b>124. 天格地格换成你指定的那套（五格·梅花），字形权重默认 0、最高 5%；五行再砍到 5%。</b><span class="mini" style="color:#8b95a6">三件事一起做，起因是你提到「五行契合还是不太理解，而且给它这么高权重」＋「天格、地格之类我要用的是 <b>george351419-sys/NameEvaluation</b> 那套」。<b>① 五行 15% → 5%。</b>上一轮已量出：22 个候选里这一项只取 0.93/0.95 两个点、喜用覆盖恒等于 1，它在候选集里只剩 0.007 分的话语权——名义 15% 是「筛子的功劳记在尺子账上」。降到 5% 后它只做最后一道微调，真正分差交给雅度（30）、顺口（27）、字质（16）。<b>② 字形换成 NameEvaluation 那套。</b>不是熊崎氏：<b>地格＝第二字笔画</b>（不是名+字）、<b>总格＝姓+名+字+生肖数</b>、<b>灵格＝生肖数</b>、<b>财格＝姓+名+字</b>、<b>机缘宫＝生肖+名+字</b>，再叠一层梅花易数（上卦＝(名+字)%8、下卦＝(姓+名+字)%8、动爻＝生肖%6，本卦/互卦/变卦三阶段按体用取吉凶）。参与平均的是 7 个点：天格／人格／地格／财格／灵格／总格／机缘宫；<b>父母姓相关的 17 个点一律跳过</b>——本引擎没有父母数据，这是「不算」，不是「算成吉」。<b>③ 字形降成和方言同一档的可调项。</b>默认 <b>0.00（不进分）</b>，滑杆最高 <b>0.05</b>；理由是这套算法没有任何大样本验证，它该不该占分由你拧。要让出预算时，七项固定比例 ×（1−方言−字形）等比缩放，合计恒为 1.00。旧五格（康熙/简体、三才、外格）仍在详情里作对照，只是不再进分。<b>边界</b>：吉凶→分数换算（大吉 1.0／吉 0.8／小吉 0.6／小凶 0.3／大凶 0）是本仓库补的，原仓库只给吉凶档、没给分；这套换算没有外部出处。原仓库还有一步「先用 1—12 逐个数测算、取 top3 再 +12 覆盖 1—24、再用梅花选最佳笔画组合」——那是「反推该用多少笔」，本引擎是「给定名字打分」，这一步<b>没有做</b>，只在详情里显示这个名落在哪些吉凶档上。Python 与 JS 两端逐例对账（林海泽 0.684／林宥泽 0.686／林清宥 0.788／林沐高 0.572），并统一成整数千分位取整，避免 Python 银行家舍入与 JS Math.round 差 0.001。<br>
+  <b>125. 把「先扫笔画再选名」那一半补上：笔画带开关（默认不干预）。</b><span class="mini" style="color:#8b95a6">起因是上一轮留下的那句「原仓库前半段没做」。这一轮照它补了：<b>x＝名＋字总笔画</b>，1—12 逐个算一套能量点，按「凶数少 → 大凶少 → 大吉多 → 吉多 → 小吉多」取前 3，再把「前 3」与「前 3＋12」六个候选丢进梅花三卦筛出 2 个，就是<b>推荐带</b>。生成时三态可选：<b>不干预</b>（默认，一个字都不动）、<b>带内优先</b>（带内排前面，分数不变）、<b>只看带内</b>（硬过滤，带内全不过门槛会自动退回「优先」）。<b>先说这层的两个缺口</b>：① 源码扫描 9 个能量点，其中配偶／财帛宫／事业宫要父母姓笔画与母亲生肖，本引擎只有孩子姓与生辰，所以<b>只算 6 个点</b>，带子可能与原作者站上给的不同；② <b>地格＝第二字笔画</b>，扫描时 x 还没拆成两个字，这一层<b>算不了</b>。<b>实测（林·男·2026-12-18 08:30）</b>：推荐带 <b>17、5</b>（前 3：11、5、2），而默认榜前 10 名的 x 是 12/15/18/20/24/26/28——<b>一个都不在带内</b>，命中 0 个。切「带内优先」后前 10 名全落在 17 画，最高分从 0.941 掉到 0.912（沐高 → 沐宥）。这说明两套算法是两套世界：<b>字义路按五行/雅度/音韵挑字，笔画带按吉数反推该用几笔</b>，把它们硬揉会掉分。所以默认关，打开时报告会写清「本名 x 落在/不在带内、带子是哪几个数、为什么只有 6 个点」。<b>另一个真话</b>：这盘带子里的 5 画，在 1,223 字池里过不了五行与谐音门槛（两字笔画和＝5 的组合本来就少），所以「只看带内」实际等于「只出 17 画」——这也是「不设默认」的原因。<b>顺手修一处漏</b>：生成页主表一直还印着旧熊崎氏五格（上一轮只把报告换了口径），现在也换成「五格·梅花 天/人/地/总」，旧三才降成对照列；缺值（单字名／缺笔画／无生辰）一律给「—」，不拿旧数冒充新数。<b>顺手修了一次跨端不一致</b>：搭配分有 +0.15 的奖分，引擎直接算成 1.15、越过了自己声明的 [0,1]，网页一直夹在 1.00——同一个名字（海安）引擎 0.900／网页 0.889，差 0.0114（＝0.076×0.15）。现在引擎补齐上界，两端都是 0.889，36 例对账只剩两例差 0.001（四舍五入位置不同）。</span><br>
     </div>
     </details>
   </div>
@@ -642,6 +649,8 @@ $("shapew").oninput = () => {
   $("swv").title = v ? "五格·梅花进分 " + v.toFixed(2) + "，其余七项等比让出" : "0＝这套算法不进分";
 };
 $("shapew").oninput();
+/* P140：笔画带三态说明 + 跟着姓氏/生辰算一眼推荐带（不生成，只预览）。 */
+$("band").onchange = () => { if (window.__bandPreview) window.__bandPreview(); };
 /* P88：q 滑杆——初始值取引擎默认（data.js 的 meta.qSingle.q），不是页面里写死的 6；
    拖动时立刻回写跨度标签。真正的钳制在生成入口做（APP.setSingleQ）。 */
 if ($("qsingle")) {
@@ -857,7 +866,8 @@ $("go").onclick = () => {
     const _qv = QM[($("quota") || {}).value] || QM.std;
     const gateMode = ($("gate") || {}).value || "auto";
     const bothMode = ($("both") || {}).value || "off";          // P138：两字同补三态
-    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW,
+    const bandMode = ($("band") || {}).value || "off";          // P140：笔画带三态
+    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode,
                                          len: Number((($("namelen") || {}).value) || 2),
                                          radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
                                          semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
@@ -878,6 +888,8 @@ $("go").onclick = () => {
     quota: ($("quota") || {}).value || "std",
     gate: ($("gate") || {}).value || "auto",
     both: ($("both") || {}).value || "off",                         // P138：两字同补三态（进报告与分享码）
+    band: (($("band") || {}).value || "off"),                        // P140：笔画带三态
+    bandInfo: list.band || null,                                    // P140：这次算出的推荐带与命中数
     birth: `${y}年${m}月${d}日 ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
     stat: list.stat || null, strictStat: list.strictStat || null,   // P48：为什么只凑出这么几个
     relaxFutile: list.relaxFutile || null,                          // P49：门槛放宽了也没用（真闸是配额）
@@ -887,6 +899,15 @@ $("go").onclick = () => {
     cx: (window.__CX || null), cxTxt: (window.__CXTXT || ""), voidInfo: HIST_VOID,
     hist: HIST.concat(XCROSS).map(histProj),   // P53/P54 清单+归因；P56/P57 参数指纹；P58/P59 命盘指纹与跨盘只读行
   };
+
+  // P140：把这次的推荐带写在开关下面——用户不用翻报告就知道带子是几个数、命中几个
+  if (list.band) {
+    const bi = list.band;
+    $("bandnote").innerHTML = `本次推荐带 <b>x＝${bi.x.join("、")}</b>（前 3：${bi.top3.join("、")}；` +
+      `模式 ${bi.mode}；选出的 ${list.length} 个里带内 ${bi.hitPicked == null ? 0 : bi.hitPicked} 个）。` +
+      (bi.fellBack ? "<b>带内没有过门槛的名字，已退回「带内优先」。</b>" : "") +
+      "扫描层只用 6 个能量点、且不含地格，带子可能与原作者站上给的不同。";
+  }
 
 
   $("bazi").style.display = "block";
@@ -958,11 +979,17 @@ $("go").onclick = () => {
     ${blkTip}
     <div class="mini" style="margin-bottom:8px">「${dupMode === "sound" ? "同音/年" : "同名/年"}」＝按 2020 年公安部姓名报告用字热度估算的<b>同龄${dupMode === "sound" ? "同音（同音节、不分声调）" : "同名"}人数</b>（量级，约 ±2—3 倍），只作提醒、不参与打分${prov ? `；当前按 <b>${prov}</b> 省姓氏集中度调整` : ""}：<span class="dup lv0">极少</span> &lt;0.5　<span class="dup lv2">正常</span> 3—15　<span class="dup lv4">多</span> 50—200　<span class="dup lv5">爆款</span> ≥200。本版按<b>区间</b>显示（下界—上界，P35）：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差，全龄段另有一把尺、单位是「人」不是「人/年」——两把尺不相加，见页脚第 27 条。</div>
     <table>
-      <thead><tr><th>#</th><th>姓名</th><th>五格</th><th>三才</th><th>调型</th><th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th>分</th></tr></thead>
+      <thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总</th><th>三才（旧·对照）</th><th>调型</th><th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th>分</th></tr></thead>
       <tbody>${(() => { const _ti = APP.tieIndex(list); return list.map((s, i) => `
         <tr class="row" data-i="${i}">
           <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b></span>${_clip(s)}${_weak(s)}</td>
-          <td class="mini" data-l="五格">${s.wuge.天格}/${s.wuge.人格}/${s.wuge.地格}/${s.wuge.外格}/${s.wuge.总格}</td>
+          <td class="mini" data-l="五格·梅花">${(() => {   /* P140：生成页主表也换成 NameEvaluation 口径（P139 只改了报告，页面上还是旧熊崎氏） */
+            const ne = s.shapeNE;
+            if (!ne || ne.ok === false || !ne.pts) return '<span style="color:#a2540a">—</span>';
+            const g = k => { const p = ne.pts.find(x => x.k === k); return p && p.v != null ? p.v : null; };
+            const t = g("天格"), r = g("人格"), d = g("地格"), z = g("总格");
+            return (t == null || r == null || d == null) ? '<span style="color:#a2540a">—</span>' : t + "/" + r + "/" + d + "/" + z;
+          })()}</td>
           <td data-l="三才">${s.sancai}</td><td class="mini" data-l="调型">${s.tones.join("-")}</td>
           <td class="mini dup lv${{"极少":0,"少见":1,"正常":2,"偏多":3,"多":4,"爆款":5}[APP.dupLevel(s.dup)]}" data-l="${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}">${dupMode === "sound" ? (s.sIv ? APP.fmtDup(s.sIv.lo) + "—" + APP.fmtDup(s.sIv.hi) : APP.fmtDup(s.dup)) : (s.iv ? APP.fmtDup(s.iv.year[0]) + "—" + APP.fmtDup(s.iv.year[1]) : APP.fmtDup(s.dup))}</td>
           <td class="sc" data-l="分">${s.total.toFixed(3)}</td>

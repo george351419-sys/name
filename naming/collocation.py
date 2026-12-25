@@ -57,4 +57,6 @@ def score(chars: List) -> dict:
         pen -= BONUS
         hits.append(f"意象＋{'德性' if '德性' in pair else '形貌'}搭配 +{BONUS:.2f}")
     pen = max(-BONUS, min(1.0, pen))
-    return {"score": round(max(0.0, 1.0 - pen), 3), "penalty": round(pen, 3), "hits": hits}
+    # P140：奖分（pen 可为 −0.15）以前直接算成 1.15，越过了自己声明的 [0,1] 上界，
+    # 于是同一个名字在引擎里比网页高 0.0114（0.076×0.15）。前端一直夹在 1.00，这里补齐上界。
+    return {"score": round(min(1.0, max(0.0, 1.0 - pen)), 3), "penalty": round(pen, 3), "hits": hits}

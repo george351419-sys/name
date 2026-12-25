@@ -1,12 +1,12 @@
 {
- "engine": "2.21.0",
+ "engine": "2.23.0",
  "checked": "2026-12-25",
  "src": "work/p40/share_p26.txt",
  "arrow": "一页纸/定稿卡各 1 页；报告页数只记录",
  "cards": 12,
  "families": 11,
  "famTicked": 11,
- "report": 19,
+ "report": 20,
  "bad": [],
  "rows": [
   {
@@ -181,7 +181,7 @@
   },
   {
    "tag": "report",
-   "pages": 19,
+   "pages": 20,
    "must": 0
   }
  ]

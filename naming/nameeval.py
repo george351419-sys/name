@@ -302,6 +302,76 @@ def zodiac_of(stem_branch: str) -> Optional[int]:
     return ZODIAC_NUMBER.get(z) if z else None
 
 
+# ── 笔画带扫描（P140）：源码 namingSuggestion.ts 的前半段 ──────────────────
+# 源码是「给定姓，扫描 x = 名+字 的总笔画 1—12 → 取 top3 → 再取 top3+12 覆盖 1—24
+# → 用梅花三卦再筛 top2」。本引擎原来只做了它的后半段（给定名字打分），这里补上前半段。
+#
+# 两处必须交代的口径差：
+#   ① 源码扫描 9 个点（含配偶／财帛宫／事业宫），这三点要父母姓笔画 + 母亲生肖。
+#      本引擎只有孩子姓与生辰，所以只能用 6 个点（天格／人格／财格／灵格／总格／机缘宫）。
+#      → 同一盘算出来的「推荐带」可能与原作者站上给的不同，这是缺数据、不是算错。
+#   ② 地格＝第二字笔画，扫描时 x 还没拆成「名」和「字」，所以地格在扫描层无法参与
+#      （源码的扫描定义里也没有地格）。到了具体名字打分那一步，地格才补上。
+SCAN_KEYS = ("天格", "人格", "财格", "灵格", "总格", "机缘宫")
+SCAN_SKIPPED = ("地格", "配偶", "财帛宫", "事业宫")
+
+
+def _scan_row(x: int, s_st: int, zn: int) -> dict:
+    defs = [("天格", s_st), ("人格", x), ("财格", s_st + x), ("灵格", zn),
+            ("总格", s_st + x + zn), ("机缘宫", zn + x)]
+    ren_wx = DI_ZHI_WX[_dizhi(x)]
+    fc: Dict[str, int] = {}
+    pts = []
+    for key, v in defs:
+        f = "大吉" if key == "人格" else _compare_wx(DI_ZHI_WX[_dizhi(v)], ren_wx)
+        fc[f] = fc.get(f, 0) + 1
+        pts.append({"key": key, "value": v, "fortune": f})
+    return {"x": x, "points": pts, "fc": fc}
+
+
+def _sort_key(fc: Dict[str, int]) -> tuple:
+    """源码 sortScore：凶数少 → 大凶少 → 大吉多 → 吉多 → 小吉多。"""
+    g = lambda k: fc.get(k, 0)          # noqa: E731
+    return (g("小凶") + g("凶") + g("大凶"), g("大凶"), -g("大吉"), -g("吉"), -g("小吉"))
+
+
+def _top_n(items: list, n: int) -> List[int]:
+    """源码 selectTopN：取前 n，第 n 名同分的一律带上（所以可能多于 n 个）。"""
+    scored = sorted(items, key=lambda it: _sort_key(it["fc"]))
+    out: List[int] = []
+    for it in scored:
+        if len(out) < n or _sort_key(it["fc"]) == _sort_key(scored[n - 1]["fc"]):
+            out.append(it["x"])
+        else:
+            break
+    return out
+
+
+def recommend(surname_strokes: int, zodiac_num: int) -> dict:
+    """返回「名+字 总笔画」的推荐带（1—24 里的若干个 x）与整张扫描表。
+
+    recommended 是源码 Step 4 的产物（最多 2 个、并列会多）；top3 是 Step 2 的产物。
+    """
+    rows = [_scan_row(x, surname_strokes, zodiac_num) for x in range(1, 13)]
+    top3 = _top_n(rows, 3)
+    pc = []
+    for x in top3:
+        for y in (x, x + 12):
+            pl = plum(surname_strokes, y, zodiac_num)
+            fc: Dict[str, int] = {}
+            for st in pl["stages"]:
+                fc[st["fortune"]] = fc.get(st["fortune"], 0) + 1
+            pc.append({"x": y, "plum": pl, "fc": fc})
+    rec = _top_n(pc, 2)
+    return {"ok": True, "surname_strokes": surname_strokes, "zodiac": zodiac_num,
+            "rows": rows, "top3": top3,
+            "plum_candidates": [{"x": c["x"], "score": c["plum"]["score"],
+                                 "hex": [s["hexagram"] for s in c["plum"]["stages"]],
+                                 "fc": c["fc"]} for c in pc],
+            "recommended": rec,
+            "scan_keys": list(SCAN_KEYS), "skipped": list(SCAN_SKIPPED)}
+
+
 def score(surname: str, given: str, zodiac_num: Optional[int], mode: str = "kx") -> dict:
     """名+字 → 这套算法的分（0—1）与全部明细。
 

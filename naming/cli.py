@@ -41,6 +41,8 @@ def main(argv=None):
     ap.add_argument("--stroke", choices=["kx","cn"], default="kx",
                     help="字形路笔画口径：kx 康熙（默认） / cn 现代简体")
     ap.add_argument("--no-shape", action="store_true", help="关闭字形路（五格三才）维度")
+    ap.add_argument("--band", choices=["off", "prefer", "only"], default="off",
+                    help="笔画带（NameEvaluation 前半段）：off 不干预／prefer 带内优先／only 只看带内")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
@@ -51,7 +53,12 @@ def main(argv=None):
                    gen=a.gen, gen_pos=a.gen_pos,
                    dup_w=a.dup_weight, dup_mode=a.dup_mode, dup_prov=a.province,
                    rad_q=a.rad_quota, sem_q=a.sem_quota,
-                   stroke_mode=a.stroke, use_shape=not a.no_shape, pool_mode=a.tiers)
+                   stroke_mode=a.stroke, use_shape=not a.no_shape, pool_mode=a.tiers,
+                   band=a.band)
+    if getattr(p, "band", None):
+        print("【笔画带】推荐 x=" + "、".join(str(v) for v in p.band["x"])
+              + f"（前 3：{'、'.join(str(v) for v in p.band['top3'])}，模式 {p.band['mode']}；"
+              + f"候选 {len(cands)} 个里带内 {p.band.get('hitPicked')} 个）")
     if a.report or a.report_top:
         from .report import render_batch, render_name
         from .scoring import score

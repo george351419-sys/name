@@ -20,7 +20,8 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
              pool_mode: str = "s", gen: str = "", gen_pos: int = 0,
              dup_w: float = 0.03, dup_mode: str = "char",
              dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3,
-             dual: str = "off", shape_w: float = 0.0) -> List[Scored]:
+             dual: str = "off", shape_w: float = 0.0,
+             band: str = "off", band_x=None) -> List[Scored]:
     """生成候选名。
 
     规则：
@@ -186,7 +187,26 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
             raise ValueError(f"没有同时包含「{require}」的合规候选，请放宽条件或换用字")
     if dual == "only":
         rad_q = 0            # 整批同部首（都是氵），限部首等于限名额，必须关掉
-    ranked = sorted(vals, key=lambda x: (-x.score, x.given))
+    # P140 笔画带：x = 名+字 总笔画是否落在推荐带（NameEvaluation 前半段扫出来的数）。
+    #   off    不干预（默认，带为空时也走这条）；
+    #   prefer 带内的名字排在前面，带内/带外各自按原分排 —— 不改分数，只改先后；
+    #   only   只保留带内（硬过滤）；带内一个都不过门槛时退回 prefer 并在 notes 里说明。
+    _bx_need = band in ("prefer", "only") and band_x
+    def _bx(r):
+        from .strokes import strokes as _st
+        return sum(_st(c.ch, stroke_mode) for c in r.chars)
+    if _bx_need and band == "only":
+        kept = [r for r in vals if _bx(r) in band_x]
+        if kept:
+            vals = kept
+        else:
+            p.notes.append("笔画带（only）里没有任何名字过得了五行/谐音门槛，已退回「带内优先」，"
+                           f"推荐带是 {'、'.join(str(x) for x in sorted(band_x))}")
+            band = "prefer"
+    if _bx_need and band == "prefer":
+        ranked = sorted(vals, key=lambda x: (0 if _bx(x) in band_x else 1, -x.score, x.given))
+    else:
+        ranked = sorted(vals, key=lambda x: (-x.score, x.given))
     # P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）。
     # 旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。
     picked, used, used_rad, used_sem = [], {}, {}, {}
@@ -224,7 +244,7 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
                      min_element: float = 0.5, style: str | None = None,
                      avoid: str = "", require: str = "",
                      stroke_mode: str = "kx", use_shape: bool = True,
-                     shape_w: float = 0.0):
+                     shape_w: float = 0.0, band: str = "off", band_x=None):
     """按「五行组合」分组输出，保证木+金、木+火、木+中立 等组合都能看到候选。"""
     from itertools import combinations_with_replacement
     primary = p.primary_wx or p.favored[0]
@@ -263,7 +283,14 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
             if r.given not in best:
                 best[r.given] = r
         seen_f, seen_l = {}, {}
-        for r in sorted(best.values(), key=lambda z: -z.score):
+        # P140：分组榜也吃笔画带（only 已由 generate 的同一套口径在外部处理，这里只做组内前置）
+        def _gkey(z):
+            hit = 0
+            if band == "prefer" and band_x:
+                from .strokes import strokes as _st
+                hit = 0 if sum(_st(c.ch, stroke_mode) for c in z.chars) in band_x else 1
+            return (hit, -z.score)
+        for r in sorted(best.values(), key=_gkey):
             f, l = r.given[0], r.given[-1]
             if seen_f.get(f, 0) >= 1 or seen_l.get(l, 0) >= 1:
                 continue

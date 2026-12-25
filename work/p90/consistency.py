@@ -75,7 +75,15 @@ def build():
         [r"W_DEFAULT_DIALECT = (0?\.\d+)", r'方言权重 <b id="dwv">(0?\.\d+)</b>'],
         lambda v: "%.2f" % v)
     add("dialMax", "方言权重上界", _CAL.W_MAX_DIALECT,
-        [r"W_MAX_DIALECT = (0?\.\d+)", r"打分 0—(0?\.\d+)"],
+        [r"W_MAX_DIALECT = (0?\.\d+)", r"打分 0—(0?\.\d+)（方言档"],
+        lambda v: "%.2f" % v)
+    # P139：字形档和方言档是同一类「用户可调的百分比」，上界/默认都要有户口，
+    # 正则靠「（字形档」这个后缀把它们和方言档分开（两条文案前缀完全一样）。
+    add("shapeMax", "字形权重上界", _CAL.W_MAX_SHAPE,
+        [r"W_MAX_SHAPE = (0?\.\d+)", r"打分 0—(0?\.\d+)（字形档"],
+        lambda v: "%.2f" % v)
+    add("shapeDefault", "字形默认权重", _CAL.W_DEFAULT_SHAPE,
+        [r"W_DEFAULT_SHAPE = (0?\.\d+)", r"默认 (0?\.\d+)＝不进分"],
         lambda v: "%.2f" % v)
     add("dialCand", "方言实测候选数", _ds.get("candAll") or 0,
         [r"([\d,]+) 个候选里只有", r'"candAll":([\d,]+)'], None)
