@@ -85,7 +85,7 @@
 <div id="boot"><div class="box">
   <div class="spin"></div>
   <div id="bootmsg">正在准备计算内核…</div>
-  <div class="mini">首次约 6—15 秒（要下 13MB 内核）；之后浏览器会缓存，再开近乎秒开</div>
+  <div class="mini"><span id="bootsec">已等 0 秒</span> · 首次要下 13MB 内核（6—60 秒，看网速）；之后浏览器会缓存，再开近乎秒开</div>
 </div></div>
 
 <div class="wrap">
@@ -356,7 +356,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-4/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-5/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -408,8 +408,14 @@ if (location.protocol === "file:") {
     "<span class='mini'>直接双击 index.html 时浏览器不允许读取 WebAssembly 与 Python 源码</span>";
   document.querySelector(".spin").style.display = "none";
 } else {
+  const _t0 = Date.now();
+  const _sec = setInterval(() => {
+    const e = $("bootsec");
+    if (e) e.textContent = "已等 " + Math.round((Date.now() - _t0) / 1000) + " 秒";
+  }, 1000);
   KERNEL.boot(msg => { $("bootmsg").textContent = msg; })
     .then(() => {
+      clearInterval(_sec);
       $("boot").style.display = "none";
       $("go").disabled = false;
       $("go").textContent = "生成候选";
@@ -419,6 +425,7 @@ if (location.protocol === "file:") {
       }
     })
     .catch(e => {
+      clearInterval(_sec);
       const msg = (e && e.message ? e.message : String(e));
       $("boot").innerHTML = `<div class="box" style="border-color:#e6b8b8;background:#fff7f7">
         <b>计算内核没加载成功</b>
