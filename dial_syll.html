@@ -38,7 +38,7 @@ footer{color:#8b95a6;font-size:12px;line-height:1.8;margin-top:26px}
 a{color:#3b6ef0;text-decoration:none}a:hover{text-decoration:underline}
 </style></head><body><div class="wrap">
 <h1>11 条粤语忌讳音节，各自能命中几个字</h1>
-<div class="lead">引擎 <b>2.20.0</b> · 名池 1223 字 · 这一页由 <code>work/p97/mkreach.py</code> 现算</div>
+<div class="lead">引擎 <b>2.21.0</b> · 名池 1223 字 · 这一页由 <code>work/p97/mkreach.py</code> 现算</div>
 <span class="pill ok">同音 10 字</span><span class="pill warn">近音 22 字（已撤）</span>
 <span class="pill dead">死条目 3 条</span><span class="pill">忌讳表 11 条</span>
 
@@ -62,10 +62,10 @@ P96 把「姓氏坑」逐条核到了原文（15 条 A 级 + 1 条 C 级反例�
 家长也随时可以把方言滑杆拖到 0。
 </div></div>
 
-<div class="card"><h2>可是这 10 个字，在 754 个真实候选里一次都没踩到</h2>
+<div class="card"><h2>可是这 10 个字，在 801 个真实候选里一次都没踩到</h2>
 <div class="note">
 名池层面「能扣分」，不等于生成出来的名字「真被扣」。<code>work/p91/dial_sens.js</code> 用 <b>32 个盘</b>
-（16 姓 × 男／女）共 <b>754 个候选</b>实测：撞忌讳音的 <b>2 个</b>；
+（16 姓 × 男／女）共 <b>801 个候选</b>实测：撞忌讳音的 <b>2 个</b>；
 五个权重档（0／0.05／0.10／0.15／0.20）下「撞音名平均掉几名」全是 <b>0</b>，前十名最多动 1 个。<br>
 为什么不矛盾：这 10 个字的音节只有三种——<b>syu1</b>（书／姝／枢／舒）、<b>fu2</b>（府／甫／虎）、<b>gau2</b>（久／九／玖），
 而这 32 个盘里，它们没被五行／性别／配额这三道闸放进来。<b>罚则还在，这批数据没人踩。</b><br>
@@ -83,11 +83,11 @@ P96 把「姓氏坑」逐条核到了原文（15 条 A 级 + 1 条 C 级反例�
 </div></div>
 
 <div class="card"><h2>自检：这一页和引擎对得上吗</h2>
-<ul class="chk"><li>表里共 <b>11</b> 条忌讳音节；名池内同音字合计 <b>10</b> 个、被撤掉的近音字 <b>22</b> 个</li><li>实测留档（<code>naming/data/dial_sens.json</code>）：32 个盘 / <b>754</b> 个候选，撞忌讳音 <b>2</b> 个——名池能扣分，候选里没人踩到</li><li><b>3</b> 条在名池内一个字都命中不到（sit6、sei2、cat1）——它们是记录，不是机制</li><li>「近音」那一档已在引擎与前端同时撤除，两边都不再扣分（<code>work/p44/compare_score.js</code> 仍逐例对齐）</li></ul>
+<ul class="chk"><li>表里共 <b>11</b> 条忌讳音节；名池内同音字合计 <b>10</b> 个、被撤掉的近音字 <b>22</b> 个</li><li>实测留档（<code>naming/data/dial_sens.json</code>）：32 个盘 / <b>801</b> 个候选，撞忌讳音 <b>2</b> 个——名池能扣分，候选里没人踩到</li><li><b>3</b> 条在名池内一个字都命中不到（sit6、sei2、cat1）——它们是记录，不是机制</li><li>「近音」那一档已在引擎与前端同时撤除，两边都不再扣分（<code>work/p44/compare_score.js</code> 仍逐例对齐）</li></ul>
 <div class="lead" style="margin-bottom:8px">重跑：<code>PYTHONPATH=. python3 work/p97/mkreach.py</code>；只比对：加 <code>--check</code>。</div>
 </div>
 
-<footer>生成于 2026-12-25 18:41 · 引擎 2.20.0<br>
+<footer>生成于 2026-12-25 20:32 · 引擎 2.21.0<br>
 层级与雅度取自 <code>naming/data/taste.csv</code>（S 精挑／A 可用／B 慎用）。同音字靠 <code>naming/data/dialect.csv</code> 的粤拼字段。
 <a href="./index.html">← 回说明页</a> · <a href="./pits.html">姓氏粤语坑清单</a> · <a href="./caliber.html">口径总表</a> · <a href="./cred.html">字段可信度</a></footer>
 </div></body></html>
