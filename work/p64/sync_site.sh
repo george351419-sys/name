@@ -2,6 +2,8 @@
 # P64/P65：往只读站（naming-report-site）同步文件的唯一正确姿势。
 # 教训一（P64）：手动 `cp web/index.html naming-report-site/` 会把站点根的「说明页」覆盖成生成页，
 #                而线上没有 Pyodide → 根地址又变回转圈页。index.html 只从 web/_landing.html 来。
+# 教训四（P138）：kernel.js 一度漏在 cp 列表外，站上留着一份 3 KB 旧薄壳，
+#                两端比对时永远差一个 sha。它必须和 app.js/data.js 一起同步。
 # 教训二（P65）：版本号不许手写。这里把 naming/__init__.py 的 __version__ 填进说明页页脚，
 #                填完还会回念一次，没填上就直接报错退出。
 set -e
@@ -11,7 +13,7 @@ cd "$ROOT"
 VER=$(python3 -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open('naming/__init__.py').read()).group(1))")
 [ -n "$VER" ] || { echo "读不到 naming.__version__"; exit 1; }
 
-cp web/report.js web/app.js web/data.js web/share.html web/caliber.html web/caliber_cases.html web/cred.html web/changelog.html web/num_audit.html web/pits.html web/dial_syll.html web/wx_basis.html web/read_shape.html web/tie.html web/qr.js web/qr_tables.js naming-report-site/
+cp web/report.js web/app.js web/data.js web/kernel.js web/share.html web/caliber.html web/caliber_cases.html web/cred.html web/changelog.html web/num_audit.html web/pits.html web/dial_syll.html web/wx_basis.html web/read_shape.html web/tie.html web/qr.js web/qr_tables.js naming-report-site/
 python3 - "$VER" <<'PY'
 import sys
 ver = sys.argv[1]
