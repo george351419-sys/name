@@ -1,0 +1,4176 @@
+{
+ "stats": {
+  "N": 200,
+  "排盘一致": 1.0,
+  "强弱一致": 0.855,
+  "首用一致": 0.34,
+  "喜用有交集": 0.9
+ },
+ "rows": [
+  {
+   "case": "1961-09-04 09:45 female",
+   "py_bazi": "辛丑 丙申 庚子 辛巳",
+   "js_bazi": "辛丑 丙申 庚子 辛巳",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1978-10-12 19:00 male",
+   "py_bazi": "戊午 壬戌 丁未 庚戌",
+   "js_bazi": "戊午 壬戌 丁未 庚戌",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2019-01-24 09:15 male",
+   "py_bazi": "戊戌 乙丑 辛酉 癸巳",
+   "js_bazi": "戊戌 乙丑 辛酉 癸巳",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2010-09-26 08:15 male",
+   "py_bazi": "庚寅 乙酉 己卯 戊辰",
+   "js_bazi": "庚寅 乙酉 己卯 戊辰",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2012-02-08 03:15 male",
+   "py_bazi": "壬辰 壬寅 己亥 丙寅",
+   "js_bazi": "壬辰 壬寅 己亥 丙寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1966-01-02 08:45 male",
+   "py_bazi": "乙巳 戊子 辛酉 壬辰",
+   "js_bazi": "乙巳 戊子 辛酉 壬辰",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1975-01-22 22:15 female",
+   "py_bazi": "甲寅 丁丑 戊辰 癸亥",
+   "js_bazi": "甲寅 丁丑 戊辰 癸亥",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1954-06-09 06:30 male",
+   "py_bazi": "甲午 庚午 丙申 辛卯",
+   "js_bazi": "甲午 庚午 丙申 辛卯",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2009-01-18 17:45 male",
+   "py_bazi": "戊子 乙丑 癸亥 辛酉",
+   "js_bazi": "戊子 乙丑 癸亥 辛酉",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "火",
+    "土",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2007-02-04 09:00 male",
+   "py_bazi": "丙戌 辛丑 己巳 己巳",
+   "js_bazi": "丙戌 辛丑 己巳 己巳",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2009-05-10 14:00 male",
+   "py_bazi": "己丑 己巳 乙卯 癸未",
+   "js_bazi": "己丑 己巳 乙卯 癸未",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2005-03-17 11:45 male",
+   "py_bazi": "乙酉 己卯 庚子 壬午",
+   "js_bazi": "乙酉 己卯 庚子 壬午",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "土",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1995-02-18 05:30 male",
+   "py_bazi": "乙亥 戊寅 庚辰 己卯",
+   "js_bazi": "乙亥 戊寅 庚辰 己卯",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "金",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1954-12-28 05:15 male",
+   "py_bazi": "甲午 丙子 戊午 乙卯",
+   "js_bazi": "甲午 丙子 戊午 乙卯",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "土",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1952-06-01 04:45 male",
+   "py_bazi": "壬辰 乙巳 戊寅 甲寅",
+   "js_bazi": "壬辰 乙巳 戊寅 甲寅",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "木",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2020-03-21 16:30 male",
+   "py_bazi": "庚子 己卯 癸亥 庚申",
+   "js_bazi": "庚子 己卯 癸亥 庚申",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1989-08-25 07:30 female",
+   "py_bazi": "己巳 壬申 丁巳 癸卯",
+   "js_bazi": "己巳 壬申 丁巳 癸卯",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2010-12-14 21:00 female",
+   "py_bazi": "庚寅 戊子 戊戌 癸亥",
+   "js_bazi": "庚寅 戊子 戊戌 癸亥",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1997-01-10 15:45 male",
+   "py_bazi": "丙子 辛丑 壬子 戊申",
+   "js_bazi": "丙子 辛丑 壬子 戊申",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "火",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1959-08-20 05:00 female",
+   "py_bazi": "己亥 壬申 甲戌 丁卯",
+   "js_bazi": "己亥 壬申 甲戌 丁卯",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "火",
+    "土",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1959-04-12 03:15 male",
+   "py_bazi": "己亥 戊辰 甲子 丙寅",
+   "js_bazi": "己亥 戊辰 甲子 丙寅",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1998-01-22 02:15 female",
+   "py_bazi": "丁丑 癸丑 己巳 乙丑",
+   "js_bazi": "丁丑 癸丑 己巳 乙丑",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1982-06-22 07:45 female",
+   "py_bazi": "壬戌 丙午 丙子 壬辰",
+   "js_bazi": "壬戌 丙午 丙子 壬辰",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1952-10-14 00:30 female",
+   "py_bazi": "壬辰 庚戌 癸巳 壬子",
+   "js_bazi": "壬辰 庚戌 癸巳 壬子",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1988-05-10 04:45 male",
+   "py_bazi": "戊辰 丁巳 乙丑 戊寅",
+   "js_bazi": "戊辰 丁巳 乙丑 戊寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1980-11-21 22:00 female",
+   "py_bazi": "庚申 丁亥 戊戌 癸亥",
+   "js_bazi": "庚申 丁亥 戊戌 癸亥",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1950-10-26 18:30 male",
+   "py_bazi": "庚寅 丙戌 甲午 癸酉",
+   "js_bazi": "庚寅 丙戌 甲午 癸酉",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1966-07-20 07:00 female",
+   "py_bazi": "丙午 乙未 庚辰 庚辰",
+   "js_bazi": "丙午 乙未 庚辰 庚辰",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2014-01-28 19:15 male",
+   "py_bazi": "癸巳 乙丑 己亥 甲戌",
+   "js_bazi": "癸巳 乙丑 己亥 甲戌",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1961-05-10 02:45 male",
+   "py_bazi": "辛丑 癸巳 癸卯 癸丑",
+   "js_bazi": "辛丑 癸巳 癸卯 癸丑",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "土",
+    "水"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1952-04-25 22:00 male",
+   "py_bazi": "壬辰 甲辰 辛丑 己亥",
+   "js_bazi": "壬辰 甲辰 辛丑 己亥",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "水",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "金",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1990-05-11 00:45 male",
+   "py_bazi": "庚午 辛巳 乙亥 戊子",
+   "js_bazi": "庚午 辛巳 乙亥 戊子",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1961-05-15 23:45 female",
+   "py_bazi": "辛丑 癸巳 戊申 甲子",
+   "js_bazi": "辛丑 癸巳 戊申 甲子",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1963-12-22 03:45 male",
+   "py_bazi": "癸卯 甲子 己亥 丙寅",
+   "js_bazi": "癸卯 甲子 己亥 丙寅",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2024-04-20 02:00 male",
+   "py_bazi": "甲辰 戊辰 甲寅 乙丑",
+   "js_bazi": "甲辰 戊辰 甲寅 乙丑",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1970-04-12 02:15 female",
+   "py_bazi": "庚戌 庚辰 壬戌 辛丑",
+   "js_bazi": "庚戌 庚辰 壬戌 辛丑",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1964-07-25 18:15 male",
+   "py_bazi": "甲辰 辛未 乙亥 乙酉",
+   "js_bazi": "甲辰 辛未 乙亥 乙酉",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1988-09-19 17:00 female",
+   "py_bazi": "戊辰 辛酉 丁丑 己酉",
+   "js_bazi": "戊辰 辛酉 丁丑 己酉",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2024-08-14 05:30 female",
+   "py_bazi": "甲辰 壬申 庚戌 己卯",
+   "js_bazi": "甲辰 壬申 庚戌 己卯",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1987-08-28 02:00 male",
+   "py_bazi": "丁卯 戊申 己酉 乙丑",
+   "js_bazi": "丁卯 戊申 己酉 乙丑",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2012-02-23 07:00 male",
+   "py_bazi": "壬辰 壬寅 甲寅 戊辰",
+   "js_bazi": "壬辰 壬寅 甲寅 戊辰",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "金",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1977-12-15 02:45 male",
+   "py_bazi": "丁巳 壬子 丙午 己丑",
+   "js_bazi": "丁巳 壬子 丙午 己丑",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2022-08-10 02:15 female",
+   "py_bazi": "壬寅 戊申 乙未 丁丑",
+   "js_bazi": "壬寅 戊申 乙未 丁丑",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1969-11-23 18:30 male",
+   "py_bazi": "己酉 乙亥 壬寅 己酉",
+   "js_bazi": "己酉 乙亥 壬寅 己酉",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "土",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1992-12-26 10:30 male",
+   "py_bazi": "壬申 壬子 丙子 癸巳",
+   "js_bazi": "壬申 壬子 丙子 癸巳",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2017-06-05 14:15 female",
+   "py_bazi": "丁酉 乙巳 癸亥 己未",
+   "js_bazi": "丁酉 乙巳 癸亥 己未",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1966-10-12 19:15 male",
+   "py_bazi": "丙午 戊戌 甲辰 甲戌",
+   "js_bazi": "丙午 戊戌 甲辰 甲戌",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2022-04-26 22:30 male",
+   "py_bazi": "壬寅 甲辰 己酉 乙亥",
+   "js_bazi": "壬寅 甲辰 己酉 乙亥",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2003-03-17 14:45 male",
+   "py_bazi": "癸未 乙卯 己丑 辛未",
+   "js_bazi": "癸未 乙卯 己丑 辛未",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1988-10-17 22:00 female",
+   "py_bazi": "戊辰 壬戌 乙巳 丁亥",
+   "js_bazi": "戊辰 壬戌 乙巳 丁亥",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1976-08-12 15:15 female",
+   "py_bazi": "丙辰 丙申 丙申 丙申",
+   "js_bazi": "丙辰 丙申 丙申 丙申",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "土"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1986-05-13 01:45 female",
+   "py_bazi": "丙寅 癸巳 丁巳 庚子",
+   "js_bazi": "丙寅 癸巳 丁巳 庚子",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "土",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2013-05-15 03:15 female",
+   "py_bazi": "癸巳 丁巳 辛巳 庚寅",
+   "js_bazi": "癸巳 丁巳 辛巳 庚寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "土",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2024-02-24 22:15 female",
+   "py_bazi": "甲辰 丙寅 戊午 癸亥",
+   "js_bazi": "甲辰 丙寅 戊午 癸亥",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1990-08-01 08:00 female",
+   "py_bazi": "庚午 癸未 戊戌 丙辰",
+   "js_bazi": "庚午 癸未 戊戌 丙辰",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1963-05-05 13:45 male",
+   "py_bazi": "癸卯 丙辰 戊申 己未",
+   "js_bazi": "癸卯 丙辰 戊申 己未",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2019-03-01 02:45 female",
+   "py_bazi": "己亥 丙寅 丁酉 辛丑",
+   "js_bazi": "己亥 丙寅 丁酉 辛丑",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2005-12-01 05:15 male",
+   "py_bazi": "乙酉 丁亥 己未 丁卯",
+   "js_bazi": "乙酉 丁亥 己未 丁卯",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "土",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2015-06-12 05:30 female",
+   "py_bazi": "乙未 壬午 己未 丁卯",
+   "js_bazi": "乙未 壬午 己未 丁卯",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1964-09-20 18:30 female",
+   "py_bazi": "甲辰 癸酉 壬申 己酉",
+   "js_bazi": "甲辰 癸酉 壬申 己酉",
+   "day_ok": true,
+   "py_tag": "从强",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1983-11-04 11:30 female",
+   "py_bazi": "癸亥 壬戌 丙申 甲午",
+   "js_bazi": "癸亥 壬戌 丙申 甲午",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1953-08-09 00:45 female",
+   "py_bazi": "癸巳 庚申 壬辰 庚子",
+   "js_bazi": "癸巳 庚申 壬辰 庚子",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1959-04-12 16:00 male",
+   "py_bazi": "己亥 戊辰 甲子 壬申",
+   "js_bazi": "己亥 戊辰 甲子 壬申",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1985-12-04 04:45 female",
+   "py_bazi": "乙丑 丁亥 丁丑 壬寅",
+   "js_bazi": "乙丑 丁亥 丁丑 壬寅",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "金",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1955-06-26 23:30 female",
+   "py_bazi": "乙未 壬午 戊午 甲子",
+   "js_bazi": "乙未 壬午 戊午 甲子",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1957-09-08 06:15 female",
+   "py_bazi": "丁酉 己酉 癸未 乙卯",
+   "js_bazi": "丁酉 己酉 癸未 乙卯",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1992-01-23 19:45 male",
+   "py_bazi": "辛未 辛丑 戊戌 壬戌",
+   "js_bazi": "辛未 辛丑 戊戌 壬戌",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1955-09-09 18:00 male",
+   "py_bazi": "乙未 乙酉 癸酉 辛酉",
+   "js_bazi": "乙未 乙酉 癸酉 辛酉",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "strong",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1984-04-22 05:15 male",
+   "py_bazi": "甲子 戊辰 丙戌 辛卯",
+   "js_bazi": "甲子 戊辰 丙戌 辛卯",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1977-08-03 19:00 male",
+   "py_bazi": "丁巳 丁未 壬辰 庚戌",
+   "js_bazi": "丁巳 丁未 壬辰 庚戌",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1983-08-15 13:15 female",
+   "py_bazi": "癸亥 庚申 乙亥 癸未",
+   "js_bazi": "癸亥 庚申 乙亥 癸未",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2014-03-20 12:45 male",
+   "py_bazi": "甲午 丁卯 庚寅 壬午",
+   "js_bazi": "甲午 丁卯 庚寅 壬午",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "金"
+   ],
+   "js_fav": [
+    "金",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1995-12-28 02:15 female",
+   "py_bazi": "乙亥 戊子 癸巳 癸丑",
+   "js_bazi": "乙亥 戊子 癸巳 癸丑",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2005-11-23 16:00 male",
+   "py_bazi": "乙酉 丁亥 辛亥 丙申",
+   "js_bazi": "乙酉 丁亥 辛亥 丙申",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1999-11-13 03:30 male",
+   "py_bazi": "己卯 乙亥 己巳 丙寅",
+   "js_bazi": "己卯 乙亥 己巳 丙寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2021-01-18 23:00 male",
+   "py_bazi": "庚子 己丑 丙寅 庚子",
+   "js_bazi": "庚子 己丑 丙寅 庚子",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1984-06-25 20:45 male",
+   "py_bazi": "甲子 庚午 庚寅 丙戌",
+   "js_bazi": "甲子 庚午 庚寅 丙戌",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1955-11-10 07:45 female",
+   "py_bazi": "乙未 丁亥 乙亥 庚辰",
+   "js_bazi": "乙未 丁亥 乙亥 庚辰",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1996-02-01 18:15 female",
+   "py_bazi": "乙亥 己丑 戊辰 辛酉",
+   "js_bazi": "乙亥 己丑 戊辰 辛酉",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1986-02-16 16:00 female",
+   "py_bazi": "丙寅 庚寅 辛卯 丙申",
+   "js_bazi": "丙寅 庚寅 辛卯 丙申",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "金"
+   ],
+   "js_fav": [
+    "土",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1976-12-08 18:15 female",
+   "py_bazi": "丙辰 庚子 甲午 癸酉",
+   "js_bazi": "丙辰 庚子 甲午 癸酉",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2009-05-02 18:00 female",
+   "py_bazi": "己丑 戊辰 丁未 己酉",
+   "js_bazi": "己丑 戊辰 丁未 己酉",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2015-03-27 06:30 male",
+   "py_bazi": "乙未 己卯 壬寅 癸卯",
+   "js_bazi": "乙未 己卯 壬寅 癸卯",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1960-05-14 16:00 female",
+   "py_bazi": "庚子 辛巳 壬寅 戊申",
+   "js_bazi": "庚子 辛巳 壬寅 戊申",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1984-11-28 05:30 male",
+   "py_bazi": "甲子 乙亥 丙寅 辛卯",
+   "js_bazi": "甲子 乙亥 丙寅 辛卯",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1965-12-15 05:00 male",
+   "py_bazi": "乙巳 戊子 癸卯 乙卯",
+   "js_bazi": "乙巳 戊子 癸卯 乙卯",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2013-08-03 17:30 male",
+   "py_bazi": "癸巳 己未 辛丑 丁酉",
+   "js_bazi": "癸巳 己未 辛丑 丁酉",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1951-01-03 07:15 male",
+   "py_bazi": "庚寅 戊子 癸卯 丙辰",
+   "js_bazi": "庚寅 戊子 癸卯 丙辰",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1974-01-21 05:45 female",
+   "py_bazi": "癸丑 乙丑 壬戌 癸卯",
+   "js_bazi": "癸丑 乙丑 壬戌 癸卯",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1978-01-04 01:00 female",
+   "py_bazi": "丁巳 壬子 丙寅 己丑",
+   "js_bazi": "丁巳 壬子 丙寅 己丑",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1951-05-25 23:00 male",
+   "py_bazi": "辛卯 癸巳 乙丑 戊子",
+   "js_bazi": "辛卯 癸巳 乙丑 戊子",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "水",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1969-01-16 07:15 female",
+   "py_bazi": "戊申 乙丑 辛卯 壬辰",
+   "js_bazi": "戊申 乙丑 辛卯 壬辰",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1964-08-04 12:30 male",
+   "py_bazi": "甲辰 辛未 乙酉 壬午",
+   "js_bazi": "甲辰 辛未 乙酉 壬午",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2020-03-03 02:00 male",
+   "py_bazi": "庚子 戊寅 乙巳 丁丑",
+   "js_bazi": "庚子 戊寅 乙巳 丁丑",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1975-05-18 02:15 male",
+   "py_bazi": "乙卯 辛巳 甲子 乙丑",
+   "js_bazi": "乙卯 辛巳 甲子 乙丑",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "火",
+    "水",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1988-08-06 02:15 female",
+   "py_bazi": "戊辰 己未 癸巳 癸丑",
+   "js_bazi": "戊辰 己未 癸巳 癸丑",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1966-01-13 07:00 female",
+   "py_bazi": "乙巳 己丑 壬申 甲辰",
+   "js_bazi": "乙巳 己丑 壬申 甲辰",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1979-01-25 04:00 female",
+   "py_bazi": "戊午 乙丑 壬辰 壬寅",
+   "js_bazi": "戊午 乙丑 壬辰 壬寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2025-12-27 18:30 male",
+   "py_bazi": "乙巳 戊子 庚午 乙酉",
+   "js_bazi": "乙巳 戊子 庚午 乙酉",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "火",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2000-09-03 09:30 female",
+   "py_bazi": "庚辰 甲申 甲子 己巳",
+   "js_bazi": "庚辰 甲申 甲子 己巳",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1968-03-20 09:30 female",
+   "py_bazi": "戊申 乙卯 己丑 己巳",
+   "js_bazi": "戊申 乙卯 己丑 己巳",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1988-06-28 15:00 male",
+   "py_bazi": "戊辰 戊午 甲寅 辛未",
+   "js_bazi": "戊辰 戊午 甲寅 辛未",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2005-05-24 11:15 female",
+   "py_bazi": "乙酉 辛巳 戊申 戊午",
+   "js_bazi": "乙酉 辛巳 戊申 戊午",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1980-09-26 13:45 male",
+   "py_bazi": "庚申 乙酉 壬寅 丁未",
+   "js_bazi": "庚申 乙酉 壬寅 丁未",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1981-03-04 20:00 male",
+   "py_bazi": "辛酉 庚寅 辛巳 戊戌",
+   "js_bazi": "辛酉 庚寅 辛巳 戊戌",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2017-09-08 13:45 female",
+   "py_bazi": "丁酉 己酉 戊戌 己未",
+   "js_bazi": "丁酉 己酉 戊戌 己未",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1976-06-26 14:45 male",
+   "py_bazi": "丙辰 甲午 己酉 辛未",
+   "js_bazi": "丙辰 甲午 己酉 辛未",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "火"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1973-02-01 08:15 female",
+   "py_bazi": "壬子 癸丑 戊辰 丙辰",
+   "js_bazi": "壬子 癸丑 戊辰 丙辰",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2008-01-22 11:45 male",
+   "py_bazi": "丁亥 癸丑 辛酉 甲午",
+   "js_bazi": "丁亥 癸丑 辛酉 甲午",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "土",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1984-03-16 18:30 male",
+   "py_bazi": "甲子 丁卯 己酉 癸酉",
+   "js_bazi": "甲子 丁卯 己酉 癸酉",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1969-07-10 05:45 female",
+   "py_bazi": "己酉 辛未 丙戌 辛卯",
+   "js_bazi": "己酉 辛未 丙戌 辛卯",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1992-05-13 15:15 female",
+   "py_bazi": "壬申 乙巳 己丑 壬申",
+   "js_bazi": "壬申 乙巳 己丑 壬申",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "火"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1956-06-14 19:30 male",
+   "py_bazi": "丙申 甲午 壬子 庚戌",
+   "js_bazi": "丙申 甲午 壬子 庚戌",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1957-01-14 03:15 male",
+   "py_bazi": "丙申 辛丑 丙戌 庚寅",
+   "js_bazi": "丙申 辛丑 丙戌 庚寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1991-10-07 02:15 female",
+   "py_bazi": "辛未 丁酉 庚戌 丁丑",
+   "js_bazi": "辛未 丁酉 庚戌 丁丑",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1996-07-24 20:30 male",
+   "py_bazi": "丙子 乙未 壬戌 庚戌",
+   "js_bazi": "丙子 乙未 壬戌 庚戌",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1975-06-05 10:15 female",
+   "py_bazi": "乙卯 辛巳 壬午 乙巳",
+   "js_bazi": "乙卯 辛巳 壬午 乙巳",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1988-09-25 23:45 female",
+   "py_bazi": "戊辰 辛酉 癸未 甲子",
+   "js_bazi": "戊辰 辛酉 癸未 甲子",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "土",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1993-01-18 22:30 female",
+   "py_bazi": "壬申 癸丑 己亥 乙亥",
+   "js_bazi": "壬申 癸丑 己亥 乙亥",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1980-10-16 22:00 female",
+   "py_bazi": "庚申 丙戌 壬戌 辛亥",
+   "js_bazi": "庚申 丙戌 壬戌 辛亥",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "火",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2008-04-25 00:45 male",
+   "py_bazi": "戊子 丙辰 乙未 丙子",
+   "js_bazi": "戊子 丙辰 乙未 丙子",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2012-01-24 19:15 female",
+   "py_bazi": "辛卯 辛丑 甲申 甲戌",
+   "js_bazi": "辛卯 辛丑 甲申 甲戌",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2017-09-12 18:15 female",
+   "py_bazi": "丁酉 己酉 壬寅 己酉",
+   "js_bazi": "丁酉 己酉 壬寅 己酉",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2008-05-05 16:30 female",
+   "py_bazi": "戊子 丁巳 乙巳 甲申",
+   "js_bazi": "戊子 丁巳 乙巳 甲申",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2017-05-08 19:00 female",
+   "py_bazi": "丁酉 乙巳 乙未 丙戌",
+   "js_bazi": "丁酉 乙巳 乙未 丙戌",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2002-02-25 02:30 male",
+   "py_bazi": "壬午 壬寅 甲子 乙丑",
+   "js_bazi": "壬午 壬寅 甲子 乙丑",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "金",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1983-07-17 06:00 male",
+   "py_bazi": "癸亥 己未 丙午 辛卯",
+   "js_bazi": "癸亥 己未 丙午 辛卯",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1958-01-17 10:15 female",
+   "py_bazi": "丁酉 癸丑 甲午 己巳",
+   "js_bazi": "丁酉 癸丑 甲午 己巳",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1973-06-08 12:45 male",
+   "py_bazi": "癸丑 戊午 乙亥 壬午",
+   "js_bazi": "癸丑 戊午 乙亥 壬午",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "土",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2016-04-01 22:30 male",
+   "py_bazi": "丙申 辛卯 癸丑 癸亥",
+   "js_bazi": "丙申 辛卯 癸丑 癸亥",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1966-06-20 07:15 female",
+   "py_bazi": "丙午 甲午 庚戌 庚辰",
+   "js_bazi": "丙午 甲午 庚戌 庚辰",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2023-12-15 16:45 male",
+   "py_bazi": "癸卯 甲子 丁未 戊申",
+   "js_bazi": "癸卯 甲子 丁未 戊申",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "金",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1953-04-09 15:15 female",
+   "py_bazi": "癸巳 丙辰 庚寅 甲申",
+   "js_bazi": "癸巳 丙辰 庚寅 甲申",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "金",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1960-09-22 06:30 male",
+   "py_bazi": "庚子 乙酉 癸丑 乙卯",
+   "js_bazi": "庚子 乙酉 癸丑 乙卯",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2006-02-05 06:15 female",
+   "py_bazi": "丙戌 庚寅 乙丑 己卯",
+   "js_bazi": "丙戌 庚寅 乙丑 己卯",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1960-03-13 06:00 male",
+   "py_bazi": "庚子 己卯 庚子 己卯",
+   "js_bazi": "庚子 己卯 庚子 己卯",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [],
+   "js_fav": [
+    "土",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2006-09-24 08:30 female",
+   "py_bazi": "丙戌 丁酉 丙辰 壬辰",
+   "js_bazi": "丙戌 丁酉 丙辰 壬辰",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1979-07-04 00:45 female",
+   "py_bazi": "己未 庚午 壬申 庚子",
+   "js_bazi": "己未 庚午 壬申 庚子",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1951-04-17 19:00 female",
+   "py_bazi": "辛卯 壬辰 丁亥 庚戌",
+   "js_bazi": "辛卯 壬辰 丁亥 庚戌",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1951-01-22 04:00 male",
+   "py_bazi": "庚寅 己丑 壬戌 壬寅",
+   "js_bazi": "庚寅 己丑 壬戌 壬寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2023-05-08 06:00 female",
+   "py_bazi": "癸卯 丁巳 丙寅 辛卯",
+   "js_bazi": "癸卯 丁巳 丙寅 辛卯",
+   "day_ok": true,
+   "py_tag": "假从强",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1980-01-14 11:15 male",
+   "py_bazi": "己未 丁丑 丙戌 甲午",
+   "js_bazi": "己未 丁丑 丙戌 甲午",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1956-08-11 23:45 female",
+   "py_bazi": "丙申 丙申 庚戌 戊子",
+   "js_bazi": "丙申 丙申 庚戌 戊子",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1989-06-24 13:15 female",
+   "py_bazi": "己巳 庚午 乙卯 壬午",
+   "js_bazi": "己巳 庚午 乙卯 壬午",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2005-12-14 01:15 female",
+   "py_bazi": "乙酉 戊子 壬申 辛丑",
+   "js_bazi": "乙酉 戊子 壬申 辛丑",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1992-08-08 22:15 female",
+   "py_bazi": "壬申 戊申 丙辰 己亥",
+   "js_bazi": "壬申 戊申 丙辰 己亥",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2011-05-23 05:45 male",
+   "py_bazi": "辛卯 癸巳 戊寅 乙卯",
+   "js_bazi": "辛卯 癸巳 戊寅 乙卯",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "木",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2007-09-17 16:00 female",
+   "py_bazi": "丁亥 己酉 甲寅 壬申",
+   "js_bazi": "丁亥 己酉 甲寅 壬申",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1989-08-19 16:30 male",
+   "py_bazi": "己巳 壬申 辛亥 丙申",
+   "js_bazi": "己巳 壬申 辛亥 丙申",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1993-05-07 11:15 male",
+   "py_bazi": "癸酉 丁巳 戊子 戊午",
+   "js_bazi": "癸酉 丁巳 戊子 戊午",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1959-02-25 20:45 male",
+   "py_bazi": "己亥 丙寅 戊寅 壬戌",
+   "js_bazi": "己亥 丙寅 戊寅 壬戌",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1959-09-09 14:30 male",
+   "py_bazi": "己亥 癸酉 甲午 辛未",
+   "js_bazi": "己亥 癸酉 甲午 辛未",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1956-01-23 06:15 male",
+   "py_bazi": "乙未 己丑 己丑 丁卯",
+   "js_bazi": "乙未 己丑 己丑 丁卯",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2010-07-10 07:45 male",
+   "py_bazi": "庚寅 癸未 辛酉 壬辰",
+   "js_bazi": "庚寅 癸未 辛酉 壬辰",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2006-03-15 18:45 female",
+   "py_bazi": "丙戌 辛卯 癸卯 辛酉",
+   "js_bazi": "丙戌 辛卯 癸卯 辛酉",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "火",
+    "水"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2016-01-10 19:00 male",
+   "py_bazi": "乙未 己丑 辛卯 戊戌",
+   "js_bazi": "乙未 己丑 辛卯 戊戌",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1997-07-22 04:30 male",
+   "py_bazi": "丁丑 丁未 乙丑 戊寅",
+   "js_bazi": "丁丑 丁未 乙丑 戊寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1965-12-01 05:00 male",
+   "py_bazi": "乙巳 丁亥 己丑 丁卯",
+   "js_bazi": "乙巳 丁亥 己丑 丁卯",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "土",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2007-03-03 10:15 male",
+   "py_bazi": "丁亥 壬寅 丙申 癸巳",
+   "js_bazi": "丁亥 壬寅 丙申 癸巳",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "水",
+    "金",
+    "土"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1965-07-22 11:45 male",
+   "py_bazi": "乙巳 癸未 丁丑 丙午",
+   "js_bazi": "乙巳 癸未 丁丑 丙午",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "水",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1983-10-06 17:30 male",
+   "py_bazi": "癸亥 辛酉 丁卯 己酉",
+   "js_bazi": "癸亥 辛酉 丁卯 己酉",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1957-12-03 22:00 female",
+   "py_bazi": "丁酉 辛亥 己酉 乙亥",
+   "js_bazi": "丁酉 辛亥 己酉 乙亥",
+   "day_ok": true,
+   "py_tag": "从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1952-10-03 21:15 male",
+   "py_bazi": "壬辰 己酉 壬午 辛亥",
+   "js_bazi": "壬辰 己酉 壬午 辛亥",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1985-11-02 08:45 female",
+   "py_bazi": "乙丑 丙戌 乙巳 庚辰",
+   "js_bazi": "乙丑 丙戌 乙巳 庚辰",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1999-08-18 15:00 male",
+   "py_bazi": "己卯 壬申 壬寅 戊申",
+   "js_bazi": "己卯 壬申 壬寅 戊申",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "土",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2006-10-07 23:15 male",
+   "py_bazi": "丙戌 丁酉 己巳 丙子",
+   "js_bazi": "丙戌 丁酉 己巳 丙子",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1982-01-24 23:15 female",
+   "py_bazi": "辛酉 辛丑 丁未 壬子",
+   "js_bazi": "辛酉 辛丑 丁未 壬子",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1978-03-16 14:15 male",
+   "py_bazi": "戊午 乙卯 丁丑 丁未",
+   "js_bazi": "戊午 乙卯 丁丑 丁未",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1983-05-04 02:30 female",
+   "py_bazi": "癸亥 丙辰 壬辰 辛丑",
+   "js_bazi": "癸亥 丙辰 壬辰 辛丑",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2005-04-23 22:45 female",
+   "py_bazi": "乙酉 庚辰 丁丑 辛亥",
+   "js_bazi": "乙酉 庚辰 丁丑 辛亥",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1968-02-21 18:15 female",
+   "py_bazi": "戊申 甲寅 辛酉 丁酉",
+   "js_bazi": "戊申 甲寅 辛酉 丁酉",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "土",
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "土",
+    "金"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2000-01-01 13:00 female",
+   "py_bazi": "己卯 丙子 戊午 己未",
+   "js_bazi": "己卯 丙子 戊午 己未",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1957-05-08 10:00 female",
+   "py_bazi": "丁酉 乙巳 庚辰 辛巳",
+   "js_bazi": "丁酉 乙巳 庚辰 辛巳",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "土",
+    "火"
+   ],
+   "js_fav": [
+    "水",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1956-10-14 04:00 male",
+   "py_bazi": "丙申 戊戌 甲寅 丙寅",
+   "js_bazi": "丙申 戊戌 甲寅 丙寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1972-02-05 00:45 female",
+   "py_bazi": "辛亥 辛丑 丙寅 戊子",
+   "js_bazi": "辛亥 辛丑 丙寅 戊子",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "土",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2004-08-17 01:15 female",
+   "py_bazi": "甲申 壬申 戊辰 癸丑",
+   "js_bazi": "甲申 壬申 戊辰 癸丑",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1975-08-24 02:00 female",
+   "py_bazi": "乙卯 甲申 壬寅 辛丑",
+   "js_bazi": "乙卯 甲申 壬寅 辛丑",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "木",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1973-10-12 10:15 female",
+   "py_bazi": "癸丑 壬戌 辛巳 癸巳",
+   "js_bazi": "癸丑 壬戌 辛巳 癸巳",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2004-09-12 06:00 female",
+   "py_bazi": "甲申 癸酉 甲午 丁卯",
+   "js_bazi": "甲申 癸酉 甲午 丁卯",
+   "day_ok": true,
+   "py_tag": "身弱无根",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1958-01-11 21:15 female",
+   "py_bazi": "丁酉 癸丑 戊子 癸亥",
+   "js_bazi": "丁酉 癸丑 戊子 癸亥",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2017-07-11 00:15 male",
+   "py_bazi": "丁酉 丁未 己亥 甲子",
+   "js_bazi": "丁酉 丁未 己亥 甲子",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "strong",
+   "dir_ok": false,
+   "py_fav": [
+    "水",
+    "火",
+    "土"
+   ],
+   "js_fav": [
+    "金",
+    "木"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1981-01-11 00:00 female",
+   "py_bazi": "庚申 己丑 己丑 甲子",
+   "js_bazi": "庚申 己丑 己丑 甲子",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "土"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1978-08-01 09:15 male",
+   "py_bazi": "戊午 己未 乙未 辛巳",
+   "js_bazi": "戊午 己未 乙未 辛巳",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "水",
+    "木"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1977-11-15 03:45 male",
+   "py_bazi": "丁巳 辛亥 丙子 庚寅",
+   "js_bazi": "丁巳 辛亥 丙子 庚寅",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1968-03-24 14:45 female",
+   "py_bazi": "戊申 乙卯 癸巳 己未",
+   "js_bazi": "戊申 乙卯 癸巳 己未",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "土",
+    "火"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1976-05-01 12:00 female",
+   "py_bazi": "丙辰 壬辰 癸丑 戊午",
+   "js_bazi": "丙辰 壬辰 癸丑 戊午",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "金",
+    "木"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2008-06-18 16:15 male",
+   "py_bazi": "戊子 戊午 己丑 壬申",
+   "js_bazi": "戊子 戊午 己丑 壬申",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1987-06-10 01:00 male",
+   "py_bazi": "丁卯 丙午 庚寅 丙子",
+   "js_bazi": "丁卯 丙午 庚寅 丙子",
+   "day_ok": true,
+   "py_tag": "假从弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "金"
+   ],
+   "js_fav": [
+    "水",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2025-03-21 11:30 female",
+   "py_bazi": "乙巳 己卯 己丑 庚午",
+   "js_bazi": "乙巳 己卯 己丑 庚午",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1974-11-08 14:15 male",
+   "py_bazi": "甲寅 乙亥 癸丑 己未",
+   "js_bazi": "甲寅 乙亥 癸丑 己未",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "火",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1976-09-25 21:30 male",
+   "py_bazi": "丙辰 丁酉 庚辰 丁亥",
+   "js_bazi": "丙辰 丁酉 庚辰 丁亥",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "火",
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "金",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2023-12-11 21:30 male",
+   "py_bazi": "癸卯 甲子 癸卯 癸亥",
+   "js_bazi": "癸卯 甲子 癸卯 癸亥",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "木",
+    "水"
+   ],
+   "js_fav": [
+    "土",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "1971-04-07 16:15 male",
+   "py_bazi": "辛亥 壬辰 壬戌 戊申",
+   "js_bazi": "辛亥 壬辰 壬戌 戊申",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "weak",
+   "dir_ok": false,
+   "py_fav": [
+    "金",
+    "木",
+    "火"
+   ],
+   "js_fav": [
+    "金",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1981-02-19 08:30 female",
+   "py_bazi": "辛酉 庚寅 戊辰 丙辰",
+   "js_bazi": "辛酉 庚寅 戊辰 丙辰",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "水",
+    "火"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "2013-06-21 11:15 male",
+   "py_bazi": "癸巳 戊午 戊午 戊午",
+   "js_bazi": "癸巳 戊午 戊午 戊午",
+   "day_ok": true,
+   "py_tag": "假从强",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "土",
+    "火"
+   ],
+   "js_fav": [
+    "木",
+    "金"
+   ],
+   "first_ok": false,
+   "overlap": false
+  },
+  {
+   "case": "2022-10-21 14:00 female",
+   "py_bazi": "壬寅 庚戌 丁未 丁未",
+   "js_bazi": "壬寅 庚戌 丁未 丁未",
+   "day_ok": true,
+   "py_tag": "中和偏弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "金",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1983-02-01 22:00 male",
+   "py_bazi": "壬戌 癸丑 庚申 丁亥",
+   "js_bazi": "壬戌 癸丑 庚申 丁亥",
+   "day_ok": true,
+   "py_tag": "中和偏旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "土"
+   ],
+   "js_fav": [
+    "木",
+    "火"
+   ],
+   "first_ok": false,
+   "overlap": true
+  },
+  {
+   "case": "1956-02-04 13:00 female",
+   "py_bazi": "乙未 己丑 辛丑 乙未",
+   "js_bazi": "乙未 己丑 辛丑 乙未",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "水",
+    "木"
+   ],
+   "js_fav": [
+    "火",
+    "水"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "1971-12-09 20:00 female",
+   "py_bazi": "辛亥 庚子 戊辰 壬戌",
+   "js_bazi": "辛亥 庚子 戊辰 壬戌",
+   "day_ok": true,
+   "py_tag": "身弱",
+   "py_dir": "weak",
+   "js_dir": "weak",
+   "dir_ok": true,
+   "py_fav": [
+    "火",
+    "木",
+    "金"
+   ],
+   "js_fav": [
+    "火",
+    "土"
+   ],
+   "first_ok": true,
+   "overlap": true
+  },
+  {
+   "case": "2001-08-25 14:00 female",
+   "py_bazi": "辛巳 丙申 庚申 癸未",
+   "js_bazi": "辛巳 丙申 庚申 癸未",
+   "day_ok": true,
+   "py_tag": "身旺",
+   "py_dir": "strong",
+   "js_dir": "strong",
+   "dir_ok": true,
+   "py_fav": [
+    "水",
+    "火",
+    "木"
+   ],
+   "js_fav": [
+    "木",
+    "水"
+   ],
+   "first_ok": false,
+   "overlap": true
+  }
+ ]
+}

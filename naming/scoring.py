@@ -1,0 +1,183 @@
+# -*- coding: utf-8 -*-
+"""打分层：五行契合 / 喜用覆盖 / 音韵 / 字质 / 中性惩罚，全部可解释。"""
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import List, Tuple
+from .charlib import Char, NO_DIR
+from .nameable import T1, T2
+
+
+def tier_of(ch: str) -> float:
+    """名感分层：T1=0.40 / T2=0.20 / T3=0.05。"""
+    if ch in T1:
+        return 0.40
+    if ch in T2:
+        return 0.20
+    return 0.05
+from .bazi_adapter import BaziProfile
+
+CONF_Q = {"A": 1.0, "B": 0.8, "C": 0.5, "D": 0.3}
+# P39：权重不再在这里手写——直接吃 caliber.PROP_PCT（唯一事实源），与前端同一份数。
+# 此前这里是 element .40／style .05／phonetic .13／quality .08／dialect .03，
+# 与网页的 40/15/13/12/7/7/4/5 不一致（雅度差 2.6 倍），同一个名字在 CLI 与网页排名会不同。
+# 现在：八项按 38/14/13/12/7/7/4/5 归一到 1.00，其中 dialect 已含在 1.00 里（缺省 0.05）。
+from .caliber import weights as _caliber_weights
+
+_W_ALL = _caliber_weights()
+W = {k: v for k, v in _W_ALL.items() if k != "taste"}
+W["style"] = _W_ALL["taste"]          # 口径表里叫 taste（雅度），引擎里历史上叫 style（风格偏好）
+W["neutral"] = -0.10                  # 无定向字的中性折扣，不属于八项权重
+
+
+@dataclass
+class Scored:
+    name: str            # 姓+名
+    given: str
+    chars: List[Char]
+    score: float
+    detail: dict
+
+    def brief(self):
+        wx = "".join(c.wx if c.wx != NO_DIR else "○" for c in self.chars)
+        tone = "-".join(str(c.tone or 0) for c in self.chars)
+        return f"{self.name}｜{wx}｜调{tone}｜{self.score:.3f}"
+
+
+def _char_weight(c: Char, p: BaziProfile) -> float:
+    if c.wx == NO_DIR:
+        return 0.15
+    return p.weight_of(c.wx)
+
+
+def _phonetic(given: List[Char], surname_ini: str, surname_tone: int,
+              surname_fin: str = "") -> dict:
+    """顺口度（P18）：声调曲线 / 平仄 / 双声叠韵 / 开口收尾，逐条可解释。"""
+    from .euphony import euphony
+    syls = []
+    if surname_ini or surname_tone or surname_fin:
+        syls.append({"ini": surname_ini, "fin": surname_fin, "tone": surname_tone, "ch": ""})
+    for c in given:
+        syls.append({"ini": c.initial, "fin": c.final, "tone": c.tone, "ch": c.ch})
+    return euphony(syls)
+
+
+def score(given: str, chars: List[Char], p: BaziProfile,
+          surname: str = "", min_element: float = 0.5, lib=None,
+          style: str | None = None, check_homophone: bool = True,
+          stroke_mode: str = "kx", use_shape: bool = True,
+          dup_w: float = 0.0, dup_prov: str | None = None,
+          dup_mode: str = "char") -> Scored | None:
+    ws = [_char_weight(c, p) for c in chars]
+    element = sum(ws) / len(ws)
+    if element < min_element:                     # 硬门槛：名不可整体走忌
+        return None
+    if lib is not None:
+        unknown = [c.ch for c in chars if lib.get(c.ch) is None]
+        if unknown:
+            raise ValueError(f"「{''.join(unknown)}」不在字库（3,590 字），无法给出五行依据；"
+                             f"可先用 --require 换字，或把该字补进成品表后再用")
+    if check_homophone:                           # 硬门槛：连读谐音负面词整名剔除
+        from .taboo import homophone
+        bad, why = homophone(surname, chars, lib)
+        if bad:
+            return None
+    covered = {c.wx for c in chars if c.wx != NO_DIR and p.weight_of(c.wx) > 0}
+    need = set(p.favored)
+    cov = 0.0
+    if p.primary_wx and p.primary_wx in covered:
+        cov += 0.6
+    if need - {p.primary_wx} and (need - {p.primary_wx}) & covered:
+        cov += 0.4
+    cov = min(1.0, cov)
+    s_ini, s_tone, s_fin = _surname_feat(surname, lib)
+    eup = _phonetic(chars, s_ini, s_tone, s_fin)
+    ph, ph_notes = eup["score"], list(eup["notes"])
+    quality = sum(0.6 * CONF_Q.get(c.conf, 0.3) + tier_of(c.ch) for c in chars) / len(chars)
+    neutral_share = sum(1 for c in chars if c.wx == NO_DIR) / len(chars)
+    from .style import style_share
+    st = style_share(chars, style)
+    # 字形路：五格三才（两种笔画口径可选）＋ 音韵双路旁证
+    from .strokes import shape_score
+    from .yinyun import dual_check, wuyin_stack
+    from .dialect import scan as dialect_scan
+    from .rarity import name_rarity
+    shp = shape_score(surname, given, p.favored, stroke_mode) if use_shape else \
+        {"score": 0.0, "sancai": "", "wuge": {}, "ren_wx": "", "mode": stroke_mode}
+    dual = dual_check(chars, lambda c: c.wx if c.wx != NO_DIR else None)
+    shp_score = min(1.0, shp["score"] + 0.10 * dual["ratio"]) if use_shape else 0.0
+    from .collocation import score as colloc_score
+    from .surname_clash import scan as clash_scan
+    col = colloc_score(chars)
+    rar = name_rarity(given)
+    dia = dialect_scan(chars)
+    wd = wuyin_stack(chars)
+    if wd["dup"]:
+        ph = max(0.0, ph - 0.05)
+        ph_notes.append("-0.05 同五音堆叠")
+    # P46：爆款降权挪进打分本身——以前在生成器侧后扣，导致「同一个名字，score() 的分」和
+    # 「排行榜上的分」不是一个数，网页只好再造一个「口径分」去对账。现在同源。
+    dup_pen = None
+    if dup_w:
+        from .duplication import penalty_for
+        dup_pen = penalty_for(given, surname, dup_prov, dup_mode, dup_w)
+    total = (W["element"] * (element + 1) / 2          # [-1,1] → [0,1]
+             + W["coverage"] * cov
+             + W["phonetic"] * ph
+             + W["quality"] * quality
+             + W["shape"] * shp_score
+             + W["dialect"] * dia["score"]
+             + W["style"] * st
+             + W["rarity"] * rar.get("comfort", rar["scarce"])
+             + W["colloc"] * col["score"]
+             + W["neutral"] * neutral_share
+             - (dup_pen["penalty"] if dup_pen else 0.0))
+    return Scored(name=surname + given, given=given, chars=chars, score=round(total, 4),
+                  detail={"element": round(element, 3), "coverage": round(cov, 2),
+                          "phonetic": round(ph, 2), "quality": round(quality, 2),
+                          "neutral_share": round(neutral_share, 2),
+                          "style_fit": round(st, 2),
+                          "shape": round(shp_score, 3),
+                          "shape_detail": {k: shp.get(k) for k in ("mode", "wuge", "sancai", "ren_wx")},
+                          "dual": {"same": dual["same"], "total": dual["total"],
+                                   "ratio": dual["ratio"],
+                                   "pairs": [f"{a}字义{b}/音韵{c}" for a, b, c, _ in dual["pairs"]]},
+                          "rarity": rar,
+                          "collocation": col,
+                          "clash": clash_scan(surname, chars, lib),
+                          "dialect": {"score": dia["score"], "note": dia["note"],
+                                      "readings": dia["readings"]},
+                          "wuyin": wd["wuyin"],
+                          "polyphone": __import__("naming.taboo", fromlist=["x"]).polyphone_notes(chars),
+                          "chars": [{"ch": c.ch, "py": c.py, "wx": c.wx, "conf": c.conf,
+                                     "basis": c.basis} for c in chars],
+                          "phonetic_notes": ph_notes,
+                          "euphony": {"pattern": eup["pattern"], "items": eup["items"]},
+                          "why": _why(chars, p),
+                          **({"dup_pen": dup_pen} if dup_pen else {})})
+
+
+def _why(chars: List[Char], p: BaziProfile) -> str:
+    out = []
+    for c in chars:
+        if c.wx == NO_DIR:
+            out.append(f"{c.ch}无定向（中立）")
+        else:
+            w = p.weight_of(c.wx)
+            tag = "首用" if w >= 1.0 else ("次用" if w >= 0.7 else ("慎用" if w < 0 else "中立"))
+            out.append(f"{c.ch}{c.wx}·{tag}")
+    return "；".join(out)
+
+
+def _surname_feat(surname: str, lib):
+    if not surname or lib is None:
+        return "", 0, ""
+    c = lib.get(surname[-1])
+    if not c:
+        return "", 0, ""
+    return c.initial, c.tone, c.final
+
+
+_TONE_MAP = {"ā": 1, "á": 2, "ǎ": 3, "à": 4, "ē": 1, "é": 2, "ě": 3, "è": 4,
+             "ī": 1, "í": 2, "ǐ": 3, "ì": 4, "ō": 1, "ó": 2, "ǒ": 3, "ò": 4,
+             "ū": 1, "ú": 2, "ǔ": 3, "ù": 4, "ǖ": 1, "ǘ": 2, "ǚ": 3, "ǜ": 4,
+             "ń": 2, "ň": 3}

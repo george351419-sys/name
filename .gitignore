@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+work/**/out/
+web/_p*.html
+web/shot_*.png
+web/_probe*
+.DS_Store

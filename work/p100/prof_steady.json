@@ -1,0 +1,92 @@
+{
+ "ok": true,
+ "bazi": "丙午 庚子 己巳 己巳",
+ "dayGan": "己",
+ "dayWx": "土",
+ "tag": "身旺",
+ "geju": "偏财格",
+ "geStatus": "真破格",
+ "favored": [
+  "木",
+  "金",
+  "火"
+ ],
+ "caution": [
+  "土"
+ ],
+ "disliked": [],
+ "neutral": [
+  "土",
+  "火"
+ ],
+ "tiaohou": [
+  "丙",
+  "甲"
+ ],
+ "weights": {
+  "木": 1.0,
+  "火": 0.7,
+  "土": -0.4,
+  "金": 0.8,
+  "水": 0.3
+ },
+ "status": "heuristic",
+ "confidence": 0.85,
+ "version": "season_v3+direction_v7+geju_v2+tiaohou_v2",
+ "warnings": [
+  "未提供经度，未做经度时差校正"
+ ],
+ "xiaoyongWangshuai": [
+  "金",
+  "水",
+  "木"
+ ],
+ "arbStatus": "pending",
+ "arbReason": "evidence_insufficient",
+ "sens": {
+  "rows": [
+   {
+    "hhmm": "09:30",
+    "bazi": "丙午 庚子 己巳 己巳",
+    "favored": [
+     "木",
+     "金",
+     "火"
+    ],
+    "primary": "木",
+    "status": "heuristic",
+    "conf": 0.85,
+    "label": "前 30 分"
+   },
+   {
+    "hhmm": "10:00",
+    "bazi": "丙午 庚子 己巳 己巳",
+    "favored": [
+     "木",
+     "金",
+     "火"
+    ],
+    "primary": "木",
+    "status": "heuristic",
+    "conf": 0.85,
+    "label": "原时"
+   },
+   {
+    "hhmm": "10:30",
+    "bazi": "丙午 庚子 己巳 己巳",
+    "favored": [
+     "木",
+     "金",
+     "火"
+    ],
+    "primary": "木",
+    "status": "heuristic",
+    "conf": 0.85,
+    "label": "后 30 分"
+   }
+  ],
+  "setChanged": false,
+  "leadChanged": false,
+  "edgeInMin": 60
+ }
+}

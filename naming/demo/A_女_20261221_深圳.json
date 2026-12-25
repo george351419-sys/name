@@ -1,0 +1,1993 @@
+{
+  "case": "A_女_20261221_深圳",
+  "profile": {
+    "bazi": "丙午 庚子 己巳 己巳",
+    "day_gan": "己",
+    "day_wx": "土",
+    "sex": "female",
+    "favored": [
+      "木",
+      "金",
+      "火"
+    ],
+    "caution": [
+      "土"
+    ],
+    "disliked": [],
+    "primary_wx": "木",
+    "primary_gans": [
+      "甲"
+    ],
+    "weights": {
+      "木": 1.0,
+      "火": 0.7,
+      "土": -0.4,
+      "金": 0.8,
+      "水": 0.3
+    },
+    "decision_status": "heuristic",
+    "confidence": 0.85,
+    "wangshuai_tag": "身旺",
+    "geju_name": "偏财格",
+    "tiaohou_yongshen": [
+      "丙",
+      "甲"
+    ],
+    "notes": [
+      "喜用为三维度交集启发式（decision_status=heuristic），严格路线仲裁未闭合；起名按方向取舍，不作剂量承诺。",
+      "中性/待定：土、火",
+      "扶抑反向意见（未验证）：土，仅降权不禁用"
+    ]
+  },
+  "notes": [
+    "喜用为三维度交集启发式（decision_status=heuristic），严格路线仲裁未闭合；起名按方向取舍，不作剂量承诺。",
+    "中性/待定：土、火",
+    "扶抑反向意见（未验证）：土，仅降权不禁用"
+  ],
+  "summary": "丙午 庚子 己巳 己巳｜日主己土｜身旺·偏财格｜喜：木、金、火｜慎：土｜置信 0.85（heuristic）",
+  "candidates": [
+    {
+      "name": "李柔玥",
+      "score": 0.9075,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.9,
+      "quality": 0.94,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 16,
+          "地格": 18,
+          "外格": 10,
+          "总格": 25
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "柔字义木/音韵金",
+          "玥字义金/音韵木"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 1414.5,
+        "risk": "中",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "柔",
+            "syl": "jau4",
+            "ini": "j",
+            "fin": "au",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "玥",
+            "syl": "jyut6",
+            "ini": "j",
+            "fin": "yut",
+            "tone": "6",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "角"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "柔",
+          "py": "róu",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷六·木部「木曲直也」·曲直属木"
+        },
+        {
+          "ch": "玥",
+          "py": "yuè",
+          "wx": "金",
+          "conf": "B",
+          "basis": "《康熙字典·午集上·玉部》「神珠也」·神珠属珠玉，P28① 玉石金"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "柔木·首用；玥金·次用",
+      "dup_pen": {
+        "per_year": 1.43,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李荷玥",
+      "score": 0.9075,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.9,
+      "quality": 0.94,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 20,
+          "地格": 22,
+          "外格": 10,
+          "总格": 29
+        },
+        "sancai": "金水木",
+        "ren_wx": "水"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "荷字义木/音韵土",
+          "玥字义金/音韵木"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 1433.0,
+        "risk": "中",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "荷",
+            "syl": "ho4",
+            "ini": "h",
+            "fin": "o",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "玥",
+            "syl": "jyut6",
+            "ini": "j",
+            "fin": "yut",
+            "tone": "6",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "角"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "荷",
+          "py": "hé",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷一·艸部「芙蕖葉」·本义类属"
+        },
+        {
+          "ch": "玥",
+          "py": "yuè",
+          "wx": "金",
+          "conf": "B",
+          "basis": "《康熙字典·午集上·玉部》「神珠也」·神珠属珠玉，P28① 玉石金"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "荷木·首用；玥金·次用",
+      "dup_pen": {
+        "per_year": 1.43,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李薇信",
+      "score": 0.9073,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.83,
+      "quality": 0.94,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 26,
+          "地格": 28,
+          "外格": 10,
+          "总格": 35
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "薇字义木/音韵水",
+          "信字义金/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.16,
+        "comfort": 0.918,
+        "mean_freq": 7033.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.15,
+        "penalty": -0.15,
+        "hits": [
+          "意象＋德性搭配 +0.15"
+        ]
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "薇",
+            "syl": "mei4",
+            "ini": "m",
+            "fin": "ei",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "信",
+            "syl": "seon3",
+            "ini": "s",
+            "fin": "eon",
+            "tone": "3",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "羽",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "薇",
+          "py": "wēi",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷一艸部「菜也，似藿」"
+        },
+        {
+          "ch": "信",
+          "py": "xìn",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P3/P4 自纠后取值；原值 土"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "薇木·首用；信金·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李琼菡",
+      "score": 0.9042,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.9,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 20,
+          "地格": 27,
+          "外格": 15,
+          "总格": 34
+        },
+        "sancai": "金水金",
+        "ren_wx": "水"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "琼字义金/音韵木",
+          "菡字义木/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.32,
+        "comfort": 0.879,
+        "mean_freq": 1195.0,
+        "risk": "中",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "琼",
+            "syl": "king4",
+            "ini": "k",
+            "fin": "ing",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "菡",
+            "syl": "haam5",
+            "ini": "h",
+            "fin": "aam",
+            "tone": "5",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "角",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "琼",
+          "py": "qióng",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷一玉部「赤玉也」"
+        },
+        {
+          "ch": "菡",
+          "py": "hàn",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷一·艸部「䓿 𧂄 也」·䓿𧂄（荷花），艸部植物木"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "琼金·次用；菡木·首用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李芳信",
+      "score": 0.9039,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.83,
+      "quality": 0.94,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.95,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 17,
+          "地格": 19,
+          "外格": 10,
+          "总格": 26
+        },
+        "sancai": "金金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "芳字义木/音韵水",
+          "信字义金/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.145,
+        "comfort": 0.921,
+        "mean_freq": 7708.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.15,
+        "penalty": -0.15,
+        "hits": [
+          "意象＋德性搭配 +0.15"
+        ]
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "芳",
+            "syl": "fong1",
+            "ini": "f",
+            "fin": "ong",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "信",
+            "syl": "seon3",
+            "ini": "s",
+            "fin": "eon",
+            "tone": "3",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "羽",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "芳",
+          "py": "fāng",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷一艸部「香艸也」"
+        },
+        {
+          "ch": "信",
+          "py": "xìn",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P3/P4 自纠后取值；原值 土"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "芳木·首用；信金·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李柔凤",
+      "score": 0.8957,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.9,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 16,
+          "地格": 13,
+          "外格": 5,
+          "总格": 20
+        },
+        "sancai": "金土火",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "柔字义木/音韵金",
+          "凤字义火/音韵水"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.16,
+        "comfort": 0.918,
+        "mean_freq": 2515.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "柔",
+            "syl": "jau4",
+            "ini": "j",
+            "fin": "au",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "凤",
+            "syl": "fung6",
+            "ini": "f",
+            "fin": "ung",
+            "tone": "6",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "羽"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "柔",
+          "py": "róu",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷六·木部「木曲直也」·曲直属木"
+        },
+        {
+          "ch": "凤",
+          "py": "fèng",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷四鳥部「神鳥也」·凤为火禽P19"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "柔木·首用；凤火·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李筠凤",
+      "score": 0.8947,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.9,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 20,
+          "地格": 17,
+          "外格": 5,
+          "总格": 24
+        },
+        "sancai": "金水金",
+        "ren_wx": "水"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "筠字义木/音韵土",
+          "凤字义火/音韵水"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.275,
+        "comfort": 0.8925,
+        "mean_freq": 1948.0,
+        "risk": "高",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "筠",
+            "syl": "wan4",
+            "ini": "w",
+            "fin": "an",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "凤",
+            "syl": "fung6",
+            "ini": "f",
+            "fin": "ung",
+            "tone": "6",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "羽"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "筠",
+          "py": "yún",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷五·竹部「竹皮也」·竹皮，P15① 竹木属木"
+        },
+        {
+          "ch": "凤",
+          "py": "fèng",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷四鳥部「神鳥也」·凤为火禽P19"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "筠木·首用；凤火·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李林晏",
+      "score": 0.891,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.81,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 15,
+          "地格": 18,
+          "外格": 11,
+          "总格": 25
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "林字义木/音韵火",
+          "晏字义火/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.275,
+        "comfort": 0.8925,
+        "mean_freq": 7001.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "林",
+            "syl": "lam4",
+            "ini": "l",
+            "fin": "am",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "晏",
+            "syl": "aan3",
+            "ini": "",
+            "fin": "aan",
+            "tone": "3",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "徵",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "林",
+          "py": "lín",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷六·林部「平土有叢木曰林」·林属木"
+        },
+        {
+          "ch": "晏",
+          "py": "yàn",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷七·日部「天清也。从日安聲。烏」·日属火"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "-0.09 姓与首字双声",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "姓与首字双声",
+            -0.09
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "林木·首用；晏火·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李佳晏",
+      "score": 0.8905,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.9,
+      "quality": 0.85,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 15,
+          "地格": 18,
+          "外格": 11,
+          "总格": 25
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "佳字义木/音韵木",
+          "晏字义火/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.29,
+        "comfort": 0.888,
+        "mean_freq": 2425.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "佳",
+            "syl": "gaai1",
+            "ini": "g",
+            "fin": "aai",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "晏",
+            "syl": "aan3",
+            "ini": "",
+            "fin": "aan",
+            "tone": "3",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "角",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "佳",
+          "py": "jiā",
+          "wx": "木",
+          "conf": "C",
+          "basis": "泛德近仁（P9）"
+        },
+        {
+          "ch": "晏",
+          "py": "yàn",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷七·日部「天清也。从日安聲。烏」·日属火"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "佳木·首用；晏火·次用",
+      "dup_pen": {
+        "per_year": 2.77,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李昱仁",
+      "score": 0.8892,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.74,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 16,
+          "地格": 13,
+          "外格": 5,
+          "总格": 20
+        },
+        "sancai": "金土火",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "昱字义火/音韵土",
+          "仁字义木/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.29,
+        "comfort": 0.888,
+        "mean_freq": 2020.0,
+        "risk": "高",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.15,
+        "penalty": -0.15,
+        "hits": [
+          "意象＋德性搭配 +0.15"
+        ]
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "昱",
+            "syl": "juk1",
+            "ini": "j",
+            "fin": "uk",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "仁",
+            "syl": "jan4",
+            "ini": "j",
+            "fin": "an",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "昱",
+          "py": "yù",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷七·日部「明日也」·明日，日属火"
+        },
+        {
+          "ch": "仁",
+          "py": "rén",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷八·人部「親也」·P9 泛德近仁归木"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.06 平仄一处相同",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄仄平",
+        "items": [
+          [
+            "平仄一处相同",
+            0.06
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "昱火·次用；仁木·首用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李秋馥",
+      "score": 0.889,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 16,
+          "地格": 27,
+          "外格": 19,
+          "总格": 34
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "秋字义金/音韵金",
+          "馥字义木/音韵水"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 2694.5,
+        "risk": "中",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 0.7,
+        "note": "秋（cau1）≈臭·近音",
+        "readings": [
+          {
+            "ch": "秋",
+            "syl": "cau1",
+            "ini": "c",
+            "fin": "au",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "馥",
+            "syl": "fuk1",
+            "ini": "f",
+            "fin": "uk",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "羽"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "秋",
+          "py": "qiū",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷七·禾部「禾穀孰也」·秋属金"
+        },
+        {
+          "ch": "馥",
+          "py": "fù",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷七·香部「香气芬馥也」·香氣属木（同「香」）"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "-0.03 细音收尾（-i/-u/-ü），气声偏弱"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "细音收尾（-i/-u/-ü），气声偏弱",
+            -0.03
+          ]
+        ]
+      },
+      "why": "秋金·次用；馥木·首用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李春镜",
+      "score": 0.8869,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.83,
+      "quality": 0.78,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 16,
+          "地格": 28,
+          "外格": 20,
+          "总格": 35
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "春字义木/音韵金",
+          "镜字义金/音韵木"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.175,
+        "comfort": 0.915,
+        "mean_freq": 4248.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "春",
+            "syl": "ceon1",
+            "ini": "c",
+            "fin": "eon",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "镜",
+            "syl": "geng3",
+            "ini": "g",
+            "fin": "eng",
+            "tone": "3",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "角"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "春",
+          "py": "chūn",
+          "wx": "木",
+          "conf": "B",
+          "basis": "春属木（四时）"
+        },
+        {
+          "ch": "镜",
+          "py": "jìng",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P15① 金属器；A 降 B（汉典三次未取到《说文》正篆，P25 缺书名·部·原文）"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "春木·首用；镜金·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李祥果",
+      "score": 0.8855,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.95,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 18,
+          "地格": 19,
+          "外格": 9,
+          "总格": 26
+        },
+        "sancai": "金金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "祥字义火/音韵金",
+          "果字义木/音韵木"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.145,
+        "comfort": 0.921,
+        "mean_freq": 4026.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.15,
+        "penalty": -0.15,
+        "hits": [
+          "意象＋德性搭配 +0.15"
+        ]
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "祥",
+            "syl": "coeng4",
+            "ini": "c",
+            "fin": "oeng",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "果",
+            "syl": "gwo2",
+            "ini": "gw",
+            "fin": "o",
+            "tone": "2",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "角"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "祥",
+          "py": "xiáng",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷一示部「福也」·示部礼祭P16火"
+        },
+        {
+          "ch": "果",
+          "py": "guǒ",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷六·木部「木實也」·果属木"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "-0.05 上声收尾，尾音容易被吞",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "上声收尾，尾音容易被吞",
+            -0.05
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "祥火·次用；果木·首用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李筠碧",
+      "score": 0.8852,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 20,
+          "地格": 27,
+          "外格": 15,
+          "总格": 34
+        },
+        "sancai": "金水金",
+        "ren_wx": "水"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "筠字义木/音韵土",
+          "碧字义金/音韵水"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 1419.0,
+        "risk": "中",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "筠",
+            "syl": "wan4",
+            "ini": "w",
+            "fin": "an",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "碧",
+            "syl": "bik1",
+            "ini": "b",
+            "fin": "ik",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "羽"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "筠",
+          "py": "yún",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷五·竹部「竹皮也」·竹皮，P15① 竹木属木"
+        },
+        {
+          "ch": "碧",
+          "py": "bì",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P15① 玉石金"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "-0.03 细音收尾（-i/-u/-ü），气声偏弱"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "细音收尾（-i/-u/-ü），气声偏弱",
+            -0.03
+          ]
+        ]
+      },
+      "why": "筠木·首用；碧金·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "李馨镜",
+      "score": 0.8845,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.83,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.9,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 8,
+          "人格": 27,
+          "地格": 39,
+          "外格": 20,
+          "总格": 46
+        },
+        "sancai": "金金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "馨字义木/音韵土",
+          "镜字义金/音韵木"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.205,
+        "comfort": 0.909,
+        "mean_freq": 2325.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "馨",
+            "syl": "hing1",
+            "ini": "h",
+            "fin": "ing",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "镜",
+            "syl": "geng3",
+            "ini": "g",
+            "fin": "eng",
+            "tone": "3",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "角"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "馨",
+          "py": "xīn",
+          "wx": "木",
+          "conf": "A",
+          "basis": "《说文》卷七·香部「香之遠聞者」·香属木（同「香」字母谷之香）"
+        },
+        {
+          "ch": "镜",
+          "py": "jìng",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P15① 金属器；A 降 B（汉典三次未取到《说文》正篆，P25 缺书名·部·原文）"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.06 去声收尾，喊起来干脆",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "仄平仄",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "去声收尾，喊起来干脆",
+            0.06
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "馨木·首用；镜金·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    }
+  ],
+  "groups": {
+    "木木": [
+      {
+        "name": "李柔菡",
+        "score": 0.8723,
+        "why": "柔木·首用；菡木·首用"
+      },
+      {
+        "name": "李荷未",
+        "score": 0.8657,
+        "why": "荷木·首用；未木·首用"
+      },
+      {
+        "name": "李薇艾",
+        "score": 0.8654,
+        "why": "薇木·首用；艾木·首用"
+      },
+      {
+        "name": "李楠佩",
+        "score": 0.8643,
+        "why": "楠木·首用；佩木·首用"
+      }
+    ],
+    "木金": [
+      {
+        "name": "李柔瑗",
+        "score": 0.9123,
+        "why": "柔木·首用；瑗金·次用"
+      },
+      {
+        "name": "李琤菡",
+        "score": 0.911,
+        "why": "琤金·次用；菡木·首用"
+      },
+      {
+        "name": "李松玥",
+        "score": 0.9075,
+        "why": "松木·首用；玥金·次用"
+      },
+      {
+        "name": "李森珀",
+        "score": 0.9075,
+        "why": "森木·首用；珀金·次用"
+      }
+    ],
+    "木火": [
+      {
+        "name": "李松晏",
+        "score": 0.9023,
+        "why": "松木·首用；晏火·次用"
+      },
+      {
+        "name": "李柔昊",
+        "score": 0.9023,
+        "why": "柔木·首用；昊火·次用"
+      },
+      {
+        "name": "李昭菡",
+        "score": 0.9023,
+        "why": "昭火·次用；菡木·首用"
+      },
+      {
+        "name": "李森祐",
+        "score": 0.8999,
+        "why": "森木·首用；祐火·次用"
+      }
+    ],
+    "木○": [
+      {
+        "name": "李松泰",
+        "score": 0.7217,
+        "why": "松木·首用；泰无定向（中立）"
+      },
+      {
+        "name": "李柔念",
+        "score": 0.7214,
+        "why": "柔木·首用；念无定向（中立）"
+      },
+      {
+        "name": "李愉未",
+        "score": 0.7214,
+        "why": "愉无定向（中立）；未木·首用"
+      },
+      {
+        "name": "李森诺",
+        "score": 0.7212,
+        "why": "森木·首用；诺无定向（中立）"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+ "bazi": "丙午 癸巳 甲午 戊辰",
+ "day_gan": "甲",
+ "day_wx": "木",
+ "sex": "male",
+ "favored": [
+  "水",
+  "火",
+  "土"
+ ],
+ "caution": [
+  "金"
+ ],
+ "disliked": [],
+ "primary_wx": "水",
+ "primary_gans": [
+  "癸"
+ ],
+ "weights": {
+  "木": 0.3,
+  "火": 0.8,
+  "土": 0.7,
+  "金": -0.4,
+  "水": 1.0
+ },
+ "decision_status": "heuristic",
+ "confidence": 0.722,
+ "wangshuai_tag": "身弱",
+ "geju_name": "食神格",
+ "tiaohou_yongshen": [
+  "癸",
+  "丁"
+ ],
+ "notes": [
+  "喜用为三维度交集启发式（decision_status=heuristic），严格路线仲裁未闭合；起名按方向取舍，不作剂量承诺。",
+  "中性/待定：火、土、金",
+  "扶抑反向意见（未验证）：金，仅降权不禁用"
+ ],
+ "version": "1.31.0",
+ "tag": "",
+ "geju": "食神格",
+ "status": "heuristic"
+}

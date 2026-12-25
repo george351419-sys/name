@@ -1,0 +1,46 @@
+{
+ "rows": [
+  {
+   "hhmm": "09:30",
+   "bazi": "丙午 庚子 己巳 己巳",
+   "favored": [
+    "木",
+    "金",
+    "火"
+   ],
+   "primary": "木",
+   "status": "heuristic",
+   "conf": 0.85,
+   "label": "前 30 分"
+  },
+  {
+   "hhmm": "10:00",
+   "bazi": "丙午 庚子 己巳 己巳",
+   "favored": [
+    "木",
+    "金",
+    "火"
+   ],
+   "primary": "木",
+   "status": "heuristic",
+   "conf": 0.85,
+   "label": "原时"
+  },
+  {
+   "hhmm": "10:30",
+   "bazi": "丙午 庚子 己巳 己巳",
+   "favored": [
+    "木",
+    "金",
+    "火"
+   ],
+   "primary": "木",
+   "status": "heuristic",
+   "conf": 0.85,
+   "label": "后 30 分"
+  }
+ ],
+ "setChanged": false,
+ "leadChanged": false,
+ "edgeInMin": 60
+}

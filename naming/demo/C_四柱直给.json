@@ -1,0 +1,1943 @@
+{
+  "case": "C_四柱直给",
+  "profile": {
+    "bazi": "甲辰 丙寅 壬午 丁未",
+    "day_gan": "壬",
+    "day_wx": "水",
+    "sex": "male",
+    "favored": [
+      "金",
+      "水"
+    ],
+    "caution": [],
+    "disliked": [
+      "木",
+      "火",
+      "土"
+    ],
+    "primary_wx": "金",
+    "primary_gans": [],
+    "weights": {
+      "木": -1.0,
+      "火": -1.0,
+      "土": -1.0,
+      "金": 1.0,
+      "水": 0.8
+    },
+    "decision_status": "pending",
+    "confidence": 0.306,
+    "wangshuai_tag": "假从弱",
+    "geju_name": "食神格",
+    "tiaohou_yongshen": [
+      "庚",
+      "丙"
+    ],
+    "notes": [
+      "喜用为三维度交集启发式（decision_status=pending），严格路线仲裁未闭合；起名按方向取舍，不作剂量承诺。"
+    ]
+  },
+  "notes": [
+    "喜用为三维度交集启发式（decision_status=pending），严格路线仲裁未闭合；起名按方向取舍，不作剂量承诺。"
+  ],
+  "summary": "甲辰 丙寅 壬午 丁未｜日主壬水｜假从弱·食神格｜喜：金、水｜慎：木、火、土｜置信 0.306（pending）",
+  "candidates": [
+    {
+      "name": "王信泽",
+      "score": 0.9087,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.94,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 13,
+          "地格": 26,
+          "外格": 18,
+          "总格": 30
+        },
+        "sancai": "土火土",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "信字义金/音韵金",
+          "泽字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.145,
+        "comfort": 0.921,
+        "mean_freq": 7624.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.15,
+        "penalty": -0.15,
+        "hits": [
+          "意象＋德性搭配 +0.15"
+        ]
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "信",
+            "syl": "seon3",
+            "ini": "s",
+            "fin": "eon",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "泽",
+            "syl": "zaak6",
+            "ini": "z",
+            "fin": "aak",
+            "tone": "6",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "信",
+          "py": "xìn",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P3/P4 自纠后取值；原值 土"
+        },
+        {
+          "ch": "泽",
+          "py": "zé",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一水部「光潤也」"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "信金·首用；泽水·次用",
+      "dup_pen": {
+        "per_year": 3.45,
+        "level": "正常",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王信涵",
+      "score": 0.9022,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 0.94,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 13,
+          "地格": 21,
+          "外格": 13,
+          "总格": 25
+        },
+        "sancai": "土火木",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "信字义金/音韵金",
+          "涵字义水/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.145,
+        "comfort": 0.921,
+        "mean_freq": 7076.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.15,
+        "penalty": -0.15,
+        "hits": [
+          "意象＋德性搭配 +0.15"
+        ]
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "信",
+            "syl": "seon3",
+            "ini": "s",
+            "fin": "eon",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "涵",
+            "syl": "haam4",
+            "ini": "h",
+            "fin": "aam",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "信",
+          "py": "xìn",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P3/P4 自纠后取值；原值 土"
+        },
+        {
+          "ch": "涵",
+          "py": "hán",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·水部「水澤多也。从水圅聲。」·水体属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远",
+        "-0.05 全名鼻音连缀"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "信金·首用；涵水·次用",
+      "dup_pen": {
+        "per_year": 2.28,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王瑞冬",
+      "score": 0.8967,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 18,
+          "地格": 19,
+          "外格": 6,
+          "总格": 23
+        },
+        "sancai": "土金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "瑞字义金/音韵金",
+          "冬字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.19,
+        "comfort": 0.912,
+        "mean_freq": 2996.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 0.7,
+        "note": "瑞（seoi6）≈衰·近音",
+        "readings": [
+          {
+            "ch": "瑞",
+            "syl": "seoi6",
+            "ini": "s",
+            "fin": "eoi",
+            "tone": "6",
+            "src": "unihan"
+          },
+          {
+            "ch": "冬",
+            "syl": "dung1",
+            "ini": "d",
+            "fin": "ung",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "瑞",
+          "py": "ruì",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷一玉部「以玉爲信也」·P28①玉及玉质宝石（玉质料／美玉／玉光／瑞玉）属金"
+        },
+        {
+          "ch": "冬",
+          "py": "dōng",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·仌部「四時盡也」·冬属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "瑞金·首用；冬水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王瑞涵",
+      "score": 0.8967,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 18,
+          "地格": 26,
+          "外格": 13,
+          "总格": 30
+        },
+        "sancai": "土金土",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "瑞字义金/音韵金",
+          "涵字义水/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.19,
+        "comfort": 0.912,
+        "mean_freq": 2580.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 0.7,
+        "note": "瑞（seoi6）≈衰·近音",
+        "readings": [
+          {
+            "ch": "瑞",
+            "syl": "seoi6",
+            "ini": "s",
+            "fin": "eoi",
+            "tone": "6",
+            "src": "unihan"
+          },
+          {
+            "ch": "涵",
+            "syl": "haam4",
+            "ini": "h",
+            "fin": "aam",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "瑞",
+          "py": "ruì",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷一玉部「以玉爲信也」·P28①玉及玉质宝石（玉质料／美玉／玉光／瑞玉）属金"
+        },
+        {
+          "ch": "涵",
+          "py": "hán",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·水部「水澤多也。从水圅聲。」·水体属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "瑞金·首用；涵水·次用",
+      "dup_pen": {
+        "per_year": 2.28,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王碧冬",
+      "score": 0.8929,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 18,
+          "地格": 19,
+          "外格": 6,
+          "总格": 23
+        },
+        "sancai": "土金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "碧字义金/音韵水",
+          "冬字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.19,
+        "comfort": 0.912,
+        "mean_freq": 2386.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "碧",
+            "syl": "bik1",
+            "ini": "b",
+            "fin": "ik",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "冬",
+            "syl": "dung1",
+            "ini": "d",
+            "fin": "ung",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "羽",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "碧",
+          "py": "bì",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P15① 玉石金"
+        },
+        {
+          "ch": "冬",
+          "py": "dōng",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·仌部「四時盡也」·冬属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "碧金·首用；冬水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王鼎川",
+      "score": 0.8911,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 17,
+          "地格": 16,
+          "外格": 4,
+          "总格": 20
+        },
+        "sancai": "土金土",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "鼎字义金/音韵火",
+          "川字义水/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.205,
+        "comfort": 0.909,
+        "mean_freq": 2659.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "鼎",
+            "syl": "ding2",
+            "ini": "d",
+            "fin": "ing",
+            "tone": "2",
+            "src": "unihan"
+          },
+          {
+            "ch": "川",
+            "syl": "cyun1",
+            "ini": "c",
+            "fin": "yun",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "徵",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "鼎",
+          "py": "dǐng",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷七·鼎部「三足兩耳，和五味之寶器也」·P15① 具体物材质"
+        },
+        {
+          "ch": "川",
+          "py": "chuān",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·川部「貫穿通流水也」·本义类属"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远",
+        "-0.05 全名鼻音连缀"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "鼎金·首用；川水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王镜川",
+      "score": 0.8864,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 23,
+          "地格": 22,
+          "外格": 4,
+          "总格": 26
+        },
+        "sancai": "土火木",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "镜字义金/音韵木",
+          "川字义水/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.19,
+        "comfort": 0.912,
+        "mean_freq": 3036.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "镜",
+            "syl": "geng3",
+            "ini": "g",
+            "fin": "eng",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "川",
+            "syl": "cyun1",
+            "ini": "c",
+            "fin": "yun",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "角",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "镜",
+          "py": "jìng",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P15① 金属器；A 降 B（汉典三次未取到《说文》正篆，P25 缺书名·部·原文）"
+        },
+        {
+          "ch": "川",
+          "py": "chuān",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·川部「貫穿通流水也」·本义类属"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远",
+        "-0.05 全名鼻音连缀"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "镜金·首用；川水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王碧清",
+      "score": 0.884,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.77,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 18,
+          "地格": 26,
+          "外格": 13,
+          "总格": 30
+        },
+        "sancai": "土金土",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "碧字义金/音韵水",
+          "清字义水/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.16,
+        "comfort": 0.918,
+        "mean_freq": 5720.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "碧",
+            "syl": "bik1",
+            "ini": "b",
+            "fin": "ik",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "清",
+            "syl": "cing1",
+            "ini": "c",
+            "fin": "ing",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "羽",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "碧",
+          "py": "bì",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P15① 玉石金"
+        },
+        {
+          "ch": "清",
+          "py": "qīng",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·水部「朖也」·水属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "碧金·首用；清水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王镜霖",
+      "score": 0.8761,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.72,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 23,
+          "地格": 35,
+          "外格": 17,
+          "总格": 39
+        },
+        "sancai": "土火土",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "镜字义金/音韵木",
+          "霖字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 1932.0,
+        "risk": "中",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "镜",
+            "syl": "geng3",
+            "ini": "g",
+            "fin": "eng",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "霖",
+            "syl": "lam4",
+            "ini": "l",
+            "fin": "am",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "角",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "镜",
+          "py": "jìng",
+          "wx": "金",
+          "conf": "B",
+          "basis": "P15① 金属器；A 降 B（汉典三次未取到《说文》正篆，P25 缺书名·部·原文）"
+        },
+        {
+          "ch": "霖",
+          "py": "lín",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「雨三日已往」·雨属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.01 鼻音收尾",
+        "-0.05 全名鼻音连缀"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "镜金·首用；霖水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王鼎霖",
+      "score": 0.8743,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.67,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 17,
+          "地格": 29,
+          "外格": 17,
+          "总格": 33
+        },
+        "sancai": "土金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "鼎字义金/音韵火",
+          "霖字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.32,
+        "comfort": 0.879,
+        "mean_freq": 1555.0,
+        "risk": "中",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "鼎",
+            "syl": "ding2",
+            "ini": "d",
+            "fin": "ing",
+            "tone": "2",
+            "src": "unihan"
+          },
+          {
+            "ch": "霖",
+            "syl": "lam4",
+            "ini": "l",
+            "fin": "am",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "徵",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "鼎",
+          "py": "dǐng",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷七·鼎部「三足兩耳，和五味之寶器也」·P15① 具体物材质"
+        },
+        {
+          "ch": "霖",
+          "py": "lín",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「雨三日已往」·雨属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.01 鼻音收尾",
+        "-0.05 全名鼻音连缀",
+        "-0.05 同五音堆叠"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "鼎金·首用；霖水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王瑾玄",
+      "score": 0.8607,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.65,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 20,
+          "地格": 21,
+          "外格": 6,
+          "总格": 25
+        },
+        "sancai": "土水木",
+        "ren_wx": "水"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "瑾字义金/音韵木",
+          "玄字义水/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 1715.5,
+        "risk": "中",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "瑾",
+            "syl": "gan2",
+            "ini": "g",
+            "fin": "an",
+            "tone": "2",
+            "src": "unihan"
+          },
+          {
+            "ch": "玄",
+            "syl": "jyun4",
+            "ini": "j",
+            "fin": "yun",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "角",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "瑾",
+          "py": "jǐn",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷一·玉部「瑾瑜，美玉也」·美玉，P28① 玉石金"
+        },
+        {
+          "ch": "玄",
+          "py": "xuán",
+          "wx": "水",
+          "conf": "B",
+          "basis": "黑属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远",
+        "-0.05 全名鼻音连缀"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "瑾金·首用；玄水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王雨闻",
+      "score": 0.8406,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.25,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 12,
+          "地格": 22,
+          "外格": 15,
+          "总格": 26
+        },
+        "sancai": "土木木",
+        "ren_wx": "木"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "雨字义水/音韵土",
+          "闻字义金/音韵水"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.16,
+        "comfort": 0.918,
+        "mean_freq": 5998.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "雨",
+            "syl": "jyu5",
+            "ini": "j",
+            "fin": "yu",
+            "tone": "5",
+            "src": "unihan"
+          },
+          {
+            "ch": "闻",
+            "syl": "man4",
+            "ini": "m",
+            "fin": "an",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "羽"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "雨",
+          "py": "yǔ",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「水从雲下也」·雨属水"
+        },
+        {
+          "ch": "闻",
+          "py": "wén",
+          "wx": "金",
+          "conf": "B",
+          "basis": "从耳从门，听闻属金（感官口径）"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "雨水·次用；闻金·首用",
+      "dup_pen": {
+        "per_year": 2.03,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王秋雨",
+      "score": 0.8315,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.58,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.55,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 13,
+          "地格": 17,
+          "外格": 9,
+          "总格": 21
+        },
+        "sancai": "土火金",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "秋字义金/音韵金",
+          "雨字义水/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.175,
+        "comfort": 0.915,
+        "mean_freq": 6634.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 0.7,
+        "note": "秋（cau1）≈臭·近音",
+        "readings": [
+          {
+            "ch": "秋",
+            "syl": "cau1",
+            "ini": "c",
+            "fin": "au",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "雨",
+            "syl": "jyu5",
+            "ini": "j",
+            "fin": "yu",
+            "tone": "5",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "秋",
+          "py": "qiū",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷七·禾部「禾穀孰也」·秋属金"
+        },
+        {
+          "ch": "雨",
+          "py": "yǔ",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「水从雲下也」·雨属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.06 平仄一处相同",
+        "-0.05 上声收尾，尾音容易被吞",
+        "-0.03 细音收尾（-i/-u/-ü），气声偏弱"
+      ],
+      "euphony": {
+        "pattern": "平平仄",
+        "items": [
+          [
+            "平仄一处相同",
+            0.06
+          ],
+          [
+            "上声收尾，尾音容易被吞",
+            -0.05
+          ],
+          [
+            "细音收尾（-i/-u/-ü），气声偏弱",
+            -0.03
+          ]
+        ]
+      },
+      "why": "秋金·首用；雨水·次用",
+      "dup_pen": {
+        "per_year": 2.03,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王秋凝",
+      "score": 0.828,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.41,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 13,
+          "地格": 25,
+          "外格": 17,
+          "总格": 29
+        },
+        "sancai": "土火土",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "秋字义金/音韵金",
+          "凝字义水/音韵木"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.19,
+        "comfort": 0.912,
+        "mean_freq": 3225.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 0.7,
+        "note": "秋（cau1）≈臭·近音",
+        "readings": [
+          {
+            "ch": "秋",
+            "syl": "cau1",
+            "ini": "c",
+            "fin": "au",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "凝",
+            "syl": "jing4",
+            "ini": "j",
+            "fin": "ing",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "角"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "秋",
+          "py": "qiū",
+          "wx": "金",
+          "conf": "A",
+          "basis": "《说文》卷七·禾部「禾穀孰也」·秋属金"
+        },
+        {
+          "ch": "凝",
+          "py": "níng",
+          "wx": "水",
+          "conf": "B",
+          "basis": "汉典说文「俗冰」为段注2字残句·P25-b不计A；冰属水"
+        }
+      ],
+      "phonetic_notes": [
+        "-0.20 全名同平或同仄",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "平平平",
+        "items": [
+          [
+            "全名同平或同仄",
+            -0.2
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "秋金·首用；凝水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "王闻玄",
+      "score": 0.8048,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.26,
+      "quality": 0.68,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 5,
+          "人格": 18,
+          "地格": 19,
+          "外格": 6,
+          "总格": 23
+        },
+        "sancai": "土金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "闻字义金/音韵水",
+          "玄字义水/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.175,
+        "comfort": 0.915,
+        "mean_freq": 2898.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "note",
+        "items": [
+          {
+            "kind": "same_tone_all",
+            "text": "全名三字都是第 2 调（wáng wén xuán），读起来平"
+          }
+        ]
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "闻",
+            "syl": "man4",
+            "ini": "m",
+            "fin": "an",
+            "tone": "4",
+            "src": "unihan"
+          },
+          {
+            "ch": "玄",
+            "syl": "jyun4",
+            "ini": "j",
+            "fin": "yun",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "羽",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "闻",
+          "py": "wén",
+          "wx": "金",
+          "conf": "B",
+          "basis": "从耳从门，听闻属金（感官口径）"
+        },
+        {
+          "ch": "玄",
+          "py": "xuán",
+          "wx": "水",
+          "conf": "B",
+          "basis": "黑属水"
+        }
+      ],
+      "phonetic_notes": [
+        "-0.20 全名同平或同仄",
+        "-0.08 三字同调",
+        "-0.09 姓与首字双声",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远",
+        "-0.05 全名鼻音连缀"
+      ],
+      "euphony": {
+        "pattern": "平平平",
+        "items": [
+          [
+            "全名同平或同仄",
+            -0.2
+          ],
+          [
+            "三字同调",
+            -0.08
+          ],
+          [
+            "姓与首字双声",
+            -0.09
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "闻金·首用；玄水·次用",
+      "dup_pen": {
+        "per_year": 0.14,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    }
+  ],
+  "groups": {
+    "金金": [
+      {
+        "name": "王珀瑶",
+        "score": 0.8584,
+        "why": "珀金·首用；瑶金·首用"
+      },
+      {
+        "name": "王瑗白",
+        "score": 0.8569,
+        "why": "瑗金·首用；白金·首用"
+      },
+      {
+        "name": "王律琤",
+        "score": 0.8567,
+        "why": "律金·首用；琤金·首用"
+      },
+      {
+        "name": "王信琼",
+        "score": 0.8541,
+        "why": "信金·首用；琼金·首用"
+      }
+    ],
+    "金水": [
+      {
+        "name": "王信洁",
+        "score": 0.9088,
+        "why": "信金·首用；洁水·次用"
+      },
+      {
+        "name": "王净瑶",
+        "score": 0.8998,
+        "why": "净水·次用；瑶金·首用"
+      },
+      {
+        "name": "王玥川",
+        "score": 0.8997,
+        "why": "玥金·首用；川水·次用"
+      },
+      {
+        "name": "王珀冬",
+        "score": 0.8997,
+        "why": "珀金·首用；冬水·次用"
+      }
+    ],
+    "金○": [
+      {
+        "name": "王静瑶",
+        "score": 0.7204,
+        "why": "静无定向（中立）；瑶金·首用"
+      },
+      {
+        "name": "王语琤",
+        "score": 0.7131,
+        "why": "语无定向（中立）；琤金·首用"
+      },
+      {
+        "name": "王瑗德",
+        "score": 0.7129,
+        "why": "瑗金·首用；德无定向（中立）"
+      },
+      {
+        "name": "王瑞优",
+        "score": 0.7124,
+        "why": "瑞金·首用；优无定向（中立）"
+      }
+    ]
+  }
+}
