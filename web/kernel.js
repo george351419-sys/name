@@ -114,6 +114,9 @@ def _run(q):
 
   let py = null, ready = false, bootError = null, usedSrc = "";
 
+  let stepHook = null;
+  function step(t) { if (stepHook) stepHook(t); }
+
   function withTimeout(p, ms, msg) {
     return Promise.race([
       p,
@@ -132,7 +135,7 @@ def _run(q):
     });
   }
 
-  async function probe(base) {
+  async function probeOnce(base) {
     const u = base + "pyodide-lock.json";
     const r = await withTimeout(fetch(u, { cache: "no-store" }), T_PROBE, "源探测失败：" + u);
     if (!r.ok) throw new Error("源不可用（HTTP " + r.status + "）：" + u);
@@ -142,9 +145,24 @@ def _run(q):
     return true;
   }
 
+  /* P132：探测失败先重试一次再换源。
+     CDN 偶发一次取不到 lock.json 就把整条链降到「本地那份」（实测 20KB/s、要几分钟），
+     代价比多等 800ms 大得多。 */
+  async function probe(base, label) {
+    for (let k = 0; k < 2; k++) {
+      try {
+        return await probeOnce(base);
+      } catch (e) {
+        if (k === 1) throw e;
+        step("这个来源没应答，再试一次…（" + label + "）");
+        await new Promise(r => setTimeout(r, 800));
+      }
+    }
+  }
+
   async function boot(onStep) {
     if (ready) return;
-    const step = (t) => { if (onStep) onStep(t); };
+    stepHook = onStep || null;
     const forced = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
     const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
       location.protocol === "file:";
@@ -160,7 +178,7 @@ def _run(q):
       const label = base.startsWith("http") ? "公网镜像 " + (i + 1) : "本地";
       try {
         step("检查计算内核来源（" + label + "）…");
-        await probe(base);
+        await probe(base, label);
         step("加载计算内核（WebAssembly，约 13MB，仅首次；" + label + "）…");
         if (typeof global.loadPyodide !== "function") {
           await injectScript("https://cdn.jsdelivr.net/pyodide/v" + VER + "/full/pyodide.js", T_LOADER);
