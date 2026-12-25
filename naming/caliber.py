@@ -62,11 +62,15 @@ def _n(v: int) -> str:
 # 理由不是「五行不重要」，而是实测出来的：22 个候选里五行契合的取值只有 0.93/0.95 两个点
 # （名义 36% 只造成 0.0072 的分差），喜用覆盖恒等于 1（0 分差）——拿筛子的功劳占尺子的权重，
 # 会让用户在权重表上看到 38%、在榜上却感觉不到它。权重该按「在候选集里还剩多少方差」给。
-PROP_PCT = {"element": 15, "coverage": 6, "taste": 22, "phonetic": 20,
-            "quality": 13, "shape": 10, "rarity": 6, "colloc": 8}
+PROP_PCT = {"element": 5, "coverage": 8, "taste": 30, "phonetic": 27,
+            "quality": 16, "rarity": 6, "colloc": 8}
 PROP_SUM = 100
 W_DEFAULT_DIALECT = 0.05
 W_MAX_DIALECT = 0.20
+# P139：字形路（五格·梅花）退出固定配额，改成与方言同样的「用户可调档」，
+# 默认 0（不进分），最高 0.05。理由见 caliber ROWS 里 shape 那一行。
+W_DEFAULT_SHAPE = 0.0
+W_MAX_SHAPE = 0.05
 
 
 def _dial_sens() -> dict:
@@ -90,14 +94,16 @@ DIAL_CAND = DIAL_SENS.get("candAll") or 0
 DIAL_HIT = DIAL_SENS.get("candWithHit") or 0
 
 
-def weights(wd: float = W_DEFAULT_DIALECT) -> dict:
-    """有效权重：八项按 100 归一后 ×(1−方言权重)，方言占剩下的那一份，合计恒为 1。
+def weights(wd: float = W_DEFAULT_DIALECT, ws: float = W_DEFAULT_SHAPE) -> dict:
+    """有效权重：七项按 100 归一后 ×(1−方言−字形)，方言与字形各占自己那一份，合计恒为 1。
 
-    方言是「减法」——只扣分不加分，所以它拿走 wd 的预算，其余八项等比让出来。
+    方言是「减法」（撞忌讳音只扣分）、字形是「加分」（吉格加分），两者都是用户可调档，
+    默认分别是 0.05 与 0.00；调大它们，其余七项等比让出来。
     """
-    rest = 1.0 - wd
+    rest = 1.0 - wd - ws
     out = {k: v / PROP_SUM * rest for k, v in PROP_PCT.items()}
     out["dialect"] = wd
+    out["shape"] = ws
     return out
 
 
@@ -113,8 +119,9 @@ ROWS = [
     {"key": "element", "name": "五行契合", "unit": "0—1", "ruler": "命理 × 字义五行",
      "lo": "无定向字按 0.15 中性值参与", "hi": "两个字等权平均，不分首末（旧文案写「末字≥首字」是错的，代码从来没实现过）",
      "use": _w("element"),
-     "note": "唯一由八字直接决定的打分项。本轮把占比从 38 降到 15：候选池结构上强制「至少一个字取首用」，"
-             "这一项的取值被压成两个点（见「名义权重 vs 实际贡献」一页），剩下的是门槛在干活，不是权重"},
+     "note": "唯一由八字直接决定的打分项。占比 38→15（P138）→5（P139）：候选池结构上强制「至少一个字取首用」，"
+             "这一项的取值被压成很窄一段（实测跨度 0.07），剩下的是门槛在干活、不是权重；"
+             "降到 5 之后它只做最后一道微调"},
     {"key": "coverage", "name": "喜用覆盖", "unit": "0—1", "ruler": "命理",
      "lo": "首用字缺席即 0（0.6 权重）", "hi": "首用 + 次用全覆盖即 1（0.4 权重）", "use": _w("coverage"),
      "note": "只判「用神有没有落到名字上」，不看用了几次"},
@@ -128,9 +135,18 @@ ROWS = [
     {"key": "quality", "name": "字质", "unit": "0—1", "ruler": "字义路（证据档位）",
      "lo": "C 档（仅常用义可推）低分", "hi": "A 档（说文本义明确）满分", "use": _w("quality"),
      "note": "D 档（无定向）不进分子，只按 0.15 存在"},
-    {"key": "shape", "name": "字形", "unit": "0—1", "ruler": "字形路（康熙/简体双口径）",
-     "lo": "笔画悬殊、结构重复扣分", "hi": "双口径都均衡时取高值", "use": _w("shape"),
-     "note": "与 81 数理完全分离：数理只作说明，权重 0"},
+    {"key": "shape", "name": "字形（五格·梅花）", "unit": "0—1",
+     "ruler": "字形路：NameEvaluation 那套（天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格=生肖+全名／机缘宫）＋梅花易数本互变三卦",
+     "lo": "能量点里小凶/大凶多，或三卦用克体多，折算低",
+     "hi": "能量点多为大吉/吉，三卦多体用比肩、用生体，折算高",
+     "use": "打分 0—%.2f（字形档·用户可调，默认 %.2f＝不进分）" % (W_MAX_SHAPE, W_DEFAULT_SHAPE),
+     "note": "口径按用户指定的 NameEvaluation 仓库实现（naming/nameeval.py 逐条移植），"
+             "与熊崎氏五格不是一回事：本套地格＝第二字笔画、总格＝姓+名+字+生肖数；"
+             "熊崎氏那一套只在 strokes.compare() 留作对照，不进分。"
+             "父母姓相关的 17 个点（父亲/母亲/配偶/财帛宫/事业宫…）本引擎没有父母数据，一律跳过不参与平均——"
+             "是「不算」，不是「算成吉」。吉凶→分数的换算（大吉1.0/吉0.8/小吉0.6/小凶0.3/大凶0）是我们自己定的，"
+             "源码只给吉凶档、没给分。默认 0 是因为这套算法没有任何大样本验证，"
+             "它该不该占分、占多少，由用户自己拧"},
     {"key": "rarity", "name": "稀缺舒适", "unit": "0—1", "ruler": "《通用规范汉字表》三级 + Unihan kFrequency",
      "lo": "表外字 / 三级字扣分", "hi": "一级 kf1 满分", "use": _w("rarity"),
      "note": "只判「别人认不认得、打不打得出」，不对「太常见」扣分"},
@@ -139,7 +155,7 @@ ROWS = [
      "note": "补「单字都好、合起来别扭」这一层"},
     {"key": "dialect", "name": "粤语方言", "unit": "0—1", "ruler": "方言（粤拼，减法）",
      "lo": "撞忌讳音 −0.5／名内撞音 −0.3（累加封底 0）；异调**不判**", "hi": "无撞音即 1",
-     "use": "打分 0—%.2f（用户可调，默认 %.2f，无外部出处）" % (W_MAX_DIALECT, W_DEFAULT_DIALECT),
+     "use": "打分 0—%.2f（方言档·用户可调，默认 %.2f，无外部出处）" % (W_MAX_DIALECT, W_DEFAULT_DIALECT),
      "note": "只扣分不加分；撞一次忌讳音＝扣 0.5×权重（权重 0.05 时＝2.5 分）。"
              "只认**完全同音**：P97 撤掉了「同声韵异调近音 −0.3」那一档——粤语 6 个声调，异调即异词，"
              "实测那一档把名池 22 个字判成忌讳，其中 12 个是 S/A 层高分字（瑞≈衰、珊≈散、鸿≈凶、芙≈苦、秋≈臭），"
@@ -245,6 +261,13 @@ FREE_NUM = {
     "10": "官方榜 top10 的名额（P87）；也是「十个单字名」的计数",
     "38": "降权之前的 element 占比（本轮从 38 降到 15，文案要交代幅度）",
     "12": "P97 实测：撤掉异调近音档时，被误判成忌讳的 S/A 层字个数",
+    "15": "P138 时的 element 占比（文案要交代 38→15→5 的降幅）",
+    "0.07": "P138 实测：22 个候选里 element 的取值跨度，用来解释「为什么它不值这个权重」",
+    "17": "NameEvaluation 里与父母/配偶/财帛/事业相关的能量点个数——本引擎没有父母数据，一律不算",
+    "1.0": "吉凶→分数换算：大吉 1.0（本仓库补的，原仓库只给吉凶档）",
+    "0.8": "吉凶→分数换算：吉 0.8（同上）",
+    "138": "轮次号（不是数）",
+    "139": "轮次号（不是数）",
 }
 
 _NUM = re.compile(r"[-−+]?\d[\d,]*(?:\.\d+)?%?")
@@ -337,7 +360,8 @@ def check() -> list:
     for pct in PROP_PCT.values():
         derived.add(str(pct))
         derived.add("%.2f" % (pct / PROP_SUM))
-    derived.update({str(PROP_SUM), "%.2f" % W_DEFAULT_DIALECT, "%.2f" % W_MAX_DIALECT})
+    derived.update({str(PROP_SUM), "%.2f" % W_DEFAULT_DIALECT, "%.2f" % W_MAX_DIALECT,
+                    "%.2f" % W_DEFAULT_SHAPE, "%.2f" % W_MAX_SHAPE})
     derived.update({str(DIAL_CAND), str(DIAL_HIT)})
     for v in _ST.values():
         derived.add(str(v))              # 1223

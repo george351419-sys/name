@@ -26,7 +26,10 @@ from .caliber import weights as _caliber_weights
 _W_ALL = _caliber_weights()
 W = {k: v for k, v in _W_ALL.items() if k != "taste"}
 W["style"] = _W_ALL["taste"]          # 口径表里叫 taste（雅度），引擎里历史上叫 style（风格偏好）
-W["neutral"] = -0.10                  # 无定向字的中性折扣，不属于八项权重
+W["neutral"] = -0.10                  # 无定向字的中性折扣，不属于七项权重
+# P139：字形路（五格·梅花）默认 0、最高 0.05，由调用方按 shape_w 传进来；
+# 这里保留键位，方便 report 与测试统一读 W["shape"]。
+W["shape"] = _W_ALL.get("shape", 0.0)
 
 
 @dataclass
@@ -67,7 +70,8 @@ def score(given: str, chars: List[Char], p: BaziProfile,
           style: str | None = None, check_homophone: bool = True,
           stroke_mode: str = "kx", use_shape: bool = True,
           dup_w: float = 0.0, dup_prov: str | None = None,
-          dup_mode: str = "char") -> Scored | None:
+          dup_mode: str = "char",
+          zodiac: int | None = None, shape_w: float | None = None) -> Scored | None:
     ws = [_char_weight(c, p) for c in chars]
     element = sum(ws) / len(ws)
     if element < min_element:                     # 硬门槛：名不可整体走忌
@@ -97,15 +101,17 @@ def score(given: str, chars: List[Char], p: BaziProfile,
     neutral_share = sum(1 for c in chars if c.wx == NO_DIR) / len(chars)
     from .style import style_share
     st = style_share(chars, style)
-    # 字形路：五格三才（两种笔画口径可选）＋ 音韵双路旁证
-    from .strokes import shape_score
+    # 字形路（P139）：改吃 nameeval（NameEvaluation 那套：天格/人格/地格/财格/灵格/总格/机缘宫
+    # ＋梅花本互变三卦）。熊崎氏五格（strokes.shape_score）只在 compare() 里留作对照，不进分。
+    from . import nameeval as _ne
     from .yinyun import dual_check, wuyin_stack
     from .dialect import scan as dialect_scan
     from .rarity import name_rarity
-    shp = shape_score(surname, given, p.favored, stroke_mode) if use_shape else \
-        {"score": 0.0, "sancai": "", "wuge": {}, "ren_wx": "", "mode": stroke_mode}
     dual = dual_check(chars, lambda c: c.wx if c.wx != NO_DIR else None)
-    shp_score = min(1.0, shp["score"] + 0.10 * dual["ratio"]) if use_shape else 0.0
+    zw = zodiac if zodiac is not None else p.zodiac_num()
+    nev = _ne.score(surname, given, zw, stroke_mode) if use_shape else {"ok": False, "why": "未启用"}
+    shp_score = float(nev.get("score", 0.0)) if nev.get("ok") else 0.0
+    shp = {"mode": stroke_mode, "ne": nev}
     from .collocation import score as colloc_score
     from .surname_clash import scan as clash_scan
     col = colloc_score(chars)
@@ -125,7 +131,7 @@ def score(given: str, chars: List[Char], p: BaziProfile,
              + W["coverage"] * cov
              + W["phonetic"] * ph
              + W["quality"] * quality
-             + W["shape"] * shp_score
+             + (W["shape"] if shape_w is None else float(shape_w)) * shp_score
              + W["dialect"] * dia["score"]
              + W["style"] * st
              + W["rarity"] * rar.get("comfort", rar["scarce"])
@@ -138,7 +144,9 @@ def score(given: str, chars: List[Char], p: BaziProfile,
                           "neutral_share": round(neutral_share, 2),
                           "style_fit": round(st, 2),
                           "shape": round(shp_score, 3),
-                          "shape_detail": {k: shp.get(k) for k in ("mode", "wuge", "sancai", "ren_wx")},
+                          "shape_w": round(W["shape"] if shape_w is None else float(shape_w), 4),
+                          "shape_detail": nev,
+                          "shape_mode": "nameeval",
                           "dual": {"same": dual["same"], "total": dual["total"],
                                    "ratio": dual["ratio"],
                                    "pairs": [f"{a}字义{b}/音韵{c}" for a, b, c, _ in dual["pairs"]]},

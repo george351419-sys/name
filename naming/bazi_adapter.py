@@ -45,6 +45,20 @@ class BaziProfile:
     def weight_of(self, wx: str) -> float:
         return self.weights.get(wx, 0.0)
 
+    def zodiac_num(self) -> int | None:
+        """P139：从八字年柱取生肖数（子=1…亥=12，鼠=1…猪=12），供五格·梅花用。
+
+        年柱已按立春分界（bazi_core 排盘），所以这里不再自己判立春。
+        """
+        if not self.bazi:
+            return None
+        from .nameeval import ZODIAC_BY_ZHI, ZODIAC_NUMBER
+        first = self.bazi.split()[0] if self.bazi.split() else ""
+        if len(first) < 2:
+            return None
+        z = ZODIAC_BY_ZHI.get(first[1])
+        return ZODIAC_NUMBER.get(z) if z else None
+
     def to_dict(self):
         return {k: getattr(self, k) for k in
                 ("bazi", "day_gan", "day_wx", "sex", "favored", "caution", "disliked",

@@ -24,7 +24,8 @@
   const CONF_Q = { A: 1.0, B: 0.8, C: 0.5, D: 0.3 };
   // 八项固定比例（合 100），再按 (1 − 方言权重) 缩放；方言权重由用户调，默认 0.05
   // P39：不再手写——从 DATA.prop 读，与 naming/caliber.py 的 PROP_PCT 同一份数
-  const PROP = (DATA && DATA.prop) || { element: 38, coverage: 14, taste: 13, phonetic: 12, quality: 7, shape: 7, rarity: 4, colloc: 5 };
+  /* P139：八项固定比例里已没有 shape（字形改成用户可调档），回落值跟着改。 */
+  const PROP = (DATA && DATA.prop) || { element: 5, coverage: 8, taste: 30, phonetic: 27, quality: 16, rarity: 6, colloc: 8 };
   const PROP_SUM = (DATA && DATA.propSum) || 100;
   const W_DEFAULT_DIALECT = 0.05;
   /* P91：方言权重上界。0.20 不是「超过就不对」，而是再往上撞音名会被压到底、
@@ -87,10 +88,16 @@
     pen = Math.max(-0.15, Math.min(1, pen));
     return { score: Math.max(0, Math.min(1, 1 - pen)), hits };
   }
-  function weightsOf(wd) {
-    const rest = 1 - wd, out = {};
+  /* P139：字形（五格·梅花）与方言一样变成用户可调档，默认 0（不进分），最高 0.05。
+     rest = 1 − 方言 − 字形，其余七项等比让出来，合计恒为 1。 */
+  const W_DEFAULT_SHAPE = 0.00;
+  const W_MAX_SHAPE = 0.05;
+  function weightsOf(wd, ws) {
+    const shp = (ws == null ? W_DEFAULT_SHAPE : Number(ws)) || 0;
+    const rest = 1 - wd - shp, out = {};
     for (const k in PROP) out[k] = PROP[k] / PROP_SUM * rest;
     out.dialect = wd;
+    out.shape = Math.max(0, Math.min(W_MAX_SHAPE, shp));
     out.neutral = -0.10;      // P45：引擎的「中立惩罚」——无定向字占比每 10% 扣 0.01，不占权重预算
     return out;
   }
@@ -801,7 +808,20 @@
     return { score: Math.floor(sc * 100 + 0.5) / 100, items, pattern: pat };
   }
 
-  function shapeOf(surname, a, b, mode, favored) {
+  /* P139：把 NAME_EVAL 的明细压成报告能直接用的形状（点数、吉凶、三卦）。 */
+  function nevPack(ne) {
+    if (!ne || !ne.ok) return { ok: false, why: (ne && ne.why) || "未计算" };
+    return {
+      ok: true, score: ne.score, energy: ne.energy.score, plum: ne.plum.score,
+      pts: ne.energy.points.map(p => ({ k: p.key, v: p.value, f: p.fortune, rel: p.relation, star: p.star })),
+      upper: ne.plum.upper, lower: ne.plum.lower, moving: ne.plum.moving,
+      stages: ne.plum.stages.map(g => ({ name: g.name, kind: g.kind, hex: g.hex, f: g.fortune }))
+    };
+  }
+  /* P139：字形路换成 NameEvaluation 那套（天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格／机缘宫
+     ＋梅花本互变三卦）。score 只认这套；旧熊崎氏五格仍算出来放在 w/sancai 里，供报告「换口径会不会变结论」用。
+     这套算法要求「一个名一个字」＋生肖，单字名或缺生辰时返回 score 0 并写明 why。 */
+  function shapeOf(surname, a, b, mode, favored, zodiac) {
     const key = mode === "kx" ? "_kx" : "_cn";
     const comp = surname.length === 2;
     const st = ch => (MAP[ch] ? (MAP[ch][key] || 10) : 10);
@@ -815,13 +835,20 @@
     w.总格 = (comp ? s1 + s2 : s2) + g1 + (b ? g2 : 0);
     const sc = sancaiOf(w);
     const renWx = shuli(w.人格);
-    const bonus = favored.includes(renWx) ? 0.15 : 0;
-    const score = Math.max(0, Math.min(1, sc.score + bonus));   // 基础分；双路一致的那 0.10 由 scoreOne 加
-    // P43：字形分统一到引擎口径（三才生克为主 + 人格落喜用 0.15 + 音义双路一致 0.10×一致率）。
-    // 网页此前用的是另一套 0.55/0.25/0.2（还带「平均笔画贴近 11」），同一个名字两边字形分不同。
     const dp = [a._dual, b ? b._dual : null].filter(x => x != null && x >= 0);
     const dualR = dp.length ? Math.round(dp.reduce((x, y) => x + y, 0) / dp.length * 100) / 100 : 0;
-    return { w, sancai: sc.sancai, sancaiScore: sc.score, score, renWx, dual: dualR };
+    // P139：进分的是 NAME_EVAL（五格·梅花）；旧五格只留 w/sancai 作对照。
+    let nev = { ok: false, why: "未启用" };
+    try {
+      if (global.NAME_EVAL && b) {
+        nev = global.NAME_EVAL.score(surname, a.c + b.c, zodiac,
+          (ch, m) => { const r = MAP[ch]; return r ? (r[m === "kx" ? "_kx" : "_cn"] || 0) : 0; }, mode);
+      } else if (!b) {
+        nev = { ok: false, why: "这套算法要求「名＋字」两字，单字名不适用" };
+      }
+    } catch (e) { nev = { ok: false, why: "算法异常：" + e.message }; }
+    const score = nev.ok ? nev.score : 0;
+    return { w, sancai: sc.sancai, sancaiScore: sc.score, score, renWx, dual: dualR, ne: nev };
   }
 
   function idealWarm(wmap, c) {
@@ -1239,9 +1266,13 @@
     const ctx = {
       opt: opt, mode: opt.mode || "kx", wmap: normWeights(prof), favored: prof.favored || [],
       wd: Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect)),
+      ws: Math.max(0, Math.min(W_MAX_SHAPE, opt.shapeW === undefined ? W_DEFAULT_SHAPE : opt.shapeW)),
       dupMode: opt.dupMode === "sound" ? "sound" : "char", useDual: opt.dual !== false,
     };
-    ctx.Wt = weightsOf(ctx.wd);
+    /* P139：生肖从四柱年柱取（立春已由 bazi_core 分界），五格·梅花的灵格/总格/机缘宫/动爻都要它。 */
+    ctx.zodiac = (global.NAME_EVAL && prof && prof.bazi)
+      ? global.NAME_EVAL.zodiacOf(String(prof.bazi).split(/\s+/)[0]) : null;
+    ctx.Wt = weightsOf(ctx.wd, ctx.ws);
     ctx.need = ctx.favored.reduce((a, w) => a + Math.max(0.01, ctx.wmap[w] || 0), 0) || 1;
     const sBase = surnameBase(surname);
     ctx.gate = GATE;                                   // P46：门槛值随 ctx 走，scoreOne 用它判「整名走忌」
@@ -1274,7 +1305,7 @@
     const element = Math.max(0, Math.min(1, (elementRaw + 1) / 2));
     const belowGate = elementRaw < ELEMENT_GATE;      // P49：这一名本身是否低于标准门槛（放宽后照样标，别把降级藏起来）
     const gated = belowGate;
-    const sh = shapeOf(surname, a, b, ctx.mode, ctx.favored);
+    const sh = shapeOf(surname, a, b, ctx.mode, ctx.favored, ctx.zodiac);
     const o2 = ctx.nSyl - 2;
     ctx.ET[o2] = a._tone; ctx.EI[o2] = a._ini; ctx.EF[o2] = a._fin;
     ctx.ET[o2 + 1] = b._tone; ctx.EI[o2 + 1] = b._ini; ctx.EF[o2 + 1] = b._fin;
@@ -1296,7 +1327,7 @@
     const taste = (a._tn + b._tn) / 2, comfort = (a._con + b._con) / 2;
     const dualR2 = ctx.useDual && a._dual >= 0 && b._dual >= 0
       ? Math.round((a._dual + b._dual) / 2 * 100) / 100 : 0;   // 与引擎同一步四舍五入
-    const shapeFin = Math.min(1, sh.score + 0.10 * dualR2);
+    const shapeFin = Math.min(1, sh.score);   // P139：新算法自带吉凶，不再叠 0.10×双路一致率
     const dial2 = dialScore(surname, a, b);   // P137：姓氏字也进粤语扫描
     const anc = anchorOf(surname, a.c, b.c, ctx.opt.prov);
     const dupModel = dupRisk(surname, a.c, b.c, ctx.opt.prov);
@@ -1324,6 +1355,7 @@
       mismatch: gated ? "整名走忌（平均权重 " + r2(elementRaw) + " < " + ELEMENT_GATE + "），不推荐" : "",
       clash: (ctx.opt.zuo === 0 ? { level: "", items: [] } : clash(surname, a, b)),
       parts: { element: r2(element), elementRaw: r2(elementRaw), coverage: r2(coverage), phonetic: r2(ph), quality: r2(quality), shape: r2(shapeFin), taste: r2(taste), rarity: r2(comfort), dialect: r2(dial2), dual: r2(dualR2), dupPen: dPen, neutral: r2(neutralShare), colloc: r2(col.score), collocHits: col.hits },
+      shapeNE: nevPack(sh.ne, sh),
       wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx, tones: [a._tone, b._tone], tiers: a.l + b.l,
       cant: [a._cs, b._cs], cantHit: [a._dhit, b._dhit].filter(Boolean).map(h => h.kind + h.word),
       dualHit: [a, b].map(c => c._dual === 1 ? "同" : (c._dual === 0 ? "异" : "—")),
@@ -1352,7 +1384,7 @@
     const elementRaw = rawWOf(a, ctx.wmap);
     const element = Math.max(0, Math.min(1, (elementRaw + 1) / 2));
     const belowGate = elementRaw < ELEMENT_GATE;
-    const sh = shapeOf(surname, a, null, ctx.mode, ctx.favored);
+    const sh = shapeOf(surname, a, null, ctx.mode, ctx.favored, ctx.zodiac);
     const o = ctx.nSyl - 1;
     ctx.ET[o] = a._tone; ctx.EI[o] = a._ini; ctx.EF[o] = a._fin;
     const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true, ctx.ssyl ? ctx.ssyl.length : 1);
@@ -1391,6 +1423,7 @@
         quality: r2(quality), shape: r2(shapeFin), taste: r2(taste), rarity: r2(comfort), dialect: r2(dial),
         dual: r2(dualR), dupPen: dPen, neutral: r2(neutralShare), colloc: null,
         collocHits: [], collocWhy: "单字名没有两字连读，这一路不适用（权重已按比例退给其它路）" },
+      shapeNE: { ok: false, why: "这套算法要求「名＋字」两字，单字名不适用" },
       wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx, tones: [a._tone], tiers: a.l, glen: 1,
       cant: [a._cs], cantHit: (a._dhit ? [a._dhit.kind + a._dhit.word] : []),
       dualHit: [a._dual === 1 ? "同" : (a._dual === 0 ? "异" : "—")],
@@ -1496,7 +1529,7 @@
     const favored = prof.favored || [];
     const wd = Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect));
     const dupMode = opt.dupMode === "sound" ? "sound" : "char";
-    const Wt = weightsOf(wd);
+    const Wt = weightsOf(wd, opt.shapeW);
     const useDual = opt.dual !== false;
     /* P138「双补主用」三态（opt.both，避开已有的 opt.dual＝音韵路并表）：
        off  —— 两个字不会同时落在首用五行（与 Python 引擎 generator(dual="off") 同口径，默认）；

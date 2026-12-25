@@ -547,12 +547,48 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   /* P39 权重唯一事实源：页面/报告都不再手写 0.40、0.13 这些数，全部从 DATA.prop 算 */
   var _WP = (global.DATA && global.DATA.prop) || { element: 38, coverage: 14, taste: 13, phonetic: 12, quality: 7, shape: 7, rarity: 4, colloc: 5 };
   var _WS = (global.DATA && global.DATA.propSum) || 100;
-  function wEff(k, wd) { return (_WP[k] || 0) / _WS * (1 - wd); }
-  function wLine(wd, dupW, dual, qz) {
-    var q = function (k) { return wEff(k, wd).toFixed(2); };
+  /* P139：表格里的「五格」列改指 NameEvaluation 那套（天=姓／人=名+字／地=第二字／总=姓+名+字+生肖），
+     旧熊崎氏五格挪到逐名详情作对照——用户明确要求用的是这一套。 */
+  function neWu(s) {
+    const ne = s.shapeNE;
+    if (!ne || ne.ok === false || !ne.pts) return null;
+    const g = k => { const p = ne.pts.find(x => x.k === k); return p ? p.v : null; };
+    return { tian: g("天格"), ren: g("人格"), di: g("地格"), zong: g("总格"), ling: g("灵格"), cai: g("财格"), ji: g("机缘宫") };
+  }
+  function neWuTxt(s, withZong) {
+    const w = neWu(s);
+    if (!w) return "<span class=\"mini\" style=\"color:#a2540a\">—</span>";
+    return "<span class=\"mini\">" + w.tian + "/" + w.ren + "/" + w.di + (withZong ? "/" + w.zong : "") + "</span>";
+  }
+  /* P139：吉凶档 → 单字符码，分享码里只存这一位（中文串不能逐字拆） */
+  function FT_CODE(f) { return ({ "大吉": "4", "吉": "3", "小吉": "2", "小凶": "1", "大凶": "0" })[f] || "0"; }
+  function FT_TXT(c) { return ({ "4": "大吉", "3": "吉", "2": "小吉", "1": "小凶", "0": "大凶" })[String(c)] || "—"; }
+  /* P139：五格·梅花一行的完整交代——七个能量点各自吉凶 + 梅花本/互/变三卦。
+     不适用（单字名、缺笔画、没生辰）时把「为什么不算」直接说出来，不静默给 0。 */
+  function nevTxt(s) {
+    const ne = s.shapeNE;
+    if (ne == null) return "";
+    if (ne.ok === false) return `<div>字形（五格·梅花）：<span style="color:#a2540a">本次没算——${esc(ne.why)}。字形权重为 0 时不影响总分。</span></div>`;
+    const pts = (ne.pts || []).map(p => `${esc(p.k)} ${FT_TXT(p.f)}`).join("　");
+    const gh = String(ne.gzGua || "");
+    const st = (ne.stages || []).map(g => `${esc(g.hex)} ${FT_TXT(g.f)}`).join("／");
+    return `<div>字形（五格·梅花，NameEvaluation 口径）：${pts}　→ 能量 ${ne.energy.toFixed(3)}`
+      + `　·　梅花：上${esc(gh[0] || "")}下${esc(gh[1] || "")} 动爻第 ${ne.moving} 爻，${st} → ${ne.plum.toFixed(3)}`
+      + `　·　合计 ${ne.score.toFixed(3)}<span class="mini">（吉凶→分数换算 大吉1／吉0.8／小吉0.6／小凶0.3／大凶0 是本仓库补的，原仓库只给吉凶档；每个数字都是「这个字段的笔画数」直接查表，不是五行相生推的）</span></div>`;
+  }
+  /* P139：字形（五格·梅花）退出固定配额，变成与方言并列的可调档。
+     一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
+  function wEff(k, wd, ws) { return (_WP[k] || 0) / _WS * (1 - wd - (ws || 0)); }
+  function wLine(wd, dupW, dual, qz, ws) {
+    var q = function (k) { return wEff(k, wd, ws).toFixed(2); };
+    var sw = ws == null ? null : Number(ws);
     return "打分权重：" + "五行 " + q("element") + "／喜用覆盖 " + q("coverage") + "／雅度 " + q("taste")
-      + "／顺口 " + q("phonetic") + "／字质 " + q("quality") + "／字形 " + q("shape")
+      + "／顺口 " + q("phonetic") + "／字质 " + q("quality")
       + "／稀缺 " + q("rarity") + "／搭配 " + q("colloc") + "／粤语方言 " + wd.toFixed(2)
+      /* 字形单独写：它是「用户可调档」，与七项固定比例不是一类东西。 */
+      + "／字形（五格·梅花）" + (sw == null ? "<b>未记录</b>" : sw.toFixed(2) + (sw > 0 ? "" : "（不进分）"))
+      /* P139：九项各自按两位小数显示，四舍五入后相加可能比 1.00 差 0.01—0.02（精确值恒为 1）。 */
+      + "<span style=\"color:#8b95a6\">（各项两位小数，逐个四舍五入后合计可能与 1.00 差 0.01—0.02；精确值恒为 1.00）</span>"
       + (dual ? "　·　音韵路 V2.2 并表已开（旁证）" : "　·　音韵路并表已关")
       + (dupW ? "　·　爆款降权 −" + dupW.toFixed(2) + "（同名 5/年 起扣、200/年 扣满；按区间平均扣，不是按点值一刀切；<b>这一项已算进总分</b>，不是事后排序）"
               : "　·　爆款降权 关")
@@ -1078,7 +1114,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       const row = (label, fn) => `<tr><th style="width:76px">${label}</th>${list.map(s => `<td>${fn(s)}</td>`).join("")}</tr>`;
       h += `<h2>二、对比（家人留下的 ${list.length} 个名字）</h2>
 <div class="tw"><table class="cmp"><thead><tr><th style="width:76px">名字</th>${nm}</tr></thead><tbody>
-${row("五格", s => `<span class="mini">${s.wuge.天格}/${s.wuge.人格}/${s.wuge.地格}/${s.wuge.外格}/${s.wuge.总格}</span>`)}
+${row("五格·梅花 天/人/地/总", s => neWuTxt(s, true))}
 ${row("三才", s => esc(s.sancai))}
 ${row("调型", s => `<span class="mini">${s.tones.join("-")}</span>`)}
 ${row("同名/年" + srcTag("est"), s => `<span class="mini">${fmtDup(s.dupChar != null ? s.dupChar : s.dup)}</span>`)}
@@ -1104,13 +1140,14 @@ ${row("忌音", s => (s.cantHit || []).length ? `<span style="color:#a2540a">${e
     h += `<h2>${ctx.compare && list.length > 1 ? "三" : "二"}、候选（按综合分排序）</h2>
 ${prevLine(ctx, list)}
 ${diffLine(list, { dialect: dialect })}
-<div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null)}</div>
+<div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW)}</div>
 <div class="mini" style="margin:-2px 0 8px;color:#8b95a6">数字后面的 core／stat／est／calc 是来源标记（谁算的），逐条解释在下面「每个数字是谁说的」。</div>
-<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格（天/人/地/外/总）${srcTag("stat")}</th><th>三才</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th></tr></thead><tbody>`;
+<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th></tr></thead><tbody>`;
+    /* P139：主表的「五格」换成 NameEvaluation 口径（天／人／地／总），旧熊崎氏五格（含外格）挪到详情。
+       没算出来的（单字名、缺笔画、无生辰）直接给「—」，不拿旧数冒充新数。 */
     list.forEach((s, i) => {
-      const w = s.wuge;
       h += `<tr><td>${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b></td>
-<td class="mini">${w.天格}/${w.人格}/${w.地格}/${w.外格}/${w.总格}</td>
+<td class="mini">${(() => { const w = neWu(s); return w ? `${w.tian}/${w.ren}/${w.di}/${w.zong}` : "—"; })()}</td>
 <td>${esc(s.sancai)}</td><td class="mini">${s.tones.join("-")}</td>
 <td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td></tr>`;
     });
@@ -1151,7 +1188,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       const clTxt = s.cl && s.cl.length ? (s.cl.some(t => t.indexOf("同音") >= 0) ? "黏连" : "略像") : "";
       return `<tr><td class="sc">${s.total.toFixed(3)}</td><td><b>${esc(s.name)}</b></td>
 <td>${cs.map(c => `${esc(c.c)}<span class="mini">${esc(c.w || "—")}</span>`).join("·")}</td>
-<td class="mini">${s.wuge.人格}/${s.wuge.地格}/${s.wuge.总格}</td>
+<td class="mini">${(() => { const w = neWu(s); return w ? w.ren + "/" + w.di + "/" + w.zong : "—"; })()}</td>
 <td>${esc(s.sancai)}</td><td class="mini">${(p.phonetic == null ? "—" : p.phonetic.toFixed(2))}</td>
 <td class="mini">${clTxt ? `<span style="color:#3145a5">${clTxt}</span>` : "—"}</td>
 <td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dupChar != null ? s.dupChar : s.dup))}</td>
@@ -1159,9 +1196,9 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     };
     h += `<div class="xv-wrap">
 <div class="mini" style="font-weight:600;color:var(--ink);margin:16px 0 4px">候选横评（${list.length} 名并排看，打印时单独一页）</div>
-<div class="tw"><table class="xv"><thead><tr><th>分</th><th>姓名</th><th>字义五行</th><th>五格 人/地/总</th><th>三才</th><th>顺口</th><th>连读</th><th>同名/年</th><th>标记</th></tr></thead>
+<div class="tw"><table class="xv"><thead><tr><th>分</th><th>姓名</th><th>字义五行</th><th>五格·梅花 人/地/总</th><th>三才（旧·对照）</th><th>顺口</th><th>连读</th><th>同名/年</th><th>标记</th></tr></thead>
 <tbody>${list.map(xvRow).join("")}</tbody></table></div>
-<div class="mini">标记列：「补位」＝名字里有 S 层之外的字（A/B 层，能看但不算精挑）；「辈分」＝含家长指定的辈分字。连读只提示、不进分（见「这些分数怎么来的」第 8 条）。<span class="mini">手机上为免挤压，五格／三才／连读／标记四列隐藏，逐名详情里仍有。</span></div>
+<div class="mini">标记列：「补位」＝名字里有 S 层之外的字（A/B 层，能看但不算精挑）；「辈分」＝含家长指定的辈分字。连读只提示、不进分（见「这些分数怎么来的」第 8 条）。<b>「五格·梅花」那一列是 P139 起的主口径</b>（天格＝姓、人格＝名+字、地格＝第二字笔画、总格＝姓+名+字+生肖数）；「三才」一列属于旧熊崎氏五格，只作对照、不进分。<span class="mini">手机上为免挤压，五格／三才／连读／标记四列隐藏，逐名详情里仍有。</span></div>
 </div>`;
     if (list.capped) {
       h += `<div class="mini" style="margin-top:8px">本次要了 ${list.topAsked} 个候选，这一档只凑出 ${list.length} 个——受「同字不超过 2 次」＋部首／义类配额＋五行门槛限制，当前字库范围最多就这么点，不是程序出错。</div>`;
@@ -1192,7 +1229,8 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     <div>${sivTxt(s, ctx.surname)}</div>
     <div>分年代（P33）：${ancTxt(s, ctx.surname)}</div>
     ${sageTxt(s) ? `<div>${sageTxt(s)}</div>` : ""}
-    <div>五格（${modeTxt}）：天 ${s.wuge.天格}／人 ${s.wuge.人格}／地 ${s.wuge.地格}／外 ${s.wuge.外格}／总 ${s.wuge.总格}　·　三才 ${esc(s.sancai)}　·　人格数理 ${esc(s.renWx || "")}</div>
+    <div class="mini" style="color:#8b95a6">旧五格（熊崎氏，本版已不进分，只留作对照·${modeTxt}）：天 ${s.wuge.天格}／人 ${s.wuge.人格}／地 ${s.wuge.地格}／外 ${s.wuge.外格}／总 ${s.wuge.总格}　·　三才 ${esc(s.sancai)}</div>
+    ${nevTxt(s)}
     <div>粤拼：${chars.map((c, k) => `${esc(c.c)} ${esc((s.cant || [])[k] || c.j || "—")}`).join("｜")}${(s.cantHit || []).length ? `　<span style="color:#a2540a">忌讳命中：${esc(s.cantHit.join("、"))}</span>` : "　连读无撞音"}${(() => {
       if (!(typeof APP !== "undefined" && APP.dialBlind)) return "";
       const b = APP.dialBlind([s], ctx.surname || "", dialect);
@@ -1281,7 +1319,13 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
         dp: s.dup == null ? null : Math.round(s.dup * 100) / 100,
         dc: s.dupChar == null ? null : Math.round(s.dupChar * 100) / 100,
         ds: s.dupSound == null ? null : Math.round(s.dupSound * 100) / 100,
-        eu: s.euph ? [s.euph.score, s.euph.pattern, s.euph.notes] : null
+        eu: s.euph ? [s.euph.score, s.euph.pattern, s.euph.notes] : null,
+        /* P139：五格·梅花明细（吉凶档＋三卦），只存单字码，约 30 字节/名 */
+        sn: !s.shapeNE ? null : (s.shapeNE.ok === false ? ["x", s.shapeNE.why]
+          : [s.shapeNE.score, s.shapeNE.energy, s.shapeNE.plum,
+             s.shapeNE.pts.map(p => FT_CODE(p.f)).join(""), s.shapeNE.pts.map(p => p.k).join("/"),
+             s.shapeNE.upper + s.shapeNE.lower, s.shapeNE.moving,
+             s.shapeNE.stages.map(g => g.hex + "|" + FT_CODE(g.f)).join("/")])
       };
     });
     const pr = ctx.prof;
@@ -1289,6 +1333,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       v: 1, s: ctx.surname, b: ctx.birth, x: ctx.sex, m: ctx.mode, t: ctx.tier,
       dl: ctx.dialect, dw: ctx.dupW || 0, du: ctx.dual ? 1 : 0, cq: ctx.compare ? 1 : 0, pv: ctx.prov || "", dm: ctx.dupMode || "char",
       gt: ctx.gate || "auto",
+      sw: ctx.shapeW == null ? null : Math.round(ctx.shapeW * 100) / 100,   // P139：字形（五格·梅花）权重随码走
       q1: ctx.singleQ == null ? null : Math.round(ctx.singleQ * 1000) / 1000,   // P88：q 随码走，否则分享页会按默认 0.06 重算
       rq: ctx.quota ? ctx.quota.radQ : null, sq: ctx.quota ? ctx.quota.semQ : null,   // P51：名额约束随码走
       b2: (ctx.quota && ctx.quota.both) || (ctx.both || null),   // P138：两字同补三态随码走（老码没有 → null → 报告写「未记录」）
@@ -1321,6 +1366,11 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       sancai: o.c, tones: o.o, renWx: o.r, parts: o.p,
       cant: o.k, cantHit: o.h, dualHit: o.d, dup: o.dp, dupChar: o.dc, dupSound: o.ds,
       cl: (o.p && o.p.cl) || null,
+      shapeNE: !o.sn ? null : (o.sn[0] === "x" ? { ok: false, why: o.sn[1] }
+        : { ok: true, score: o.sn[0], energy: o.sn[1], plum: o.sn[2],
+            pts: String(o.sn[3] || "").split("").map((f, i) => ({ f: f, k: String(o.sn[4] || "").split("/")[i] || "" })),
+            gzGua: o.sn[5], moving: o.sn[6],
+            stages: String(o.sn[7] || "").split("/").filter(Boolean).map(x => { const a = x.split("|"); return { hex: a[0], f: a[1] }; }) }),
       euph: o.eu ? { score: o.eu[0], pattern: o.eu[1], notes: o.eu[2] || [] } : null
     }));
     list.blockedCount = p.bl[0];
@@ -1329,6 +1379,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     var cred = p.c ? credFromSnap(p.c) : null;
     return { surname: p.s, birth: p.b, sex: p.x, mode: p.m, tier: p.t, dialect: p.dl, dual: !!p.du, prov: p.pv || "", dupMode: p.dm || "char", dupW: p.dw || 0,
              cred: cred,
+             shapeW: p.sw == null ? null : p.sw,
              gen: p.gx ? p.gx[0] : "", genPos: p.gx ? p.gx[1] : 0,
              compare: !!p.cq, gate: p.gt || "auto",
              singleQ: p.q1 == null ? null : p.q1,

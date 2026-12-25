@@ -73,7 +73,9 @@ def render_name(s: Scored, p: BaziProfile, surname: str, lib=None) -> str:
         ("顺口", d["phonetic"], W["phonetic"],
          "、".join(d["phonetic_notes"]) or "无特别加减"),
         ("字质", d["quality"], W["quality"], "取字档位（T1/T2/T3）与置信档（A—D）合成"),
-        ("字形", d.get("shape", 0), W["shape"], "五格三才生克 + 音韵双路旁证（口径见下节）"),
+        ("字形（五格·梅花）", d.get("shape", 0), d.get("shape_w", 0),
+         "NameEvaluation 口径：天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格／机缘宫＋梅花本互变三卦；"
+         "默认 0＝不进分，由 shape_w 决定"),
         ("风格", d.get("style_fit", 0), W["style"], "与所选风格字集的重合比例"),
         ("方言", d.get("dialect", {}).get("score", 0), W["dialect"], "粤语连读撞音/同音堆叠，有限词表提示"),
         ("稀缺", d.get("rarity", {}).get("comfort", 0), W["rarity"], "字频折算：太常见易重名、太生僻不好认，中间最优"),

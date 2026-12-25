@@ -20,7 +20,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
              pool_mode: str = "s", gen: str = "", gen_pos: int = 0,
              dup_w: float = 0.03, dup_mode: str = "char",
              dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3,
-             dual: str = "off") -> List[Scored]:
+             dual: str = "off", shape_w: float = 0.0) -> List[Scored]:
     """生成候选名。
 
     规则：
@@ -122,7 +122,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
                 continue
             r = score(a.ch, [a], p, surname, min_element, lib, style=style,
                                      stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode)
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w)
             if r: out.append(r)
     elif g:
         # 只有 1×N 种组合：位置定死，自由字从整池里挑（含喜用与中立）
@@ -140,7 +140,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
             for x, y in pairs:
                 r = score(x.ch + y.ch, [x, y], p, surname, -9.0, lib, style=style,
                           stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode)
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w)
                 if r:
                     out.append(r)
     else:
@@ -154,17 +154,17 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
                     continue          # 必然过不了五行硬门槛，直接跳过
                 r = score(a.ch + b.ch, [a, b], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode)
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w)
                 if r: out.append(r)
                 r2 = score(b.ch + a.ch, [b, a], p, surname, min_element, lib, style=style,
                                   stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode)
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w)
                 if r2: out.append(r2)
     if len(req) == 2:                      # 双必含字：直接补齐这一对（两种顺序）
         for x, y in ((req[0], req[1]), (req[1], req[0])):
             r = score(x.ch + y.ch, [x, y], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode)
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w)
             if r:
                 out.append(r)
     # P46 爆款软惩罚已挪进 scoring.score()（dup_w 参数），这里只补一份 detail 方便报告引用
@@ -223,7 +223,8 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
                      per_group: int = 4, pool_size: int = 140, allow_neutral: bool = True,
                      min_element: float = 0.5, style: str | None = None,
                      avoid: str = "", require: str = "",
-                     stroke_mode: str = "kx", use_shape: bool = True):
+                     stroke_mode: str = "kx", use_shape: bool = True,
+                     shape_w: float = 0.0):
     """按「五行组合」分组输出，保证木+金、木+火、木+中立 等组合都能看到候选。"""
     from itertools import combinations_with_replacement
     primary = p.primary_wx or p.favored[0]
@@ -246,13 +247,13 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
                     continue
                 r = score(x.ch + y.ch, [x, y], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode)
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w)
                 if r:
                     cand.append(r)
                 if a != b:
                     r2 = score(y.ch + x.ch, [y, x], p, surname, min_element, lib, style=style,
                                      stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode)
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w)
                     if r2:
                         cand.append(r2)
         best, out = {}, []
