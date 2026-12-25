@@ -13,7 +13,10 @@
   h1{font-size:22px;margin:0 0 6px}
   .lead{color:var(--sub);font-size:13px;margin-bottom:18px}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  /* P132：原来是 auto-fit 6 列（每列约 150px），下拉框里的「默认（义类 ≤3／部首 ≤4）」
+     被截断、长说明要折 9 行。改成固定两列，一列约 460px，两项都不再挤。 */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+  .grid .wide{min-width:0}
   label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
   input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--ink)}
   button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:15px;cursor:pointer}
@@ -54,6 +57,7 @@
     .wrap{padding:18px 12px 48px}
     h1{font-size:19px}
     .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .grid .wide{grid-column:1 / -1}
     .btnbar{flex-direction:column}
     .btnbar button{width:100%}
     table thead{display:none}
@@ -75,8 +79,14 @@
     .card{border:0;padding:0;margin-bottom:10px}
     tr{break-inside:avoid}
   }
-  #boot{position:fixed;inset:0;background:rgba(246,248,251,.96);display:flex;align-items:center;justify-content:center;z-index:9}
-  #boot .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 26px;max-width:420px;text-align:center}
+  /* P132：加载提示不再全屏遮挡。13MB 内核要下几十秒，之前把整页蒙住，
+     手机上等于黑屏等一分钟，连界面长什么样都看不到。现在缩成底部一条。 */
+  #boot{position:fixed;left:0;right:0;bottom:0;z-index:39;display:flex;justify-content:center;padding:0 12px 12px;pointer-events:none}
+  #boot .box{pointer-events:auto;background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:10px 14px;width:100%;max-width:520px;text-align:left;
+    display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;
+    box-shadow:0 8px 22px rgba(20,30,60,.12)}
+  #boot .spin{grid-row:1 / span 2;margin:0;width:16px;height:16px;border-width:2px}
   .spin{width:22px;height:22px;border:3px solid #dfe6f3;border-top-color:var(--brand);border-radius:50%;margin:0 auto 12px;animation:sp .9s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -120,42 +130,42 @@
         <option value="strict">严格剔除</option>
         <option value="off">完全不筛</option>
       </select></div>
-      <div><label>粤语方言权重 <b id="dwv">0.05</b></label>
+      <div class="wide"><label>粤语方言权重 <b id="dwv">0.05</b></label>
         <input id="dialect" type="range" min="0" max="20" step="1" value="5" style="padding:0;height:26px;width:100%">
         <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判（第 89 条已撤）；没有「建议值」——那个数没有外部出处。详见页脚第 89 条"></div>
         <div class="mini" id="surnote" style="margin-top:6px;color:#8a5410"></div></div>
       <div><label>音韵路并表</label><select id="dual">
         <option value="1">开（中古五音旁证）</option><option value="0">关</option></select></div>
-      <div><label>爆款降权 <b id="dpw">0.03</b></label>
+      <div class="wide"><label>爆款降权 <b id="dpw">0.03</b></label>
         <input id="dupw" type="range" min="0" max="8" step="1" value="3" style="padding:0;height:26px;width:100%">
         <div class="mini">同名越多扣得越多（5/年 起扣、200/年 扣满），0＝关；只影响排序，不改名单</div></div>
       <div><label>避讳字（可空）</label><input id="avoid" maxlength="6" placeholder="长辈名里的字"></div>
       <div><label>家族辈分字（可空）</label><input id="gen" maxlength="1" placeholder="如 德 文 宗"></div>
-      <div><label>辈分字位置</label><select id="genpos">
+      <div class="wide"><label>辈分字位置</label><select id="genpos">
         <option value="0">不指定（前后皆可）</option>
         <option value="1">第 1 字（辈分在前）</option>
         <option value="2">第 2 字（辈分在后）</option>
       </select>
         <div class="mini">可选。辈分字只在指定位置出现，不参与常规轮换</div></div>
-      <div><label>名字字数</label><select id="namelen">
+      <div class="wide"><label>名字字数</label><select id="namelen">
         <option value="2" selected>两字（默认）</option>
         <option value="1">单字（姓＋1 字）</option>
       </select>
         <div class="mini">单字名没有两字连读，这一路不适用（权重退给其它路）；同名按 <b>q·U</b> 估，q＝这一代取单字名的比例，点值 6%，<b>上界 11% 由 2021 年榜「top10 无一个单字名」反推</b>，下界 3% 无出处——见页脚第 79 条</div></div>
-      <div><label>单字名同名假设 <b id="qv">0.06</b></label>
+      <div class="wide"><label>单字名同名假设 <b id="qv">0.06</b></label>
         <input id="qsingle" type="range" min="3" max="11" step="1" value="6" style="padding:0;height:26px;width:100%">
         <!-- P89：出处贴在手边——拖动时这句跟着变，不用翻到报告第 2 页或页脚第 80 条 -->
         <div class="qscale"><span>0.03<b>无出处</b></span><span class="qend">0.11<b>有出处</b></span></div>
         <div class="mini" id="qnote">默认值。只影响「单字名」的同名人数与降权，不改任何分数。</div></div>
       <div><label>候选数</label><input id="top" type="number" value="10" min="5" max="30"></div>
-      <div><label>同名口径（省份）</label><select id="prov">
+      <div class="wide"><label>同名口径（省份）</label><select id="prov">
         <option value="">全国</option>
         <option value="浙江">浙江</option>
         <option value="福建">福建</option>
         <option value="广东">广东</option>
       </select>
         <div class="mini">只影响改名估算；目前仅覆盖有省级姓氏统计的省</div></div>
-      <div><label>同名怎么算</label><select id="dupmode">
+      <div class="wide"><label>同名怎么算</label><select id="dupmode">
         <option value="char">只算同字</option>
         <option value="sound">同字＋同音（子涵=梓涵）</option>
       </select>
@@ -356,7 +366,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-6/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-7/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
