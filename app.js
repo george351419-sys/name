@@ -199,6 +199,49 @@
   DATA.chars.forEach(c => { MAP[c.c] = Object.assign({}, MAP[c.c] || {}, c); });
 
 
+  /* P142：笔画带可达性——池子里每个「名＋字笔画和」到底有多少组。
+     纯组合学：T1/T2 层全部字两两配（字序不重复），不含五行/谐音/性别任何门槛。
+     五十多万次加法一次算完存起来，之后每次生成直接查表。与 Python naming/bandreach.py 同口径。 */
+  const SPAN_CACHE = {};
+  function spanOf(mode) {
+    const mk = mode === "cn" ? "_cn" : "_kx";
+    if (SPAN_CACHE[mk]) return SPAN_CACHE[mk];
+    const xs = [];
+    // 池子就是名感层 T1/T2 的名单（随 data.js 一起导出），不拿 c.t（雅度）去凑——那是另一套档位
+    const t12 = String(DATA.tier12 || "");
+    const allow = new Set((t12.split("|")[0] || "") + (t12.split("|")[1] || ""));
+    (DATA.chars || []).forEach(c => {
+      if (!allow.has(c.c)) return;
+      const v = c[mk] || 0;
+      if (v) xs.push(v);           // 缺笔画的字不参与，否则会把 0 也当成一个和
+    });
+    const byX = {};
+    const n = xs.length;
+    for (let i = 0; i < n; i++) {
+      const a = xs[i];
+      for (let j = i + 1; j < n; j++) {
+        const k = a + xs[j];
+        byX[k] = (byX[k] || 0) + 1;
+      }
+    }
+    const total = n * (n - 1) / 2;
+    SPAN_CACHE[mk] = { n: n, total: total, byX: byX };
+    return SPAN_CACHE[mk];
+  }
+  /* 带里每个 x 摘出来，缺的补 0——界面要能明说「这个带子里一组都没有」 */
+  function bandPoints(band, mode) {
+    const sp = spanOf(mode);
+    const pts = [], seen = {};
+    (band || []).forEach(x => {
+      if (seen[x]) return;
+      seen[x] = 1;
+      const k = sp.byX[x] || 0;
+      pts.push({ x: x, n: k, pct: sp.total ? Math.round(10000 * k / sp.total) / 100 : 0, thin: k < 50 });
+    });
+    pts.sort((a, b) => (b.n - a.n) || (a.x - b.x));
+    return { n: sp.n, total: sp.total, points: pts };
+  }
+
   DATA.chars.forEach(enrich);
   // P43：MAP 里的副本是在 enrich 之前拷的，缺 _kx/_cn/_b 等预计算字段——
   // 凡按「字」查 MAP 取笔画的路径（如 APP.wuge）都会落进 `|| 10` 兜底。回填一次，让副本与原件同步。
@@ -1703,7 +1746,8 @@
       if (rec.ok) {
         bandSet = new Set(rec.x);
         bandInfo = { mode: bandMode, x: rec.x, top3: rec.top3, skipped: rec.skipped,
-          scanKeys: rec.scanKeys, surnameStrokes: sSt, zodiac: zn, plum: rec.plum };
+          scanKeys: rec.scanKeys, surnameStrokes: sSt, zodiac: zn, plum: rec.plum,
+          span: bandPoints(rec.x, mode) };   // P142：这个带子里到底有多少组可用
       }
     }
     if (bandSet && bandMode === "only") {
@@ -1838,6 +1882,6 @@
     dupRisk, soundRisk, dupPen, dupLevel, fmtDup, provMult, famOf, euphN, tieIndex, tieNote, tieCompare, tieRows, tieSay, tieCode, tieParse, tieNo, tieSrc, ivOfName, _tieDays, _tieToday, TIE_KEYS, TIE_STALE_DAYS, TIE_BAND, anchorOf, soundAgeOf, ivOf, dupPenIv, soundRiskIv,
     singleIv, Q_BAND, Q_LO, Q_HI, Q_DEFAULT, setSingleQ, getSingleQ, qNoteText,
     dialectHit, tabooReach, tabooDetail, dialEff, dialNoteText, DSENS, W_MAX_DIALECT, SURCANT, surCantNote, dialBlind, blindText,
-    knownPit, pitCount,
+    knownPit, pitCount, spanOf, bandPoints,
     get Q_SINGLE() { return Q_SINGLE; } };
 })(typeof window !== "undefined" ? window : globalThis);

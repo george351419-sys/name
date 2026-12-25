@@ -611,7 +611,18 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const modeTxt = ({ off: "不干预", prefer: "带内优先", only: "只看带内" })[bi.mode] || "不干预";
     return `<div>笔画带（NameEvaluation 前半段）：x＝名＋字＝<b>${x == null ? "—" : x}</b>，`
       + `${inb ? "落在推荐带" : "不在推荐带"}（带：${(bi.x || []).join("、")}；前 3：${(bi.top3 || []).join("、")}；本次取「${modeTxt}」）`
-      + `<span class="mini">扫描只用 6 个能量点（配偶／财帛宫／事业宫要父母姓，本引擎没有），地格这一层算不了，带子可能与原作者站上给的不同；这一项默认不参与排序，也不改分</span></div>`;
+      + `<span class="mini">扫描只用 6 个能量点（配偶／财帛宫／事业宫要父母姓，本引擎没有），地格这一层算不了，带子可能与原作者站上给的不同；这一项默认不参与排序，也不改分</span>`
+      + spanTxt(ctx) + `</div>`;
+  }
+  /* P142：带子宽不宽。数据取自 data.js 的名感层名单（与生成页、Python 三处同一份池子），
+     分享页没有生成页那份缓存，现算一次（五十多万次加法，本地实测几十毫秒）。 */
+  function spanTxt(ctx) {
+    if (!(typeof APP !== "undefined" && APP.spanOf && APP.bandPoints)) return "";
+    let sp = null;
+    try { sp = APP.bandPoints((bandInfoOf(ctx) || {}).x, (ctx && ctx.mode) || "kx"); } catch (e) { return ""; }
+    if (!sp || !sp.points || !sp.points.length) return "";
+    const one = sp.points.map(p => `x＝${p.x} 有 <b>${p.n.toLocaleString("en-US")}</b> 组（${p.pct >= 0.01 ? p.pct + "%" : "＜0.01%"}）${p.thin ? "——几乎出不了名字" : ""}`).join("　·　");
+    return `<div class="mini" style="color:#8b95a6">池子有多宽（名感层 T1/T2 可用字 ${sp.n} 个，两字组合 ${sp.total.toLocaleString("en-US")} 组）：${one}。纯组合数，不含五行／谐音／性别门槛——「只看带内」常常只剩一个笔画数，是池子就长这样。</div>`;
   }
   /* P139：字形（五格·梅花）退出固定配额，变成与方言并列的可调档。
      一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
