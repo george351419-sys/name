@@ -100,9 +100,14 @@ def _run(q):
      注意：内核版本必须与 web/lib/pyodide 完全一致，否则 lock 文件对不上。 */
   const VER = "0.26.4";
   const LOCAL_BASE = "lib/pyodide/";
+  /* 远程源用「我们自己仓库的 gh-pages 分支」而不是官方包：版本锁死在这份代码里，
+     官方包哪天更新也不会把这里的 lock 冲掉。实测同一份 wasm：Pages 20KB/s、
+     jsDelivr 4.2MB/s，差 200 倍，所以联网时远程优先。 */
+  const GH = "gh/george351419-sys/name@gh-pages/lib/pyodide/";
   const REMOTE = [
-    "https://cdn.jsdelivr.net/pyodide/v" + VER + "/full/",
-    "https://fastly.jsdelivr.net/pyodide/v" + VER + "/full/"
+    "https://cdn.jsdelivr.net/" + GH,
+    "https://fastly.jsdelivr.net/" + GH,
+    "https://cdn.jsdelivr.net/pyodide/v" + VER + "/full/"
   ];
   const T_PROBE = 9000, T_LOADER = 30000, T_BOOT = 150000, T_PKG = 90000, T_SRC = 60000;
 
@@ -140,36 +145,41 @@ def _run(q):
     if (ready) return;
     const step = (t) => { if (onStep) onStep(t); };
     const forced = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
-    let cands = [LOCAL_BASE].concat(REMOTE);
-    if (forced === "cdn1") cands = [REMOTE[0], LOCAL_BASE, REMOTE[1]];
-    if (forced === "cdn2") cands = [REMOTE[1], LOCAL_BASE, REMOTE[0]];
+    const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+      location.protocol === "file:";
+    let cands = isLocal ? [LOCAL_BASE].concat(REMOTE) : REMOTE.concat([LOCAL_BASE]);
+    if (forced === "cdn1") cands = [REMOTE[0], LOCAL_BASE].concat(REMOTE.slice(1));
+    if (forced === "cdn2") cands = [REMOTE[1], LOCAL_BASE].concat([REMOTE[0], REMOTE[2]]);
+    if (forced === "local") cands = [LOCAL_BASE].concat(REMOTE);
 
     const tried = [];
+    let curBase = "";
     for (let i = 0; i < cands.length; i++) {
       const base = cands[i];
-      const label = base.startsWith("http") ? "备用源 " + (base.indexOf("fastly") >= 0 ? "2" : "1") : "本地";
+      const label = base.startsWith("http") ? "备用源" + (i) : "本地";
       try {
         step("检查计算内核来源（" + label + "）…");
         await probe(base);
         step("加载计算内核（WebAssembly，约 13MB，仅首次；" + label + "）…");
         if (typeof global.loadPyodide !== "function") {
-          await injectScript(base + "pyodide.js", T_LOADER);
+          await injectScript("https://cdn.jsdelivr.net/pyodide/v" + VER + "/full/pyodide.js", T_LOADER);
         }
         py = await withTimeout(global.loadPyodide({ indexURL: base }), T_BOOT,
           "内核下载超时（" + label + "）");
+        curBase = base;
         break;
       } catch (e) {
         tried.push(label + "：" + (e && e.message ? e.message : e));
         py = null;
         if (i === cands.length - 1) {
-          bootError = new Error("三个来源都没成 —— " + tried.join("；"));
+          bootError = new Error("所有来源都没成 —— " + tried.join("；"));
           throw bootError;
         }
         step("这个来源不成，换下一个…（" + label + "）");
       }
     }
     if (!py) { bootError = new Error("内核未建立"); throw bootError; }
-    usedSrc = py._indexURL || (py.pyodide_py ? "" : "");
+    usedSrc = curBase;
 
     try {
       step("内核就绪，加载时区数据…");
