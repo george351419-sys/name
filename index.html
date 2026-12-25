@@ -56,7 +56,7 @@
   @media (max-width:640px){
     .wrap{padding:18px 12px 48px}
     h1{font-size:19px}
-    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .grid{grid-template-columns:1fr;gap:14px}
     .grid .wide{grid-column:1 / -1}
     .btnbar{flex-direction:column}
     .btnbar button{width:100%}
@@ -79,6 +79,150 @@
     .card{border:0;padding:0;margin-bottom:10px}
     tr{break-inside:avoid}
   }
+  /* ===== P134 视觉重做 =====
+     全部收在 @media screen 里：打印走上面的原规则，19 页 / 128 / 56 / 64 那几套
+     版面一寸不动（版式断言比的是页数与字号，不是观感）。 */
+  @media screen{
+    :root{
+      --ink:#141c2b; --sub:#606b7d; --line:#e6ebf3; --brand:#1a4bd8; --bg:#f5f7fb;
+      --r:16px; --sh:0 1px 2px rgba(16,24,40,.045), 0 12px 28px -18px rgba(16,24,40,.22);
+    }
+    body{
+      background:
+        radial-gradient(1080px 420px at 50% -170px,#e6eeff 0%,rgba(230,238,255,0) 72%),
+        var(--bg);
+      font-size:15px; line-height:1.7; color:var(--ink);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    ::selection{background:#d8e4ff;color:#12235c}
+    .wrap{max-width:1040px;padding:34px 20px 76px}
+    h1{font-size:25px;line-height:1.32;letter-spacing:-.012em;font-weight:750;margin:0 0 11px}
+    h1 #verno{font-size:12.5px;font-weight:500;background:#eef2fa;border-radius:999px;
+              padding:2px 9px;vertical-align:3px;letter-spacing:0}
+    .lead{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px}
+    .pill{margin:0;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;
+          letter-spacing:.015em;background:#eaf0ff;color:#1d3f9e;border:1px solid #d6e1fb}
+    .pill.ok{background:#e7f7ee;color:#12673c;border-color:#c6ecd6}
+    .card{background:#fff;border:1px solid #e7ecf4;border-radius:var(--r);
+          padding:22px 22px 20px;box-shadow:var(--sh);margin-bottom:18px}
+    .card.form{position:relative;overflow:hidden}
+    .card.form::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+          background:linear-gradient(90deg,#2f6bff,#7aa2ff 52%,#c8beff)}
+    .grid{gap:19px 20px}
+    /* P134：19 个字段平铺看不清哪几项是一类，插三条分组带（纯视觉容器，不动字段本身） */
+    .grid .sect{grid-column:1/-1;display:flex;align-items:center;gap:10px;
+      font-size:12.5px;font-weight:700;color:#36466a;letter-spacing:.045em;
+      margin:8px 0 -3px}
+    .grid .sect::after{content:"";flex:1;height:1px;
+      background:linear-gradient(90deg,#dfe6f4,rgba(223,230,244,0))}
+    .grid .sect:first-child{margin-top:0}
+    label{font-size:12px;color:#66708a;font-weight:600;letter-spacing:.02em;margin-bottom:7px}
+    label b{color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums}
+    input,select{
+      height:42px;padding:0 12px;border:1px solid #dfe5f0;border-radius:11px;
+      font-size:14px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums;
+      transition:border-color .16s,box-shadow .16s,background .16s;
+    }
+    input:hover,select:hover{border-color:#c7d2e6;background:#fcfdff}
+    input:focus,select:focus{outline:0;border-color:#2f6bff;background:#fff;
+      box-shadow:0 0 0 4px rgba(47,107,255,.13)}
+    select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1.2 1.2l4.8 4.8 4.8-4.8' fill='none' stroke='%2366708a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+      background-repeat:no-repeat;background-position:right 12px center}
+    input[type=range]{height:34px;padding:0;border:0;background:transparent;
+      -webkit-appearance:none;appearance:none;cursor:pointer}
+    input[type=range]:hover{background:transparent}
+    input[type=range]:focus{box-shadow:none}
+    input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#e6ebf5}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;
+      border-radius:50%;background:#fff;border:2px solid #2f6bff;
+      box-shadow:0 2px 7px rgba(26,75,216,.3)}
+    input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:#e6ebf5}
+    input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;
+      border:2px solid #2f6bff;box-shadow:0 2px 7px rgba(26,75,216,.3)}
+    .mini{font-size:11.5px;color:#8b95a6;line-height:1.62;margin-top:6px}
+    button{margin-top:20px;height:48px;padding:0 18px;border:0;border-radius:12px;
+      font-size:15.5px;font-weight:650;letter-spacing:.01em;
+      background:linear-gradient(180deg,#2f6bff,#1a4bd8);color:#fff;cursor:pointer;
+      box-shadow:0 7px 18px -7px rgba(26,75,216,.58);
+      transition:transform .12s,box-shadow .12s,filter .12s}
+    button:hover:not(:disabled){transform:translateY(-1px);
+      box-shadow:0 12px 24px -9px rgba(26,75,216,.64)}
+    button:active:not(:disabled){transform:none;filter:brightness(.97)}
+    button:disabled{opacity:.5;background:#9fb1d8;box-shadow:none;cursor:default}
+    /* P134：结果区里两个「次要动作」原来跟主按钮一个长相，蓝色面积太大。
+       btnProbe 是一场可选试算；表里的「并列3比一比」是行内小动作，都降成 chip。 */
+    #btnProbe{height:40px;font-size:13.5px;font-weight:600;background:#fff;color:var(--brand);
+      border:1px solid #d3ddf5;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+    #btnProbe:hover{background:#f4f8ff;border-color:#b9caf3;
+      box-shadow:0 4px 12px -5px rgba(26,75,216,.4);transform:none}
+    #result td button{margin:0;height:30px;min-height:30px;padding:0 10px;font-size:12px;
+      font-weight:600;background:#fff;color:var(--brand);border:1px solid #d3ddf5;
+      border-radius:8px;box-shadow:none;white-space:nowrap}
+    #result td button:hover{background:#f4f8ff;border-color:#b9caf3;transform:none;
+      box-shadow:0 3px 10px -6px rgba(26,75,216,.4)}
+    #result td{padding-top:9px;padding-bottom:9px}
+    /* 并列行的「并列N·比一比」是块级按钮，默认撑满 # 列 → 那一行比别的行高一截。
+       限成内容宽、去掉固定高度，行列节奏就整齐了。 */
+    #result td .tiebtn{display:block;width:max-content;height:auto;min-height:0;
+      margin:3px 0 0;padding:1px 6px;font-size:10.5px;line-height:1.4;
+      border-radius:5px;box-shadow:none}
+    .btnbar{flex-wrap:wrap;gap:9px;margin:0 0 14px}
+    .btnbar button{margin:0;width:auto;height:38px;padding:0 14px;font-size:13px;font-weight:600;
+      background:#fff;color:var(--brand);border:1px solid #d3ddf5;border-radius:10px;
+      box-shadow:0 1px 2px rgba(16,24,40,.05)}
+    .btnbar button:hover{background:#f4f8ff;border-color:#b9caf3;
+      box-shadow:0 4px 12px -5px rgba(26,75,216,.4)}
+    .warn{border-radius:12px;border:1px solid #ffe0a3;
+      background:linear-gradient(180deg,#fffbf2,#fff6e5)}
+    .err{background:linear-gradient(180deg,#fdf1f1,#fdecec);border-color:#f5c2c2}
+    .detail{background:#fafbff;border:1px solid #e5ebf7;border-radius:13px;padding:16px}
+    .kv{gap:9px 20px}
+    .kv b{color:#25314a}
+    .ctag{border-radius:6px;font-weight:600;padding:1px 6px}
+    .wtag{border-radius:6px;font-weight:600;padding:1px 6px}
+    code{background:#eef2fa;color:#3d4a63;border-radius:6px;padding:1.5px 6px}
+    .foot{font-size:12px;color:#7b8698;line-height:1.9}
+    /* P134：121 条改动原来是紧贴卡片的一整段灰墙，把首页拉出很长。折进 details。 */
+    .foot details>summary{cursor:pointer;list-style:none;font-size:13px;color:#25314a;
+      padding:5px 0;outline:0;user-select:none}
+    .foot details>summary::-webkit-details-marker{display:none}
+    .foot details>summary::before{content:"▸";display:inline-block;margin-right:7px;
+      color:#2f6bff;transition:transform .15s;font-size:11px}
+    .foot details[open]>summary::before{transform:rotate(90deg)}
+    .foot details br{display:block;content:"";margin-bottom:8px}
+    .foot details>div>br:first-child{display:none}
+    .qscale{color:#8b95a6}
+    .spin{border-color:#dbe4f6;border-top-color:var(--brand)}
+    #boot .box{border-radius:14px;box-shadow:0 10px 30px -8px rgba(20,30,60,.22)}
+  }
+  /* 桌面表格：表头做成一条浅色带，行距放松（移动端在下面另走卡片化，不动） */
+  @media screen and (min-width:641px){
+    /* P134：带长说明的格子（wide）在桌面也独占一行，控件限宽。
+       原来它只占半列，说明折 4—5 行，右列配对的短项下面留一大片白。 */
+    .grid > div.wide{grid-column:1/-1}
+    .grid > div.wide > input,
+    .grid > div.wide > select{max-width:440px}
+    .grid > div.wide > .mini{margin-top:7px}
+    table{font-size:14px}
+    th{background:#f7f9fd;font-size:12px;font-weight:700;color:#5c6880;letter-spacing:.03em;
+       padding:11px 9px;border-bottom:1px solid #e6ebf4}
+    td{padding:12px 9px;border-bottom:1px solid #eef1f7}
+    tr.row:hover{background:#f5f9ff}
+    .sc{font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;font-size:14.5px}
+  }
+  @media screen and (max-width:640px){
+    .wrap{padding:22px 14px 60px}
+    h1{font-size:20px}
+    .lead{gap:6px;margin-bottom:16px}
+    .card{padding:18px 16px 16px;border-radius:14px}
+    .grid{gap:14px 12px}
+    input,select{height:40px;font-size:14px}
+    button{height:46px}
+    .btnbar{flex-direction:column;gap:8px}
+    .btnbar button{width:100%;height:40px}
+  }
+
   /* P132：加载提示不再全屏遮挡。13MB 内核要下几十秒，之前把整页蒙住，
      手机上等于黑屏等一分钟，连界面长什么样都看不到。现在缩成底部一条。 */
   #boot{position:fixed;left:0;right:0;bottom:0;z-index:39;display:flex;justify-content:center;padding:0 12px 12px;pointer-events:none}
@@ -109,10 +253,12 @@
 
   <div class="card form">
     <div class="grid">
+      <div class="sect">一、宝宝的生辰</div>
       <div><label>姓氏</label><input id="surname" value="李" maxlength="2"></div>
       <div><label>出生日期</label><input id="date" type="date" value="2026-12-21"></div>
       <div><label>出生时间</label><input id="time" type="time" value="10:00"></div>
       <div><label>性别</label><select id="sex"><option value="female">女</option><option value="male">男</option></select></div>
+      <div class="sect">二、算名口径（这几项会改分数）</div>
       <div><label>笔画口径</label><select id="mode"><option value="kx">康熙笔画</option><option value="cn">现代简体</option></select></div>
       <div><label>字库范围</label><select id="tier">
         <option value="s">精挑 S（推荐）</option>
@@ -136,36 +282,37 @@
         <div class="mini" id="surnote" style="margin-top:6px;color:#8a5410"></div></div>
       <div><label>音韵路并表</label><select id="dual">
         <option value="1">开（中古五音旁证）</option><option value="0">关</option></select></div>
-      <div class="wide"><label>爆款降权 <b id="dpw">0.03</b></label>
+      <div><label>爆款降权 <b id="dpw">0.03</b></label>
         <input id="dupw" type="range" min="0" max="8" step="1" value="3" style="padding:0;height:26px;width:100%">
         <div class="mini">同名越多扣得越多（5/年 起扣、200/年 扣满），0＝关；只影响排序，不改名单</div></div>
+      <div class="sect">三、名字的约束与输出（多半只筛不改分）</div>
       <div><label>避讳字（可空）</label><input id="avoid" maxlength="6" placeholder="长辈名里的字"></div>
       <div><label>家族辈分字（可空）</label><input id="gen" maxlength="1" placeholder="如 德 文 宗"></div>
-      <div class="wide"><label>辈分字位置</label><select id="genpos">
+      <div><label>辈分字位置</label><select id="genpos">
         <option value="0">不指定（前后皆可）</option>
         <option value="1">第 1 字（辈分在前）</option>
         <option value="2">第 2 字（辈分在后）</option>
       </select>
         <div class="mini">可选。辈分字只在指定位置出现，不参与常规轮换</div></div>
-      <div class="wide"><label>名字字数</label><select id="namelen">
+      <div><label>名字字数</label><select id="namelen">
         <option value="2" selected>两字（默认）</option>
         <option value="1">单字（姓＋1 字）</option>
       </select>
         <div class="mini">单字名没有两字连读，这一路不适用（权重退给其它路）；同名按 <b>q·U</b> 估，q＝这一代取单字名的比例，点值 6%，<b>上界 11% 由 2021 年榜「top10 无一个单字名」反推</b>，下界 3% 无出处——见页脚第 79 条</div></div>
-      <div class="wide"><label>单字名同名假设 <b id="qv">0.06</b></label>
+      <div><label>单字名同名假设 <b id="qv">0.06</b></label>
         <input id="qsingle" type="range" min="3" max="11" step="1" value="6" style="padding:0;height:26px;width:100%">
         <!-- P89：出处贴在手边——拖动时这句跟着变，不用翻到报告第 2 页或页脚第 80 条 -->
         <div class="qscale"><span>0.03<b>无出处</b></span><span class="qend">0.11<b>有出处</b></span></div>
         <div class="mini" id="qnote">默认值。只影响「单字名」的同名人数与降权，不改任何分数。</div></div>
       <div><label>候选数</label><input id="top" type="number" value="10" min="5" max="30"></div>
-      <div class="wide"><label>同名口径（省份）</label><select id="prov">
+      <div><label>同名口径（省份）</label><select id="prov">
         <option value="">全国</option>
         <option value="浙江">浙江</option>
         <option value="福建">福建</option>
         <option value="广东">广东</option>
       </select>
         <div class="mini">只影响改名估算；目前仅覆盖有省级姓氏统计的省</div></div>
-      <div class="wide"><label>同名怎么算</label><select id="dupmode">
+      <div><label>同名怎么算</label><select id="dupmode">
         <option value="char">只算同字</option>
         <option value="sound">同字＋同音（子涵=梓涵）</option>
       </select>
@@ -178,7 +325,9 @@
   <div id="result" class="card" style="display:none"></div>
 
   <div class="card foot">
-    <b>这一版和上一版的区别</b><br>
+    <details id="footmore">
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">121 条改动，点开看</span></summary>
+    <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
     3. <b>体积</b>：首次要加载约 13MB 的 WebAssembly 内核与 1MB 的 Python 源码；浏览器会缓存，二次打开约 1 秒。<br>
@@ -336,6 +485,8 @@
   
   
   
+    </div>
+    </details>
   </div>
 </div>
 
@@ -366,7 +517,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-9/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-10/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -407,8 +558,13 @@ function wTxt(wd) {
   o[0].text = `精挑 ${t.S} 字`;
   o[1].text = `S＋A ${t.S + t.A} 字`;
   o[2].text = `全库 ${D.meta.pool.toLocaleString()} 字`;
-  document.querySelector(".foot b").insertAdjacentHTML("afterend",
-    `<div class="mini">字库：S 精挑 ${t.S}／A 可用 ${t.A}／B 慎用 ${t.B}，雅度 1—5 级全库覆盖。</div>`);
+  /* P134：原来往 `.foot b` 后面插，而那只 b 现在落在 <summary> 里，
+     插进去的文字会挤进折叠标题（实测 summary.textContent 里混进了「字库：…」）。
+     改成插在 details 前面，仍然是卡片第一行。 */
+  const footHost = document.getElementById("footmore");
+  (footHost || document.querySelector(".foot")).insertAdjacentHTML(
+    footHost ? "beforebegin" : "afterbegin",
+    `<div class="mini" style="margin:0 0 6px">字库：S 精挑 ${t.S}／A 可用 ${t.A}／B 慎用 ${t.B}，雅度 1—5 级全库覆盖。</div>`);
 }
 const $ = id => document.getElementById(id);
 let CURRENT = null;
