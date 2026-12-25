@@ -74,9 +74,33 @@ body.hasbar{padding-bottom:150px}
     <div class="row"><button id="vcopy">复制回传码</button></div>
   </div>
 </div>
-<script src="data.js"></script>
-<script src="app.js"></script>
-<script src="report.js?v=31"></script>
+<script>
+/* P131：与 index.html 同一套加载策略 —— 只让这份 HTML 自己走静态托管，
+   脚本改从 jsDelivr 取同一仓库同一份文件。原因见 index.html 顶部注释：
+   静态托管对同一 IP 的并发请求会随机 503，而这些脚本加起来 700KB，
+   一次页面加载要连要三个，撞上的概率不低。本地打开时仍读同目录。 */
+(function () {
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-6/";
+  var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+    location.protocol === "file:";
+  var B = isLocal ? "" : CDN;
+  window.__BASE = B;
+  ["data.js?v=2.19.0", "app.js?v=2.19.0", "report.js?v=2.19.0"].forEach(function (f) {
+    document.write('<script src="' + B + f + '"><\/script>');
+  });
+})();
+</script>
+<script>
+(function () {
+  var miss = [];
+  if (typeof window.DATA === "undefined") miss.push("data.js?v=2.19.0");
+  if (typeof window.APP === "undefined") miss.push("app.js?v=2.19.0");
+  if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.19.0");
+  if (miss.length) {
+    document.write(miss.map(function (f) { return '<script src="' + f + '"><\/script>'; }).join(""));
+  }
+})();
+</script>
 <script>
 (function () {
   var out = document.getElementById('out');
