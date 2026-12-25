@@ -3,8 +3,9 @@
 
 只吃拼音的声母/韵母/声调，不吃任何字义数据；每条加减分都能在界面里逐条列出。
 规则（base 0.60）：
-  平仄      三音节全交替 +0.16／有一处相同 +0.06／全同 −0.20；两音节相间 +0.04／相同 −0.10
-  同调      三字同调 −0.08；相邻同调 −0.07/处；上声连读 −0.06/处（要变调，拗口）
+  平仄      三音节全交替 +0.16／一处相同 +0.06／全同 −0.20；两音节相间 +0.04／相同 −0.10
+            四音节（复姓双名）三对全交替 +0.16／两处交替 +0.10／一处 +0.04／全同 −0.20
+  同调      三字同调 −0.08；四字同调 −0.12；其余相邻同调 −0.07/处；上声连读 −0.06/处
   收尾      去声 +0.06（干脆）／上声 −0.05（尾音被吞）
   声韵      相邻双声 −0.09/处；叠韵 −0.09/处；同音节 −0.25/处
   开口度    末字韵母含 a/o/e +0.08（喊得远）／鼻音 +0.01／细音 −0.03
@@ -27,11 +28,16 @@ def _r2(x: float) -> float:
     return math.floor(x * 100 + 0.5) / 100
 
 
-def euphony(syls: List[Dict]) -> Dict:
-    """syls: [{"ini","fin","tone","ch"}]，按 姓→名 顺序；姓可缺（长度 2）。"""
+def euphony(syls: List[Dict], surname_n: int = 1) -> Dict:
+    """syls: [{"ini","fin","tone","ch"}]，按 姓→名 顺序；姓可缺（长度 2）。
+
+    surname_n: 姓氏占几个音节（单姓 1、复姓 2）。只影响两处文案（「姓与首字」怎么标），
+    以及四音节平仄分档的可用性，不改分数公式——分数只看音节序列本身。
+    """
     syls = [s for s in syls if s]
     items: List[tuple] = []
     score = BASE
+    sn = max(0, min(int(surname_n or 0), len(syls)))
 
     def add(d: float, text: str):
         nonlocal score
@@ -48,17 +54,23 @@ def euphony(syls: List[Dict]) -> Dict:
              if tones[i] and tones[i + 1]]
     if pairs:
         changes = sum(1 for a, b in pairs if _pz(a) != _pz(b))
-        if len(pairs) == 2:
+        if len(pairs) == 2:                       # 三音节（单姓双名）
             add(0.16 if changes == 2 else (0.06 if changes == 1 else -0.20),
                 "平仄全交替" if changes == 2 else ("平仄一处相同" if changes == 1 else "全名同平或同仄"))
-        else:
+        elif len(pairs) == 3:                     # 四音节（复姓双名，P137）
+            add((0.16 if changes == 3 else 0.10 if changes == 2 else 0.04 if changes == 1 else -0.20),
+                "平仄全交替" if changes == 3 else
+                ("平仄两处交替" if changes == 2 else
+                 ("平仄一处交替" if changes == 1 else "全名同平或同仄")))
+        else:                                     # 两音节（单姓单名／复姓单名）
             add(0.04 if changes else -0.10, "平仄相间" if changes else "平仄相同")
 
     # ---- 同调 / 上声连读 ----
     same = [(i, tones[i]) for i in range(len(tones) - 1)
             if tones[i] and tones[i] == tones[i + 1]]
-    if len(known) == 3 and len(set(known)) == 1:
-        add(-0.08, "三字同调")
+    if len(known) >= 3 and len(set(known)) == 1:
+        add(-0.08 if len(known) == 3 else -0.12,
+            "三字同调" if len(known) == 3 else "四字同调")
     elif same:
         add(-0.07 * len(same), "相邻同调")
     up = [i for i, t in same if t == 3]
@@ -75,7 +87,10 @@ def euphony(syls: List[Dict]) -> Dict:
     for i in range(len(syls) - 1):
         ai, bi = inis[i], inis[i + 1]
         af, bf = fins[i], fins[i + 1]
-        tag = "姓与首字" if i == 0 else f"第{i + 1}—{i + 2}字"
+        if sn >= 2:                               # 复姓：前两对是「姓首—姓末」「姓末—首字」
+            tag = ("姓首—姓末" if i == 0 else "姓末与首字" if i == 1 else "名内相邻")
+        else:
+            tag = "姓与首字" if i == 0 else "名内相邻"
         if af and ai == bi and af == bf:
             add(-0.25, tag + "同音节重复")        # 同音节已含双声叠韵，不重复扣
             continue

@@ -71,7 +71,9 @@ def parse(syl: str):
         tone, s = s[-1], s[:-1]
     ini = ""
     for x in INITIALS:
-        if s.startswith(x) and len(s) > len(x):
+        # P137：原来是 len(s) > len(x)，导致自成音节的鼻音声母（吴 ng4、唔 m4）被拆成 n+g、m 空韵。
+        # 加等号后 ng/m 单独成音节时才认得出来；两字母及以上仍要求后面还有韵母（na 不会被当成 n+a？会，但 n 本就是声母）。
+        if s.startswith(x) and len(s) >= len(x) and (len(s) > len(x) or x in ("ng", "m", "n")):
             ini, s = x, s[len(x):]
             break
     return ini, s, tone
@@ -91,13 +93,23 @@ def _tab_index():
     return _TAB_INDEX
 
 
-def scan(chars) -> dict:
+def scan(chars, surname: str = "") -> dict:
     """返回 {readings, hits, dup, score, note}
 
     hits：与忌讳音节**完全同音**（同声韵同调，扣 0.5）。异调不算——P97 已撤掉近音那一档。
-    dup ：名内两字粤拼完全相同（同音节**且同调**；引擎与前端都用带调音节比较），读起来绕口、也易被取谐音绰号，扣 0.3
+    dup ：整名（姓+名）里两个音节粤拼完全相同（同音节**且同调**），读起来绕口、也易被取谐音绰号，扣 0.3
+    surname（P137）：姓氏字也进扫描——单姓 1 个字、复姓 2 个字。此前只扫名字，等于「姓+名连读」
+    的忌讳从来查不出来。姓氏字若在方言表里没数据就跳过（不硬塞假读音）。
     """
-    rs = jyutping(chars)
+    rs = []
+    for ch in (surname or "").strip():
+        d = get(ch)
+        rs.append({"ch": ch, "syl": d.get("syl", ""), "ini": d.get("ini", ""),
+                   "fin": d.get("fin", ""), "tone": d.get("tone", ""),
+                   "src": d.get("src", "缺"), "in_surname": True})
+    for r in jyutping(chars):
+        r["in_surname"] = False
+        rs.append(r)
     hits = []
     for r in rs:
         if not r["syl"]:

@@ -54,8 +54,11 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const x49 = APP.generate("李", JSON.parse(fs.readFileSync("work/p40/prof_f.json", "utf8")), Object.assign({ gate: "auto", __relaxed: true }, o49));
   ok("P49 __relaxed 真的不筛门槛", x49.stat.gate === -1, "gate=" + x49.stat.gate);
   // P97：撤掉「异调近音 −0.3」后，几个候选不再被误扣，李姓女过配额闸的从 22 变 23（仍远小于 48，闸的结论不变）
-  ok("P49 要 48 只出得了 23（配额是闸）", r49.length === 23 && f49.length === 23, r49.length + "/" + f49.length);
-  ok("P49 放宽无收益时标 futile 且不放宽", !!r49.relaxFutile && r49.gateRelaxed === false && r49.relaxFutile.relaxedPicked === 23,
+  // P137：再变 23 → 24。原因是前端补了 y / w 声母（「耀 yào」原来被拆成 ini="" fin="yao"，
+  // 现在 y + ao），这批以 y/w 起头的字叠韵、开口、细音判定全部归正，配额边界上
+  // 「李嘉耀」被「李嘉祚」挤出、补进「李翠兰」。闸的结论不变：24 仍远小于 48。
+  ok("P49 要 48 只出得了 24（配额是闸）", r49.length === 24 && f49.length === 24, r49.length + "/" + f49.length);
+  ok("P49 放宽无收益时标 futile 且不放宽", !!r49.relaxFutile && r49.gateRelaxed === false && r49.relaxFutile.relaxedPicked === 24,
     r49.relaxFutile ? r49.relaxFutile.relaxedPicked + " vs " + r49.relaxFutile.strictPicked : "无");
   ok("P49 报告写明「门槛放宽也没用」", REPORT.whyBlock(r49.stat, null, r49.relaxFutile).indexOf("门槛放宽也没用") >= 0);
   ok("P49 满足额时不放宽不标 futile", (() => {
@@ -418,6 +421,13 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     ok("P65 meta.ver 带 v 前缀且同源", mv2 === "v" + vPy, "meta.ver=" + mv2);
     const site = fs.readFileSync("naming-report-site/index.html", "utf8");
     ok("P65 站点根页写着同一个版本", site.indexOf(">" + vPy + "<") > 0, "查找 >" + vPy + "<");
+    /* P132：老站（naming-report）已经不再更新，新站（name）能在线生成。
+       老站根页必须把人往新站引，否则搜到老站的人会以为「起名工具不能在线用」。 */
+    ok("P132 老站根页有搬家提示、指向新站",
+       site.indexOf("这个站已经搬家了") > 0 &&
+       site.indexOf("https://george351419-sys.github.io/name/") > 0);
+    ok("P132 老站不再自称「本站不能直接生成」",
+       site.indexOf("本站<b>不能</b>直接生成：") < 0);
     // 判「是不是生成器」要看它有没有引 Pyodide / 结果区，而不是看有没有「生成候选」四个字——
     // 说明页本来就要教用户去生成页点「生成候选」，第一版断言因此误报。
     ok("P65 站点根页是说明页、不是生成器",
@@ -434,7 +444,10 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     ok("P66 孤儿目录 reports/ 已删除", !fs.existsSync(dir + "/reports"));
     // 站内引用的本地文件必须真实存在（别只证明「页面能开」，要证明「每个 script 都落得住」）
     const html = ["index.html", "share.html", "caliber.html", "cred.html", "caliber_cases.html", "changelog.html", "num_audit.html"].map(f => fs.readFileSync(dir + "/" + f, "utf8")).join("\n");
-    const refs = [...html.matchAll(/(?:src|href)="([^"#:?]+)"/g)].map(m => m[1]);
+    /* P131：页面改成「document.write 拼 script 标签」后，HTML 里会出现
+       src="' + B + f + '" 这种片段，会被当成一个叫 ' 的文件。含引号/加号/尖括号的一律跳过。 */
+    const refs = [...html.matchAll(/(?:src|href)="([^"#:?]+)"/g)].map(m => m[1])
+      .filter(r => !/['"+<> ]/.test(r));
     const missing = [...new Set(refs)].filter(r => !fs.existsSync(dir + "/" + r));
     ok("P66 站内每个本地引用都真实存在", missing.length === 0, "缺：" + missing.join(","));
     const rd = fs.readFileSync(dir + "/README.md", "utf8");
@@ -669,23 +682,28 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
       && APP.W_MAX_DIALECT === 0.2 && idx.indexOf('id="dialect" type="range" min="0" max="20"') > 0);
     // P92 起这句话由 JS 现算，所以断言从「静态文案」移到「函数输出」
     // P97 改口径：只判完全同音后，32 盘 753 候选里 0 个撞音，所以这句话改说「没人可掉」
-    ok("P97 界面写出了扣分公式与实测", APP.dialNoteText(0.05).indexOf("753 个候选") > 0
-      && APP.dialNoteText(0.05).indexOf("没有一个与忌讳音节") > 0
+    // P137：姓氏音节纳入方言扫描后，留档从「32 盘 753 候选、0 撞音」变成「754 候选、2 撞音」——
+    // 0 撞音本来就是漏算姓才得到的假象（姓「舒」名带「瑞/书」这类撞音以前看不到）。
+    ok("P97 界面写出了扣分公式与实测", APP.dialNoteText(0.05).indexOf("754 个候选") > 0
+      && APP.dialNoteText(0.05).indexOf("只有 2 个撞音") > 0
       && APP.dialNoteText(0.05).indexOf("2.5 分") > 0);
     ok("P91 灵敏度实测有留档且带 --check", fs.existsSync("naming/data/dial_sens.json")
       && JSON.parse(fs.readFileSync("naming/data/dial_sens.json", "utf8")).plates === 32);
 
     // ---- P92：方言滑杆改成「后果刻度」（显示掉几名，不显示裸数） ----
     const de = APP.dialEff(0.05), de0 = APP.dialEff(0), deHi = APP.dialEff(0.20);
-    ok("P97 实测留档已改为 753/0", de.dropAvg === 0 && de.dropMax === 0
-      && APP.DSENS.candAll === 753 && APP.DSENS.candWithHit === 0);
-    ok("P92 两端不过界", de0.dropAvg === 0 && deHi.dropAvg === 0);
-    ok("P92 插值与越界钳位不炸", isFinite(APP.dialEff(0.08).dropAvg) && APP.dialEff(-1).dropAvg === 0
-      && APP.dialEff(9).dropAvg === 0);
+    ok("P97 实测留档已改为 754/2", de.dropAvg === 3 && de.dropMax === 5
+      && APP.DSENS.candAll === 754 && APP.DSENS.candWithHit === 2);
+    ok("P92 两端不过界", de0.dropAvg === 0 && isFinite(deHi.dropAvg) && deHi.dropAvg === 4);
+    // 旧断言要求 0.08 插值后 dropAvg 仍是 0（那时全库 0 撞音）。P137 后 0.05 档就有 3 名下沉，
+    // 插值本身仍必须有限、越界仍必须钳到两端。
+    ok("P92 插值与越界钳位不炸", isFinite(APP.dialEff(0.08).dropAvg) && APP.dialEff(0.08).dropAvg > 0
+      && APP.dialEff(-1).dropAvg === 0 && APP.dialEff(9).dropAvg === 4);
     ok("P92 拖到 0 说「关」", APP.dialNoteText(0).indexOf("0＝关") > 0);
-    // P97：0 后果时必须整句换掉，不许出现「平均掉 0.0 名」这种假刻度
-    ok("P97 没人撞音时不显示 0.0 名", APP.dialNoteText(0.05).indexOf("平均掉") < 0
-      && APP.dialNoteText(0.05).indexOf("不会让某个名字因此下沉") > 0
+    // 原断言是「0 撞音时不许出现『平均掉 0.0 名』」。P137 把姓氏音节并入扫描后真有 2 个撞音，
+    // 要求反过来：必须给出真实下沉名次（3.0 名 / 最深 5 名），并把「只有 2 个」说清。
+    ok("P97 有撞音时给真实名次、不拿 0.0 糊人", APP.dialNoteText(0.05).indexOf("平均掉 <b>3.0 名") > 0
+      && APP.dialNoteText(0.05).indexOf("最深 5 名") > 0
       && APP.dialNoteText(0.20).indexOf("10.0 分") > 0);
     // P97：异调近音整档撤掉——seoi1(衰)在忌讳表里，seoi6(瑞)必须不判
     ok("P97 异调不再判近音", APP.dialectHit({ _cs: "syu1" }) !== null

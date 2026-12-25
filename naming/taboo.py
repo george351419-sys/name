@@ -58,6 +58,92 @@ SURNAME_PY = {
     "柯": "ke", "阮": "ruan", "桂": "gui", "闵": "min", "卓": "zhuo",
 }
 
+
+# P137：81 个复姓的去调拼音（由 naming/data/surname_py.csv 生成，逐条读音依据见该表）
+COMPOUND_PY = {
+    "万俟": "moqi",
+    "上官": "shangguan",
+    "东宫": "donggong",
+    "东方": "dongfang",
+    "东郭": "dongguo",
+    "东里": "dongli",
+    "乐正": "yuezheng",
+    "亓官": "qiguan",
+    "令狐": "linghu",
+    "仲孙": "zhongsun",
+    "仲长": "zhongchang",
+    "公上": "gongshang",
+    "公乘": "gongcheng",
+    "公仪": "gongyi",
+    "公仲": "gongzhong",
+    "公伯": "gongbo",
+    "公冶": "gongye",
+    "公坚": "gongjian",
+    "公孙": "gongsun",
+    "公山": "gongshan",
+    "公户": "gonghu",
+    "公玉": "gongyu",
+    "公皙": "gongxi",
+    "公祖": "gongzu",
+    "公羊": "gongyang",
+    "公良": "gongliang",
+    "公西": "gongxi",
+    "公门": "gongmen",
+    "南宫": "nangong",
+    "南荣": "nanrong",
+    "南门": "nanmen",
+    "即墨": "jimo",
+    "司寇": "sikou",
+    "司徒": "situ",
+    "司空": "sikong",
+    "司马": "sima",
+    "呼延": "huyan",
+    "壤驷": "rangsi",
+    "夏侯": "xiahou",
+    "太叔": "taishu",
+    "太史": "taishi",
+    "夹谷": "jiagu",
+    "子书": "zishu",
+    "子桑": "zisang",
+    "子车": "ziju",
+    "宇文": "yuwen",
+    "宗政": "zongzheng",
+    "宰父": "zaifu",
+    "尉迟": "yuchi",
+    "左丘": "zuoqiu",
+    "巫马": "wuma",
+    "微生": "weisheng",
+    "慕容": "murong",
+    "拓跋": "tuoba",
+    "梁丘": "liangqiu",
+    "欧阳": "ouyang",
+    "段干": "duangan",
+    "漆雕": "qidiao",
+    "澹台": "tantai",
+    "濮阳": "puyang",
+    "独孤": "dugu",
+    "申屠": "shentu",
+    "百里": "baili",
+    "皇甫": "huangfu",
+    "端木": "duanmu",
+    "第五": "diwu",
+    "羊舌": "yangshe",
+    "褚师": "chushi",
+    "西门": "ximen",
+    "诸葛": "zhuge",
+    "谷梁": "guliang",
+    "贯丘": "guanqiu",
+    "赫连": "helian",
+    "轩辕": "xuanyuan",
+    "达奚": "daxi",
+    "钟离": "zhongli",
+    "长孙": "zhangsun",
+    "闻人": "wenren",
+    "闾丘": "luqiu",
+    "颛孙": "zhuansun",
+    "鲜于": "xianyu",
+}
+
 # 取名常见多音字（只提示，不剔除）
 POLYPHONES = set("乐行重朝长为与曾查解单仇区华都还监将校降教结干更给数相省似率说调提系兴应载正只中种占太少当传处都分否干更供冠汗号会济假间见降觉禁尽看空论蒙难宁泡妻奇强切亲任散丧扫色塞刹善少舍盛识属术数衰熟宿汤提调通吐屯瓦为文系鲜相校行省削血咽燕应佣予语与育员约晕载脏咋择扎粘占张折正症之只中重着仔")
 
@@ -70,17 +156,33 @@ def _base(c) -> str:
 
 
 def surname_pinyin(surname: str, lib=None) -> Tuple[str, str]:
-    """返回 (拼音去调, 来源说明)。字库优先，其次常见姓氏表。"""
+    """返回 (拼音去调, 来源说明)。复姓表优先，其次字库，最后常见姓氏表。
+
+    P137：此前只取 surname[-1]（姓末字），复姓「欧阳」只拼出 yang，谐音校验丢了首字。
+    """
     if not surname:
         return "", "无姓"
-    last = surname[-1]
-    if lib is not None:
-        c = lib.get(last)
-        if c and _base(c):
-            return _base(c), "字库"
-    if last in SURNAME_PY:
-        return SURNAME_PY[last], "姓氏表"
-    return "", "未收录（跳过谐音校验）"
+    s = surname.strip()
+    if s in COMPOUND_PY:                     # 复姓整串（81 条，逐条读音依据见 surname_py.csv）
+        return COMPOUND_PY[s], "复姓表"
+    out, srcs = [], []
+    for ch in s:
+        got = ""
+        if lib is not None:
+            c = lib.get(ch)
+            if c and _base(c):
+                got = _base(c)
+                srcs.append("字库")
+        if not got and ch in SURNAME_PY:
+            got = SURNAME_PY[ch]
+            srcs.append("姓氏表")
+        if not got:
+            srcs.append("缺")
+        out.append(got)
+    py = "".join(out)
+    if not py:
+        return "", "未收录（跳过谐音校验）"
+    return py, "+".join(dict.fromkeys(srcs))
 
 
 def homophone(surname: str, chars, lib=None) -> Tuple[bool, str]:

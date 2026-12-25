@@ -31,6 +31,10 @@ for fn in ("share.html", "index.html"):
     h = open(path, encoding="utf-8").read()
     h2 = re.sub(r'(src|href)="(report|app|data)\.js(\?v=[^"]*)?"',
                 lambda m: '%s="%s.js?v=%s"' % (m.group(1), m.group(2), ver), h)
+    # P131：share.html/index.html 改成「加载器 + 缓存键」写法后，版本号在字符串里，
+    # 不是 src="..." 的形式，上面那条正则抓不到。这里单独把 report.js?v= 换成当前版本，
+    # 否则缓存键永远停在上一次的号上（P70 踩过）。
+    h2 = re.sub(r'(data|app|report)\.js\?v=[0-9.]+', lambda m: '%s.js?v=%s' % (m.group(1), ver), h2)
     if h2 != h:
         open(path, "w", encoding="utf-8").write(h2)
         print("脚本缓存键已更新：", fn)
@@ -51,11 +55,29 @@ EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|share\.html|caliber\.h
 [ -n "$EXTRA" ] && { echo "站点根目录出现预期外文件：$EXTRA"; exit 1; }
 
 # 站内引用的本地文件必须真实存在（防止某个脚本被改名后线上 404）
-for f in $(grep -oh -E '(src|href)="[^"#:?]+"' naming-report-site/index.html naming-report-site/share.html \
-           | sed -E 's/.*="//; s/"$//' | sort -u); do
-  # 用 -e 不用 -f：说明页有个 href="./" 指向站点根（目录），用 -f 会把目录判成缺失。
-  [ -e "naming-report-site/$f" ] || { echo "站内引用了不存在的文件：$f"; exit 1; }
-done
+# P131：页面改成「document.write 拼 script 标签」后，grep 会把拼标签的片段
+# （src="' + B + f + '"）当成一个叫 ' 的文件。这里改用 python 解析：
+# 只检查像文件名的引用，含引号/加号/空格的一律当作 JS 字符串跳过。
+python3 - <<'PY2'
+import os, re, sys
+bad = []
+for fn in ("index.html", "share.html"):
+    h = open("naming-report-site/" + fn, encoding="utf-8").read()
+    for m in re.finditer(r'(?:src|href)="([^"]*)"', h):
+        f = m.group(1)
+        if not f or f.startswith(("http", "//", "#", ":=")):
+            continue
+        if re.search(r"['\"+<> ]", f):
+            continue          # 拼出来的字符串，不是真引用
+        path = f.split("#")[0].split("?")[0]
+        if not path:
+            continue
+        if not os.path.exists("naming-report-site/" + path):
+            bad.append((fn, f))
+if bad:
+    print("站内引用了不存在的文件：", bad)
+    sys.exit(1)
+PY2
 
 echo "同步完成：report.js app.js data.js share.html caliber.html caliber_cases.html cred.html changelog.html num_audit.html pits.html dial_syll.html wx_basis.html read_shape.html tie.html qr.js qr_tables.js + 说明页(index.html, v$VER)"
 echo "生成器 web/index.html 未同步（它不该出现在线上）。"

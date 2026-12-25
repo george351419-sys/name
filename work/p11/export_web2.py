@@ -184,7 +184,12 @@ data = {"meta": {"ver": "v" + ENGINE_VER, "engine": ENGINE_VER, "pool": len(char
         "surnamePy": {k: v for k, v in ((r["字"], r["拼音"]) for r in rows.values())
                       if k in set("".join(list(SINGLE) + COMPOUND))},
         "taboo": dict(sorted(BAD_PINYIN.items(), key=lambda kv: -len(kv[0]))),
-        "surnameBase": SURNAME_PY,
+        # P137：复姓也要有拼音——此前只导单姓表（186 条），复姓在浏览器里 surnameBase 返回空串，
+        # 音韵链退化成「只看名字两字」，连「姓+名」谐音校验都少了姓这一段。
+        "surnameBase": dict(list(SURNAME_PY.items()) +
+                            list(__import__("naming.taboo", fromlist=["COMPOUND_PY"]).COMPOUND_PY.items())),
+        "surnameSyl": {k: v.split() for k, v in
+                       __import__("naming.surname_py", fromlist=["table"]).table().items()},
         "poly": sorted(c for c in POLYPHONES if c in set(POOL)),
         "surShare": {s: round(surname_share(s), 6) for s in surnames},
         "births": BIRTHS_DEFAULT,

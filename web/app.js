@@ -106,7 +106,7 @@
     let s = (syl || "").trim().toLowerCase(), tone = "";
     if (/\d$/.test(s)) { tone = s.slice(-1); s = s.slice(0, -1); }
     let ini = "";
-    for (const x of CANT_INI) if (s.startsWith(x) && s.length > x.length) { ini = x; s = s.slice(x.length); break; }
+    for (const x of CANT_INI) if (s.startsWith(x) && (s.length > x.length || x === "ng" || x === "m" || x === "n")) { ini = x; s = s.slice(x.length); break; }
     return { ini, fin: s, tone, syl: (syl || "").trim().toLowerCase() };
   }
   // P97 起 CANT_IDX 不再用于判分（近音那档已撤），只留给核查脚本按音节反查。
@@ -164,7 +164,9 @@
 
   const UNDIRECT = 0.15;          // 「无定向」字的中性权：不违背喜用，但不能单靠它撑起一个名
   const TONE = { "ā": 1, "á": 2, "ǎ": 3, "à": 4, "ē": 1, "é": 2, "ě": 3, "è": 4, "ī": 1, "í": 2, "ǐ": 3, "ì": 4, "ō": 1, "ó": 2, "ǒ": 3, "ò": 4, "ū": 1, "ú": 2, "ǔ": 3, "ù": 4, "ǖ": 1, "ǘ": 2, "ǚ": 3, "ǜ": 4, "ń": 2, "ň": 3 };
-  const INIT = { b: 1, p: 1, m: 1, f: 1, d: 1, t: 1, n: 1, l: 1, g: 1, k: 1, h: 1, j: 1, q: 1, x: 1, zh: 1, ch: 1, sh: 1, r: 1, z: 1, c: 1, s: 1 };
+  // P137：补 y / w——拼音里 y/w 起头的音节（yang、wu）在引擎 parse_py 里算声母，前端却没算，
+  // 于是「阳 yáng」被拆成 ini="" fin="yang"，双声/叠韵判定两端不一致（复姓音韵尤其明显）。
+  const INIT = { b: 1, p: 1, m: 1, f: 1, d: 1, t: 1, n: 1, l: 1, g: 1, k: 1, h: 1, j: 1, q: 1, x: 1, zh: 1, ch: 1, sh: 1, r: 1, z: 1, c: 1, s: 1, y: 1, w: 1 };
 
   function toneOf(py) { for (const ch of py || "") if (TONE[ch]) return TONE[ch]; return 0; }
   function basePinyin(py) {
@@ -242,6 +244,46 @@
   function homophone(joinedBase) {
     for (const bad in DATA.taboo) if (joinedBase.includes(bad)) return DATA.taboo[bad];
     return null;
+  }
+  /* ---------- P137：姓氏按字拆音节 ----------
+     此前音韵链只把姓氏当一个音节塞在第一位（复姓只算末字），而前端连末字都取不到：
+     复姓没有拼音 → surnameBase 返回空串 → 整条音韵链退化成「只看名字两字」。
+     现在：单姓 1 个音节、复姓 2 个，逐字给 {ini, fin, tone}，与 Python surname_py.syls() 同源。 */
+  function surnameSyls(surname) {
+    const s = (surname || "").trim();
+    if (!s) return [];
+    const tab = (DATA.surnameSyl || {})[s];
+    if (tab && tab.length === s.length) {
+      return tab.map(py => {
+        const b = basePinyin(py), sp = splitBase(b);
+        return { ini: sp.ini, fin: sp.fin, tone: toneOf(py) };
+      });
+    }
+    const out = [];
+    for (const ch of s) {
+      const m = MAP[ch] || CH[ch];
+      if (m && (m._ini || m._fin) && m._tone) { out.push({ ini: m._ini, fin: m._fin, tone: m._tone }); continue; }
+      const one = SUR[ch];
+      if (one && (one.ini || one.fin)) out.push({ ini: one.ini, fin: one.fin, tone: one.tone || 0 });
+    }
+    return out;
+  }
+  /* 方言：整名（姓 + 名）一起判，与 naming/dialect.py scan() 同式——
+     忌讳音完全同音 −0.5/字，整名同音节同调 −0.3/对（含姓与名之间）。 */
+  function dialScore(surname, a, b) {
+    const seq = [];
+    for (const ch of (surname || "").trim()) {
+      const m = MAP[ch] || CH[ch];
+      if (m && m._cs) seq.push(m._cs);
+    }
+    if (a && a._cs) seq.push(a._cs);
+    if (b && b._cs) seq.push(b._cs);
+    let pen = 0; const seen = {};
+    for (const s of seq) {
+      if (CANT_TABOO[s]) pen += 0.5;
+      if (seen[s]) pen += 0.3; else seen[s] = 1;
+    }
+    return Math.max(0, Math.round((1 - pen) * 1000) / 1000);
   }
 
   /* ---------- 五格 / 三才 ---------- */
@@ -706,7 +748,8 @@
      只吃声母/韵母/声调：平仄曲线、同调、上声连读、收尾声调、双声叠韵、开口度、鼻音连缀 */
   const EU_BASE = 0.60, EU_OPEN = /[aoe]/;
   const _pz = t => (t === 1 || t === 2 ? 1 : 0);
-  function euphN(T, I, F, n, notes) {
+  function euphN(T, I, F, n, notes, sn) {
+    const surN = (sn == null ? 1 : sn);
     const items = [];
     let sc = EU_BASE;
     const add = (d, t) => { sc += d; if (notes) items.push([t, Math.floor(d * 100 + 0.5) / 100]); };
@@ -720,13 +763,15 @@
       pairs.forEach(([x, y]) => { if (_pz(x) !== _pz(y)) ch++; });
       if (pairs.length === 2) add(ch === 2 ? 0.16 : (ch === 1 ? 0.06 : -0.20),
         ch === 2 ? "平仄全交替" : (ch === 1 ? "平仄一处相同" : "全名同平或同仄"));
+      else if (pairs.length === 3) add(ch === 3 ? 0.16 : ch === 2 ? 0.10 : ch === 1 ? 0.04 : -0.20,
+        ch === 3 ? "平仄全交替" : ch === 2 ? "平仄两处交替" : ch === 1 ? "平仄一处交替" : "全名同平或同仄");
       else add(ch ? 0.04 : -0.10, ch ? "平仄相间" : "平仄相同");
     }
     // 同调 / 上声连读
     const same = [];
     for (let k = 0; k < n - 1; k++) if (T[k] && T[k] === T[k + 1]) same.push([k, T[k]]);
-    const allSame = known.length === 3 && known.every(x => x === known[0]);
-    if (allSame) add(-0.08, "三字同调");
+    const allSame = known.length >= 3 && known.every(x => x === known[0]);
+    if (allSame) add(known.length === 3 ? -0.08 : -0.12, known.length === 3 ? "三字同调" : "四字同调");
     else if (same.length) add(-0.07 * same.length, "相邻同调");
     const up = same.filter(x => x[1] === 3).length;
     if (up) add(-0.06 * up, "上声连读要变调");
@@ -735,7 +780,8 @@
     else if (T[n - 1] === 3) add(-0.05, "上声收尾，尾音容易被吞");
     // 双声 / 叠韵 / 同音节
     for (let k = 0; k < n - 1; k++) {
-      const tag = k === 0 ? "姓与首字" : `第${k + 1}—${k + 2}字`;
+      const tag = surN >= 2 ? (k === 0 ? "姓首—姓末" : k === 1 ? "姓末与首字" : "名内相邻")
+                            : (k === 0 ? "姓与首字" : "名内相邻");
       if (F[k] && I[k] === I[k + 1] && F[k] === F[k + 1]) { add(-0.25, tag + "同音节重复"); continue; }
       if (I[k] && I[k] === I[k + 1]) add(-0.09, tag + "双声");
       if (F[k] && F[k] === F[k + 1]) add(-0.09, tag + "叠韵");
@@ -1200,15 +1246,17 @@
     const sBase = surnameBase(surname);
     ctx.gate = GATE;                                   // P46：门槛值随 ctx 走，scoreOne 用它判「整名走忌」
     ctx.glen = (opt.len | 0) === 1 ? 1 : 2;            // P85：名字几个字
-    // 音韵数组的「位」：姓占 1 位（复姓在 SUR 里就是一个整体音），名每个字一位。
-    // 两字名＝3 位（与旧版 sBase?3:2 的后半一致）；单字名＝2 位。
-    ctx.nSyl = (sBase ? 1 : 0) + ctx.glen;
-    ctx.ET = [0, 0, 0]; ctx.EI = ["", "", ""]; ctx.EF = ["", "", ""];
-    if (sBase) {
-      const sp = SUR[surname];
-      ctx.ET[0] = sp ? sp.tone : toneOf(sBase);
-      ctx.EI[0] = sp ? sp.ini : splitBase(sBase).ini;
-      ctx.EF[0] = sp ? sp.fin : splitBase(sBase).fin;
+    // P137：姓氏按字占位——单姓 1 位、复姓 2 位（此前复姓只算 1 位且读音还取不到）。
+    // 两位姓 + 两字名＝4 位；单姓两字名＝3 位；单字名再减 1。
+    ctx.ssyl = surnameSyls(surname);
+    ctx.nSyl = ctx.ssyl.length + ctx.glen;
+    ctx.ET = new Array(ctx.nSyl).fill(0);
+    ctx.EI = new Array(ctx.nSyl).fill("");
+    ctx.EF = new Array(ctx.nSyl).fill("");
+    for (let i = 0; i < ctx.ssyl.length; i++) {
+      ctx.ET[i] = ctx.ssyl[i].tone || 0;
+      ctx.EI[i] = ctx.ssyl[i].ini || "";
+      ctx.EF[i] = ctx.ssyl[i].fin || "";
     }
     return ctx;
   }
@@ -1230,7 +1278,7 @@
     const o2 = ctx.nSyl - 2;
     ctx.ET[o2] = a._tone; ctx.EI[o2] = a._ini; ctx.EF[o2] = a._fin;
     ctx.ET[o2 + 1] = b._tone; ctx.EI[o2 + 1] = b._ini; ctx.EF[o2 + 1] = b._fin;
-    const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true);
+    const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true, ctx.ssyl ? ctx.ssyl.length : 1);
     let ph = eu.score;
     const wa2 = (a.v || "").split("·")[0], wb2 = (b.v || "").split("·")[0];
     if (wa2 && wa2 === wb2) ph -= 0.05;
@@ -1249,7 +1297,7 @@
     const dualR2 = ctx.useDual && a._dual >= 0 && b._dual >= 0
       ? Math.round((a._dual + b._dual) / 2 * 100) / 100 : 0;   // 与引擎同一步四舍五入
     const shapeFin = Math.min(1, sh.score + 0.10 * dualR2);
-    const dial2 = Math.max(0, 1 - a._dpen - b._dpen - (a._cs && a._cs === b._cs ? 0.3 : 0));
+    const dial2 = dialScore(surname, a, b);   // P137：姓氏字也进粤语扫描
     const anc = anchorOf(surname, a.c, b.c, ctx.opt.prov);
     const dupModel = dupRisk(surname, a.c, b.c, ctx.opt.prov);
     // 官方实测优先：新生儿榜命中就用实测人数，没有实测才退回模型
@@ -1307,7 +1355,7 @@
     const sh = shapeOf(surname, a, null, ctx.mode, ctx.favored);
     const o = ctx.nSyl - 1;
     ctx.ET[o] = a._tone; ctx.EI[o] = a._ini; ctx.EF[o] = a._fin;
-    const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true);
+    const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true, ctx.ssyl ? ctx.ssyl.length : 1);
     const ph = Math.max(0, Math.min(1, eu.score));
     const isFav = w => w && w !== "无定向" && (ctx.wmap[w] || 0) > 0;
     const prim = ctx.favored && ctx.favored[0];
@@ -1320,7 +1368,7 @@
     const taste = a._tn, comfort = a._con;
     const dualR = (ctx.useDual && a._dual >= 0) ? a._dual : 0;
     const shapeFin = Math.min(1, sh.score + 0.10 * dualR);
-    const dial = Math.max(0, 1 - a._dpen);
+    const dial = dialScore(surname, a, null);   // P137：单字名也把姓氏算进粤语扫描
     const W = ctx.Wt;
     const dIv = singleIv(surname, a.c, ctx.opt.prov);
     // P86：单字名也有同名了，就按同一条曲线扣（口径与两字名一致：用「不含缺字上界」的 core 区间）
@@ -1476,19 +1524,12 @@
     funnel.warmUsed = warm.length >= 12;
 
     const sBase = surnameBase(surname);
-    const sIni = SUR[surname] ? SUR[surname].ini : splitBase(sBase).ini;
-    const sFin = SUR[surname] ? SUR[surname].fin : splitBase(sBase).fin;
-    const sTone = SUR[surname] ? SUR[surname].tone : toneOf(sBase);
-    const hasSur = !!sBase;
-    // P44 抽出 mkCtx/scoreOne 后，热循环仍就地近似打分，这套临时数组必须留在这里
-    const nSyl = sBase ? 3 : 2;
-    const ET = [0, 0, 0], EI = ["", "", ""], EF = ["", "", ""];
-    if (sBase) {
-      const sp = SUR[surname];
-      const sb = sp ? null : splitBase(sBase);
-      ET[0] = sp ? sp.tone : toneOf(sBase);
-      EI[0] = sp ? sp.ini : sb.ini;
-      EF[0] = sp ? sp.fin : sb.fin;
+    // P137：姓氏按字占位（单姓 1、复姓 2），热循环与 mkCtx 用同一套音节
+    const ssyl = surnameSyls(surname);
+    const nSyl = ssyl.length + 2;
+    const ET = new Array(nSyl).fill(0), EI = new Array(nSyl).fill(""), EF = new Array(nSyl).fill("");
+    for (let i = 0; i < ssyl.length; i++) {
+      ET[i] = ssyl[i].tone || 0; EI[i] = ssyl[i].ini || ""; EF[i] = ssyl[i].fin || "";
     }
     const N = P.length;
     const buckets = new Array(1001);
@@ -1523,7 +1564,7 @@
         const o = nSyl - 2;
         ET[o] = a._tone; EI[o] = a._ini; EF[o] = a._fin;
         ET[o + 1] = b._tone; EI[o + 1] = b._ini; EF[o + 1] = b._fin;
-        let ph = euphN(ET, EI, EF, nSyl, false).score;
+        let ph = euphN(ET, EI, EF, nSyl, false, ssyl.length).score;
         const wa = (a.v || "").split("·")[0], wb = (b.v || "").split("·")[0];
         if (wa && wa === wb) ph -= 0.05;                 // 同五音堆叠（如两字全唇音）轻微扣分
         ph = Math.max(0, Math.min(1, ph));
@@ -1546,7 +1587,7 @@
         const dualR = useDual && a._dual >= 0 && b._dual >= 0 ? (a._dual + b._dual) / 2 : 0;
         const shapeApprox = Math.min(1, 0.5 + 0.10 * dualR);   // 粗算：三才基准 0.5，已知项只有双路一致
 
-        const dial = Math.max(0, 1 - a._dpen - b._dpen - (a._cs && a._cs === b._cs ? 0.3 : 0));
+        const dial = dialScore(surname, a, b);   // P137：姓氏字也进粤语扫描
 
         const total = Wt.element * element + Wt.coverage * coverage + Wt.phonetic * ph +
           Wt.quality * quality + Wt.shape * shapeApprox + Wt.rarity * comfort + Wt.taste * taste +

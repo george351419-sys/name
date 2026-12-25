@@ -184,6 +184,63 @@ def t_compound_surname():
     print("复姓:", w)
 
 
+def t_surname_syl():
+    """P137：姓氏按字拆音节——复姓音韵链必须是 4 个音节，粤语扫描必须吃姓氏。"""
+    from .surname_py import syls as _ss, table as _tab
+    from .dialect import scan as _scan, parse as _parse
+    lib = get_lib()
+
+    # ① 81 个复姓齐全，且每条都解析出 2 个带调音节（不得靠"无调"蒙混）
+    tab = _tab()
+    assert len(tab) == 81, len(tab)
+    for s in tab:
+        got = _ss(s, lib)
+        assert len(got) == 2, (s, got)
+        assert all(int(x["tone"]) > 0 for x in got), (s, got)
+
+    # ② 多音复姓的读音必须是人定的那条，不是 pypinyin 默认音
+    assert tab["万俟"] == "mò qí", tab["万俟"]
+    assert tab["尉迟"] == "yù chí", tab["尉迟"]
+    assert tab["澹台"] == "tán tái", tab["澹台"]
+    assert tab["子车"] == "zǐ jū", tab["子车"]
+    assert tab["乐正"] == "yuè zhèng", tab["乐正"]
+    assert tab["令狐"] == "líng hú", tab["令狐"]
+    assert tab["宰父"] == "zǎi fǔ", tab["宰父"]
+    assert tab["仲长"] == "zhòng cháng", tab["仲长"]
+    # ②b 关键：多音复姓取的是核定表，不是字库的常用音（万 wàn / 尉 wèi / 车 chē 都是错的）
+    mq = _ss("万俟", lib)
+    assert (mq[0]["ini"], mq[0]["fin"], int(mq[0]["tone"])) == ("m", "o", 4), mq
+    yc = _ss("尉迟", lib)
+    assert (yc[0]["ini"], yc[0]["fin"], int(yc[0]["tone"])) == ("y", "u", 4), yc
+    zc = _ss("子车", lib)
+    assert (zc[1]["ini"], zc[1]["fin"], int(zc[1]["tone"])) == ("j", "u", 1), zc
+
+    # ③ 音韵链长度：复姓双名 4、单姓双名 3、单姓单名 2，且不得出现占位「?」
+    chart = "丙午 庚子 己巳 己巳"
+    _, c1 = run("欧阳", chart=chart, sex="female", top=1)
+    s1 = c1[0]
+    assert len(s1.detail["surname_syls"]) == 2, s1.detail["surname_syls"]
+    assert len(s1.detail["euphony"]["pattern"]) == 4, s1.detail["euphony"]["pattern"]
+    assert "?" not in s1.detail["euphony"]["pattern"], s1.detail["euphony"]["pattern"]
+    _, c2 = run("林", chart=chart, sex="female", top=1)
+    assert len(c2[0].detail["euphony"]["pattern"]) == 3, c2[0].detail["euphony"]["pattern"]
+    _, c3 = run("林", chart=chart, sex="female", top=1, length=1)
+    assert len(c3[0].detail["euphony"]["pattern"]) == 2, c3[0].detail["euphony"]["pattern"]
+
+    # ④ 粤语扫描含姓氏：舒 syu1 = 输（原名池只扫名字时查不出）
+    d = _scan([lib.get("瑞")], surname="舒")
+    assert d["hits"] and d["hits"][0][0] == "舒", d["hits"]
+    assert d["score"] < 0.6, d["score"]
+    d0 = _scan([lib.get("瑞")], surname="")
+    assert not d0["hits"] and d0["score"] == 1.0, d0
+
+    # ⑤ 粤拼解析：自成音节的鼻音声母（吴 ng4、唔 m4）不得被拆成 n+g
+    assert _parse("ng4") == ("ng", "", "4"), _parse("ng4")
+    assert _parse("m4") == ("m", "", "4"), _parse("m4")
+    assert _parse("na4") == ("n", "a", "4"), _parse("na4")
+    print("姓氏音节: 复姓", len(tab), "条｜欧阳", tab["欧阳"], "｜粤语姓扫描 舒→", d["score"])
+
+
 def t_missing_surname():
     """生僻姓缺笔画：降级跳过字形路并留提示，不静默按 0 画算。"""
     from .strokes import missing
@@ -1206,7 +1263,7 @@ def t_caliber_single():
 if __name__ == "__main__":
     for fn in (t_lib, t_profile, t_taboo, t_homophone, t_style, t_avoid_require,
                t_shape, t_rarity, t_dual, t_dialect, t_shuli81,
-               t_gender, t_compound_surname, t_missing_surname, t_pool_stability,
+               t_gender, t_compound_surname, t_surname_syl, t_missing_surname, t_pool_stability,
                t_report, t_generate, t_chart_mode, t_euphony, t_gen_char, t_diversity_dup, t_radical, t_semclass, t_collocation,
                test_dup, test_dup_prov, test_dup_sound, t_surname_clash, t_cohort_anchor, t_sound_age, t_interval, t_pen_iv, t_sound_iv, t_caliber, t_caliber_live, t_caliber_page, t_caliber_cover, t_caliber_cases, t_cant_check, t_yinyun_check, t_dual_check, t_cred_page, t_changelog_page, t_pits_page, t_dial_syll, t_print_page, t_print_plates, t_pool_no_ghost,
                t_single_dup, t_q_bound, t_p90_consistency, t_caliber_single):

@@ -1,8 +1,8 @@
 {
- "engine": "2.19.0",
+ "engine": "2.20.0",
  "prefixSur": 7,
- "candidates": 846,
- "distinctFirstChars": 93,
+ "candidates": 849,
+ "distinctFirstChars": 94,
  "phraseTable": false,
  "tabooMark": false,
  "examples": 14,

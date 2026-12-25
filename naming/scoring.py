@@ -49,16 +49,17 @@ def _char_weight(c: Char, p: BaziProfile) -> float:
     return p.weight_of(c.wx)
 
 
-def _phonetic(given: List[Char], surname_ini: str, surname_tone: int,
-              surname_fin: str = "") -> dict:
-    """顺口度（P18）：声调曲线 / 平仄 / 双声叠韵 / 开口收尾，逐条可解释。"""
+def _phonetic(given: List[Char], surname_syls: List[dict]) -> dict:
+    """顺口度（P18/P137）：声调曲线 / 平仄 / 双声叠韵 / 开口收尾，逐条可解释。
+
+    surname_syls：姓氏的**逐字**音节（单姓 1 个、复姓 2 个）。P137 之前这里只塞姓末字一个音节，
+    复姓的「姓+名连读」是假的。
+    """
     from .euphony import euphony
-    syls = []
-    if surname_ini or surname_tone or surname_fin:
-        syls.append({"ini": surname_ini, "fin": surname_fin, "tone": surname_tone, "ch": ""})
+    syls = [dict(s) for s in (surname_syls or [])]
     for c in given:
         syls.append({"ini": c.initial, "fin": c.final, "tone": c.tone, "ch": c.ch})
-    return euphony(syls)
+    return euphony(syls, surname_n=len(surname_syls or []))
 
 
 def score(given: str, chars: List[Char], p: BaziProfile,
@@ -89,8 +90,8 @@ def score(given: str, chars: List[Char], p: BaziProfile,
     if need - {p.primary_wx} and (need - {p.primary_wx}) & covered:
         cov += 0.4
     cov = min(1.0, cov)
-    s_ini, s_tone, s_fin = _surname_feat(surname, lib)
-    eup = _phonetic(chars, s_ini, s_tone, s_fin)
+    ssyl = _surname_syls(surname, lib)
+    eup = _phonetic(chars, ssyl)
     ph, ph_notes = eup["score"], list(eup["notes"])
     quality = sum(0.6 * CONF_Q.get(c.conf, 0.3) + tier_of(c.ch) for c in chars) / len(chars)
     neutral_share = sum(1 for c in chars if c.wx == NO_DIR) / len(chars)
@@ -109,7 +110,7 @@ def score(given: str, chars: List[Char], p: BaziProfile,
     from .surname_clash import scan as clash_scan
     col = colloc_score(chars)
     rar = name_rarity(given)
-    dia = dialect_scan(chars)
+    dia = dialect_scan(chars, surname)
     wd = wuyin_stack(chars)
     if wd["dup"]:
         ph = max(0.0, ph - 0.05)
@@ -151,6 +152,7 @@ def score(given: str, chars: List[Char], p: BaziProfile,
                           "chars": [{"ch": c.ch, "py": c.py, "wx": c.wx, "conf": c.conf,
                                      "basis": c.basis} for c in chars],
                           "phonetic_notes": ph_notes,
+                          "surname_syls": [f"{s['ch'] or '姓'}:{s['ini']}{s['fin']}{s['tone']}" for s in ssyl],
                           "euphony": {"pattern": eup["pattern"], "items": eup["items"]},
                           "why": _why(chars, p),
                           **({"dup_pen": dup_pen} if dup_pen else {})})
@@ -168,13 +170,13 @@ def _why(chars: List[Char], p: BaziProfile) -> str:
     return "；".join(out)
 
 
-def _surname_feat(surname: str, lib):
-    if not surname or lib is None:
-        return "", 0, ""
-    c = lib.get(surname[-1])
-    if not c:
-        return "", 0, ""
-    return c.initial, c.tone, c.final
+def _surname_syls(surname: str, lib) -> List[dict]:
+    """姓氏 → 逐字音节（P137）。单姓 1 个、复姓 2 个；取不到的字跳过。"""
+    if not surname:
+        return []
+    from .surname_py import syls as _ss
+    return [{"ini": s["ini"], "fin": s["fin"], "tone": s["tone"], "ch": s["ch"]}
+            for s in _ss(surname, lib)]
 
 
 _TONE_MAP = {"ā": 1, "á": 2, "ǎ": 3, "à": 4, "ē": 1, "é": 2, "ě": 3, "è": 4,
