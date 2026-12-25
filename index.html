@@ -95,7 +95,7 @@
 <div id="boot"><div class="box">
   <div class="spin"></div>
   <div id="bootmsg">正在准备计算内核…</div>
-  <div class="mini"><span id="bootsec">已等 0 秒</span> · 首次要下 13MB 内核（6—60 秒，看网速）；之后浏览器会缓存，再开近乎秒开</div>
+  <div class="mini"><span id="bootsec">已等 0 秒</span> · 首次 6—60 秒（看网速）；之后走浏览器缓存，再开近乎秒开</div>
 </div></div>
 
 <div class="wrap">
@@ -366,7 +366,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-7/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-8/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
