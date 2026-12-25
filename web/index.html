@@ -537,7 +537,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-20/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-21/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -904,7 +904,7 @@ $("go").onclick = () => {
   if (list.band) {
     const bi = list.band;
     $("bandnote").innerHTML = `本次推荐带 <b>x＝${bi.x.join("、")}</b>（前 3：${bi.top3.join("、")}；` +
-      `模式 ${bi.mode}；选出的 ${list.length} 个里带内 ${bi.hitPicked == null ? 0 : bi.hitPicked} 个）。` +
+      `本次取「${({ off: "不干预", prefer: "带内优先", only: "只看带内" })[bi.mode] || "不干预"}」；选出的 ${list.length} 个里带内 ${bi.hitPicked == null ? 0 : bi.hitPicked} 个）。` +
       (bi.fellBack ? "<b>带内没有过门槛的名字，已退回「带内优先」。</b>" : "") +
       "扫描层只用 6 个能量点、且不含地格，带子可能与原作者站上给的不同。";
   }
