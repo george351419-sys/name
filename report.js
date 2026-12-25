@@ -570,9 +570,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const ne = s.shapeNE;
     if (ne == null) return "";
     if (ne.ok === false) return `<div>字形（五格·梅花）：<span style="color:#a2540a">本次没算——${esc(ne.why)}。字形权重为 0 时不影响总分。</span></div>`;
-    const pts = (ne.pts || []).map(p => `${esc(p.k)} ${FT_TXT(p.f)}`).join("　");
+    const pts = (ne.pts || []).map(p => `${esc(p.k)} <b>${p.v == null ? "—" : p.v}</b> ${FT_TXT(p.f)}`).join("　");
     const gh = String(ne.gzGua || "");
-    const st = (ne.stages || []).map(g => `${esc(g.hex)} ${FT_TXT(g.f)}`).join("／");
+    const st = (ne.stages || []).map(g => `${esc(g.hex == null ? "卦名待补" : g.hex)} ${FT_TXT(g.f)}`).join("／");
     return `<div>字形（五格·梅花，NameEvaluation 口径）：${pts}　→ 能量 ${ne.energy.toFixed(3)}`
       + `　·　梅花：上${esc(gh[0] || "")}下${esc(gh[1] || "")} 动爻第 ${ne.moving} 爻，${st} → ${ne.plum.toFixed(3)}`
       + `　·　合计 ${ne.score.toFixed(3)}<span class="mini">（吉凶→分数换算 大吉1／吉0.8／小吉0.6／小凶0.3／大凶0 是本仓库补的，原仓库只给吉凶档；每个数字都是「这个字段的笔画数」直接查表，不是五行相生推的）</span></div>`;

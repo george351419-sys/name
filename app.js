@@ -815,7 +815,8 @@
       ok: true, score: ne.score, energy: ne.energy.score, plum: ne.plum.score,
       pts: ne.energy.points.map(p => ({ k: p.key, v: p.value, f: p.fortune, rel: p.relation, star: p.star })),
       upper: ne.plum.upper, lower: ne.plum.lower, moving: ne.plum.moving,
-      stages: ne.plum.stages.map(g => ({ name: g.name, kind: g.kind, hex: g.hex, f: g.fortune }))
+      /* NAME_EVAL 的字段名是 stage/type/hexagram/fortune，这里统一成报告要的 name/kind/hex/f（一处改名，别在两处猜） */
+      stages: ne.plum.stages.map(g => ({ name: g.stage, kind: g.type, hex: g.hexagram, f: g.fortune }))
     };
   }
   /* P139：字形路换成 NameEvaluation 那套（天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格／机缘宫
