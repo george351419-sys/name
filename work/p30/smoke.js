@@ -547,7 +547,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   {
     const dir = "naming-report-site";
     const files = fs.readdirSync(dir).filter(f => f !== ".git").sort();
-    const allow = ["README.md", "about.html", "app.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "kernel.js", "nameeval.js", "num_audit.html", "pits.html", "qr.js", "qr_tables.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html"];
+    const allow = ["README.md", "about.html", "app.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "kernel.js", "nameeval.js", "num_audit.html", "pits.html", "py_src.json", "qr.js", "qr_tables.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html"];
     ok("P66 站点根目录只有白名单文件", JSON.stringify(files) === JSON.stringify(allow), files.join(","));
     ok("P66 孤儿目录 reports/ 已删除", !fs.existsSync(dir + "/reports"));
     // 站内引用的本地文件必须真实存在（别只证明「页面能开」，要证明「每个 script 都落得住」）

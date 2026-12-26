@@ -13,6 +13,10 @@ cd "$ROOT"
 VER=$(python3 -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open('naming/__init__.py').read()).group(1))")
 [ -n "$VER" ] || { echo "读不到 naming.__version__"; exit 1; }
 
+# P151 教训五：py_src.json（970KB 的 Python 源码包）曾经不在这一行里，于是站点和 tag 里都没有它，
+#             线上 fetch 它拿到 jsDelivr 的「Couldn't find the requested file」，前端 .json() 直接炸，
+#             页面报「内核已下载，但装源码这一步失败」。它是运行必需件，必须跟着 kernel.js 一起同步。
+cp web/py_src.json naming-report-site/
 cp web/index.html web/report.js web/app.js web/data.js web/kernel.js web/nameeval.js web/share.html web/caliber.html web/caliber_cases.html web/cred.html web/changelog.html web/num_audit.html web/pits.html web/dial_syll.html web/wx_basis.html web/read_shape.html web/tie.html web/qr.js web/qr_tables.js naming-report-site/
 python3 - "$VER" <<'PY'
 import sys
@@ -45,6 +49,7 @@ for fn in ("share.html", "index.html", "about.html"):
 PY
 
 # 回念：脚本引用必须带当前版本号（否则又是「文件更新了、浏览器看旧的」）
+[ -s naming-report-site/py_src.json ] || { echo "py_src.json 没进站点（线上会报装源码失败）"; exit 1; }
 grep -q "report.js?v=$VER" naming-report-site/share.html || { echo "share.html 的 report.js 没带版本 $VER"; exit 1; }
 
 # 回念：站点根页必须写着这个版本，且写着「只读报告站」
@@ -60,7 +65,7 @@ grep -q "$VER" naming-report-site/about.html || { echo "about.html 里找不到�
 # P66：站里只该有「一个说明页 + 一个只读页」。早期 demo 快照冻结在旧口径、又没人链，
 # 被人翻到会当成现在的产品——已整体删除。这里设个守卫，谁再往里放就直接报错。
 [ -d naming-report-site/reports ] && { echo "站点里又出现 reports/ 目录：那批孤儿 demo 页已按 P66 删除，别再放回来"; exit 1; }
-EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|README\.md)$' || true)
+EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|py_src\.json|README\.md)$' || true)
 [ -n "$EXTRA" ] && { echo "站点根目录出现预期外文件：$EXTRA"; exit 1; }
 
 # 站内引用的本地文件必须真实存在（防止某个脚本被改名后线上 404）

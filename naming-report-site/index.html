@@ -496,7 +496,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">137 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">138 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -667,6 +667,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <span class="mini"><b>135. 高级设置做成两级：三组各自可折叠，6 段长说明收成「?」</b>：上一版把 14 个控件收进一个折叠区，展开后仍有近两千像素高——因为「算名口径／五行与音形／约束与输出」三组是平铺的，而且每组都挂着 100–200 字的解释。这一版把三组各自做成可折叠（默认只开第一组「算名口径」，另两组只剩一行标题），组里的 6 段长说明收成标题右侧一个「?」，点一下在原位展开、再点收起（不做悬浮卡：外层 details 的 overflow 会把绝对定位浮层裁掉，手机上也容易点偏）。实测展开区高度 <b>1927px → 495px</b>。控件 id、默认值、摘要行联动一个都没动。</span><br>
 <span class="mini"><b>136. 手机 390×844 实测过了</b>：用 390×844 视口＋移动端 UA 打开，展开高级设置，逐项量过——<b>document.scrollWidth 正好 390</b>，没有一个元素越界（按钮、四个勾选组、父母姓两个框、三条滑杆、六个下拉都在容器内），窄屏自动变单列。顺带把「?」从说明原位置挪到每个 label 右侧，手机上不用先找说明在哪。</span><br>
 <span class="mini"><b>137. 展开状态会记住，不用每次重新展开</b>：高级设置开没开、三组里哪一组开着、哪个「?」点开过，全部记进浏览器本地存储（键 <code>name_ui_layout_v1</code>），下次打开页面按上次的样子还原——你常看「五行与音形」，它就一直是开着的，不必每次点两下。折叠区底部加了一个低调的「恢复默认布局」，点一下清掉记录、回到默认（只开第一组、说明全收）。存储被禁用（隐私模式／file:// 限制）时静默降级：不报错，就是每次都是默认布局。</span><br>
+<span class="mini"><b>138. 线上「内核已下载，但装源码这一步失败」——原因是源码包从来没上传过</b>：页面报的 <code>Unexpected token 'C'</code> 不是内核太大、也不是网络慢，是 <b>py_src.json</b>（970KB，装着 bazi_core 与 lunar_python 的源码）根本不在站点上：同步脚本的复制列表里从来没有它，所以站点和每个 tag 里都没有这个文件；线上又从 jsDelivr 镜像取同一份仓库，jsDelivr 回的是「Couldn't find the requested file」，前端直接 <code>.json()</code> 去解析这句英文，就炸成了看不懂的报错。修法两条：① 把 py_src.json 加进同步列表，并加了一条「文件必须在站点里且非空」的回念校验，漏了就直接报错退出，不再发版；② 前端不再盲信响应——先看 <code>res.ok</code>、再看正文第一个字符是不是 <code>{</code>，不对就换下一个地址（CDN → 同源），两个都不成就把「哪个地址、回了什么」原样告诉你。</span><br>
     </div>
     </details>
   </div>
@@ -699,7 +700,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-42/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-43/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;

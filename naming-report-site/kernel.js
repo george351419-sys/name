@@ -205,7 +205,35 @@ def _run(q):
       await withTimeout(py.loadPackage("tzdata", { messageCallback: () => {} }), T_PKG, "时区数据加载超时");
       step("装载 bazi_core 与 lunar_python 源码…");
       const srcBase = (global.__BASE || "");
-      const bundle = await withTimeout((await fetch(srcBase + "py_src.json")).json(), T_SRC, "源码包读取超时");
+      /* P151：源码包以前直接 .json()，一旦服务器回 404/503 的 HTML 或纯文本，
+         报出来的是「Unexpected token '<'/"Couldn't f"...」这种看不懂的话。
+         现在先看 res.ok、再看正文第一个字符是不是「{」，都不对就换下一个地址（先 CDN 再同源），
+         两次都不成就把「哪个地址、回了什么」原样报出来。 */
+      async function fetchSrcJson(url) {
+        const r = await fetch(url, { cache: "no-cache" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const t = await r.text();
+        const head = t.trim().slice(0, 1);
+        if (head !== "{") {
+          throw new Error("返回的不是 JSON（开头是 " + JSON.stringify(t.trim().slice(0, 40)) + "）");
+        }
+        return JSON.parse(t);
+      }
+      let bundle = null, srcErr = null;
+      const srcTries = [srcBase + "py_src.json", "py_src.json"].filter((u, i, a) => a.indexOf(u) === i);
+      for (const u of srcTries) {
+        try {
+          bundle = await withTimeout(fetchSrcJson(u), T_SRC, "源码包读取超时");
+          break;
+        } catch (e) {
+          srcErr = e;
+          step("源码包没取到，换下一个地址…（" + u + "）");
+        }
+      }
+      if (!bundle) {
+        throw new Error("源码包 py_src.json 取不到：试过 " + srcTries.length + " 个地址，最后一个错是 " +
+          (srcErr && srcErr.message ? srcErr.message : srcErr) + "。这不是网络慢，是那份文件没在服务器上。");
+      }
       for (const p in bundle) {
         const dir = p.split("/").slice(0, -1).join("/");
         py.FS.mkdirTree("/src/" + dir);
