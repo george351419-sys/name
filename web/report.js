@@ -1402,6 +1402,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const esc = esc5r;
     const ver = (DATA.meta && DATA.meta.engine) || "";
     const rows = cmpCells(shown, ctx);
+    /* 勾满 4 个时列窄，「10·小凶（六合·化金）」会被折成两行（截图实测）。4 个以上只留主值＋吉凶，
+       括号里的地支关系省掉——判等本来就只按主值＋吉凶，省掉不改变「一样／不一样」的结论。 */
+    const tight = shown.length >= 4;
     /* 「都没算」不能算「完全一样」——那样卡上会说「配偶这一项这几个一模一样」，
        其实是缺父母姓笔画、两边都是「—」。分成三类：有差别／完全一样／没算。 */
     const noData = rows.filter(r => r.noData), rest = rows.filter(r => !r.noData);
@@ -1411,14 +1414,24 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const sameX = ren.every(v => v != null && v === ren[0]) ? ren[0] : null;
     const head = shown.map(s => '<th><span class="nm">' + esc(s.name.replace(ctx.surname || "", "")) + "</span>" +
       '<div class="py">' + s.total.toFixed(3) + "</div></th>").join("");
-    const body = diff.map(r => '<tr><th class="lb">' + esc(r.label) + (r.note ? '<div class="mini">' + esc(r.note) + "</div>" : "") + "</th>" +
-      r.cells.map(c => "<td>" + esc(String(c)) + "</td>").join("") + "</tr>").join("");
+    /* 梅花那一格是「本卦→互卦→变卦」，塞进 24mm 列里会被折成三行、看不下去（P155 截图实测）；
+       所以它不占一格，独占整宽：每个名字一行，左名右卦。行内小注也不进格子（挤没了），改成 title，鼠标停上去才看。
+       小注在纸上本来就没用——纸上看到的是「10·小凶」，为什么是这一项，读的人不需要。 */
+    const body = diff.map(r => {
+      if (r.label === "梅花") {
+        return '<tr class="blk"><th colspan="' + (shown.length + 1) + '">梅花<div class="mini">本卦 → 互卦 → 变卦</div></th></tr>' +
+          shown.map((s, i) => '<tr class="blkx"><th class="lb">' + esc(s.name.replace(ctx.surname || "", "")) + "</th>" +
+            '<td colspan="' + shown.length + '" style="text-align:left">' + esc(String(r.cells[i])) + "</td></tr>").join("");
+      }
+      return '<tr' + (r.note ? ' title="' + esc(r.note) + '"' : "") + '><th class="lb">' + esc(r.label) + "</th>" +
+        r.cells.map(c => "<td>" + esc(tight ? String(c).replace(/（[^）]*）/g, "") : String(c)) + "</td>").join("") + "</tr>";
+    }).join("");
     const tail = rows.filter(r => r.label === "总分").map(r => '<tr class="tot"><th class="lb">分数<div class="mini">仅供参考</div></th>' +
       r.cells.map(c => "<td>" + esc(String(c)) + "</td>").join("") + "</tr>").join("");
     return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>对比卡 · ${esc(ctx.surname || "")}姓</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#eef1f6;display:flex;justify-content:center;padding:8mm 4mm;font:13px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#20242c}
+body{background:#eef1f6;display:flex;flex-direction:column;align-items:center;padding:8mm 4mm;font:13px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#20242c}
 .sheet{background:#fff;width:148mm;padding:9mm 8mm 6mm;box-shadow:0 2px 14px rgba(30,45,80,.14)}
 .k{font-size:8.6px;letter-spacing:.18em;color:#8b95a6}
 h1{font-size:19px;margin:1.8mm 0 1.2mm;letter-spacing:.01em}
@@ -1430,7 +1443,12 @@ thead th{border-bottom:1.5px solid #d8e0ee;padding-bottom:1.4mm}
 thead th .nm{font-size:14px;font-weight:700}
 thead th .py{font-size:9px;color:#8b95a6;font-weight:400}
 .lb{width:24mm;color:#4a5568;font-weight:500}
+tr.blk th{padding-top:2.2mm;color:#4a5568;font-weight:600}
+tr.blkx th{font-weight:500;color:#6b7688;border-bottom:0;padding-bottom:0}
+tr.blkx td{border-bottom:0;padding-bottom:0;font-size:10.2px;line-height:1.55}
+tr.blk + tr.blkx + tr.blkx td{border-bottom:1px solid #eef1f6;padding-bottom:1.1mm}
 .mini{font-size:8.2px;color:#9aa4b4;font-weight:400;line-height:1.4}
+tr.tot th,tr.tot td{padding-top:2.2mm}
 tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
 .say{margin-top:3mm;padding-top:2.4mm;border-top:1px solid #e6ebf4;font-size:10.6px;line-height:1.78}
 .say p{margin-bottom:1.2mm}
