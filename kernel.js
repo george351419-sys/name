@@ -106,10 +106,46 @@ def _run(q):
   /* 内核必须从 pyodide 官方包取：jsDelivr 对 gh 里的 .zip 会 301 到
      raw.githubusercontent.com（实测该域在这台机器直接 ERR_FAILED），
      于是 python_stdlib.zip 永远下不来。官方包的 zip 是 200 直出。 */
-  const REMOTE = [
+  /* P153：真正的瓶颈不是「内核大」，是「大文件从哪一个域名下来」。
+     实测同一份 pyodide.asm.wasm（10,088,051 字节，只取前 2MB 测速）：
+       cdn.jsdelivr.net        20 KB/s（要 8 分钟，浏览器早就超时了）
+       registry.npmmirror.com  3.87 MB/s（阿里 npm 镜像，3 秒，且 CORS 按 Origin 回显）
+       cdn.bootcdn.net         2.99 MB/s（备用）
+     但 npmmirror 对 .zip / .whl 一律回 HTTP 451（法律原因下架二进制包），
+     而 python_stdlib.zip(2.3MB) 与 tzdata 的 .whl(0.67MB) 正好是这两类。
+     于是改成「按文件分流」：core 的 .js/.wasm/lock 走 npmmirror，
+     .zip/.whl 走 jsDelivr（实测 1.2MB/s 够用），哪个源不成自动往下换。 */
+  const MIRRORS = [
+    "https://registry.npmmirror.com/pyodide/" + VER + "/files/",
     "https://cdn.jsdelivr.net/pyodide/v" + VER + "/full/",
+    "https://cdn.bootcdn.net/ajax/libs/pyodide/" + VER + "/",
     "https://fastly.jsdelivr.net/pyodide/v" + VER + "/full/"
   ];
+  const REMOTE = MIRRORS;
+  const REROUTE = /(pyodide\.m?js|pyodide\.asm\.js|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json|\.whl)$/;
+  /* 装一个 fetch 分流器：任何指向某个镜像的 core 文件请求，按 MIRRORS 顺序重试，
+     第一个 ok 的返回。这样 indexURL 只决定「用哪份 lock」，具体字节从最快的源取。 */
+  function installMirrorShim() {
+    if (global.__pyShim) return;
+    global.__pyShim = 1;
+    const orig = global.fetch.bind(global);
+    global.fetch = async function (input, init) {
+      const u = typeof input === "string" ? input : (input && input.url) || "";
+      const hit = MIRRORS.find(b => u.startsWith(b));
+      if (!hit || !REROUTE.test(u)) return orig(input, init);
+      const name = u.slice(hit.length).split("?")[0];
+      let last = null;
+      for (const b of MIRRORS) {
+        try {
+          const r = await orig(b + name, init);
+          if (r.ok || r.status === 206) return r;
+          last = new Error("HTTP " + r.status + "：" + b + name);
+          if (r.status === 451 || r.status === 404) continue;
+        } catch (e) { last = e; }
+      }
+      throw last || new Error("取不到 " + name);
+    };
+  }
   const T_PROBE = 9000, T_LOADER = 30000, T_BOOT = 150000, T_PKG = 90000, T_SRC = 60000;
 
   let py = null, ready = false, bootError = null, usedSrc = "";
@@ -180,8 +216,14 @@ def _run(q):
         step("检查计算内核来源（" + label + "）…");
         await probe(base, label);
         step("加载计算内核（WebAssembly，约 13MB，仅首次；" + label + "）…");
+        installMirrorShim();
         if (typeof global.loadPyodide !== "function") {
-          await injectScript("https://cdn.jsdelivr.net/pyodide/v" + VER + "/full/pyodide.js", T_LOADER);
+          let okLoader = false;
+          for (const b of MIRRORS) {
+            try { await injectScript(b + "pyodide.js", T_LOADER); okLoader = true; break; }
+            catch (e) { step("装载器没取到，换下一个源…"); }
+          }
+          if (!okLoader) throw new Error("pyodide.js 在所有镜像都没取到");
         }
         py = await withTimeout(global.loadPyodide({ indexURL: base }), T_BOOT,
           "内核下载超时（" + label + "）");
@@ -205,7 +247,35 @@ def _run(q):
       await withTimeout(py.loadPackage("tzdata", { messageCallback: () => {} }), T_PKG, "时区数据加载超时");
       step("装载 bazi_core 与 lunar_python 源码…");
       const srcBase = (global.__BASE || "");
-      const bundle = await withTimeout((await fetch(srcBase + "py_src.json")).json(), T_SRC, "源码包读取超时");
+      /* P151：源码包以前直接 .json()，一旦服务器回 404/503 的 HTML 或纯文本，
+         报出来的是「Unexpected token '<'/"Couldn't f"...」这种看不懂的话。
+         现在先看 res.ok、再看正文第一个字符是不是「{」，都不对就换下一个地址（先 CDN 再同源），
+         两次都不成就把「哪个地址、回了什么」原样报出来。 */
+      async function fetchSrcJson(url) {
+        const r = await fetch(url, { cache: "no-cache" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const t = await r.text();
+        const head = t.trim().slice(0, 1);
+        if (head !== "{") {
+          throw new Error("返回的不是 JSON（开头是 " + JSON.stringify(t.trim().slice(0, 40)) + "）");
+        }
+        return JSON.parse(t);
+      }
+      let bundle = null, srcErr = null;
+      const srcTries = [srcBase + "py_src.json", "py_src.json"].filter((u, i, a) => a.indexOf(u) === i);
+      for (const u of srcTries) {
+        try {
+          bundle = await withTimeout(fetchSrcJson(u), T_SRC, "源码包读取超时");
+          break;
+        } catch (e) {
+          srcErr = e;
+          step("源码包没取到，换下一个地址…（" + u + "）");
+        }
+      }
+      if (!bundle) {
+        throw new Error("源码包 py_src.json 取不到：试过 " + srcTries.length + " 个地址，最后一个错是 " +
+          (srcErr && srcErr.message ? srcErr.message : srcErr) + "。这不是网络慢，是那份文件没在服务器上。");
+      }
       for (const p in bundle) {
         const dir = p.split("/").slice(0, -1).join("/");
         py.FS.mkdirTree("/src/" + dir);

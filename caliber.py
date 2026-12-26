@@ -65,7 +65,9 @@ def _n(v: int) -> str:
 PROP_PCT = {"element": 5, "coverage": 8, "taste": 30, "phonetic": 27,
             "quality": 16, "rarity": 6, "colloc": 8}
 PROP_SUM = 100
-W_DEFAULT_DIALECT = 0.05
+# P156：方言权重默认 0——用户要求「粤语方言权重默认是 0%」。它保留可调（0—0.20），
+# 但默认不进分：粤语区自己拖上来，其余地区不该被一条没有外部出处的规则分走 5% 预算。
+W_DEFAULT_DIALECT = 0.00
 W_MAX_DIALECT = 0.20
 # P139：字形路（五格·梅花）退出固定配额，改成与方言同样的「用户可调档」，
 # 默认 0（不进分），最高 0.05。理由见 caliber ROWS 里 shape 那一行。
@@ -247,7 +249,7 @@ FREE_NUM = {
     "1": "满分 1",
     "3": "B 层默认 3 级",
     "5": "S 层 5 级",
-    "0.05": "方言权重默认值（W_DEFAULT_DIALECT）",
+    "0.00": "方言权重默认值（W_DEFAULT_DIALECT，P156 起为 0）",
     "0.15": "无定向中性值（UNDIRECT_W）",
     "34": "仁馥 ×34 的实测倍数（P37 记录）",
     "1.05": "子涵 ×1.05 的实测倍数（P37 记录）",

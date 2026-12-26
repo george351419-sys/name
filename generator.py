@@ -20,9 +20,9 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
              pool_mode: str = "s", gen: str = "", gen_pos: int = 0,
              dup_w: float = 0.03, dup_mode: str = "char",
              dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3,
-             dual: str = "off", shape_w: float = 0.0,
+             dual: str = "off", shape_w: float = 0.0, dialect_w: float = 0.0,
              band: str = "off", band_x=None,
-             wx_pos=None, band_pairs=None) -> List[Scored]:
+             wx_pos=None, band_pairs=None, exclude=None) -> List[Scored]:
     """生成候选名。
 
     规则：
@@ -136,7 +136,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
                 continue
             r = score(a.ch, [a], p, surname, min_element, lib, style=style,
                                      stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
             if r: out.append(r)
     elif g:
@@ -155,7 +155,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
             for x, y in pairs:
                 r = score(x.ch + y.ch, [x, y], p, surname, -9.0, lib, style=style,
                           stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r:
                     out.append(r)
@@ -170,19 +170,19 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
                     continue          # 必然过不了五行硬门槛，直接跳过
                 r = score(a.ch + b.ch, [a, b], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r: out.append(r)
                 r2 = score(b.ch + a.ch, [b, a], p, surname, min_element, lib, style=style,
                                   stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r2: out.append(r2)
     if len(req) == 2:                      # 双必含字：直接补齐这一对（两种顺序）
         for x, y in ((req[0], req[1]), (req[1], req[0])):
             r = score(x.ch + y.ch, [x, y], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
             if r:
                 out.append(r)
@@ -199,6 +199,11 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
         if r.given not in best or r.score > best[r.given].score:
             best[r.given] = r
     vals = list(best.values())
+    # P154「换一批」：把上一批已经给过的名字排掉；排掉后不够 top 就不排（宁可重复也不给空名单）
+    if exclude:
+        _left = [r for r in vals if r.given not in exclude]
+        if len(_left) >= min(top, 3):
+            vals = _left
     if require:
         vals = [r for r in vals if all(ch in r.given for ch in require)]
         if not vals:
@@ -276,7 +281,7 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
                      min_element: float = 0.5, style: str | None = None,
                      avoid: str = "", require: str = "",
                      stroke_mode: str = "kx", use_shape: bool = True,
-                     shape_w: float = 0.0, band: str = "off", band_x=None,
+                     shape_w: float = 0.0, dialect_w: float = 0.0, band: str = "off", band_x=None,
                      wx_pos=None):
     """按「五行组合」分组输出，保证木+金、木+火、木+中立 等组合都能看到候选。"""
     from itertools import combinations_with_replacement
@@ -300,14 +305,14 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
                     continue
                 r = score(x.ch + y.ch, [x, y], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r:
                     cand.append(r)
                 if a != b:
                     r2 = score(y.ch + x.ch, [y, x], p, surname, min_element, lib, style=style,
                                      stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                     if r2:
                         cand.append(r2)

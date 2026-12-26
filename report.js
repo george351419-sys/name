@@ -689,9 +689,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + "展开「拆分三轴」明细（X 定住之后，每个「名／字」怎么拆、三轴各得多少）</summary>"
       + "<div style=\"overflow-x:auto;margin-top:6px\"><table style=\"border-collapse:collapse;font-size:12px\">"
       + "<thead><tr><th style=\"" + th + "\">X</th><th style=\"" + th + "\">拆分</th>"
-      + "<th style=\"" + th + "\">地格档 ×0.25</th><th style=\"" + th + "\">三卦生克 ×0.70</th>"
-      + "<th style=\"" + th + "\">三卦卦象</th><th style=\"" + th + "\">梅花合成 ×0.70</th>"
-      + "<th style=\"" + th + "\">81 数理 ×0.05</th><th style=\"" + th + "\">拆分分</th></tr></thead>"
+      + "<th style=\"" + th + "\">地格档（占 0.25）</th><th style=\"" + th + "\">三卦生克<br><span style=\"font-weight:400;color:#8b95a6\">梅花内占 7 成</span></th>"
+      + "<th style=\"" + th + "\">三卦卦象<br><span style=\"font-weight:400;color:#8b95a6\">梅花内占 3 成</span></th><th style=\"" + th + "\">梅花合成<br><span style=\"font-weight:400;color:#8b95a6\">占 0.70</span></th>"
+      + "<th style=\"" + th + "\">81 数理<br><span style=\"font-weight:400;color:#8b95a6\">占 0.05</span></th><th style=\"" + th + "\">拆分分</th></tr></thead>"
       + "<tbody>" + body + "</tbody></table></div>"
       + "<div class=\"mini\" style=\"color:#8b95a6;margin-top:4px\">读法：地格＝字（b）的笔画，"
       + "先看它与人格（＝X）的刑冲合害——六合判大吉、半合/同宫判吉、冲与刑判大凶、害判小凶，"
@@ -1290,12 +1290,199 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     var foot = opt.page
       ? "「基线」是你这次会话第一次生成的那一档。<b>改了方言／降权／门槛／并表／同名口径就算换了一组参数</b>，会另起一组、不再互相覆盖；同一组里换配额才是同一行表格内的若干档。活跃组最多留 5 组、每组 5 档，更早的组折叠进「更早」而不是删除。换姓名／命盘／字库或刷新页面都会清空。"
       : "「基线」是这次会话第一次生成用的那一档；报告是当时的快照，不带按钮。";
-    return "<details class='cal' style='margin:10px 0'" + (opt.page ? " open" : "") + "><summary>这次比过的几档（" + h.length + " 条"
-      + (all.length > 1 ? "，分 " + all.length + " 组参数" : "") + "，活跃最多 5 组）</summary>"
+    /* P154：这块以前默认展开、术语又密（配额／义类／部首／基线／跨盘），用户原话是
+       「放这么多在这里，看不懂，反而不敢用」。改成默认收起，标题只说人话：
+       它回答的只有一个问题——「换个名额松紧，能出几个、谁排前面」。 */
+    return "<details class='cal' style='margin:10px 0'><summary>把名额松紧换几档试过的记录（" + h.length + " 档"
+      + (all.length > 1 ? "，分 " + all.length + " 组参数" : "") + "）· 点开看每档出了几个</summary>"
+      + "<div class='mini' style='margin:4px 0 2px'>这一块只回答一件事：<b>把「同部首最多几个／同义类最多几个」调松或收紧，会多出几个名字、谁排到前面</b>。它不影响你眼前这份名单，也不进分数——不想看可以一直收着。</div>"
       + (crossN ? "<div class='mini' style='color:#a33;margin:6px 0'>⚠ 跨命盘对照：下面有 <b>" + crossN + "</b> 档来自别的姓氏／命盘／字库／省份（悬停行首可看来源），分数不能横比——只能看各自「出几名／谁在前」与「为什么是这么多」；<b>最高分只作记录，别拿来比大小</b>。</div>" : "")
       + body + "<div class='mini' style='margin-top:6px'>" + foot
       + (opt.clear ? " <button id='histClear' style='margin-left:8px;font-size:12px;padding:1px 8px;width:auto;min-width:0'>清空清单</button>" : "")
       + "</div></details>";
+  }
+
+  /* ── P154：勾选对比表（只放用户点名的那 10 项）─────────────────────────
+     地格／财格／灵格／总格／配偶／财帛宫／事业宫／机缘宫／梅花／总分。
+     前四项＋机缘宫来自这名自己的七个能量点；配偶／财帛宫／事业宫要父母姓笔画，
+     没填就给「—（填父母姓才算）」，不拿别的数冒充；梅花给本/互/变三卦的卦名与吉凶。 */
+  function cmpPoint(s, k) {
+    const ne = s && s.shapeNE;
+    if (!ne || ne.ok === false || !ne.pts) return null;
+    return ne.pts.find(p => p.k === k) || null;
+  }
+  function cmpCell(p) {
+    if (!p || p.v == null) return '<span class="mini" style="color:#a2540a">—</span>';
+    const rel = (p.rel && p.rel !== "无") ? '<span class="mini">（' + esc(p.rel) + '）</span>' : "";
+    return "<b>" + p.v + "</b>·" + esc(p.f || "—") + rel;
+  }
+  function cmpExt(s, ctx) {
+    const bi = (ctx && ctx.bandInfo) || {};
+    const NE = global.NAME_EVAL;
+    const ren = cmpPoint(s, "人格");
+    if (!NE || !NE.scanRow || !ren || !bi.surnameStrokes || !bi.zodiac || !bi.fs || !bi.ms) return null;
+    try {
+      const r = NE.scanRow(ren.v, bi.surnameStrokes, bi.zodiac, bi.fs, bi.ms);
+      const g = k => (r.points || []).find(p => p.key === k) || null;
+      return { spouse: g("配偶"), wealth: g("财帛宫"), career: g("事业宫") };
+    } catch (e) { return null; }
+  }
+  function cmpPlum(s) {
+    const ne = s && s.shapeNE;
+    if (!ne || ne.ok === false || !ne.stages) return '<span class="mini" style="color:#a2540a">—</span>';
+    return ne.stages.map(g => '<span class="mini">' + esc(g.kind || "") + "</span> " + esc(g.hex || "") + "·" + esc(g.f || "")).join("<br>");
+  }
+  function cmpTable(list, ctx) {
+    const nm = list.map(s => "<th>" + esc(s.name) + '<br><span class="sc">' + s.total.toFixed(3) + "</span></th>").join("");
+    const row = (label, fn) => "<tr><th style='width:92px'>" + label + "</th>" + list.map(s => "<td>" + fn(s) + "</td>").join("") + "</tr>";
+    const ext = s => cmpExt(s, ctx);
+    return "<div class='tw'><table class='cmp'><thead><tr><th style='width:92px'>对比项</th>" + nm + "</tr></thead><tbody>"
+      + row("地格", s => cmpCell(cmpPoint(s, "地格")))
+      + row("财格", s => cmpCell(cmpPoint(s, "财格")))
+      + row("灵格", s => cmpCell(cmpPoint(s, "灵格")))
+      + row("总格", s => cmpCell(cmpPoint(s, "总格")))
+      + row("配偶", s => { const e = ext(s); return e ? cmpCell(e.spouse) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
+      + row("财帛宫", s => { const e = ext(s); return e ? cmpCell(e.wealth) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
+      + row("事业宫", s => { const e = ext(s); return e ? cmpCell(e.career) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
+      + row("机缘宫", s => cmpCell(cmpPoint(s, "机缘宫")))
+      + row("梅花（本/互/变）", cmpPlum)
+      + row("总分", s => '<span class="sc">' + s.total.toFixed(3) + "</span>")
+      + "</tbody></table></div>"
+      + "<div class='mini' style='margin:4px 0 0;color:#6b7688'>每一格是「数·吉凶（与人格的地支关系）」；梅花那行是早年/中年/晚年三卦（本卦/互卦/变卦）的卦名与卦象档。"
+      + "配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就留「—」，不拿别的数顶替。</div>";
+  }
+
+
+  /* ── P155：勾选对比 → A5 一张「对比卡」───────────────────────────────
+     沿用第 97 条比较卡三条被验证过的做法：
+     ① 一处算、两处渲染：数值全在 cmpCells 里算一次，屏幕表与纸卡共用；
+     ② 只留有差别的行，其余合并成一句（「这几个在这 8 项完全一样」本身就是答案）；
+     ③ 卡最多排 4 个名字，多的写脚注。
+     另外这条卡要说清一件数学事实：X（名+字总笔画）一旦相同，人格／财格／灵格／总格／
+     机缘宫全是常数，只有地格（第二字笔画）与梅花会随「怎么拆」变——不写清，用户会以为卡坏了。 */
+  function cmpCells(list, ctx) {
+    const out = [];
+    const put = (label, fn, note) => {
+      const cells = list.map(s => { try { return fn(s) || "—"; } catch (e) { return "—"; } });
+      /* 「一样」按<b>主值＋吉凶</b>比，不按括号里的地支关系比：
+         灵格＝生肖数，两边都是 7·吉，只是「7 与各自人格」的合冲不同——照全串比会说这一项不一样，
+         家长看到的却是同一个 7，那才是真的误导。关系照样显示在括号里，只是不参与判等。 */
+      const key = c => String(c).replace(/（[^）]*）/g, "").trim();
+      const uniq = new Set(cells.map(c => key(c).replace(/<[^>]+>/g, "")));
+      const noData = cells.every(c => /^—/.test(String(c)));
+      out.push({ label: label, cells: cells, same: uniq.size === 1, noData: noData, note: note || "" });
+    };
+    const P = (s, k) => {
+      const p = cmpPoint(s, k);
+      /* 关系写成「10·小凶（六合·化金）」：内层括号压平成 ·，否则「（六合（化金））」在 A5 里会串行，
+         而且比对时括号一旦被渲染裁掉，就会把「关系不同」误判成「完全一样」（P106 踩过同一个坑）。 */
+      const _r = (p.rel && p.rel !== "无") ? String(p.rel).replace(/[（）]/g, "·").replace(/·+$/, "") : "";
+      const rel = _r ? "（" + _r + "）" : "";
+      return p && p.v != null ? p.v + "·" + (p.f || "") + rel : "—";
+    };
+    put("地格", s => P(s, "地格"), "第二字笔画，随「怎么拆」变");
+    put("财格", s => P(s, "财格"));
+    put("灵格", s => P(s, "灵格"), "生肖，全批同一个");
+    put("总格", s => P(s, "总格"));
+    put("配偶", s => { const e = cmpExt(s, ctx); return e ? (e.spouse && e.spouse.v != null ? e.spouse.v + "·" + (e.spouse.f || "") : "—") : "—（缺父母姓）"; });
+    put("财帛宫", s => { const e = cmpExt(s, ctx); return e ? (e.wealth && e.wealth.v != null ? e.wealth.v + "·" + (e.wealth.f || "") : "—") : "—（缺父母姓）"; });
+    put("事业宫", s => { const e = cmpExt(s, ctx); return e ? (e.career && e.career.v != null ? e.career.v + "·" + (e.career.f || "") : "—") : "—（缺父母姓）"; });
+    put("机缘宫", s => P(s, "机缘宫"));
+    put("梅花", s => {
+      const ne = s && s.shapeNE;
+      if (!ne || ne.ok === false || !ne.stages) return "—";
+      return ne.stages.map(g => (g.hex || "") + "·" + (g.f || "")).join(" → ");
+    }, "本卦 → 互卦 → 变卦");
+    put("总分", s => s.total.toFixed(3));
+    return out;
+  }
+  function cmpCard(list, ctx) {
+    if (!list || list.length < 2) return "";
+    const MAXC = 4, shown = list.slice(0, MAXC), cut = list.length - shown.length;
+    const esc = esc5r;
+    const ver = (DATA.meta && DATA.meta.engine) || "";
+    const rows = cmpCells(shown, ctx);
+    /* 勾满 4 个时列窄，「10·小凶（六合·化金）」会被折成两行（截图实测）。4 个以上只留主值＋吉凶，
+       括号里的地支关系省掉——判等本来就只按主值＋吉凶，省掉不改变「一样／不一样」的结论。 */
+    const tight = shown.length >= 4;
+    /* 「都没算」不能算「完全一样」——那样卡上会说「配偶这一项这几个一模一样」，
+       其实是缺父母姓笔画、两边都是「—」。分成三类：有差别／完全一样／没算。 */
+    const noData = rows.filter(r => r.noData), rest = rows.filter(r => !r.noData);
+    const diff = rest.filter(r => !r.same && r.label !== "总分"), same = rest.filter(r => r.same);
+    /* X 相同 → 8 项常数：拿人格值判（缺的五格·梅花时按 null 处理，不硬说） */
+    const ren = shown.map(s => { const p = cmpPoint(s, "人格"); return p && p.v != null ? p.v : null; });
+    const sameX = ren.every(v => v != null && v === ren[0]) ? ren[0] : null;
+    const head = shown.map(s => '<th><span class="nm">' + esc(s.name.replace(ctx.surname || "", "")) + "</span>" +
+      '<div class="py">' + s.total.toFixed(3) + "</div></th>").join("");
+    /* 梅花那一格是「本卦→互卦→变卦」，塞进 24mm 列里会被折成三行、看不下去（P155 截图实测）；
+       所以它不占一格，独占整宽：每个名字一行，左名右卦。行内小注也不进格子（挤没了），改成 title，鼠标停上去才看。
+       小注在纸上本来就没用——纸上看到的是「10·小凶」，为什么是这一项，读的人不需要。 */
+    const body = diff.map(r => {
+      if (r.label === "梅花") {
+        return '<tr class="blk"><th colspan="' + (shown.length + 1) + '">梅花<div class="mini">本卦 → 互卦 → 变卦</div></th></tr>' +
+          shown.map((s, i) => '<tr class="blkx"><th class="lb">' + esc(s.name.replace(ctx.surname || "", "")) + "</th>" +
+            '<td colspan="' + shown.length + '" style="text-align:left">' + esc(String(r.cells[i])) + "</td></tr>").join("");
+      }
+      return '<tr' + (r.note ? ' title="' + esc(r.note) + '"' : "") + '><th class="lb">' + esc(r.label) + "</th>" +
+        r.cells.map(c => "<td>" + esc(tight ? String(c).replace(/（[^）]*）/g, "") : String(c)) + "</td>").join("") + "</tr>";
+    }).join("");
+    const tail = rows.filter(r => r.label === "总分").map(r => '<tr class="tot"><th class="lb">分数<div class="mini">仅供参考</div></th>' +
+      r.cells.map(c => "<td>" + esc(String(c)) + "</td>").join("") + "</tr>").join("");
+    return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>对比卡 · ${esc(ctx.surname || "")}姓</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#eef1f6;display:flex;flex-direction:column;align-items:center;padding:8mm 4mm;font:13px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#20242c}
+.sheet{background:#fff;width:148mm;padding:9mm 8mm 6mm;box-shadow:0 2px 14px rgba(30,45,80,.14)}
+.k{font-size:8.6px;letter-spacing:.18em;color:#8b95a6}
+h1{font-size:19px;margin:1.8mm 0 1.2mm;letter-spacing:.01em}
+.meta{font-size:10px;color:#6b7688;margin-bottom:2.4mm}
+.intro{background:#f4f7fd;border:1px solid #e2eaf8;border-radius:5px;padding:2.2mm 2.8mm;font-size:10.4px;line-height:1.66;color:#243043;margin-bottom:2.6mm}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:1.1mm 1.6mm;border-bottom:1px solid #eef1f6;font-size:10.6px;vertical-align:top}
+thead th{border-bottom:1.5px solid #d8e0ee;padding-bottom:1.4mm}
+thead th .nm{font-size:14px;font-weight:700}
+thead th .py{font-size:9px;color:#8b95a6;font-weight:400}
+.lb{width:24mm;color:#4a5568;font-weight:500}
+tr.blk th{padding-top:2.2mm;color:#4a5568;font-weight:600}
+tr.blkx th{font-weight:500;color:#6b7688;border-bottom:0;padding-bottom:0}
+tr.blkx td{border-bottom:0;padding-bottom:0;font-size:10.2px;line-height:1.55}
+tr.blk + tr.blkx + tr.blkx td{border-bottom:1px solid #eef1f6;padding-bottom:1.1mm}
+.mini{font-size:8.2px;color:#9aa4b4;font-weight:400;line-height:1.4}
+tr.tot th,tr.tot td{padding-top:2.2mm}
+tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
+.say{margin-top:3mm;padding-top:2.4mm;border-top:1px solid #e6ebf4;font-size:10.6px;line-height:1.78}
+.say p{margin-bottom:1.2mm}
+.norec{margin-top:2.6mm;font-size:11px;color:#20242c;background:#fff8ec;border:1px solid #f2e2c4;border-radius:5px;padding:2mm 2.6mm}
+.foot{margin-top:2.6mm;padding-top:1.6mm;border-top:1px solid #eef1f6;font-size:7.8px;line-height:1.6;color:#9aa4b4}
+.bar{padding:6px 0;text-align:center}
+.bar button{font:inherit;font-size:12px;padding:5px 14px;border:1px solid #c9d6ef;background:#fff;color:#1a4fa0;border-radius:6px;cursor:pointer}
+@media print{body{background:#fff;display:block;padding:0}.bar{display:none}.sheet{box-shadow:none;width:148mm;padding:8mm 8mm 5mm}
+  h1{font-size:17px}.intro{font-size:9.4px;padding:1.8mm 2.4mm}th,td{padding:.8mm 1.3mm;font-size:9.6px}.say{font-size:9.6px}}
+@page{size:A5;margin:0}
+@media screen and (max-width:600px){.sheet{width:auto}}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">打印 / 存为 PDF</button></div>
+<div class="sheet">
+  <div class="k">一 张 对 比 卡 · 不 排 名</div>
+  <h1>这 ${shown.length} 个名字，差在哪</h1>
+  <div class="meta">${esc(ctx.surname || "")}姓　·　${esc(ctx.birth || "")}　·　你勾的 ${shown.length} 个</div>
+  <div class="intro">只摆<b>你点名的那 10 项</b>：地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花·总分。
+    同一个字数的拆分下，很多格本来就是同一个数——<b>下面只留有差别的那几行</b>，一样的并成一句写在结论里。</div>
+  <table>
+    <thead><tr><th class="lb">比什么</th>${head}</tr></thead>
+    <tbody>${body}${tail}</tbody>
+  </table>
+  <div class="say">
+    <p><b>真正分出差别的</b>：${diff.length ? diff.map(r => r.label).join("、") : "没有——这几项在这几个名字上一模一样"}。</p>
+    <p><b>完全一样的</b>：${same.length ? same.map(r => r.label).join("、") : "无"}${same.length ? "——并排看是同一个数，别在这些行里找区别。" : "。"}</p>
+    ${noData.length ? `<p><b>没算的</b>：${noData.map(r => r.label).join("、")}——这几项要父母姓笔画才成立，这次没填，所以两边都是「—」；<b>它不表示「一样」，只是没有数</b>。</p>` : ""}
+    ${diff.length === 0 && !noData.length ? `<p><b>这张卡只说明一件事</b>：它们在你点名的这 10 项上完全等价，机器这边挑不出高下——剩下就看念着顺不顺、写着顺不顺手。</p>` : ""}
+    ${sameX != null ? `<p><b>为什么一样</b>：这几个名字的「名＋字」总笔画都是 <b>${sameX}</b>，人格＝${sameX}、财格＝姓＋${sameX}、灵格＝生肖、总格、机缘宫就全是常数，只有<b>地格（第二字笔画）</b>和<b>梅花</b>会随「怎么拆」变。想看真正拉开差距的对比，请勾<b>总笔画不同的</b>名字。</p>` : ""}
+  </div>
+  <div class="norec"><b>这张纸没有推荐。</b>它只把差别摊开，选哪个是你们的事。</div>
+  ${cut > 0 ? `<div class="foot">你勾了 ${list.length} 个，卡上只排了前 ${MAXC} 个（顺序无意义）；其余在生成页的表里看。</div>` : ""}
+  <div class="foot">引擎 ${esc(ver)}　·　配偶／财帛宫／事业宫要父母姓笔画才算，缺就留「—」　·　机器能给的到此为止。</div>
+</div></body></html>`;
   }
 
   function body(ctx) {
@@ -2407,5 +2594,5 @@ ${APP.tieSrc()}
     return { rows: rows, bad: bad };
   }
 
-  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU };
+  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable, cmpCells, cmpCard };
 })(typeof window !== "undefined" ? window : globalThis);
