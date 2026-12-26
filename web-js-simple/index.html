@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>起名助手 · 纯前端原型</title>
+<style>
+  :root{--ink:#1b2433;--sub:#5b6675;--line:#e3e8ef;--brand:#133c9a;--bg:#f6f8fb}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  .lead{color:var(--sub);font-size:13px;margin-bottom:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;
+               font-size:14px;background:#fff;color:var(--ink)}
+  button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--brand);
+         color:#fff;font-size:15px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;
+        background:#eef2fb;color:var(--brand);margin-right:6px}
+  .warn{background:#fff7e6;border:1px solid #ffe0a3;color:#7a4b00;border-radius:10px;
+        padding:10px 12px;font-size:13px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--sub);font-weight:600;font-size:12px}
+  tr.row{cursor:pointer}
+  tr.row:hover{background:#f8fafd}
+  .sc{font-variant-numeric:tabular-nums;color:var(--brand);font-weight:600}
+  .detail{margin-top:10px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:#fbfcfe}
+  .kv{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--sub)}
+  .kv b{color:var(--ink);font-weight:600}
+  .mini{font-size:12px;color:var(--sub);margin-top:8px}
+  .foot{font-size:12px;color:var(--sub);line-height:1.7}
+  code{background:#eef1f6;padding:1px 5px;border-radius:5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>起名助手 · 纯前端原型</h1>
+  <div class="lead">
+    <span class="pill">字库 397 字（S 精挑）</span><span class="pill">浏览器本地计算</span>
+    <span class="pill">不上传出生信息</span>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div><label>姓氏</label><input id="surname" value="李" maxlength="2"></div>
+      <div><label>出生日期</label><input id="date" type="date" value="2026-12-21"></div>
+      <div><label>出生时间</label><input id="time" type="time" value="10:00"></div>
+      <div><label>性别</label>
+        <select id="sex"><option value="female">女</option><option value="male">男</option></select>
+      </div>
+      <div><label>经度（真太阳时）</label><input id="lon" type="number" step="0.1" value="114.1"></div>
+      <div><label>笔画口径</label>
+        <select id="mode"><option value="kx">康熙笔画</option><option value="cn">现代简体</option></select>
+      </div>
+      <div><label>避讳字（可空）</label><input id="avoid" maxlength="6" placeholder="长辈名里的字"></div>
+      <div><label>候选数</label><input id="top" type="number" value="10" min="5" max="30"></div>
+    </div>
+    <button id="go">生成候选</button>
+  </div>
+
+  <div id="bazi" class="card" style="display:none"></div>
+  <div id="result" class="card" style="display:none"></div>
+
+  <div class="card foot">
+    <b>这一版的口径边界（务必先读）</b><br>
+    1. <b>排盘</b>用 <code>lunar.js</code>（与 Python 端 <code>lunar_python</code> 同一作者），四柱结果一致；真太阳时只按经度做平太阳时修正，不校正均时差。<br>
+    2. <b>喜用</b>是<b>简化扶抑＋调候补位</b>，不是 Python 端三派仲裁。200 例随机对拍：排盘一致 <b>100%</b>、旺衰方向 85.5%、首用一致 <b>34%</b>、喜用有交集 <b>90%</b>。从格（从财/从杀/从强）识别不了，会给反向建议——这是本版最大风险，已在候选页标注。<br>
+    3. <b>字库</b>只含 S 精挑 397 字（机器组名用），五行取值与成品表 V1.4 逐字一致。<br>
+    4. <b>已接入</b>谐音负面词 28 条（姓+名整串去声调子串匹配，命中即整名剔除，与 Python 端同一张表）；<b>未接入</b>粤语方言检查、音韵路并表。词表有限，生僻谐音仍要靠自己念三遍。<br>
+    5. 分项权重：五行 0.40／喜用覆盖 0.15／雅度 0.13／音韵 0.12／字质 0.07／字形 0.07／稀缺 0.04。雅度是一张 400 字、5 级的人工审美表，只影响同分时的排序。<br>
+    6. 本工具只做用字与五行的取舍，不预测命运，也不对任何数理吉凶背书。
+  </div>
+</div>
+
+<script src="lib/lunar.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+const D = window.DATA;
+window.CHARMAP = {};
+D.chars.forEach(c => { window.CHARMAP[c.c] = c; });
+
+const $ = id => document.getElementById(id);
+let CURRENT = null;
+
+function fmtNum(n) { return n; }
+
+$("go").onclick = () => {
+  const surname = ($("surname").value || "").trim();
+  const [y, m, d] = $("date").value.split("-").map(Number);
+  const [hh, mm] = $("time").value.split(":").map(Number);
+  const lon = parseFloat($("lon").value || "120");
+  const sex = $("sex").value;
+  const mode = $("mode").value;
+  const avoid = $("avoid").value || "";
+  const top = parseInt($("top").value || "10", 10);
+
+  if (!surname) { alert("请填姓氏"); return; }
+  const warn = [];
+  if (!D.surnames[surname]) warn.push(`姓氏「${surname}」不在内置 288 个常用姓的笔画表里，五格会按 0 画计算，请以五行与音韵结论为主。`);
+
+  const t0 = performance.now();
+  const pp = ENGINE.paipan(y, m, d, hh, mm, lon);
+  const p = ENGINE.profile(pp);
+  const list = ENGINE.generate(surname, p, { mode, sex, avoid, top });
+  const ms = Math.round(performance.now() - t0);
+  CURRENT = { pp, p, list, mode, surname };
+
+  $("bazi").style.display = "block";
+  $("bazi").innerHTML = `
+    <div><b>四柱</b>　${pp.year} ${pp.month} ${pp.day} ${pp.time}
+      <span class="pill">${pp.lunarText}</span></div>
+    <div class="kv" style="margin-top:8px">
+      <span>日主 <b>${p.dayGan}${p.me}</b></span>
+      <span>旺衰 <b>${p.strong ? "身强" : "身弱"}</b>（${p.score > 0 ? "+" : ""}${p.score}）</span>
+      <span>喜用 <b>${p.favored.join("、")}</b></span>
+      <span>慎用 <b>${p.caution.join("、")}</b></span>
+      <span>口径 <b>${mode === "kx" ? "康熙笔画" : "现代简体笔画"}</b></span>
+      ${pp.dst ? '<span class="pill">已按 1986—1991 夏令时减 1 小时</span>' : ""}
+      <span>耗时 ${ms} ms</span>
+    </div>
+    <div class="mini">喜用路线：${p.route}｜<b>200 例对拍：与本系统精算的首用一致率 34%、喜用有交集 90%</b>——这里只给参考方向，不能当作与精算相同。</div>
+    ${warn.length ? `<div class="warn">${warn.join("<br>")}</div>` : ""}`;
+
+  $("result").style.display = "block";
+  if (!list.length) {
+    $("result").innerHTML = "<b>没有合规模拟候选</b>：请放宽避讳字，或换一个出生时间。";
+    return;
+  }
+  const blk = list.blockedCount || 0;
+  const blkTip = blk ? `<div class="warn">已拦下 <b>${blk}</b> 个谐音踩雷组合（整名剔除、不降权）：${
+    (list.blockedSample || []).map(b => `${b.name}→「${b.word}」`).join("、")}…</div>` : "";
+  $("result").innerHTML = `
+    <div style="margin-bottom:8px"><b>候选 ${list.length} 个</b>
+      <span class="mini">按综合分排序；点一行看分项</span></div>
+    ${blkTip}
+    <table>
+      <thead><tr><th>#</th><th>姓名</th><th>五格</th><th>三才</th><th>调型</th><th>分</th></tr></thead>
+      <tbody>${list.map((s, i) => `
+        <tr class="row" data-i="${i}">
+          <td>${i + 1}</td><td><b>${s.name}</b></td>
+          <td class="mini">${s.wuge.天格}/${s.wuge.人格}/${s.wuge.地格}/${s.wuge.外格}/${s.wuge.总格}</td>
+          <td>${s.sancai}</td><td class="mini">${s.tones.join("-")}</td>
+          <td class="sc">${s.total.toFixed(3)}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+    <div id="detail"></div>`;
+
+  document.querySelectorAll("tr.row").forEach(tr => {
+    tr.onclick = () => showDetail(parseInt(tr.dataset.i, 10));
+  });
+  showDetail(0);
+};
+
+function showDetail(i) {
+  const s = CURRENT.list[i];
+  const chars = [...s.given].map(c => window.CHARMAP[c]);
+  const p = CURRENT.p;
+  $("detail").innerHTML = `
+    <div class="detail">
+      <div style="font-size:16px;margin-bottom:6px"><b>${s.name}</b>
+        <span class="sc">${s.total.toFixed(3)}</span></div>
+      <table>
+        <thead><tr><th>字</th><th>拼音</th><th>五行</th><th>档</th><th>康熙/简体</th><th>字频</th><th>依据</th></tr></thead>
+        <tbody>${chars.map(c => `
+          <tr><td><b>${c.c}</b></td><td>${c.p}</td><td>${c.w}</td><td>${c.g}</td>
+            <td class="mini">${c.kx} / ${c.cn}</td><td class="mini">${c.f || "—"}</td>
+            <td class="mini">${c.b}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="kv" style="margin-top:10px">
+        <span>五行契合 <b>${s.parts.element}</b></span>
+        <span>喜用覆盖 <b>${s.parts.coverage}</b></span>
+        <span>音韵 <b>${s.parts.phonetic}</b></span>
+        <span>字质 <b>${s.parts.quality}</b></span>
+        <span>字形 <b>${s.parts.shape}</b></span>
+        <span>稀缺舒适 <b>${s.parts.rarity}</b></span>
+      </div>
+      <div class="mini">五格（${CURRENT.mode === "kx" ? "康熙" : "简体"}）：天 ${s.wuge.天格}／人 ${s.wuge.人格}／地 ${s.wuge.地格}／外 ${s.wuge.外格}／总 ${s.wuge.总格}
+        ｜三才 ${s.sancai}｜人格数理 ${s.renWx}（落喜用则字形维度 +0.15）</div>
+      ${chars.some(c => (D.poly || []).includes(c.c))
+        ? `<div class="mini">多音字提示：${chars.filter(c => (D.poly || []).includes(c.c)).map(c => c.c).join("、")} 为多音字，本表取 ${chars.filter(c => (D.poly || []).includes(c.c)).map(c => c.p).join("、")}，请家长确认读音。</div>` : ""}
+      <div class="mini">81 数理吉凶不做判定、不计分：同一名字换一套笔画口径，五格数就变，吉凶结论跟着翻，说明它不是名字的属性。</div>
+    </div>`;
+}
+</script>
+</body>
+</html>

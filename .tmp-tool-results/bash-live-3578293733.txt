@@ -1,0 +1,4 @@
+  ✓ t_pen_iv
+  ✓ t_sound_iv
+
+全部自检通过

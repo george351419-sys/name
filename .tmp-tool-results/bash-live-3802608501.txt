@@ -1,0 +1,5 @@
+node work/p83/print_check.js        报告 19 页；卡片 12 份、一页纸 11 份，全部 1 页 ✓
+node work/p84/print_plates.js       .............................node work/p85/print_single.js       8 个单字名盘 / 56 份：卡与一页纸都 1 页 ✓
+node work/p105/print_card.js        ✓ 全部 1 页
+
+全部一致：线上跑的就是这份代码。

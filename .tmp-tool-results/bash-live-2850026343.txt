@@ -1,0 +1,12 @@
+  ✓ t_pits_page
+触达表: 11 条｜瑞 粤语连读无撞音 ｜舒 舒（syu1）≈输·同音
+  ✓ t_dial_syll
+  ✓ t_print_page
+  ✓ t_print_plates
+  ✓ t_pool_no_ghost
+  ✓ t_single_dup
+  ✓ t_q_bound
+  ✓ t_p90_consistency
+  ✓ t_caliber_single
+
+全部自检通过

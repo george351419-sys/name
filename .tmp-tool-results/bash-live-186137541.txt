@@ -1,0 +1,20 @@
+READY=false waited=180000ms total=190668ms
+BOOTMSG=加载计算内核（WebAssembly，约 13MB，仅首次）…
+GEN_OK=false waited=180000ms
+NAMES=[]
+ROWS=0 LEN=0
+HEAD=
+ERRS=[
+ "CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)",
+ "REQFAIL https://george351419-sys.github.io/name/lib/pyodide/python_stdlib.zip net::ERR_CONTENT_LENGTH_MISMATCH",
+ "CONSOLE Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+ "PAGEERR TypeError: Failed to fetch",
+ "CONSOLE Error occurred while installing the standard library:",
+ "CONSOLE JSHandle@error",
+ "CONSOLE Python path configuration:",
+ "CONSOLE   PYTHONHOME = '/'",
+ "CONSOLE   PYTHONPATH = (not set)",
+ "CONSOLE   program name = './this.program'",
+ "CONSOLE   isolated = 0",
+ "CONSOLE   environment = 1"
+]

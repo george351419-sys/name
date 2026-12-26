@@ -1,0 +1,4 @@
+ready=240000ms errs=0
+ready=240000ms errs=0
+ts_top (1300, 1100)
+tm_top (780, 1688)

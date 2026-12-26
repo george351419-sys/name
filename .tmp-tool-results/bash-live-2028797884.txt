@@ -1,0 +1,4 @@
+写出 web/caliber_cases.html（12.8 KB，6 例）
+  ✓ t_pool_no_ghost
+
+全部自检通过

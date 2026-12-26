@@ -1,0 +1,5 @@
+写出 web/caliber.html（30.1 KB）
+口径自检：通过
+AssertionError: 反例集与引擎不一致（重跑生成器）：
+反例集已过期：请重跑 python3 work/p68/mkcases.py
+

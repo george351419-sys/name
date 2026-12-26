@@ -1,0 +1,214 @@
+/* 五格·梅花（P139）：NameEvaluation 那套算法的 JS 版，与 naming/nameeval.py 逐条同口径。
+   来源 https://github.com/george351419-sys/NameEvaluation
+   与熊崎氏五格的区别：地格＝第二字笔画、总格＝姓+名+字+生肖数、灵格＝生肖数、财格＝姓+名+字。
+   吉凶→分数换算（大吉1/吉0.8/小吉0.6/小凶0.3/大凶0）是本仓库补充，源码只给吉凶档。
+   父母姓相关点一律跳过（不参与平均），不是算成吉。 */
+(function (global) {
+  const TG = { 1: "甲", 2: "乙", 3: "丙", 4: "丁", 5: "戊", 6: "己", 7: "庚", 8: "辛", 9: "壬", 0: "癸" };
+  const DZ = { 1: "子", 2: "丑", 3: "寅", 4: "卯", 5: "辰", 6: "巳", 7: "午", 8: "未", 9: "申", 10: "酉", 11: "戌", 0: "亥" };
+  const DZWX = { 子: "水", 丑: "土", 寅: "木", 卯: "木", 辰: "土", 巳: "火", 午: "火", 未: "土", 申: "金", 酉: "金", 戌: "土", 亥: "水" };
+  const SHENG = { 金: "水", 水: "木", 木: "火", 火: "土", 土: "金" };
+  const KE = { 金: "木", 木: "土", 土: "水", 水: "火", 火: "金" };
+  const ZODIAC_NUM = { 鼠: 1, 牛: 2, 虎: 3, 兔: 4, 龙: 5, 蛇: 6, 马: 7, 羊: 8, 猴: 9, 鸡: 10, 狗: 11, 猪: 12 };
+  const ZODIAC_BY_ZHI = { 子: "鼠", 丑: "牛", 寅: "虎", 卯: "兔", 辰: "龙", 巳: "蛇", 午: "马", 未: "羊", 申: "猴", 酉: "鸡", 戌: "狗", 亥: "猪" };
+  const BAGUA_WX = { 乾: "金", 兑: "金", 离: "火", 震: "木", 巽: "木", 坎: "水", 艮: "土", 坤: "土" };
+  const LINES = { 乾: [1, 1, 1], 兑: [0, 1, 1], 离: [1, 0, 1], 震: [0, 0, 1], 巽: [1, 1, 0], 坎: [0, 1, 0], 艮: [1, 0, 0], 坤: [0, 0, 0] };
+  const R2B = { 1: "乾", 2: "兑", 3: "离", 4: "震", 5: "巽", 6: "坎", 7: "艮", 0: "坤" };
+
+  const HEX = {
+    乾乾: "乾为天", 乾兑: "天泽履", 乾离: "天火同人", 乾震: "天雷无妄", 乾巽: "天风姤", 乾坎: "天水讼", 乾艮: "天山遁", 乾坤: "天地否",
+    兑乾: "泽天夬", 兑兑: "兑为泽", 兑离: "泽火革", 兑震: "泽雷随", 兑巽: "泽风大过", 兑坎: "泽水困", 兑艮: "泽山咸", 兑坤: "泽地萃",
+    离乾: "火天大有", 离兑: "火泽睽", 离离: "离为火", 离震: "火雷噬嗑", 离巽: "火风鼎", 离坎: "火水未济", 离艮: "火山旅", 离坤: "火地晋",
+    震乾: "雷天大壮", 震兑: "雷泽归妹", 震离: "雷火丰", 震震: "震为雷", 震巽: "雷风恒", 震坎: "雷水解", 震艮: "雷山小过", 震坤: "雷地豫",
+    巽乾: "风天小畜", 巽兑: "风泽中孚", 巽离: "风火家人", 巽震: "风雷益", 巽巽: "巽为风", 巽坎: "风水涣", 巽艮: "风山渐", 巽坤: "风地观",
+    坎乾: "水天需", 坎兑: "水泽节", 坎离: "水火既济", 坎震: "水雷屯", 坎巽: "水风井", 坎坎: "坎为水", 坎艮: "水山蹇", 坎坤: "水地比",
+    艮乾: "山天大畜", 艮兑: "山泽损", 艮离: "山火贲", 艮震: "山雷颐", 艮巽: "山风蛊", 艮坎: "山水蒙", 艮艮: "艮为山", 艮坤: "山地剥",
+    坤乾: "地天泰", 坤兑: "地泽临", 坤离: "地火明夷", 坤震: "地雷复", 坤巽: "地风升", 坤坎: "地水师", 坤艮: "地山谦", 坤坤: "坤为地"
+  };
+  const POS = { 1: 6, 2: 7, 3: 9, 4: 3, 5: 4, 6: 1, 7: 8, 8: 2 };
+  const STARS = {};
+  const put = (codes, name, wx, f) => codes.forEach(c => { STARS[c] = [name, wx, f]; });
+  put(["14", "41", "67", "76", "28", "82", "39", "93"], "生气", "木", "吉");
+  put(["19", "91", "78", "87", "34", "43", "26", "62"], "延年", "金", "吉");
+  put(["13", "31", "86", "68", "72", "27", "49", "94"], "天医", "土", "吉");
+  put(["11", "22", "33", "44", "55", "66", "77", "88", "99"], "伏位", "木", "吉");
+  put(["17", "71", "98", "89", "46", "64", "32", "23"], "祸害", "土", "凶");
+  put(["16", "61", "47", "74", "38", "83", "92", "29"], "六煞", "水", "凶");
+  put(["18", "81", "79", "97", "36", "63", "42", "24"], "五鬼", "火", "凶");
+  put(["12", "21", "69", "96", "84", "48", "37", "73"], "绝命", "金", "凶");
+
+  const DZREL = {};
+  const pairs = {
+    "子丑": "六合（化土）", "子卯": "无礼之刑", "子辰": "半三合水", "子午": "相冲", "子未": "相害", "子亥": "半三会水",
+    "丑寅": "同宫", "丑巳": "半三合金", "丑午": "相害", "丑未": "相冲", "丑戌": "半三刑", "丑亥": "拱会水",
+    "寅卯": "半三会木", "寅巳": "相害", "寅午": "半三合火", "寅申": "相冲", "寅戌": "半三合火", "寅亥": "六合（化木）",
+    "卯卯": "自刑", "卯辰": "相害", "卯酉": "相冲", "卯戌": "六合（化火）", "卯亥": "半三合木",
+    "辰辰": "自刑", "辰巳": "同宫", "辰申": "半三合水", "辰酉": "六合（化金）", "辰戌": "相冲",
+    "巳申": "六合（化水）", "巳酉": "半三合金", "巳亥": "相冲", "巳午": "半三会火",
+    "午午": "自刑", "午未": "六合（化火土）", "午戌": "半三合火",
+    "未申": "同宫", "未戌": "半三刑",
+    "申酉": "半三会金", "申亥": "相害",
+    "酉酉": "自刑", "酉戌": "相害",
+    "戌亥": "同宫",
+    "亥亥": "自刑"
+  };
+  for (const k in pairs) { DZREL[k] = pairs[k]; DZREL[k[1] + k[0]] = pairs[k]; }
+
+  const REL_F = {
+    体用比肩: ["大吉", "外界环境与命主亲密无间"], 用生体: ["吉", "外界环境主动帮助命主"],
+    体克用: ["小吉", "命主能克服外界环境的困难"], 体生用: ["凶", "外界环境消耗命主"],
+    用克体: ["大凶", "外界环境阻碍命主发展"]
+  };
+  const FS = { 大吉: 1, 吉: 0.8, 小吉: 0.6, 小凶: 0.3, 凶: 0.3, 大凶: 0 };
+  /* 千分位四舍五入成整数：与 Python naming/nameeval.py 的 _r3 同一个算法（Math.floor(x*1000+0.5)），
+     两端必须一字不差，否则同一个名字在网页与引擎会差 0.001。 */
+  const r3 = x => Math.floor(x * 1000 + 0.5);
+
+  const dz = v => DZ[v % 12];
+  const bg = v => { const r = v % 8; return r === 0 ? 8 : r; };
+  function cmpWx(pw, rw) {
+    if (pw === rw) return "大吉";
+    if (SHENG[pw] === rw) return "吉";
+    if (KE[rw] === pw) return "小吉";
+    if (SHENG[rw] === pw) return "小凶";
+    if (KE[pw] === rw) return "大凶";
+    return "吉";
+  }
+  function star(pb, rb) { return STARS[String(POS[pb]) + String(POS[rb])] || null; }
+  function rel(bw, uw) {
+    if (bw === uw) return "体用比肩";
+    if (SHENG[uw] === bw) return "用生体";
+    if (KE[bw] === uw) return "体克用";
+    if (KE[uw] === bw) return "用克体";
+    if (SHENG[bw] === uw) return "体生用";
+    return "体用比肩";
+  }
+  function hx(u, l) { return { name: HEX[u + l] || (u + l), upper: u, lower: l }; }
+  function lines(u, l) { const lo = LINES[l], up = LINES[u]; return [lo[2], lo[1], lo[0], up[2], up[1], up[0]]; }
+  function byLines(a) {
+    for (const k in LINES) { const b = LINES[k]; if (b[0] === a[0] && b[1] === a[1] && b[2] === a[2]) return k; }
+    return "乾";
+  }
+  function mutual(u, l) { const a = lines(u, l); return hx(byLines([a[2], a[3], a[4]]), byLines([a[1], a[2], a[3]])); }
+  function changed(u, l, mv) { const a = lines(u, l); a[mv - 1] ^= 1; return hx(byLines([a[3], a[4], a[5]]), byLines([a[0], a[1], a[2]])); }
+  function stage(label, type, h, inUp) {
+    const body = inUp ? h.lower : h.upper, use = inUp ? h.upper : h.lower;
+    const r = rel(BAGUA_WX[body], BAGUA_WX[use]);
+    const f = REL_F[r];
+    return { stage: label, type, hexagram: h.name, body, use, bodyWx: BAGUA_WX[body], useWx: BAGUA_WX[use], relation: r, fortune: f[0], interp: f[1] };
+  }
+
+  function plum(sSt, gSt, zn) {
+    const u = R2B[gSt % 8], l = R2B[(sSt + gSt) % 8];
+    let mv = zn % 6; if (mv === 0) mv = 6;
+    const inUp = mv >= 4;
+    const stages = [stage("早年", "本卦", hx(u, l), inUp), stage("中年", "互卦", mutual(u, l), inUp), stage("晚年", "变卦", changed(u, l, mv), inUp)];
+    const s = stages.reduce((a, x) => a + FS[x.fortune], 0) / 3;
+    return { upper: u, lower: l, moving: mv, stages, score: r3(s) / 1000 };
+  }
+
+  function points(sSt, gSt, g2St, zn) {
+    const defs = [
+      ["天格", "早年运势", sSt], ["人格", "中年运势，六亲关系中代表自己", gSt],
+      ["地格", "晚年运势", g2St], ["财格", "自己的财运", sSt + gSt],
+      ["灵格", "与外界总体关系", zn], ["总格", "总体运势", sSt + gSt + zn],
+      ["机缘宫", "自己的机遇情况", zn + gSt]
+    ];
+    const rd = dz(gSt), rdw = DZWX[rd], rb = bg(gSt);
+    const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
+    const out = [];
+    for (const [key, meaning, v] of defs) {
+      if (!v || v <= 0) continue;
+      const d = dz(v), dw = DZWX[d];
+      const f = key === "人格" ? "大吉" : cmpWx(dw, rdw);
+      const rl = key === "人格" ? "无" : (DZREL[d + rd] || "无");
+      const b = bg(v), st = star(b, rb);
+      const sw = st ? st[1] : null;
+      out.push({ key, meaning, value: v, dizhi: d, dizhiWx: dw, fortune: f, relation: rl, bagua: b,
+        star: st ? st[0] : null, starWx: sw, starFortune: sw ? (key === "人格" ? "大吉" : cmpWx(sw, rsw)) : null });
+    }
+    const s = out.length ? out.reduce((a, p) => a + FS[p.fortune], 0) / out.length : 0;
+    return { renDizhi: rd, renDizhiWx: rdw, points: out, score: r3(s) / 1000 };
+  }
+
+  /* zodiacOf(年柱)：「丙午」→ 7（马）。没生辰时返回 null。 */
+  function zodiacOf(pillar) {
+    if (!pillar || pillar.length < 2) return null;
+    const z = ZODIAC_BY_ZHI[pillar[1]];
+    return z ? ZODIAC_NUM[z] : null;
+  }
+
+  /* score：strokeOf(ch, mode) 由调用方给（web 侧是 MAP[ch]._kx/_cn）。 */
+  function score(surname, given, zodiac, strokeOf, mode) {
+    const chars = Array.from(given || "");
+    if (chars.length !== 2) return { ok: false, why: "这套算法要求一个「名」一个「字」，单字名不适用" };
+    const st = ch => strokeOf(ch, mode) || 0;
+    const miss = [surname, ...chars].filter(c => !st(c));
+    if (miss.length) return { ok: false, why: "缺笔画数据：" + miss.join("、") };
+    if (!zodiac) return { ok: false, why: "这套算法要生肖（立春为界）才能算灵格、总格、机缘宫与动爻" };
+    const sSt = Array.from(surname).reduce((a, c) => a + st(c), 0);
+    const gSt = chars.reduce((a, c) => a + st(c), 0);
+    const ep = points(sSt, gSt, st(chars[1]), zodiac);
+    const pl = plum(sSt, gSt, zodiac);
+    return { ok: true, score: r3((ep.score + pl.score) / 2) / 1000, energy: ep, plum: pl, x: gSt, mode: mode || "kx" };
+  }
+
+  /* ── 笔画带（P140）：源码 namingSuggestion.ts 的前半段 ──────────────────
+     扫描 x＝名+字总笔画 1—12 → 按吉凶计数取前 3 → 再取「前 3」与「前 3+12」共 6 个
+     → 梅花三卦再取前 2。与 naming/nameeval.py recommend() 同一份口径。
+     两处口径差（同 Python）：① 源码扫描 9 点含配偶/财帛宫/事业宫（要父母姓与母亲生肖），
+     这里只算 6 点；② 地格＝第二字笔画，扫描时 x 没拆成两个字，这一层算不了。 */
+  const SCAN_KEYS = ["天格", "人格", "财格", "灵格", "总格", "机缘宫"];
+  const SCAN_SKIPPED = ["地格", "配偶", "财帛宫", "事业宫"];
+
+  function scanRow(x, sSt, zn) {
+    const defs = [["天格", sSt], ["人格", x], ["财格", sSt + x], ["灵格", zn],
+      ["总格", sSt + x + zn], ["机缘宫", zn + x]];
+    const rw = DZWX[dz(x)], fc = {}, pts = [];
+    for (const [key, v] of defs) {
+      const f = key === "人格" ? "大吉" : cmpWx(DZWX[dz(v)], rw);
+      fc[f] = (fc[f] || 0) + 1;
+      pts.push({ key, value: v, fortune: f });
+    }
+    return { x, points: pts, fc };
+  }
+
+  function sortKey(fc) {
+    const g = k => fc[k] || 0;
+    return [g("小凶") + g("凶") + g("大凶"), g("大凶"), -g("大吉"), -g("吉"), -g("小吉")];
+  }
+  function cmpKeys(a, b) {
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return 0;
+  }
+  function topN(items, n) {
+    const s = items.slice().sort((a, b) => cmpKeys(sortKey(a.fc), sortKey(b.fc)));
+    const out = [];
+    for (const it of s) {
+      if (out.length < n || cmpKeys(sortKey(it.fc), sortKey(s[n - 1].fc)) === 0) out.push(it.x);
+      else break;
+    }
+    return out;
+  }
+
+  /* recommend(surnameStrokes, zodiac)：返回 {ok,x:[…],top3:[…],rows:[…],plum:[…]} */
+  function recommend(surnameStrokes, zodiac) {
+    if (!surnameStrokes || !zodiac) return { ok: false, why: "笔画带要姓氏笔画与生肖" };
+    const rows = [];
+    for (let x = 1; x <= 12; x++) rows.push(scanRow(x, surnameStrokes, zodiac));
+    const top3 = topN(rows, 3);
+    const pc = [];
+    for (const x of top3) {
+      for (const y of [x, x + 12]) {
+        const pl = plum(surnameStrokes, y, zodiac), fc = {};
+        for (const st of pl.stages) fc[st.fortune] = (fc[st.fortune] || 0) + 1;
+        pc.push({ x: y, plum: pl, fc });
+      }
+    }
+    return { ok: true, surnameStrokes, zodiac, rows, top3,
+      plum: pc.map(c => ({ x: c.x, score: c.plum.score, hex: c.plum.stages.map(s => s.hexagram), fc: c.fc })),
+      x: topN(pc, 2), scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
+  }
+
+  global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED };
+})(typeof window !== "undefined" ? window : global);

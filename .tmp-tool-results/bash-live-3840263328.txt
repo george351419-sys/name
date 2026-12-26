@@ -1,0 +1,6 @@
+footer ok
+说明页版本号已填： 1.61.0
+同步完成：report.js app.js data.js share.html caliber.html caliber_cases.html + 说明页(index.html, v1.61.0)
+生成器 web/index.html 未同步（它不该出现在线上）。
+全部自检通过
+冒烟通过

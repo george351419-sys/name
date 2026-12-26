@@ -1,0 +1,7 @@
+同步完成：report.js app.js data.js share.html caliber.html caliber_cases.html cred.html changelog.html num_audit.html pits.html dial_syll.html wx_basis.html read_shape.html tie.html qr.js qr_tables.js + 说明页(index.html, v2.4.0)
+生成器 web/index.html 未同步（它不该出现在线上）。
+最坏那份：1 页 / PDF 里 939 个字 · 码 v19 · 每格 0.36mm
+✓ 全部 1 页，都不是白纸，纸上都写明了扫了会发生什么
+  （同图 cv2 只读出 37/46——它的 QRCodeDetector 在高版本上不可靠，仅作记录）
+✓ 每一张纸上的码，都能从渲染图里原样读回来
+冒烟通过

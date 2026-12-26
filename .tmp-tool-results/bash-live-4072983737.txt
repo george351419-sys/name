@@ -1,0 +1,6 @@
+写出 web/cred.html（8.7 KB）
+写出 web/pits.html（18 条：A 15／B 2／C 1，16.2 KB）
+写出 web/dial_syll.html（11.3 KB）｜表里共 <b>11</b> 条忌讳音节；名池内同音字合计 <b>10</b> 个、被撤掉的近音字 <b>22</b> 个
+    assert rec["engine"] == _ver, (
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: pages.json 记的是 2.19.0 的结果，当前引擎 2.20.0——改了页面必须重跑 `node work/p83/print_check.js` 再提交

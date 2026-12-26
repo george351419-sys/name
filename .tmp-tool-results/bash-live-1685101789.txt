@@ -1,0 +1,4 @@
+6:__version__ = "1.33.0"
+  ✓ t_pool_no_ghost
+
+全部自检通过

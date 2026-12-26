@@ -1,0 +1,106 @@
+<!doctype html><meta charset=utf-8><style>
+:root{--ink:#1b2433;--sub:#5b6675;--line:#e3e8ef;--brand:#133c9a;--bg:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 60px}
+h1{font-size:24px;margin:0 0 4px}
+.lead{color:var(--sub);font-size:13px;margin-bottom:22px}
+/* P69 可信度标尺：三行小字，跟在推荐语下面，不抢主体 */
+.cred{border:1px solid #e3e8ef;border-radius:10px;padding:11px 14px;margin:-6px 0 18px;background:#fcfdff}
+.cred .ct{font-size:11.5px;letter-spacing:.14em;color:#5b6572;margin-bottom:7px}
+.cred .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+.chip{display:inline-block;font-size:11.5px;line-height:1.5;padding:2px 9px;border-radius:999px;border:1px solid transparent}
+.chip.ok{background:#e7f6ec;color:#1f7a3f;border-color:#cfe9d8}
+.chip.mid{background:#fdf3e3;color:#8a5410;border-color:#f0e0c4}
+.chip.bad{background:#fdecea;color:#a12a1d;border-color:#f3cfca}
+.cred .cv{font-size:12.5px;color:#2a3341;line-height:1.7}
+/* P70 来源标记：每个数字后面挂一个小标签，说明它是谁算的 */
+.src{display:inline-block;font:600 8.5px/1.4 ui-sans-serif,system-ui;padding:0 3px;border-radius:3px;vertical-align:2px;margin-left:3px;letter-spacing:.04em;cursor:help;border:1px solid transparent;white-space:nowrap}
+.src.s-core{background:#e9f0fc;color:#2c5aa8;border-color:#cddcf5}
+.src.s-stat{background:#e9f3eb;color:#3b7550;border-color:#cee4d4}
+.src.s-est{background:#fdf3e1;color:#8f5c12;border-color:#f1dfb6}
+.src.s-cal{background:#f2ecfa;color:#5c4390;border-color:#ded3f1}
+.srctab{width:100%;border-collapse:collapse;font-size:12px}
+.srctab th,.srctab td{border-bottom:1px solid #e8ecf2;padding:7px 9px;vertical-align:top;line-height:1.7}
+.srctab th{font-weight:600;color:#3a4353;background:#f7f9fc;text-align:left;white-space:nowrap}
+.srctab td:first-child{white-space:nowrap}
+@media print{.srctab tr{page-break-inside:avoid}}
+/* P62 报告顶部推荐语：给家人第一眼看的那三句 */
+.rec{border:1px solid #cfd9ee;background:linear-gradient(180deg,#f5f8ff,#fff);border-radius:12px;padding:16px 18px;margin:0 0 18px;page-break-inside:avoid;break-inside:avoid}
+.rec .top{font-size:12px;letter-spacing:.18em;color:var(--brand);margin-bottom:6px}
+.rec .nm{font-size:26px;font-weight:700;letter-spacing:.04em;line-height:1.35}
+.rec .nm .s{font-size:15px;color:var(--brand);margin-left:12px;font-variant-numeric:tabular-nums}
+.rec .sy{font-size:13.5px;margin-top:8px;line-height:1.8}
+.rec .cav{font-size:12px;color:#a2540a;margin-top:8px;line-height:1.7}
+.rec .tail{font-size:12px;color:var(--sub);margin-top:8px}
+h2{font-size:16px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;page-break-inside:avoid;break-inside:avoid}
+.kv{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--sub)}
+.kv b{color:var(--ink)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#eef2fb;color:var(--brand);margin-right:6px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px}
+.sc{font-variant-numeric:tabular-nums;color:var(--brand);font-weight:700}
+.mini{font-size:12px;color:var(--sub);line-height:1.65}
+.name{font-size:19px;font-weight:700;margin-bottom:8px}
+.name span{margin-left:10px}
+.why{margin-top:8px;font-size:13px}
+.why div{padding:3px 0}
+.tag{font-size:11px;padding:0 6px;border-radius:6px;background:#f1f4f9;color:var(--sub);margin-left:6px}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+  .xv{font-size:12px;min-width:640px}
+  .xv th,.xv td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  .xv th{font-weight:600;color:var(--sub);font-size:11.5px}
+  .xv td .mini{font-size:10.5px;color:var(--sub)}
+  .xv-wrap{page-break-inside:avoid}
+@media (max-width:640px){
+  .tw table.xv,.xv{min-width:0;font-size:11px;table-layout:fixed}
+  .xv th,.xv td{padding:5px 4px;white-space:normal;word-break:break-all}
+  .xv th:nth-child(4),.xv td:nth-child(4),.xv th:nth-child(5),.xv td:nth-child(5),
+  .xv th:nth-child(7),.xv td:nth-child(7),.xv th:nth-child(9),.xv td:nth-child(9){display:none}
+  .wrap{padding:18px 14px 44px}
+  h1{font-size:20px}
+  .lead{font-size:12px;line-height:1.6}
+  h2{font-size:15px;margin-top:20px}
+  .card{padding:12px;border-radius:10px}
+  .name{font-size:17px}
+  .kv{gap:4px 14px;font-size:12.5px}
+  .tw table{min-width:480px}
+  .cand{min-width:0!important}
+  .cand thead{display:none}
+  .cand tbody tr{display:flex;flex-wrap:wrap;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+  .cand td{border:0;padding:0}
+  .cand td:nth-child(1){width:22px;color:var(--sub);font-size:12px}
+  .cand td:nth-child(2){flex:1;font-size:15px;white-space:nowrap}
+  .cand td:nth-child(7){font-size:15px;margin-left:6px;white-space:nowrap}
+  .cand td:nth-child(3),.cand td:nth-child(4),.cand td:nth-child(5),.cand td:nth-child(6){order:3;font-size:11.5px;color:var(--sub);padding-right:10px;border-top:1px dashed #f0f3f8;padding-top:4px;margin-top:4px}
+  .cand tbody tr::after{content:"";order:2;flex-basis:100%;height:0}
+  .cmp{min-width:0!important;table-layout:fixed}
+  .cmp th{font-weight:600}
+  .cmp thead th{text-align:left}
+  .cmp tbody th{color:var(--sub);font-weight:500;font-size:12px}
+  .cmp td,.cmp th{word-break:break-all}
+  .chr{min-width:0!important}
+  .chr thead{display:none}
+  .chr tbody tr{display:flex;flex-wrap:wrap;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .chr thead{display:none}
+  .chr td{border:0;padding:0 8px 0 0;font-size:12px}
+  .chr td:nth-child(1){font-size:17px;font-weight:700;min-width:24px}
+  .chr td:nth-child(2){color:var(--sub);min-width:44px}
+  .chr td:nth-child(3){font-weight:600}
+  .chr td:nth-child(4),.chr td:nth-child(5),.chr td:nth-child(6),.chr td:nth-child(7){order:1;font-size:11px;color:var(--sub);padding-top:2px}
+  .chr td:nth-child(4)::before{content:"证据 "}
+  .chr td:nth-child(5)::before{content:"· "}
+  .chr td:nth-child(6)::before{content:"· "}
+  .chr td:nth-child(7)::before{content:"· "}
+  .chr td:nth-child(8){order:9;flex-basis:100%;font-size:11.5px;line-height:1.55;color:var(--sub);padding-top:3px}
+  .cand td:nth-child(3)::before{content:"五格 "}
+  .cand td:nth-child(4)::before{content:"· 三才 "}
+  .cand td:nth-child(5)::before{content:"· 调型 "}
+  .cand td:nth-child(6)::before{content:"· 同名/年 "}
+  .mini{font-size:11.5px}
+  .why{font-size:12.5px}
+}
+@media print{body{font-size:12.5px}.wrap{padding:0 0 20px}h2{margin-top:16px}.card{border-color:#ddd}}</style><body><div style="max-width:900px;margin:24px auto;font:14px/1.8 -apple-system,system-ui,sans-serif"><div class="note" style="margin-bottom:8px"><b>方言查了多少字：</b>粤语实查 <b>0</b>／<b>30</b> 字（整项关闭）。 方言项已关闭（权重 0）：这 <b>10</b> 个候选共 <b>30</b> 个字，<b>一个都没查</b>——包括名里的字和姓。讲粤语的家庭，这一项此时等于没有。</div></div></body>

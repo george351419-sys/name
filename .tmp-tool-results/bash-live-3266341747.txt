@@ -1,0 +1,4 @@
+写出 web/caliber_cases.html（13.0 KB，6 例）
+AssertionError: 字段可信度卡与现算数字不一致（重跑 work/p79/mkcred.py）：
+字段可信度卡已过期：请重跑 python3 work/p79/mkcred.py
+

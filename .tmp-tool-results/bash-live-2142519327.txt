@@ -1,0 +1,35 @@
+精挑 S     both rad_q=4 sem_q=3 → 出  24 名  ← 凑不满
+S＋A      off  rad_q=0 sem_q=0 → 出 196 名  ← 凑不满
+S＋A      rad  rad_q=4 sem_q=0 → 出  44 名  ← 凑不满
+S＋A      sem  rad_q=0 sem_q=3 → 出  74 名  ← 凑不满
+S＋A      both rad_q=4 sem_q=3 → 出  42 名  ← 凑不满
+全库       off  rad_q=0 sem_q=0 → 出 246 名  ← 凑不满
+全库       rad  rad_q=4 sem_q=0 → 出  55 名  ← 凑不满
+全库       sem  rad_q=0 sem_q=3 → 出  84 名  ← 凑不满
+全库       both rad_q=4 sem_q=3 → 出  53 名  ← 凑不满
+
+=== C. 效果量化（top=60）===
+精挑 S     off  出  48｜部首  26｜义类  37｜部首前 3 占  47.9%｜前12 首位部首 日(8)｜前12 首位义类 光明(6)｜与不设限重合 100%
+精挑 S     rad  出  24｜部首  19｜义类  24｜部首前 3 占  25.0%｜前12 首位部首 日(4)｜前12 首位义类 羽部·泛(4)｜与不设限重合 38%
+精挑 S     sem  出  37｜部首  25｜义类  36｜部首前 3 占  37.8%｜前12 首位部首 水(6)｜前12 首位义类 光明(3)｜与不设限重合 58%
+精挑 S     both 出  24｜部首  20｜义类  26｜部首前 3 占  25.0%｜前12 首位部首 日(4)｜前12 首位义类 羽部·泛(3)｜与不设限重合 42%
+S＋A      off  出  60｜部首  25｜义类  37｜部首前 3 占  57.5%｜前12 首位部首 水(9)｜前12 首位义类 福禄(4)｜与不设限重合 100%
+S＋A      rad  出  44｜部首  35｜义类  41｜部首前 3 占  13.6%｜前12 首位部首 示(4)｜前12 首位义类 福禄(4)｜与不设限重合 27%
+S＋A      sem  出  60｜部首  34｜义类  53｜部首前 3 占  33.3%｜前12 首位部首 水(8)｜前12 首位义类 福禄(3)｜与不设限重合 47%
+S＋A      both 出  42｜部首  34｜义类  41｜部首前 3 占  14.3%｜前12 首位部首 水(4)｜前12 首位义类 福禄(3)｜与不设限重合 25%
+全库       off  出  60｜部首  21｜义类  34｜部首前 3 占  57.5%｜前12 首位部首 水(9)｜前12 首位义类 福禄(5)｜与不设限重合 100%
+全库       rad  出  55｜部首  43｜义类  50｜部首前 3 占  10.9%｜前12 首位部首 示(4)｜前12 首位义类 福禄(4)｜与不设限重合 25%
+全库       sem  出  60｜部首  37｜义类  53｜部首前 3 占  34.2%｜前12 首位部首 水(8)｜前12 首位义类 福禄(3)｜与不设限重合 42%
+全库       both 出  53｜部首  43｜义类  53｜部首前 3 占  11.3%｜前12 首位部首 水(4)｜前12 首位义类 福禄(3)｜与不设限重合 25%
+Traceback (most recent call last):
+  File "/home/user/Doubao/chats/38461192043542018/work/p41/audit_quota.py", line 219, in <module>
+    main()
+  File "/home/user/Doubao/chats/38461192043542018/work/p41/audit_quota.py", line 147, in main
+    render(data)
+  File "/home/user/Doubao/chats/38461192043542018/work/p41/audit_quota.py", line 164, in render
+    maxn = max(max(v.values()) if v["sem_size_hist"] else 1 for v in d["shape"].values())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461192043542018/work/p41/audit_quota.py", line 164, in <genexpr>
+    maxn = max(max(v.values()) if v["sem_size_hist"] else 1 for v in d["shape"].values())
+               ^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'tuple' and 'int'

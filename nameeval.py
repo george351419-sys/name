@@ -1,0 +1,396 @@
+# -*- coding: utf-8 -*-
+"""五格·梅花（P139）：把用户指定的 NameEvaluation 那套算法搬进引擎。
+
+来源：https://github.com/george351419-sys/NameEvaluation（app/lib/energyPoints.ts、
+plumBlossom.ts、hexagrams.ts、namingSuggestion.ts、strokes.ts）。本文件是它的
+Python 移植，表与公式逐条对着源码抄，没有「改得更合理」的地方。
+
+这套算法与熊崎氏五格（本仓库 strokes.wuge）不是一回事，差别就在地格与总格：
+
+    本套（NameEvaluation）          熊崎氏（strokes.wuge）
+    天格 = 姓笔画                    天格 = 姓 + 1
+    人格 = 名 + 字                   人格 = 姓末 + 名1
+    地格 = 字（第二字）笔画          地格 = 名1 + 名2
+    财格 = 姓 + 名 + 字              外格 = 名末 + 1
+    灵格 = 生肖数                    总格 = 姓 + 名 + 字
+    总格 = 姓 + 名 + 字 + 生肖数
+    机缘宫 = 生肖 + 名 + 字
+
+用户明确要求「天格地格用这一套」，所以进分的是本套；熊崎氏那一套只在
+strokes.compare() 里留作口径对照，不进分。
+
+打分口径（我们自己的换算，源码只给吉凶档，没给分）：
+    大吉 1.00 / 吉 0.80 / 小吉 0.60 / 小凶 0.30 / 大凶 0.00
+    energy = 各能量点平均，plum = 本卦·互卦·变卦三阶段平均
+    shape  = (energy + plum) / 2
+这个换算是本文件的补充，无外部出处；它只影响「分数高低」，不影响「哪个吉哪个凶」。
+
+父母姓相关的点（父亲/母亲/长辈/兄弟/姊妹/配偶/财帛宫/事业宫…）需要父母姓与父母生肖，
+本引擎只有孩子姓与生辰，所以这些点一律跳过，不参与平均——**不是判成吉，是不算**。
+实际参与的是 6 个点：天格、人格、地格、财格、灵格、总格，外加机缘宫 = 7 个。
+（机缘宫只依赖生肖与名，不需要父母数据，所以留着。）
+"""
+from __future__ import annotations
+
+import math
+from typing import Dict, List, Optional
+
+from .strokes import strokes as _strokes
+
+# ── 基础表 ────────────────────────────────────────────────
+TIAN_GAN = {1: "甲", 2: "乙", 3: "丙", 4: "丁", 5: "戊",
+            6: "己", 7: "庚", 8: "辛", 9: "壬", 0: "癸"}
+DI_ZHI = {1: "子", 2: "丑", 3: "寅", 4: "卯", 5: "辰", 6: "巳",
+          7: "午", 8: "未", 9: "申", 10: "酉", 11: "戌", 0: "亥"}
+DI_ZHI_WX = {"子": "水", "丑": "土", "寅": "木", "卯": "木",
+             "辰": "土", "巳": "火", "午": "火", "未": "土",
+             "申": "金", "酉": "金", "戌": "土", "亥": "水"}
+SHENG = {"金": "水", "水": "木", "木": "火", "火": "土", "土": "金"}
+KE = {"金": "木", "木": "土", "土": "水", "水": "火", "火": "金"}
+
+ZODIAC_NUMBER = {"鼠": 1, "牛": 2, "虎": 3, "兔": 4, "龙": 5, "蛇": 6,
+                 "马": 7, "羊": 8, "猴": 9, "鸡": 10, "狗": 11, "猪": 12}
+ZODIAC_BY_ZHI = {"子": "鼠", "丑": "牛", "寅": "虎", "卯": "兔", "辰": "龙", "巳": "蛇",
+                 "午": "马", "未": "羊", "申": "猴", "酉": "鸡", "戌": "狗", "亥": "猪"}
+
+BAGUA_WX = {"乾": "金", "兑": "金", "离": "火", "震": "木",
+            "巽": "木", "坎": "水", "艮": "土", "坤": "土"}
+# BAGUA_LINES 存的是「从上到下」三爻：乾=111 兑=011 离=101 震=001 巽=110 坎=010 艮=100 坤=000
+BAGUA_LINES = {"乾": (1, 1, 1), "兑": (0, 1, 1), "离": (1, 0, 1), "震": (0, 0, 1),
+               "巽": (1, 1, 0), "坎": (0, 1, 0), "艮": (1, 0, 0), "坤": (0, 0, 0)}
+REMAINDER_TO_BAGUA = {1: "乾", 2: "兑", 3: "离", 4: "震",
+                      5: "巽", 6: "坎", 7: "艮", 0: "坤"}
+
+HEXAGRAM_NAMES = {
+    "乾乾": "乾为天", "乾兑": "天泽履", "乾离": "天火同人", "乾震": "天雷无妄",
+    "乾巽": "天风姤", "乾坎": "天水讼", "乾艮": "天山遁", "乾坤": "天地否",
+    "兑乾": "泽天夬", "兑兑": "兑为泽", "兑离": "泽火革", "兑震": "泽雷随",
+    "兑巽": "泽风大过", "兑坎": "泽水困", "兑艮": "泽山咸", "兑坤": "泽地萃",
+    "离乾": "火天大有", "离兑": "火泽睽", "离离": "离为火", "离震": "火雷噬嗑",
+    "离巽": "火风鼎", "离坎": "火水未济", "离艮": "火山旅", "离坤": "火地晋",
+    "震乾": "雷天大壮", "震兑": "雷泽归妹", "震离": "雷火丰", "震震": "震为雷",
+    "震巽": "雷风恒", "震坎": "雷水解", "震艮": "雷山小过", "震坤": "雷地豫",
+    "巽乾": "风天小畜", "巽兑": "风泽中孚", "巽离": "风火家人", "巽震": "风雷益",
+    "巽巽": "巽为风", "巽坎": "风水涣", "巽艮": "风山渐", "巽坤": "风地观",
+    "坎乾": "水天需", "坎兑": "水泽节", "坎离": "水火既济", "坎震": "水雷屯",
+    "坎巽": "水风井", "坎坎": "坎为水", "坎艮": "水山蹇", "坎坤": "水地比",
+    "艮乾": "山天大畜", "艮兑": "山泽损", "艮离": "山火贲", "艮震": "山雷颐",
+    "艮巽": "山风蛊", "艮坎": "山水蒙", "艮艮": "艮为山", "艮坤": "山地剥",
+    "坤乾": "地天泰", "坤兑": "地泽临", "坤离": "地火明夷", "坤震": "地雷复",
+    "坤巽": "地风升", "坤坎": "地水师", "坤艮": "地山谦", "坤坤": "坤为地",
+}
+
+BAGUA_TO_POSITION = {1: 6, 2: 7, 3: 9, 4: 3, 5: 4, 6: 1, 7: 8, 8: 2}
+
+_NINE_STAR: Dict[str, tuple] = {}
+for _code in ("14", "41", "67", "76", "28", "82", "39", "93"):
+    _NINE_STAR[_code] = ("生气", "木", "吉")
+for _code in ("19", "91", "78", "87", "34", "43", "26", "62"):
+    _NINE_STAR[_code] = ("延年", "金", "吉")
+for _code in ("13", "31", "86", "68", "72", "27", "49", "94"):
+    _NINE_STAR[_code] = ("天医", "土", "吉")
+for _code in ("11", "22", "33", "44", "55", "66", "77", "88", "99"):
+    _NINE_STAR[_code] = ("伏位", "木", "吉")
+for _code in ("17", "71", "98", "89", "46", "64", "32", "23"):
+    _NINE_STAR[_code] = ("祸害", "土", "凶")
+for _code in ("16", "61", "47", "74", "38", "83", "92", "29"):
+    _NINE_STAR[_code] = ("六煞", "水", "凶")
+for _code in ("18", "81", "79", "97", "36", "63", "42", "24"):
+    _NINE_STAR[_code] = ("五鬼", "火", "凶")
+for _code in ("12", "21", "69", "96", "84", "48", "37", "73"):
+    _NINE_STAR[_code] = ("绝命", "金", "凶")
+
+# 刑冲合害（步骤五）：key = 关键点地支 + 人格地支
+DI_ZHI_RELATION = {}
+_PAIRS = {
+    "子丑": "六合（化土）", "子卯": "无礼之刑", "子辰": "半三合水", "子午": "相冲",
+    "子未": "相害", "子亥": "半三会水",
+    "丑寅": "同宫", "丑巳": "半三合金", "丑午": "相害", "丑未": "相冲",
+    "丑戌": "半三刑", "丑亥": "拱会水",
+    "寅卯": "半三会木", "寅巳": "相害", "寅午": "半三合火", "寅申": "相冲",
+    "寅戌": "半三合火", "寅亥": "六合（化木）",
+    "卯卯": "自刑", "卯辰": "相害", "卯酉": "相冲", "卯戌": "六合（化火）",
+    "卯亥": "半三合木",
+    "辰辰": "自刑", "辰巳": "同宫", "辰申": "半三合水", "辰酉": "六合（化金）",
+    "辰戌": "相冲",
+    "巳申": "六合（化水）", "巳酉": "半三合金", "巳亥": "相冲", "巳午": "半三会火",
+    "午午": "自刑", "午未": "六合（化火土）", "午戌": "半三合火",
+    "未申": "同宫", "未戌": "半三刑",
+    "申酉": "半三会金", "申亥": "相害",
+    "酉酉": "自刑", "酉戌": "相害",
+    "戌亥": "同宫",
+    "亥亥": "自刑",
+}
+for _k, _v in _PAIRS.items():
+    DI_ZHI_RELATION[_k] = _v
+    DI_ZHI_RELATION[_k[::-1]] = _v
+
+RELATION_FORTUNE = {
+    "体用比肩": ("大吉", "外界环境与命主亲密无间，相得益彰"),
+    "用生体": ("吉", "外界环境主动帮助命主，左右逢源"),
+    "体克用": ("小吉", "命主能克服外界环境的困难，迎难而上"),
+    "体生用": ("凶", "外界环境消耗命主，能量耗散"),
+    "用克体": ("大凶", "外界环境阻碍命主发展，困难重重"),
+}
+
+FORTUNE_SCORE = {"大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.3, "凶": 0.3, "大凶": 0.0}
+
+
+def _r3(x: float) -> int:
+    """千分位四舍五入成整数（floor(x*1000+0.5)）。
+
+    P139：不用内置 round —— 它是银行家舍入，0.6835 会给出 0.683，而前端 Math.round 给 0.684，
+    两端就会差 0.001。这里两端都换成同一个整数运算。
+    """
+    return int(math.floor(x * 1000 + 0.5))
+
+
+# ── 工具 ──────────────────────────────────────────────────
+def _dizhi(v: int) -> str:
+    return DI_ZHI[v % 12]
+
+
+def _bagua(v: int) -> int:
+    r = v % 8
+    return 8 if r == 0 else r
+
+
+def _compare_wx(point_wx: str, ref_wx: str) -> str:
+    """能量点地支五行 vs 人格地支五行（源码 compareWuXing，五档）。"""
+    if point_wx == ref_wx:
+        return "大吉"
+    if SHENG[point_wx] == ref_wx:
+        return "吉"
+    if KE[ref_wx] == point_wx:
+        return "小吉"
+    if SHENG[ref_wx] == point_wx:
+        return "小凶"
+    if KE[point_wx] == ref_wx:
+        return "大凶"
+    return "吉"
+
+
+def _nine_star(point_bagua: int, ren_bagua: int):
+    code = "%d%d" % (BAGUA_TO_POSITION[point_bagua], BAGUA_TO_POSITION[ren_bagua])
+    return _NINE_STAR.get(code)
+
+
+def _relation(body_wx: str, use_wx: str) -> str:
+    if body_wx == use_wx:
+        return "体用比肩"
+    if SHENG[use_wx] == body_wx:
+        return "用生体"
+    if KE[body_wx] == use_wx:
+        return "体克用"
+    if KE[use_wx] == body_wx:
+        return "用克体"
+    if SHENG[body_wx] == use_wx:
+        return "体生用"
+    return "体用比肩"
+
+
+def _hexagram(upper: str, lower: str) -> dict:
+    return {"name": HEXAGRAM_NAMES.get(upper + lower, upper + lower),
+            "upper": upper, "lower": lower}
+
+
+def _all_lines(upper: str, lower: str) -> List[int]:
+    lo, up = BAGUA_LINES[lower], BAGUA_LINES[upper]
+    return [lo[2], lo[1], lo[0], up[2], up[1], up[0]]
+
+
+def _bagua_by_lines(l3) -> str:
+    for name, b in BAGUA_LINES.items():
+        if b == tuple(l3):
+            return name
+    return "乾"
+
+
+def _mutual(upper: str, lower: str) -> dict:
+    a = _all_lines(upper, lower)
+    ml = _bagua_by_lines([a[1], a[2], a[3]])
+    mu = _bagua_by_lines([a[2], a[3], a[4]])
+    return _hexagram(mu, ml)
+
+
+def _changed(upper: str, lower: str, moving: int) -> dict:
+    a = _all_lines(upper, lower)
+    a[moving - 1] ^= 1
+    cl = _bagua_by_lines(a[0:3])
+    cu = _bagua_by_lines(a[3:6])
+    return _hexagram(cu, cl)
+
+
+def _stage(label: str, typ: str, hexa: dict, moving_in_upper: bool) -> dict:
+    body = hexa["lower"] if moving_in_upper else hexa["upper"]
+    use = hexa["upper"] if moving_in_upper else hexa["lower"]
+    rel = _relation(BAGUA_WX[body], BAGUA_WX[use])
+    fortune, interp = RELATION_FORTUNE[rel]
+    return {"stage": label, "type": typ, "hexagram": hexa["name"],
+            "body": body, "use": use, "body_wx": BAGUA_WX[body], "use_wx": BAGUA_WX[use],
+            "relation": rel, "fortune": fortune, "interpretation": interp}
+
+
+# ── 主轴 ──────────────────────────────────────────────────
+def plum(surname_strokes: int, name_strokes: int, zodiac_num: int) -> dict:
+    """梅花易数：上卦 = 名+字，下卦 = 姓+名+字，动爻 = 生肖数 % 6。"""
+    upper = REMAINDER_TO_BAGUA[(name_strokes) % 8]
+    lower = REMAINDER_TO_BAGUA[(surname_strokes + name_strokes) % 8]
+    yao = zodiac_num % 6
+    yao = 6 if yao == 0 else yao
+    in_upper = yao >= 4
+    ben, mu, ch = _hexagram(upper, lower), _mutual(upper, lower), _changed(upper, lower, yao)
+    stages = [_stage("早年", "本卦", ben, in_upper),
+              _stage("中年", "互卦", mu, in_upper),
+              _stage("晚年", "变卦", ch, in_upper)]
+    s = sum(FORTUNE_SCORE[st["fortune"]] for st in stages) / 3.0
+    return {"upper": upper, "lower": lower, "moving": yao,
+            "stages": stages, "score": _r3(s) / 1000}
+
+
+def energy_points(surname_strokes: int, name_strokes: int, second_char_strokes: int,
+                  zodiac_num: int) -> dict:
+    """7 个可算的能量点（父母姓相关的点算不了，跳过，不参与平均）。
+
+    天格 = 姓；人格 = 名+字；地格 = 第二字；财格 = 姓+名+字；
+    灵格 = 生肖数；总格 = 姓+名+字+生肖数；机缘宫 = 生肖+名+字。
+    """
+    defs = [
+        ("天格", "早年运势", surname_strokes),
+        ("人格", "中年运势，六亲关系中代表自己", name_strokes),
+        ("地格", "晚年运势", second_char_strokes),
+        ("财格", "自己的财运", surname_strokes + name_strokes),
+        ("灵格", "与外界总体关系", zodiac_num),
+        ("总格", "总体运势", surname_strokes + name_strokes + zodiac_num),
+        ("机缘宫", "自己的机遇情况", zodiac_num + name_strokes),
+    ]
+    ren_dz = _dizhi(name_strokes)
+    ren_dz_wx = DI_ZHI_WX[ren_dz]
+    ren_bagua = _bagua(name_strokes)
+    ren_star = _nine_star(ren_bagua, ren_bagua)
+    ren_star_wx = ren_star[1] if ren_star else "木"
+
+    pts = []
+    for key, meaning, value in defs:
+        if value is None or value <= 0:
+            continue
+        dz = _dizhi(value)
+        dz_wx = DI_ZHI_WX[dz]
+        fortune = "大吉" if key == "人格" else _compare_wx(dz_wx, ren_dz_wx)
+        relation = "无" if key == "人格" else DI_ZHI_RELATION.get(dz + ren_dz, "无")
+        bg = _bagua(value)
+        star = _nine_star(bg, ren_bagua)
+        star_wx = star[1] if star else None
+        star_fortune = None
+        if star_wx:
+            star_fortune = "大吉" if key == "人格" else _compare_wx(star_wx, ren_star_wx)
+        pts.append({"key": key, "meaning": meaning, "value": value,
+                    "dizhi": dz, "dizhi_wx": dz_wx, "fortune": fortune,
+                    "relation": relation, "bagua": bg,
+                    "star": star[0] if star else None, "star_wx": star_wx,
+                    "star_fortune": star_fortune})
+    s = sum(FORTUNE_SCORE[p["fortune"]] for p in pts) / len(pts) if pts else 0.0
+    return {"ren_dizhi": ren_dz, "ren_dizhi_wx": ren_dz_wx,
+            "points": pts, "score": _r3(s) / 1000}
+
+
+def zodiac_of(stem_branch: str) -> Optional[int]:
+    """从年柱（如「丙午」）取生肖数：午→马→7。"""
+    if not stem_branch or len(stem_branch) < 2:
+        return None
+    z = ZODIAC_BY_ZHI.get(stem_branch[1])
+    return ZODIAC_NUMBER.get(z) if z else None
+
+
+# ── 笔画带扫描（P140）：源码 namingSuggestion.ts 的前半段 ──────────────────
+# 源码是「给定姓，扫描 x = 名+字 的总笔画 1—12 → 取 top3 → 再取 top3+12 覆盖 1—24
+# → 用梅花三卦再筛 top2」。本引擎原来只做了它的后半段（给定名字打分），这里补上前半段。
+#
+# 两处必须交代的口径差：
+#   ① 源码扫描 9 个点（含配偶／财帛宫／事业宫），这三点要父母姓笔画 + 母亲生肖。
+#      本引擎只有孩子姓与生辰，所以只能用 6 个点（天格／人格／财格／灵格／总格／机缘宫）。
+#      → 同一盘算出来的「推荐带」可能与原作者站上给的不同，这是缺数据、不是算错。
+#   ② 地格＝第二字笔画，扫描时 x 还没拆成「名」和「字」，所以地格在扫描层无法参与
+#      （源码的扫描定义里也没有地格）。到了具体名字打分那一步，地格才补上。
+SCAN_KEYS = ("天格", "人格", "财格", "灵格", "总格", "机缘宫")
+SCAN_SKIPPED = ("地格", "配偶", "财帛宫", "事业宫")
+
+
+def _scan_row(x: int, s_st: int, zn: int) -> dict:
+    defs = [("天格", s_st), ("人格", x), ("财格", s_st + x), ("灵格", zn),
+            ("总格", s_st + x + zn), ("机缘宫", zn + x)]
+    ren_wx = DI_ZHI_WX[_dizhi(x)]
+    fc: Dict[str, int] = {}
+    pts = []
+    for key, v in defs:
+        f = "大吉" if key == "人格" else _compare_wx(DI_ZHI_WX[_dizhi(v)], ren_wx)
+        fc[f] = fc.get(f, 0) + 1
+        pts.append({"key": key, "value": v, "fortune": f})
+    return {"x": x, "points": pts, "fc": fc}
+
+
+def _sort_key(fc: Dict[str, int]) -> tuple:
+    """源码 sortScore：凶数少 → 大凶少 → 大吉多 → 吉多 → 小吉多。"""
+    g = lambda k: fc.get(k, 0)          # noqa: E731
+    return (g("小凶") + g("凶") + g("大凶"), g("大凶"), -g("大吉"), -g("吉"), -g("小吉"))
+
+
+def _top_n(items: list, n: int) -> List[int]:
+    """源码 selectTopN：取前 n，第 n 名同分的一律带上（所以可能多于 n 个）。"""
+    scored = sorted(items, key=lambda it: _sort_key(it["fc"]))
+    out: List[int] = []
+    for it in scored:
+        if len(out) < n or _sort_key(it["fc"]) == _sort_key(scored[n - 1]["fc"]):
+            out.append(it["x"])
+        else:
+            break
+    return out
+
+
+def recommend(surname_strokes: int, zodiac_num: int) -> dict:
+    """返回「名+字 总笔画」的推荐带（1—24 里的若干个 x）与整张扫描表。
+
+    recommended 是源码 Step 4 的产物（最多 2 个、并列会多）；top3 是 Step 2 的产物。
+    """
+    rows = [_scan_row(x, surname_strokes, zodiac_num) for x in range(1, 13)]
+    top3 = _top_n(rows, 3)
+    pc = []
+    for x in top3:
+        for y in (x, x + 12):
+            pl = plum(surname_strokes, y, zodiac_num)
+            fc: Dict[str, int] = {}
+            for st in pl["stages"]:
+                fc[st["fortune"]] = fc.get(st["fortune"], 0) + 1
+            pc.append({"x": y, "plum": pl, "fc": fc})
+    rec = _top_n(pc, 2)
+    return {"ok": True, "surname_strokes": surname_strokes, "zodiac": zodiac_num,
+            "rows": rows, "top3": top3,
+            "plum_candidates": [{"x": c["x"], "score": c["plum"]["score"],
+                                 "hex": [s["hexagram"] for s in c["plum"]["stages"]],
+                                 "fc": c["fc"]} for c in pc],
+            "recommended": rec,
+            "scan_keys": list(SCAN_KEYS), "skipped": list(SCAN_SKIPPED)}
+
+
+def score(surname: str, given: str, zodiac_num: Optional[int], mode: str = "kx") -> dict:
+    """名+字 → 这套算法的分（0—1）与全部明细。
+
+    zodiac_num 缺（没给生辰）时，灵格/总格/机缘宫/梅花动爻都算不了 —— 直接返回
+    ok=False，由上层决定「不参与打分」还是「提示补生辰」，绝不悄悄按鼠年算。
+    """
+    chars = list(given)
+    if len(chars) != 2:
+        return {"ok": False, "why": "这套算法要求一个「名」一个「字」，单字名不适用"}
+    miss = [c for c in [surname, *chars] if _strokes(c, mode) <= 0]
+    if miss:
+        return {"ok": False, "why": "缺笔画数据：" + "、".join(miss)}
+    if not zodiac_num:
+        return {"ok": False, "why": "这套算法要生肖（立春为界）才能算灵格、总格、机缘宫与动爻"}
+
+    s_st = sum(_strokes(c, mode) for c in surname)
+    g_st = sum(_strokes(c, mode) for c in chars)
+    ep = energy_points(s_st, g_st, _strokes(chars[1], mode), zodiac_num)
+    pl = plum(s_st, g_st, zodiac_num)
+    total = _r3((ep["score"] + pl["score"]) / 2.0) / 1000
+    return {"ok": True, "score": total, "energy": ep, "plum": pl,
+            "x": g_st, "surname_strokes": s_st, "mode": mode}

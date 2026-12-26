@@ -1,0 +1,6 @@
+ok
+写出 web/changelog.html（115.1 KB）
+版本对照页：与页脚 + status.csv 一致
+  ✓ t_pool_no_ghost
+
+全部自检通过

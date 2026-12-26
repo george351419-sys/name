@@ -1,0 +1,4 @@
+写出 web/dial_syll.html（11.3 KB）｜表里共 <b>11</b> 条忌讳音节；名池内同音字合计 <b>10</b> 个、被撤掉的近音字 <b>22</b> 个
+  ✓ t_caliber_single
+
+全部自检通过

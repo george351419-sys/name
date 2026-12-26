@@ -1,0 +1,20 @@
+  ✔ 04 前后端等价·交集               0.1s  陈潇川 广东 model 0.666~4.166 0.666~4.16 — — 4.45~37.79 4.…
+  ✔ 05 前后端等价·总分               0.1s  张春凤 c_ok 挡 前端 0.652 引擎 0.652 差 +0.000 ｜雅度差 +0.00 ｜覆盖差…
+  ✘ 06 方言灵敏度                  8.6s  ✗ 方言灵敏度实测与留档不一致，请重跑 --write
+  ✘ 07 前缀判定                   9.1s  ✗ 前缀判定实测与留档不一致，请重跑 --write
+  ✔ 08 页面·三路五行                0.1s  wx_basis 自检：通过
+  ✘ 09 页面·读音字形                8.8s  console.log("read_shape 自检：" + (bad.length ? "；".join…
+  ✔ 10 页面·交接纸                 0.2s  tie.html 自检：通过（结论函数与 app.js 同源）
+  ✘ 19 tag 与线上一致              4.4s  ✗ data.js 与线上不一致：本地 b459eaf7794d ／ site-11 260783574f…
+--------------------------------------------------------------------------
+结论：不能发。5 项未过：
+  ✘ 02 冒烟                  有 1 项未通过
+     重跑：node work/p30/smoke.js
+  ✘ 06 方言灵敏度               ✗ 方言灵敏度实测与留档不一致，请重跑 --write
+     重跑：node work/p91/dial_sens.js --check
+  ✘ 07 前缀判定                ✗ 前缀判定实测与留档不一致，请重跑 --write
+     重跑：node work/p95/prefix_check.js --check
+  ✘ 09 页面·读音字形             console.log("read_shape 自检：" + (bad.length ? "；".join…
+     重跑：node work/p102/mkpage.js --check
+  ✘ 19 tag 与线上一致           ✗ data.js 与线上不一致：本地 b459eaf7794d ／ site-11 260783574f…
+     重跑：node work/p132/check_site_tag.js --strict

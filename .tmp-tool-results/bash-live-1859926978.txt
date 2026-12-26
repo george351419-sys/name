@@ -1,0 +1,14 @@
+  ✔ 06 方言灵敏度                  8.4s  方言灵敏度实测：与留档一致
+  ✔ 07 前缀判定                   9.1s  前缀判定实测：与留档一致
+  ✔ 08 页面·三路五行                0.1s  wx_basis 自检：通过
+  ✔ 09 页面·读音字形                7.9s  read_shape 自检：通过
+  ✔ 10 页面·交接纸                 0.2s  tie.html 自检：通过（结论函数与 app.js 同源）
+  ✘ 19 tag 与线上一致              3.1s  ✗ data.js 与线上不一致：本地 b459eaf7794d ／ site-11 260783574f…
+--------------------------------------------------------------------------
+结论：不能发。3 项未过：
+  ✘ 01 引擎自检                AssertionError: 口径页与 naming/caliber.py 不一致（重跑生成器）：
+     重跑：python3 -m naming.tests
+  ✘ 03 一致性                 ✓ surCantRows 姓氏雷区表行数 7 一致性 1 处（data.js）
+     重跑：python3 work/p90/consistency.py --check
+  ✘ 19 tag 与线上一致           ✗ data.js 与线上不一致：本地 b459eaf7794d ／ site-11 260783574f…
+     重跑：node work/p132/check_site_tag.js --strict

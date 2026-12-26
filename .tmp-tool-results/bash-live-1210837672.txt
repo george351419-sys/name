@@ -1,0 +1,10 @@
+  ✔ 08 页面·三路五行                0.2s  wx_basis 自检：通过
+  ✔ 09 页面·读音字形                8.5s  read_shape 自检：通过
+  ✔ 10 页面·交接纸                 0.2s  tie.html 自检：通过（结论函数与 app.js 同源）
+  ✘ 19 tag 与线上一致              3.1s  ✗ data.js 与线上不一致：本地 b783fdb8d0d1 ／ site-11 260783574f…
+--------------------------------------------------------------------------
+结论：不能发。2 项未过：
+  ✘ 01 引擎自检                AssertionError: 触达表与 CANT_TABOO／名池不一致：
+     重跑：python3 -m naming.tests
+  ✘ 19 tag 与线上一致           ✗ data.js 与线上不一致：本地 b783fdb8d0d1 ／ site-11 260783574f…
+     重跑：node work/p132/check_site_tag.js --strict

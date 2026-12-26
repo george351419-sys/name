@@ -1,0 +1,4 @@
+READY=true waited=19500ms
+GEN=true rows=46
+NAMES=["雅度","顺口","字质","字形","林宥泽","林清宥","林清道","林峻泽"]
+ERRS=[]

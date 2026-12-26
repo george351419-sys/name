@@ -1,0 +1,12 @@
+READY=false waited=180000ms total=188662ms
+BOOTMSG=初始化排盘模块…
+GEN_OK=false waited=180000ms
+NAMES=[]
+ROWS=0 LEN=0
+HEAD=
+ERRS=[
+ "CONSOLE Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+ "REQFAIL https://george351419-sys.github.io/name/app.js net::ERR_ABORTED",
+ "PAGEERR ReferenceError: APP is not defined",
+ "CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)"
+]

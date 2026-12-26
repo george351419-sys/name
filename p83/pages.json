@@ -1,0 +1,188 @@
+{
+ "engine": "2.23.3",
+ "checked": "2026-12-26",
+ "src": "work/p40/share_p26.txt",
+ "arrow": "一页纸/定稿卡各 1 页；报告页数只记录",
+ "cards": 12,
+ "families": 11,
+ "famTicked": 11,
+ "report": 20,
+ "bad": [],
+ "rows": [
+  {
+   "tag": "card_0",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_1",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_2",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_3",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_4",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_5",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_6",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_7",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_8",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_9",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_10",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "card_11",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_0_1",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_1_2",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_2_3",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_3_4",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_4_5",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_5_6",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_6_7",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_7_8",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_8_9",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_9_10",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "family_10_11",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_0_1",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_1_2",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_2_3",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_3_4",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_4_5",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_5_6",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_6_7",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_7_8",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_8_9",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_9_10",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "famT_10_11",
+   "pages": 1,
+   "must": 1
+  },
+  {
+   "tag": "report",
+   "pages": 20,
+   "must": 0
+  }
+ ]
+}

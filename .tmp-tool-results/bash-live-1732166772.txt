@@ -1,0 +1,4 @@
+/                      200
+/share.html            200
+/reports/demo.html     404
+/reports/demo_s.html   000

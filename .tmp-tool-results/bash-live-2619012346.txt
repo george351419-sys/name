@@ -1,0 +1,4 @@
+  ✓ t_sound_iv
+  ✓ t_caliber
+
+全部自检通过

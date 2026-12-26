@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0}#f{width:1100px;height:760px;border:0}</style>
+<iframe id="f" src="../../web/caliber.html"></iframe>
+<script>
+document.getElementById("f").onload = function(){
+  try{
+    var d = this.contentDocument, w = this.contentWindow;
+    var els = [].slice.call(d.querySelectorAll("*")).filter(function(e){
+      return e.children.length===0 && /单字名同名/.test(e.textContent||"");
+    });
+    if(els.length){ var y = els[0].getBoundingClientRect().top + w.scrollY - 120; w.scrollTo(0, Math.max(0,y)); }
+  }catch(e){ document.title = "ERR " + e.message; }
+};
+</script>

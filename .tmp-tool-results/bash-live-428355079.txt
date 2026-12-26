@@ -1,0 +1,9 @@
+45
+<stdin>:8: SyntaxWarning: invalid escape sequence '\.'
+ok
+同步完成：report.js app.js data.js share.html caliber.html caliber_cases.html cred.html changelog.html + 说明页(index.html, v1.74.0)
+生成器 web/index.html 未同步（它不该出现在线上）。
+  ✓ P83 打印留档里一页纸/定稿卡全是 1 页
+  ✓ P83 打印留档的版本与页面版本一致
+  ✓ P83 两处打印态压缩规则都在
+冒烟通过

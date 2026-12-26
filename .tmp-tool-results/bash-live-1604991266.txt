@@ -1,0 +1,14 @@
+  ✓ test_dup
+  ✓ test_dup_prov
+  ✓ test_dup_sound
+  ✓ t_surname_clash
+  ✓ t_cohort_anchor
+  ✓ t_sound_age
+  ✓ t_interval
+  ✓ t_pen_iv
+  ✓ t_sound_iv
+  ✓ t_caliber
+口径表自检: 17 行 / 22 条数字断言 / 规模: 1223 字 374 / 430 / 419 | 义类 238 | 姓氏 130
+  ✓ t_caliber_live
+
+全部自检通过

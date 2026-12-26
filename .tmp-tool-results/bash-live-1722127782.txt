@@ -1,0 +1,5 @@
+ok
+  File "/home/user/Doubao/chats/38461192043542018/naming/tests.py", line 974, in t_print_page
+    assert rec["engine"] == __version__, (
+                            ^^^^^^^^^^^
+NameError: name '__version__' is not defined

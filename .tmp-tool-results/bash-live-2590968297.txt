@@ -1,0 +1,4 @@
+  ✓ t_caliber_live
+  ✓ t_pool_no_ghost
+
+全部自检通过

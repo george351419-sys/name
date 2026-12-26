@@ -1,0 +1,7 @@
+try1=0
+try2=0
+try3=1
+READY=false waited=150000ms
+GEN=false rows=0
+NAMES=[]
+ERRS=[]

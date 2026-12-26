@@ -1,0 +1,4 @@
+ok
+AssertionError: 反例集与引擎不一致（重跑生成器）：
+反例集已过期：请重跑 python3 work/p68/mkcases.py
+

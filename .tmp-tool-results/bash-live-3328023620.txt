@@ -1,0 +1,5 @@
+ok
+  ✓ t_caliber_page
+  ✓ t_pool_no_ghost
+
+全部自检通过

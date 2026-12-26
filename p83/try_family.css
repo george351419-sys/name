@@ -1,0 +1,23 @@
+@media print{
+ body{background:#fff}
+ .bar{display:none}
+ .sheet{width:210mm;min-height:auto;margin:0;box-shadow:none;padding:10mm 12mm 8mm}
+ .top{padding-bottom:2.5mm}
+ .intro{margin:4mm 0 3mm;font-size:9pt;line-height:1.6}
+ .who{padding:4mm 4.5mm 3.5mm}
+ .who .h{padding-bottom:2mm;margin-bottom:2mm}
+ .who .nm{font-size:24pt}
+ .who .py{font-size:9pt;margin-top:1mm}
+ .who .li{font-size:8.6pt;line-height:1.6;margin-top:1.2mm}
+ .who .cost{margin-top:2.5mm;font-size:8.4pt;line-height:1.55;padding:2mm 2.4mm}
+ .mini-note{font-size:7.6pt;line-height:1.5;margin-top:2mm}
+ .pick{margin-top:4mm;padding-top:3mm}
+ .boxes label{font-size:9pt;padding:2mm 3mm}
+ #out{min-height:10mm;font-size:9pt;line-height:1.75;margin-top:3mm}
+ .wrong{margin-top:4mm;padding-top:3mm}
+ .wrong .wt{font-size:8.8pt;margin-bottom:2mm}
+ .wrong p{font-size:8.2pt;line-height:1.6;margin-bottom:1.4mm}
+ .wrong .wn{font-size:7.4pt}
+ .credline{margin-top:3mm;padding-top:2.4mm;font-size:7pt;line-height:1.5}
+ .foot{margin-top:4mm;padding-top:2.4mm;font-size:7.2pt;line-height:1.55}
+}

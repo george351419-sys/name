@@ -1,0 +1,14 @@
+  ✓ t_collocation
+  ✓ test_dup
+  ✓ test_dup_prov
+  ✓ test_dup_sound
+  ✓ t_surname_clash
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/Doubao/chats/38461192043542018/naming/tests.py", line 730, in <module>
+    fn()
+  File "/home/user/Doubao/chats/38461192043542018/naming/tests.py", line 470, in t_cohort_anchor
+    assert r["per_year"] < 0.1
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError

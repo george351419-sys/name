@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一页纸 · 赵涵 / 赵清</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#eef1f6;font-family:"Songti SC","Noto Serif SC",Georgia,"PingFang SC",serif;color:#20242c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar{max-width:210mm;margin:14px auto 0;display:flex;gap:10px;justify-content:flex-end}
+  .bar button{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid #c9d6ef;background:#fff;color:#1a4fa0;cursor:pointer}
+  .sheet{width:210mm;min-height:297mm;margin:10px auto 30px;background:#fff;padding:14mm 15mm 10mm;box-shadow:0 2px 18px rgba(20,30,50,.12)}
+  .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #d8dee9;padding-bottom:4mm}
+  .top .k{font-size:9.5pt;letter-spacing:.22em;color:#7a869a}
+  .top .d{font-size:9pt;color:#8b95a6}
+  .intro{margin:6mm 0 5mm;font-size:10pt;line-height:1.8;color:#4c5566}
+  .intro b{color:#14181f}
+  .two{display:flex;gap:5mm}
+  .who{flex:1;border:1px solid #e1e6ef;border-radius:6px;padding:6mm 6mm 5mm}
+  .who .h{border-bottom:1px dashed #e1e6ef;padding-bottom:3mm;margin-bottom:3mm}
+  .who .nm{font-size:30pt;line-height:1.1;letter-spacing:.04em;font-weight:600;display:block}
+  .who .py{font-size:10pt;color:#6b7688;letter-spacing:.1em;display:block;margin-top:2mm}
+  .who .li{font-size:9.5pt;line-height:1.85;color:#3a4252;margin-top:2mm}
+  .who .li b{display:inline-block;min-width:9mm;color:#1a4fa0;font-weight:500}
+  .who .cost{margin-top:4mm;font-size:9pt;line-height:1.75;color:#8a5410;background:#fdf8ef;border-left:2px solid #e0b978;padding:2.5mm 3mm}
+  .who .cost b{display:block;font-size:8pt;letter-spacing:.14em;color:#a5762a;margin-bottom:1mm}
+  .mini-note{font-size:8.2pt;color:#9aa4b4;line-height:1.7;margin-top:3mm}
+  .pick{margin-top:7mm;border-top:1px solid #d8dee9;padding-top:4mm}
+  .pick .st{font-size:9.5pt;color:#1a4fa0;letter-spacing:.16em;margin-bottom:3mm}
+  .boxes{display:flex;gap:5mm;flex-wrap:wrap}
+  .boxes label{display:flex;align-items:center;gap:2.4mm;font-size:10pt;border:1px solid #e1e6ef;border-radius:5px;padding:2.6mm 4mm;cursor:pointer}
+  .boxes input{width:3.6mm;height:3.6mm}
+  #out{margin-top:5mm;font-size:10pt;line-height:1.95;color:#20242c;min-height:20mm}
+  #out p{margin-bottom:2mm}
+  #out .hint{color:#8b95a6;font-size:9.5pt}
+  .wrong{margin-top:6mm;border-top:1px dashed #d8dee9;padding-top:4mm}
+  .wrong .wt{font-size:9.5pt;color:#7a4a12;letter-spacing:.1em;margin-bottom:2.5mm}
+  .wrong .ws{column-gap:6mm}
+  .wrong p{font-size:9pt;line-height:1.85;color:#3a4252;margin-bottom:2mm;break-inside:avoid}
+  .wrong p b{color:#8a5410}
+  .wrong .wn{font-size:8pt;color:#9aa4b4;margin-top:2mm}
+  .credline{margin-top:5mm;border-top:1px dashed #d8dee9;padding-top:3mm;font-size:7.6pt;line-height:1.7;color:#7a869a}
+  .credline .cl-src{margin-top:1.6mm;color:#9aa4b4}
+  .foot{margin-top:8mm;border-top:1px solid #d8dee9;padding-top:3mm;font-size:7.8pt;color:#9aa4b4;line-height:1.7;letter-spacing:.03em}
+  /* P83：打印必须真的落在一张 A4 内。实测未压缩时整页高 431mm（1.45 页），故打印态单独收紧字号与留白，
+     并把「反向三条」排成两栏——不是删内容，是把同一段话排得更密。 */
+  @media print{body{background:#fff}.bar{display:none}.sheet{width:210mm;margin:0;box-shadow:none;min-height:auto;padding:8mm 11mm 5mm}
+    .top{padding-bottom:2.2mm}.top .k{font-size:8.6pt}.top .d{font-size:8.2pt}
+    .intro{margin:2.6mm 0 2mm;font-size:8.4pt;line-height:1.45}
+    .two{gap:4mm}.who{padding:3mm 3.6mm 2.8mm}.who .h{padding-bottom:1.8mm;margin-bottom:1.8mm}
+    .who .nm{font-size:20.5pt}.who .py{font-size:8.4pt;margin-top:1mm}
+    .who .li{font-size:8.2pt;line-height:1.52;margin-top:1mm}
+    .who .cost{margin-top:2mm;font-size:8pt;line-height:1.45;padding:1.6mm 2mm}
+    .mini-note{font-size:6.7pt;line-height:1.35;margin-top:1.2mm}
+    .pick{margin-top:2.6mm;padding-top:2.2mm}.pick .st{display:inline-block;font-size:8.8pt;margin:0 4mm 0 0;vertical-align:middle}
+    .boxes{display:inline-flex;gap:3mm;vertical-align:middle;flex-wrap:nowrap}.boxes label{font-size:8.6pt;padding:1.4mm 2.6mm}
+    #out{margin-top:2mm;min-height:5mm;font-size:8.2pt;line-height:1.5}
+    .wrong{margin-top:3.4mm;padding-top:2.6mm}.wrong .wt{font-size:8.6pt;margin-bottom:1.8mm}
+    .wrong .ws{column-count:2;column-gap:5mm}.wrong p{font-size:7.6pt;line-height:1.45;margin-bottom:1mm}
+    .wrong .wn{font-size:7pt;margin-top:1.4mm}
+    .credline{margin-top:2.2mm;padding-top:1.6mm;font-size:6.9pt;line-height:1.4;column-count:2;column-gap:5mm}
+     .foot{margin-top:2.6mm;padding-top:1.8mm;font-size:7pt;line-height:1.45}}
+  @media screen and (max-width:820px){.sheet{width:auto;min-height:0;margin:10px;padding:8mm}.two{flex-direction:column}.who .nm{font-size:26pt}}
+  @page{size:A4;margin:0}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">打印 / 存为 PDF</button></div>
+<div class="sheet">
+  <div class="top"><div class="k">一 页 纸 · 给 家 人</div><div class="d">2026年12月26日　·　赵姓　·　2026-05-20 08:30</div></div>
+  <div class="intro">
+    这一页<b>不进分数、不排名次</b>。下面两个名字是这一版里靠前的两个，它们的写法、读法、意思和各自的代价都摊开着——剩下的不是「谁更好」，是「你们更在意哪一条」。
+  </div>
+  <div class="two"><div class="who"><div class="h"><span class="nm">赵涵</span><span class="py">zhào hán</span></div><div class="li"><b>写法</b>共 11 画（涵11）；都是常用字</div><div class="li"><b>读法</b>声调 2；粤拼 haam4；同名 24—151 人/年（单字名·假设口径）</div><div class="li"><b>本义</b>涵：水澤多</div><div class="cost"><b>要接受的一点</b>这一代叫的「多」，约 61 人/年——重名这一条得认。</div></div><div class="who"><div class="h"><span class="nm">赵清</span><span class="py">zhào qīng</span></div><div class="li"><b>写法</b>共 11 画（清11）；都是常用字</div><div class="li"><b>读法</b>声调 1；粤拼 cing1；同名 3.4—21 人/年（单字名·假设口径）</div><div class="li"><b>本义</b>清：朖</div><div class="cost"><b>要接受的一点</b>没查出明显代价——这不是说它好，只是没发现问题。</div></div></div>
+  <div class="mini-note">「本义」一栏取字库的考据义（多本《说文》），不是白话词典；拿不准就按你们平时的用法念，别硬信这一行。</div>
+  <div class="mini-note">单字名的「同名」是估的：出生数 × 姓占比 × q × U，q＝这一代取单字名的比例（这次用 0.06；上界 0.11 由 2021 年榜「top10 无一个单字名」反推，下界 0.03 无出处，表单里可调）。q 换一倍，人数同倍变——所以它只能用来比「谁更重」，不是人数报表。</div>
+  <div class="pick">
+    <div class="st">你们最在意哪三条？勾上，下面会给一段话</div>
+    <div class="boxes">
+      <label><input type="checkbox" data-k="easy">好写好认</label>
+      <label><input type="checkbox" data-k="rare">不重名</label>
+      <label><input type="checkbox" data-k="el">合五行（水、火、土）</label>
+    </div>
+    <div id="out"><p class="hint">还没勾：那就先按眼缘，念三遍，看哪个顺嘴。</p></div>
+  </div>
+  <div class="wrong"><div class="wt">如果这几条判断错了，会错在哪</div><div class="ws"><p><b>若出生时间差十几分钟，结论可能翻</b>：现在是辰时，离交界只剩 30 分钟——再往后一点就进巳时，时柱会变，喜用可能跟着变，「合五行」那一条要重算。</p><p>若按真太阳时算（出生地经度校正），时刻会前后移动，西部最多差近 1 小时——相当于上面这条风险的放大版。这一页按输入的时刻直接算，没做经度校正。</p><p>若你真正在意的是「别生僻」，这一条对这两个名字<b>没有区分度</b>：两边都是精挑 S 层的字，都是常用字。想拉开差距得换「不重名」那条看。</p><p>若家里长辈讲粤语，本次没有撞音（赵涵 haam4／赵清 cing1），所以这一条不改变结论。但普通话的同音族（子涵／梓涵）不在这一页，要看报告第 6 条。</p><p>方言这一条只对粤语成立：粤语覆盖名池 1,223／1,223 字（100%），语料来自 Unihan 字表的粤拼字段，不是方言词典；有值不等于对，所以我们定种子 74 抽 30 字，逐个去汉典对读音：30 字一致（一致率 100%，其中 4 字是多音字、只命中其中之一）；音韵路的中古声母另抽 12 字核过：10 字完全一致、2 字是轻唇归重唇的口径差异（五行不变）、0 字真不一致；闽南语、吴语、客家话覆盖 0%——讲这几种话的家庭，这一项等于没查，不是没查出问题。</p></div><div class="wn">这三条不是免责声明：它们按「最可能出错」排，第一条最要紧。</div></div>
+  <div class="credline"><div>核过的：粤语读音 1,223／1,223 字（100%），抽 30 字比汉典「广东话」栏、一致 30；中古声母抽 12 字、完全一致 10（另 2 字轻唇归重唇，五行不变）；双值声母 88 字全查、真不一致 0。</div><div>没查的：闽南语、吴语、客家话覆盖 0%——报告里不出现相关提示，因为根本没查，不是查了没问题。</div><div>没有外部标准的：字义五行、笔画（康熙/简体）、重名估算、顺口规则。它们决定名字好不好，但没有一份公开标准能校对，所以本报告只把它们写成「本工具的口径」，不写成「事实」。</div><div>最坏情况：音韵这一路若判错，三字名一个字翻转的分数影响上限约 0.0128（两字同翻约 0.0256）。</div>
+    <div class="cl-src">逐字段明细（覆盖／核对／影响三列）：george351419-sys.github.io/naming-report/cred.html　·　上面这段是文字，离线打开也在</div>
+  </div>
+  <div class="foot">盘 1.31.0　·　本页 2.23.3　·　这一页不参与打分：它只把你们勾的那几条摊开对照　·　名字最后是你们起的，不是它选的　·　可打印成 A4 一页</div>
+</div>
+<script>
+(function(){
+  var F = {"fav":"水、火、土","names":[{"n":"赵涵","st":11,"rare":0,"dupV":60.518275200000005,"elHit":1,"elAll":1,"elTxt":"涵 水","dupIv":"同名 24—151 人/年（单字名·假设口径）"},{"n":"赵清","st":11,"rare":0,"dupV":8.5033152,"elHit":1,"elAll":1,"elTxt":"清 水","dupIv":"同名 3.4—21 人/年（单字名·假设口径）"}]};
+  var A = F.names[0], B = F.names[1];
+  if (!B) return;
+  var boxes = [].slice.call(document.querySelectorAll('input[data-k]'));
+  var out = document.getElementById('out');
+  function cmpEasy(){
+    if (A.rare !== B.rare) return [A.rare < B.rare ? A : B, "两字的字都更常见"];
+    if (Math.abs(A.st - B.st) >= 4) return [A.st < B.st ? A : B, "笔画更少（" + Math.min(A.st,B.st) + " 画 vs " + Math.max(A.st,B.st) + " 画）"];
+    return [null, "笔画和常用度都差不多（" + A.st + " 画 vs " + B.st + " 画），这一条分不出来"];
+  }
+  function cmpRare(){
+    if (A.dupV == null || B.dupV == null) return [null, "同名量缺一侧数据，这一条不下结论"];
+    var d = Math.abs(A.dupV - B.dupV);
+    if (A.dupV === B.dupV) return [null, "两边同名量一样（" + A.dupIv + "）"];
+    if (d / Math.max(A.dupV, B.dupV) < 0.15) return [null, "两边差得很少（" + A.dupIv + " vs " + B.dupIv + "），这一条基本分不出来"];
+    return [A.dupV < B.dupV ? A : B, "同名更少（" + (A.dupV < B.dupV ? A : B).dupIv + "）"];
+  }
+  function cmpEl(){
+    if (A.elHit === B.elHit) return [null, "两边落在喜用里的字数一样（" + A.elHit + "/" + A.elAll + "），这一条分不出来"];
+    return [A.elHit > B.elHit ? A : B, "落在喜用里更多（" + (A.elHit > B.elHit ? A : B).elHit + "/" + (A.elHit > B.elHit ? A : B).elAll + " 字）"];
+  }
+  function run(){
+    var on = boxes.filter(function(b){ return b.checked; }).map(function(b){ return b.getAttribute('data-k'); });
+    if (!on.length) { out.innerHTML = '<p class="hint">还没勾：那就先按眼缘，念三遍，看哪个顺嘴。</p>'; return; }
+    var lines = [], wins = {};
+    wins[A.n] = 0; wins[B.n] = 0;
+    if (on.indexOf('easy') >= 0) { var e = cmpEasy(); lines.push(["好写好认", e]); if (e[0]) wins[e[0].n]++; }
+    if (on.indexOf('rare') >= 0) { var r = cmpRare(); lines.push(["不重名", r]); if (r[0]) wins[r[0].n]++; }
+    if (on.indexOf('el') >= 0) { var g = cmpEl(); lines.push(["合五行", g]); if (g[0]) wins[g[0].n]++; }
+    var html = '';
+    lines.forEach(function(l){
+      var w = l[1][0];
+      html += '<p>· <b>' + l[0] + '</b>：' + (w ? '<b>' + w.n + '</b> ' + l[1][1] : l[1][1] + '。') + '</p>';
+    });
+    var a = wins[A.n], b = wins[B.n];
+    if (a > b) html += '<p>你勾的这几条里，<b>' + A.n + '</b> 占 ' + a + ' 条、' + B.n + ' 占 ' + b + ' 条。但这不是打分：占得多只说明它更贴你勾的那几条，代价那一栏还在上面，得一起看。</p>';
+    else if (b > a) html += '<p>你勾的这几条里，<b>' + B.n + '</b> 占 ' + b + ' 条、' + A.n + ' 占 ' + a + ' 条。同样，这不是打分——它只是更贴你勾的那几条。</p>';
+    else html += '<p>两边打平（各占 ' + a + ' 条）。打平的意思是：你勾的这几条没有把两个名字分开，得换一条更在意的，或者干脆按眼缘。</p>';
+    // 只有「各有胜负」时才提醒「三条不可能都赢」；2:0 时那句话是假的，别乱说
+    if (on.length === 3 && a > 0 && b > 0) html += '<p class="hint">三条同时勾，通常不可能都由一个名字赢——真到这一步，说明该由人来定哪条最不能让。</p>';
+    out.innerHTML = html;
+  }
+  boxes.forEach(function(b){ b.addEventListener('change', run); });
+})();
+</script><script>window.addEventListener("load",function(){[].forEach.call(document.querySelectorAll(".boxes input"),function(i){i.checked=true;i.dispatchEvent(new Event("change",{bubbles:true}))});});</script></body></html>

@@ -1,0 +1,4 @@
+ok
+    assert rec["engine"] == _ver, (
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: pages.json 记的是 1.73.0 的结果，当前引擎 1.74.0——改了页面必须重跑 `node work/p83/print_check.js` 再提交

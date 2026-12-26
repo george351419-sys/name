@@ -1,0 +1,5 @@
+             ^^^^^^
+  File "/home/user/Doubao/chats/38461192043542018/work/p110/scan.py", line 86, in main
+    got150 = decode_zxing(pages(pdf, 150)[0]) if pages(pdf, 150) else ""
+                          ~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range

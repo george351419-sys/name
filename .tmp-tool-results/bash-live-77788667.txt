@@ -1,0 +1,2 @@
+---
+AssertionError: 口径页与 naming/caliber.py 不一致（重跑生成器）：

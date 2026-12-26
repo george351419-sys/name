@@ -1,0 +1,4 @@
+  File "/home/user/Doubao/chats/38461192043542018/work/p135/release.py", line 36
+    ("08 页面·三路五行",   ["python3", "work/p101/mkwx.py", "--check"],              "通过"],
+                                                                                   ^
+SyntaxError: closing parenthesis ']' does not match opening parenthesis '('

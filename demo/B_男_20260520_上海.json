@@ -1,0 +1,1918 @@
+{
+  "case": "B_男_20260520_上海",
+  "profile": {
+    "bazi": "丙午 癸巳 甲午 戊辰",
+    "day_gan": "甲",
+    "day_wx": "木",
+    "sex": "male",
+    "favored": [
+      "水",
+      "火",
+      "土"
+    ],
+    "caution": [
+      "金"
+    ],
+    "disliked": [],
+    "primary_wx": "水",
+    "primary_gans": [
+      "癸"
+    ],
+    "weights": {
+      "木": 0.3,
+      "火": 0.8,
+      "土": 0.7,
+      "金": -0.4,
+      "水": 1.0
+    },
+    "decision_status": "heuristic",
+    "confidence": 0.722,
+    "wangshuai_tag": "身弱",
+    "geju_name": "食神格",
+    "tiaohou_yongshen": [
+      "癸",
+      "丁"
+    ],
+    "notes": [
+      "喜用为三维度交集启发式（decision_status=heuristic），严格路线仲裁未闭合；起名按方向取舍，不作剂量承诺。",
+      "中性/待定：火、土、金",
+      "扶抑反向意见（未验证）：金，仅降权不禁用"
+    ]
+  },
+  "notes": [
+    "喜用为三维度交集启发式（decision_status=heuristic），严格路线仲裁未闭合；起名按方向取舍，不作剂量承诺。",
+    "中性/待定：火、土、金",
+    "扶抑反向意见（未验证）：金，仅降权不禁用"
+  ],
+  "summary": "丙午 癸巳 甲午 戊辰｜日主甲木｜身弱·食神格｜喜：水、火、土｜慎：金｜置信 0.722（heuristic）",
+  "candidates": [
+    {
+      "name": "陈昱冬",
+      "score": 0.9045,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 25,
+          "地格": 14,
+          "外格": 6,
+          "总格": 30
+        },
+        "sancai": "金土火",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "昱字义火/音韵土",
+          "冬字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 1815.5,
+        "risk": "中",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "昱",
+            "syl": "juk1",
+            "ini": "j",
+            "fin": "uk",
+            "tone": "1",
+            "src": "unihan"
+          },
+          {
+            "ch": "冬",
+            "syl": "dung1",
+            "ini": "d",
+            "fin": "ung",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "昱",
+          "py": "yù",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷七·日部「明日也」·明日，日属火"
+        },
+        {
+          "ch": "冬",
+          "py": "dōng",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·仌部「四時盡也」·冬属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "昱火·次用；冬水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈晏泽",
+      "score": 0.9045,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 26,
+          "地格": 27,
+          "外格": 18,
+          "总格": 43
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "晏字义火/音韵土",
+          "泽字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 2037.0,
+        "risk": "中",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "晏",
+            "syl": "aan3",
+            "ini": "",
+            "fin": "aan",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "泽",
+            "syl": "zaak6",
+            "ini": "z",
+            "fin": "aak",
+            "tone": "6",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "晏",
+          "py": "yàn",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷七·日部「天清也。从日安聲。烏」·日属火"
+        },
+        {
+          "ch": "泽",
+          "py": "zé",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一水部「光潤也」"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "晏火·次用；泽水·首用",
+      "dup_pen": {
+        "per_year": 2.16,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈晏川",
+      "score": 0.898,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 26,
+          "地格": 13,
+          "外格": 4,
+          "总格": 29
+        },
+        "sancai": "金土火",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "晏字义火/音韵土",
+          "川字义水/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 2361.5,
+        "risk": "中",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "晏",
+            "syl": "aan3",
+            "ini": "",
+            "fin": "aan",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "川",
+            "syl": "cyun1",
+            "ini": "c",
+            "fin": "yun",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "晏",
+          "py": "yàn",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷七·日部「天清也。从日安聲。烏」·日属火"
+        },
+        {
+          "ch": "川",
+          "py": "chuān",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·川部「貫穿通流水也」·本义类属"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远",
+        "-0.05 全名鼻音连缀"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ],
+          [
+            "全名鼻音连缀",
+            -0.05
+          ]
+        ]
+      },
+      "why": "晏火·次用；川水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈耀川",
+      "score": 0.8977,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 36,
+          "地格": 23,
+          "外格": 4,
+          "总格": 39
+        },
+        "sancai": "金土火",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "耀字义火/音韵土",
+          "川字义水/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.19,
+        "comfort": 0.912,
+        "mean_freq": 2731.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "耀",
+            "syl": "jiu6",
+            "ini": "j",
+            "fin": "iu",
+            "tone": "6",
+            "src": "unihan"
+          },
+          {
+            "ch": "川",
+            "syl": "cyun1",
+            "ini": "c",
+            "fin": "yun",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "耀",
+          "py": "yào",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷十火部「照也」"
+        },
+        {
+          "ch": "川",
+          "py": "chuān",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·川部「貫穿通流水也」·本义类属"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "耀火·次用；川水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈耀泽",
+      "score": 0.8977,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 36,
+          "地格": 37,
+          "外格": 18,
+          "总格": 53
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "耀字义火/音韵土",
+          "泽字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.19,
+        "comfort": 0.912,
+        "mean_freq": 2407.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "耀",
+            "syl": "jiu6",
+            "ini": "j",
+            "fin": "iu",
+            "tone": "6",
+            "src": "unihan"
+          },
+          {
+            "ch": "泽",
+            "syl": "zaak6",
+            "ini": "z",
+            "fin": "aak",
+            "tone": "6",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "耀",
+          "py": "yào",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷十火部「照也」"
+        },
+        {
+          "ch": "泽",
+          "py": "zé",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一水部「光潤也」"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "耀火·次用；泽水·首用",
+      "dup_pen": {
+        "per_year": 2.16,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈洛彤",
+      "score": 0.8911,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.79,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 26,
+          "地格": 17,
+          "外格": 8,
+          "总格": 33
+        },
+        "sancai": "金土金",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "洛字义水/音韵火",
+          "彤字义火/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.205,
+        "comfort": 0.909,
+        "mean_freq": 1885.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "洛",
+            "syl": "lok3",
+            "ini": "l",
+            "fin": "ok",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "彤",
+            "syl": "tung4",
+            "ini": "t",
+            "fin": "ung",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "徵",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "洛",
+          "py": "luò",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·水部「水。出左馮翊歸德北夷界中，東南入」·本义类属"
+        },
+        {
+          "ch": "彤",
+          "py": "tónɡ",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷五·丹部「丹飾也」·丹部丹飾，丹砂赤色属火（P30②/五色赤火）"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远",
+        "-0.05 同五音堆叠"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "洛水·首用；彤火·次用",
+      "dup_pen": {
+        "per_year": 0.85,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈翠冬",
+      "score": 0.8906,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.9,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 30,
+          "地格": 19,
+          "外格": 6,
+          "总格": 35
+        },
+        "sancai": "金水水",
+        "ren_wx": "水"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "翠字义火/音韵金",
+          "冬字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.205,
+        "comfort": 0.909,
+        "mean_freq": 2349.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "翠",
+            "syl": "ceoi3",
+            "ini": "c",
+            "fin": "eoi",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "冬",
+            "syl": "dung1",
+            "ini": "d",
+            "fin": "ung",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "翠",
+          "py": "cuì",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷四·羽部「青羽雀也」·P7 飞禽火"
+        },
+        {
+          "ch": "冬",
+          "py": "dōng",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·仌部「四時盡也」·冬属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "翠火·次用；冬水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈海昭",
+      "score": 0.8884,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.75,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 27,
+          "地格": 20,
+          "外格": 10,
+          "总格": 36
+        },
+        "sancai": "金金水",
+        "ren_wx": "金"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "海字义水/音韵土",
+          "昭字义火/音韵金"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.16,
+        "comfort": 0.918,
+        "mean_freq": 7433.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "海",
+            "syl": "hoi2",
+            "ini": "h",
+            "fin": "oi",
+            "tone": "2",
+            "src": "unihan"
+          },
+          {
+            "ch": "昭",
+            "syl": "ciu1",
+            "ini": "c",
+            "fin": "iu",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "商"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "海",
+          "py": "hǎi",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·水部「天池也」·海属水"
+        },
+        {
+          "ch": "昭",
+          "py": "zhāo",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷七日部「日明也」·日属火"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "海水·首用；昭火·次用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈雨丹",
+      "score": 0.8768,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.9,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.7,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 24,
+          "地格": 12,
+          "外格": 5,
+          "总格": 28
+        },
+        "sancai": "金火木",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "雨字义水/音韵土",
+          "丹字义火/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.175,
+        "comfort": 0.915,
+        "mean_freq": 5930.0,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "雨",
+            "syl": "jyu5",
+            "ini": "j",
+            "fin": "yu",
+            "tone": "5",
+            "src": "unihan"
+          },
+          {
+            "ch": "丹",
+            "syl": "daan1",
+            "ini": "d",
+            "fin": "aan",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "雨",
+          "py": "yǔ",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「水从雲下也」·雨属水"
+        },
+        {
+          "ch": "丹",
+          "py": "dān",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷五·丹部「巴越之赤石也」·丹砂朱色属火"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "雨水·首用；丹火·次用",
+      "dup_pen": {
+        "per_year": 1.27,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈笑霖",
+      "score": 0.876,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.77,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.9,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 26,
+          "地格": 26,
+          "外格": 17,
+          "总格": 42
+        },
+        "sancai": "金土土",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "笑字义火/音韵金",
+          "霖字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.275,
+        "comfort": 0.8925,
+        "mean_freq": 8452.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "笑",
+            "syl": "siu3",
+            "ini": "s",
+            "fin": "iu",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "霖",
+            "syl": "lam4",
+            "ini": "l",
+            "fin": "am",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "笑",
+          "py": "xiào",
+          "wx": "火",
+          "conf": "B",
+          "basis": "喜属火（五志）"
+        },
+        {
+          "ch": "霖",
+          "py": "lín",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「雨三日已往」·雨属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "笑火·次用；霖水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈宥霖",
+      "score": 0.8758,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.77,
+      "quality": 0.94,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.95,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 25,
+          "地格": 25,
+          "外格": 17,
+          "总格": 41
+        },
+        "sancai": "金土土",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "宥字义土/音韵土",
+          "霖字义水/音韵火"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.42,
+        "comfort": 0.849,
+        "mean_freq": 1104.5,
+        "risk": "中",
+        "grades": [
+          "二级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "宥",
+            "syl": "jau6",
+            "ini": "j",
+            "fin": "au",
+            "tone": "6",
+            "src": "unihan"
+          },
+          {
+            "ch": "霖",
+            "syl": "lam4",
+            "ini": "l",
+            "fin": "am",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "徵"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "宥",
+          "py": "yòu",
+          "wx": "土",
+          "conf": "B",
+          "basis": "《说文》卷七·宀部「寬也」·屋室安定承载属土（同「宽」例）"
+        },
+        {
+          "ch": "霖",
+          "py": "lín",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「雨三日已往」·雨属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "宥土·次用；霖水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈雨祺",
+      "score": 0.8734,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.73,
+      "quality": 1.0,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.65,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 24,
+          "地格": 21,
+          "外格": 14,
+          "总格": 37
+        },
+        "sancai": "金火木",
+        "ren_wx": "火"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "雨字义水/音韵土",
+          "祺字义火/音韵木"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.29,
+        "comfort": 0.888,
+        "mean_freq": 4798.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "二级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.15,
+        "penalty": -0.15,
+        "hits": [
+          "意象＋德性搭配 +0.15"
+        ]
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "雨",
+            "syl": "jyu5",
+            "ini": "j",
+            "fin": "yu",
+            "tone": "5",
+            "src": "unihan"
+          },
+          {
+            "ch": "祺",
+            "syl": "kei4",
+            "ini": "k",
+            "fin": "ei",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "角"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "雨",
+          "py": "yǔ",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·雨部「水从雲下也」·雨属水"
+        },
+        {
+          "ch": "祺",
+          "py": "qí",
+          "wx": "火",
+          "conf": "A",
+          "basis": "《说文》卷一·示部「吉也」·示部吉福礼祭，P16 火"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "-0.03 细音收尾（-i/-u/-ü），气声偏弱"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "细音收尾（-i/-u/-ü），气声偏弱",
+            -0.03
+          ]
+        ]
+      },
+      "why": "雨水·首用；祺火·次用",
+      "dup_pen": {
+        "per_year": 1.27,
+        "level": "少见",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈舞玄",
+      "score": 0.8732,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.84,
+      "quality": 0.68,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.9,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 30,
+          "地格": 19,
+          "外格": 6,
+          "总格": 35
+        },
+        "sancai": "金水水",
+        "ren_wx": "水"
+      },
+      "dual": {
+        "same": 0,
+        "total": 2,
+        "ratio": 0.0,
+        "pairs": [
+          "舞字义火/音韵水",
+          "玄字义水/音韵土"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.175,
+        "comfort": 0.915,
+        "mean_freq": 3265.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "舞",
+            "syl": "mou5",
+            "ini": "m",
+            "fin": "ou",
+            "tone": "5",
+            "src": "unihan"
+          },
+          {
+            "ch": "玄",
+            "syl": "jyun4",
+            "ini": "j",
+            "fin": "yun",
+            "tone": "4",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "羽",
+        "宫"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "舞",
+          "py": "wǔ",
+          "wx": "火",
+          "conf": "B",
+          "basis": "礼乐档（P16）"
+        },
+        {
+          "ch": "玄",
+          "py": "xuán",
+          "wx": "水",
+          "conf": "B",
+          "basis": "黑属水"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.08 开口收尾（含 -a/-o/-e），喊名字传得远"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "开口收尾（含 -a/-o/-e），喊名字传得远",
+            0.08
+          ]
+        ]
+      },
+      "why": "舞火·次用；玄水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈宥冰",
+      "score": 0.8726,
+      "element": 0.85,
+      "coverage": 1.0,
+      "phonetic": 0.77,
+      "quality": 0.84,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 1.0,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 25,
+          "地格": 15,
+          "外格": 7,
+          "总格": 31
+        },
+        "sancai": "金土土",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 2,
+        "total": 2,
+        "ratio": 1.0,
+        "pairs": [
+          "宥字义土/音韵土",
+          "冰字义水/音韵水"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.305,
+        "comfort": 0.8835,
+        "mean_freq": 3199.5,
+        "risk": "中",
+        "grades": [
+          "二级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "宥",
+            "syl": "jau6",
+            "ini": "j",
+            "fin": "au",
+            "tone": "6",
+            "src": "unihan"
+          },
+          {
+            "ch": "冰",
+            "syl": "bing1",
+            "ini": "b",
+            "fin": "ing",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "宫",
+        "羽"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "宥",
+          "py": "yòu",
+          "wx": "土",
+          "conf": "B",
+          "basis": "《说文》卷七·宀部「寬也」·屋室安定承载属土（同「宽」例）"
+        },
+        {
+          "ch": "冰",
+          "py": "bīng",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·仌部「水堅也」·本义类属"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "宥土·次用；冰水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    },
+    {
+      "name": "陈笑冰",
+      "score": 0.8725,
+      "element": 0.9,
+      "coverage": 1.0,
+      "phonetic": 0.77,
+      "quality": 0.74,
+      "neutral_share": 0.0,
+      "style_fit": 0.0,
+      "shape": 0.95,
+      "shape_detail": {
+        "mode": "kx",
+        "wuge": {
+          "天格": 17,
+          "人格": 26,
+          "地格": 16,
+          "外格": 7,
+          "总格": 32
+        },
+        "sancai": "金土土",
+        "ren_wx": "土"
+      },
+      "dual": {
+        "same": 1,
+        "total": 2,
+        "ratio": 0.5,
+        "pairs": [
+          "笑字义火/音韵金",
+          "冰字义水/音韵水"
+        ]
+      },
+      "rarity": {
+        "scarce": 0.16,
+        "comfort": 0.918,
+        "mean_freq": 10547.5,
+        "risk": "高",
+        "grades": [
+          "一级",
+          "一级"
+        ],
+        "no_freq_chars": []
+      },
+      "collocation": {
+        "score": 1.0,
+        "penalty": 0.0,
+        "hits": []
+      },
+      "clash": {
+        "level": "",
+        "items": []
+      },
+      "dialect": {
+        "score": 1.0,
+        "note": "粤语连读无撞音",
+        "readings": [
+          {
+            "ch": "笑",
+            "syl": "siu3",
+            "ini": "s",
+            "fin": "iu",
+            "tone": "3",
+            "src": "unihan"
+          },
+          {
+            "ch": "冰",
+            "syl": "bing1",
+            "ini": "b",
+            "fin": "ing",
+            "tone": "1",
+            "src": "unihan"
+          }
+        ]
+      },
+      "wuyin": [
+        "商",
+        "羽"
+      ],
+      "polyphone": [],
+      "chars": [
+        {
+          "ch": "笑",
+          "py": "xiào",
+          "wx": "火",
+          "conf": "B",
+          "basis": "喜属火（五志）"
+        },
+        {
+          "ch": "冰",
+          "py": "bīng",
+          "wx": "水",
+          "conf": "A",
+          "basis": "《说文》卷十一·仌部「水堅也」·本义类属"
+        }
+      ],
+      "phonetic_notes": [
+        "+0.16 平仄全交替",
+        "+0.01 鼻音收尾"
+      ],
+      "euphony": {
+        "pattern": "平仄平",
+        "items": [
+          [
+            "平仄全交替",
+            0.16
+          ],
+          [
+            "鼻音收尾",
+            0.01
+          ]
+        ]
+      },
+      "why": "笑火·次用；冰水·首用",
+      "dup_pen": {
+        "per_year": 0.09,
+        "level": "极少",
+        "penalty": 0.0
+      }
+    }
+  ],
+  "groups": {
+    "水水": [
+      {
+        "name": "陈净泽",
+        "score": 0.8609,
+        "why": "净水·首用；泽水·首用"
+      },
+      {
+        "name": "陈益江",
+        "score": 0.8579,
+        "why": "益水·首用；江水·首用"
+      },
+      {
+        "name": "陈露川",
+        "score": 0.8577,
+        "why": "露水·首用；川水·首用"
+      },
+      {
+        "name": "陈渡泉",
+        "score": 0.8577,
+        "why": "渡水·首用；泉水·首用"
+      }
+    ],
+    "水火": [
+      {
+        "name": "陈祉泉",
+        "score": 0.912,
+        "why": "祉火·次用；泉水·首用"
+      },
+      {
+        "name": "陈祝泽",
+        "score": 0.9052,
+        "why": "祝火·次用；泽水·首用"
+      },
+      {
+        "name": "陈昱冬",
+        "score": 0.9045,
+        "why": "昱火·次用；冬水·首用"
+      },
+      {
+        "name": "陈晏湄",
+        "score": 0.9032,
+        "why": "晏火·次用；湄水·首用"
+      }
+    ],
+    "水土": [
+      {
+        "name": "陈峻泽",
+        "score": 0.8956,
+        "why": "峻土·次用；泽水·首用"
+      },
+      {
+        "name": "陈厚冬",
+        "score": 0.8909,
+        "why": "厚土·次用；冬水·首用"
+      },
+      {
+        "name": "陈宥泉",
+        "score": 0.8897,
+        "why": "宥土·次用；泉水·首用"
+      },
+      {
+        "name": "陈貌江",
+        "score": 0.8878,
+        "why": "貌土·次用；江水·首用"
+      }
+    ],
+    "水○": [
+      {
+        "name": "陈静泽",
+        "score": 0.7215,
+        "why": "静无定向（中立）；泽水·首用"
+      },
+      {
+        "name": "陈子冬",
+        "score": 0.7142,
+        "why": "子无定向（中立）；冬水·首用"
+      },
+      {
+        "name": "陈语川",
+        "score": 0.7141,
+        "why": "语无定向（中立）；川水·首用"
+      },
+      {
+        "name": "陈予江",
+        "score": 0.714,
+        "why": "予无定向（中立）；江水·首用"
+      }
+    ]
+  }
+}

@@ -1,0 +1,859 @@
+# -*- coding: utf-8 -*-
+"""P107：生成只读页 web/tie.html —— 贴一串 NZ2 码，看到对方勾的那几条、再勾一次对照。
+
+为什么要有这一页：比较卡的勾选结论只活在那个浏览器窗口里，关掉就没了，也发不出去。
+短码里只带「重算所需的最小数据」，所以对方不需要原文件、不需要后端，打开网页贴进去就能自己算。
+结论文字不是复制的，是**同一份源码**算出来的（work/p107/mktie.py 从 web/app.js 抽 APP.tieSrc() 内联，
+--check 会重抽一次比对，两处一旦不一致就红）。
+"""
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SRC_JS = ROOT / "work/p107/dump_src.js"
+OUT = ROOT / "web/tie.html"
+
+TEMPLATE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>别人勾的那一档 · 起名引擎</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#eef1f6;font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#20242c;padding:18px 14px 40px}
+.wrap{max-width:640px;margin:0 auto}
+.k{font-size:9px;letter-spacing:.3em;color:#8b95a6}
+h1{font-size:21px;line-height:1.35;margin:4px 0 8px}
+.lead{font-size:13px;line-height:1.8;color:#4c5566;margin-bottom:14px}
+.lead b{color:#20242c}
+.paste{background:#fff;border:1px solid #e1e6ef;border-radius:10px;padding:12px 13px}
+.paste textarea{width:100%;height:66px;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px solid #dfe6f2;border-radius:6px;padding:8px;resize:vertical;color:#31405a}
+.paste .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;padding:6px 14px;border:1px solid #c9d6ef;border-radius:7px;background:#fff;color:#1a4fa0;cursor:pointer}
+button.primary{background:#1a4fa0;color:#fff;border-color:#1a4fa0}
+.mini{font-size:12px;color:#8b95a6;line-height:1.65}
+.stbtn{font:inherit;font-size:12.5px;padding:4px 10px;margin:0 6px 4px 0;border:1px solid #ccd5e2;border-radius:6px;background:#fff;color:#4a5568;cursor:pointer}
+.stbtn.on{background:#3145a5;border-color:#3145a5;color:#fff}
+.err{color:#b3261e;font-size:12.5px;margin-top:8px;display:none}
+.card{background:#fff;border:1px solid #e1e6ef;border-radius:10px;padding:14px 15px;margin-top:14px;display:none}
+.card h2{font-size:15px;margin-bottom:2px}
+.card .meta{font-size:12px;color:#8b95a6;margin-bottom:10px}
+.card .from{font-size:12.5px;color:#3145a5;background:#f5f8fe;border-left:2.5px solid #c5d3ee;padding:5px 9px;border-radius:0 5px 5px 0;margin:-4px 0 9px;display:none}
+.card .age{font-size:12.5px;color:#7d8798;background:#f7f9fc;border-left:2.5px solid #cfd8e6;padding:5px 9px;border-radius:0 5px 5px 0;margin:-4px 0 9px;display:none}
+.card .age.old{color:#a3321f;background:#fdf0ee;border-left-color:#c9463a}
+.card .age.same{color:#3c5372;background:#f2f6fc;border-left-color:#9db4d6}
+.card .chg{font-size:12.5px;color:#7a5510;background:#fdf6e9;border-left:2.5px solid #dfb463;padding:5px 9px;border-radius:0 5px 5px 0;margin:-4px 0 9px;display:none;line-height:1.55}
+.card .chg b{color:#63430a}
+.card .forwho{font-size:12.5px;color:#2f4a3a;background:#f2f8f3;border-left:2.5px solid #9dc6a8;padding:5px 9px;border-radius:0 5px 5px 0;margin:-4px 0 9px;display:none}
+.card .round{font-size:12.5px;color:#6a4f0e;background:#fdf6e3;border-left:2.5px solid #d9a92b;padding:5px 9px;border-radius:0 5px 5px 0;margin:-4px 0 9px;display:none}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:6px 0 10px}
+th,td{padding:5px 6px;border-bottom:1px solid #eef0f4;text-align:left;font-size:12.5px;vertical-align:top}
+th{background:#fafbfc;color:#6b7688;font-weight:500;font-size:11.5px}
+th .nm{font-size:14px;color:#20242c;font-weight:700}
+.lb{width:76px;font-size:11.5px;color:#4a5568;background:#fcfcfd}
+.boxes{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 8px}
+.boxes label{display:flex;align-items:center;gap:5px;font-size:12.5px;border:1px solid #e1e6ef;border-radius:6px;padding:4px 9px;cursor:pointer;background:#fff}
+.boxes input{width:14px;height:14px}
+.out{font-size:13px;line-height:1.78;margin-top:6px}
+.out p{margin-bottom:5px}
+.out .hint{color:#8b95a6;font-size:12px}
+.sect{margin-top:12px;padding-top:10px;border-top:1px dashed #d8dee9}
+.sect .t{font-size:12.5px;color:#3145a5;margin-bottom:6px}
+.cmp{background:#f5f8fe;border-left:2.5px solid #c5d3ee;padding:9px 11px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.78}
+.cmp b{color:#1b3a6b}
+.foot{font-size:11.5px;color:#9aa4b4;line-height:1.7;margin-top:16px;border-top:1px solid #e1e6ef;padding-top:10px}
+/* P109 交接纸：只在打印时存在。屏幕上它不占地方，也不假装是一张纸 */
+.handoff{display:none}
+.hd-bar{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hd-bar button{font:inherit;font-size:13px;padding:7px 13px;border:1px solid #c9d6ef;border-radius:6px;background:#fff;color:#1a4fa0;cursor:pointer}
+.hd-bar .mini{color:#8b95a6;font-size:12px}
+@page{size:A5;margin:0}
+@media print{
+  html,body{background:#fff;margin:0;padding:0}
+  .wrap{display:none!important}
+  .handoff{display:block!important;width:148mm;height:210mm;padding:6mm 9mm 5mm;box-sizing:border-box;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d2330;font-size:7.6pt;line-height:1.42}
+  .hd-k{font-size:6.6pt;letter-spacing:.22em;color:#9aa4b4;text-align:center}
+  .hd-t{font-size:12.6pt;margin:1.2mm 0 .6mm;text-align:center;letter-spacing:.02em}
+  .hd-for{font-size:6.8pt;color:#3145a5;margin:.4mm 0 0;text-align:center}
+  .hd-for i{display:inline-block;min-width:26mm;border-bottom:.4pt solid #b9c6e0;margin:0 1mm}
+  .hd-for span{font-size:6.2pt;color:#8b95a6;font-style:normal;margin-left:1.5mm}
+  .hd-meta{font-size:6.9pt;color:#6b7688;text-align:center;margin-bottom:2mm}
+  .hd-sec{margin-top:1.75mm;padding-top:1.25mm;border-top:.4pt dashed #ccd3de}
+  .hd-lb{font-size:7pt;color:#3145a5;margin-bottom:.6mm}
+  .hd-out{font-size:7.1pt;line-height:1.34}
+  .hd-out p{margin:0 0 .8mm}
+  .hd-out b{color:#1b3a6b}
+  .hd-cmp{margin-top:1mm;padding:.85mm 2mm;background:#f5f8fe;border-left:1.6pt solid #c5d3ee;font-size:7.2pt}
+  .hd-cmp p{margin:0 0 .7mm}
+  .hd-decide{margin-top:2.2mm;padding-top:1.4mm;border-top:.4pt dashed #ccd3de}
+  .hd-decide .lb2{font-size:7pt;color:#8a6a1e;margin-bottom:1.25mm}
+  .hd-decide .ln{border-bottom:.4pt solid #b9c0cc;height:6.2mm}
+  .hd-sign{font-size:6.8pt;color:#6b7688;margin-top:1.15mm}
+  .hd-foot{margin-top:1.2mm;display:flex;gap:3mm;align-items:flex-start;padding-top:1.1mm;border-top:.4pt solid #d8dee9}
+  .hd-qr{width:36mm;height:36mm;flex:0 0 36mm}
+  .hd-qr svg{width:36mm;height:36mm;display:block}
+  .hd-note{font-size:6.6pt;color:#4a5568;line-height:1.5}
+  .hd-note b{color:#1d2330}
+  .hd-closer{margin-top:.9mm;font-size:7pt;color:#3145a5;text-align:center}
+  .hd-end{margin-top:.5mm;font-size:6.2pt;color:#9aa4b4;text-align:center}
+  .hd-audit{margin:.35mm 0 0;font-size:6.05pt;line-height:1.34;color:#4a5568}
+  .hd-audit .qb{color:#7d8798;padding-right:.9mm;font-size:6.5pt}
+  .hd-audit .hd-audit-h{color:#3145a5}
+  .hd-step{margin:.25mm 0 0;font-size:6.05pt;line-height:1.3;color:#3145a5}
+  .hd-step .qb{color:#7d8798;padding-right:.8mm;font-size:6.5pt}
+  .hd-step .g{color:#9aa4b4}
+  .hd-chg{margin:.5mm 0 0;font-size:6.05pt;line-height:1.16;color:#7a5510;border-left:1.4pt solid #dfb463;padding-left:1.8mm}
+  .hd-chg b{color:#63430a}
+  .hd-chg span{color:#8a7a5e}
+  .hd-life{margin:.5mm 0 0;font-size:6.4pt;line-height:1.26;color:#7d8798;border-left:1.4pt solid #cfd8e6;padding-left:1.8mm}
+  .hd-life b{color:#5b6678}
+  .hd-life.dead{color:#a3321f;border-left-color:#c9463a;background:#fdf0ee;padding:1mm 2mm;border-radius:0 2px 2px 0}
+  .hd-life.dead b{color:#8f2413}
+  .hd-old{margin:0 0 1.6mm;padding:1.2mm 2mm;background:#fdf6e3;border-left:1.6pt solid #d9a92b;font-size:6.9pt;line-height:1.42;color:#6a4f0e}
+}
+</style></head><body><div class="wrap">
+<div class="k">只 读 页 · 不 落 库</div>
+<h1>别人勾的那一档</h1>
+<div class="lead">对方在比较卡上勾了几条、得出一段话，然后把这串码发给你。<b>把码贴进下面</b>，你会看到他勾的是哪几条、那段话是怎么来的；你也可以按自己的在意勾一次，两边摊开对照。<br>
+码里只有这几个名字的几项数值，<b>没有分数、没有报告、没有姓名以外的隐私</b>；这一页不联网、不存东西。<br>
+<b>如果是从纸上的二维码扫进来的</b>，这一页应该已经自己展开了——不用再贴。没展开，说明链接被折断了，让对方重发。</div>
+
+<div class="paste">
+  <textarea id="code" placeholder="NZ2.……（以 NZ2. 开头的一串）"></textarea>
+  <div class="row"><button class="primary" id="go">打开这串码</button>
+    <span class="mini">码被改过一个字符就打不开——这是故意的。</span></div>
+  <div class="err" id="err"></div>
+</div>
+
+<div class="card" id="card">
+  <h2 id="ttl">这一档</h2>
+  <div class="meta" id="meta"></div>
+  <div class="from" id="from"></div>
+  <div class="forwho" id="forwho"></div>
+  <div class="round" id="round"></div>
+  <div class="age" id="age"></div>
+  <div class="chg" id="chg"></div>
+  <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+  <div class="mini" id="tabNote">表里是这串码带来的几个数：笔画按简体、顺口是 0—1、粤语「0」最干净、换口径是分数变动绝对值、同名是区间中点、连读与坑是条数、依据 A—D、喜用贴合 0—1。</div>
+
+  <div class="sect">
+    <div class="t" id="hisTitle">他勾的这几条 → 他那边算出来的话</div>
+    <div class="out" id="his"></div>
+  </div>
+
+  <div class="sect">
+    <div class="t">你也勾一次（勾完只在本页显示，不会传回去）</div>
+    <div class="boxes" id="mineBoxes"></div>
+    <div class="out" id="mine"></div>
+  </div>
+
+  <div class="sect">
+    <div class="t">两边对照</div>
+    <div class="cmp" id="cmpText"><span class="mini">你还没勾。</span></div>
+  </div>
+
+  <div class="sect" id="chgSect" style="display:none">
+    <div class="t">这张纸后来又改过没有</div>
+    <div class="mini">纸上的字是<b>当时</b>的记录。后来改了主意（比如爷爷说换第二个），就写一句、重发一次码——
+      <b>改的是主意，不是数</b>：号码不变（还是同一批名字与勾选），分数也不变；原来那张纸照样算数，只是不是最后一版。</div>
+    <div class="row" style="margin-top:7px">
+      <input id="chgTxt" maxlength="20" placeholder="例：爷爷改主意，要第二个"
+        style="flex:1;min-width:200px;padding:7px 10px;border:1px solid #ccd5e2;border-radius:6px;font:inherit">
+      <button id="chgGo">带上这句，重发一次码</button>
+      <button id="chgClr" style="background:#fff;color:#5b6678;border:1px solid #ccd5e2">撤掉</button>
+    </div>
+    <div class="mini" id="chgTip" style="margin-top:5px"></div>
+  </div>
+
+  <div class="sect" id="shareSect" style="display:none">
+    <div class="t">这一步，能跟着纸一起过去</div>
+    <div class="mini">你在下面记的「说到哪一步」，本来只在你自己的浏览器里。想让它跟着纸走，就把它写进码、重发一次——
+      <b>这是转述，不是凭证</b>：机器没验过，谁都能填任何值；对面看到的永远是「他说的」，不是「他做了」。</div>
+    <div id="shareOut" style="margin-top:7px"></div>
+  </div>
+
+  <div class="sect" id="auditSect" style="display:none">
+    <div class="t">这张纸现在还作数吗</div>
+    <div class="mini">五件事决定一张纸还算不算数：<b>号对不对、第几轮、码多旧、后来改过没有、给谁挑的</b>。下面这五行只判<b>码里有的</b>——
+      判不了就说判不了（比如「和上一张对不对得上」，得你把上一张纸上的号抄进来）。
+      <b>这一栏不改任何数。</b></div>
+    <div class="row" style="margin-top:7px">
+      <input id="prevNo" maxlength="4" placeholder="上一张纸上的号（4 位，可不填）"
+        style="width:250px;padding:7px 10px;border:1px solid #ccd5e2;border-radius:6px;font:inherit;text-transform:uppercase">
+      <button id="auditGo">帮我判一下</button>
+    </div>
+    <div id="auditOut" style="margin-top:9px"></div>
+  </div>
+
+  <div class="foot"><b>这一页没有推荐。</b>它只把两个人各自在意的几条摊开；谁的名字更好，不在这张纸的权限里。<br>
+    码格式 NZ2：码尾两位是校验位（模 1296），改一个字符就打不开 · 这一页是引擎 __VER__ 出的；上面那串码可能是旧版签的，数值以码里为准</div>
+</div>
+
+  <div class="hd-bar">
+    <button id="mkHandoff">打一张交接纸（A5）</button>
+    <span class="mini">A5 一张：两边勾的、那段话、留白写你们的决定、右下角印二维码。纸上是记录，不是结论。</span>
+  </div>
+  <!-- P110：码里放什么，是两种用法，不是一个更高级的版本 -->
+  <div class="hd-bar" id="hdModeBar">
+    <span class="mini">码里放什么：</span>
+    <label class="mini"><input type="radio" name="hMode" value="url" checked> 网址 + 码（扫了直接打开，对照已经在眼前）</label>
+    <label class="mini"><input type="radio" name="hMode" value="raw"> 只放码（不联网也能看：扫出来是一段以 NZ2. 开头的文本）</label>
+  </div>
+  <div class="mini" id="hdModeNote" style="margin-top:4px"></div>
+</div>
+
+<!-- 注意：本地双击（file://）时 ?v= 会被当成文件名，脚本会 404。所以这两个不挂版本号 -->
+<script src="qr_tables.js"></script>
+<script src="qr.js"></script>
+<script>
+__TIE_SRC__
+(function(){
+  var LB = { k_st: "好写好认", k_ph: "念着顺", k_cant: "粤语不撞耳", k_cn: "换个算法也稳",
+    k_dup: "不重名", k_cl: "连读不别扭", k_pit: "没有已知的坑", k_g: "字义有据", k_el: "合五行" };
+  var VER = "__VER__";          // 这一页自己的引擎版本（码里那个 p.v 是签发时的版本，两者会不同）
+  var ORDER = ["k_st", "k_ph", "k_cant", "k_cn", "k_dup", "k_cl", "k_pit", "k_g", "k_el"];
+  var cur = null, mine = [];
+  /* P110：纸上那个码扫出来应该直接是一页，而不是一段要人去贴的文本。
+     所以默认把「网址 + #c=码」放进二维码；tie.html 自己认 #c=，扫开就展开。
+     另一条路留着：只放码。给没有网、或者不想把链接散出去的人——扫出来是一段文本，贴进框里一样能用。 */
+  var SITE = "https://george351419-sys.github.io/naming-report/tie.html";
+  var QR_MM = 36;                     // 纸上二维码边长（mm），与 CSS 的 .hd-qr 必须一致
+  function hMode(){ var r = document.querySelector('input[name="hMode"]:checked'); return r ? r.value : "url"; }
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  /* P122：这张纸谈到哪一步了，按号分开记在本机浏览器里（0 还没问 / 1 问了在等 / 2 回了同意 / 3 回了不同意）。
+     只用 localStorage：不联网、不进码、不上传。取不到（隐私模式、清过缓存、换了设备）就当没记过。 */
+  function stepKey(p){ return "tieStep:" + tieNo(p); }
+  /* P123：记步要带日子。上一版只记「走到第几步」，不记哪天——记着「问了」但不知道问了多久，
+     一周后再看，跟今天刚点的一样新。这里存 "步|YYMMDD"；旧记录（纯数字）照读，只是没有日子。 */
+  function stepGet(p){
+    try {
+      var v = localStorage.getItem(stepKey(p));
+      if (v == null) return { v: 0, d: "", a: false, hd: "" };
+      if (/^[0-3]$/.test(v)) return { v: +v, d: "", a: false, hd: "" };
+      var m = /^([0-3])[|,](\d{6})(?:[|,]a(?:[|,](\d{6}|-))?)?$/.exec(v);
+      if (!m) return { v: 0, d: "", a: false, hd: "", old: false };
+      var tail = m[3];
+      return { v: +m[1], d: m[2], a: /[|,]a(?:[|,](?:\d{6}|-))?$/.test(v),
+               hd: (tail && tail !== "-") ? tail : "",
+               /* P128：有 a、后面什么都没有 = 上一版存的（那时还不存他的日子）；
+                  有 a 再跟一个 "-" = 他真没带日子。两者不是一回事，不能都说成「没带」。 */
+               old: /[|,]a$/.test(v) };
+    } catch (e) { return { v: 0, d: "", a: false, hd: "" }; }
+  }
+  /* P126：第三段 a = 这一格是「照他记的填的」，不是自己问到的。留着这段是为了以后
+     回看时不说谎——两边的数一样，不等于两边都真的问过。
+     P127：第四段 = **他那天的日子**。抄的时候要留两个日子：他说的是哪天，你抄的是哪天——
+     否则你这边永远显示「今天确认过」，把「抄」写成「问」。 */
+  function stepSet(p, v, ad, hd){
+    try {
+      if (!v) { localStorage.removeItem(stepKey(p)); return; }
+      localStorage.setItem(stepKey(p), v + "|" + _tieToday() + (ad ? "|a|" + (/^\d{6}$/.test(String(hd || "")) ? hd : "-") : ""));
+    } catch (e) {}
+  }
+  /* P127：抄来的那一格要说清两个日子。他带了日子就「他 12-14 说的，你 12-24 抄的」；
+     他没带就直说他没带，不拿你的日子去替他凑一个。 */
+  function adoptTxt(mm){
+    if (!mm || !mm.a) return "";
+    var me = fmtMD(mm.d), him = fmtMD(mm.hd), you = me || "今天";
+    if (him) return '他 ' + him + ' 说的，你 ' + you + ' 抄的';
+    /* P128：三种「没日子」要分开说，不能说成同一件事 */
+    if (mm.old) return '这格是上一版存的，他那天说的日子当时没记（你 ' + you + ' 抄的）';
+    return '他那天没带日子，你 ' + you + ' 抄的';
+  }
+  /* P124：这一格跟着纸走。码里的 sp/sd 是**发起人自己填的**，机器没验过——
+     所以这里永远标成「他说的」，并与你自己记的分两行摆；不一样就把不一样写出来。 */
+  var STEP_LB4 = ["还没问", "问了，在等", "回了：同意", "回了：不同意"];
+  function fmtMD(d){ d = String(d || ""); return /^\d{6}$/.test(d) ? (d.slice(2, 4) + "-" + d.slice(4, 6)) : ""; }
+  function drawShare(p){
+    var el = $("shareOut"); if (!el) return;
+    var mine = stepGet(p), his = p.sp ? +p.sp : 0, hd = fmtMD(p.sd);
+    var h = '<div style="font-size:13px;line-height:1.9">';
+    h += '<div>' + ((p.f || "").trim() ? esc((p.f || "").trim()) : "他") + '那边记着：' +
+      (his ? '<b>' + STEP_LB4[his] + '</b>' + (hd ? '（' + hd + ' 点的）' : '') +
+        ' <span class="mini">他说的，机器没验过</span>'
+        : '<span class="mini">没记（码里没有这一格）</span>') + '</div>';
+    h += '<div>你这边记着：<b>' + (mine.v ? STEP_LB4[mine.v] + (mine.a ? '' : (mine.d ? '（' + fmtMD(mine.d) + ' 点的）' : '（没带日子）')) : '还没记') + '</b>' +
+      (mine.a ? ' <span class="mini">这一格是照他记的填的，不是你自己问到的——' + adoptTxt(mine) + '</span>' : '') + '</div>';
+    if (his && mine.v && his !== mine.v)
+      h += '<div style="color:#a3321f"><b>两边记的不一样</b>：他说「' + STEP_LB4[his] + '」，你说「' + STEP_LB4[mine.v] + '」。谁对不知道——问一句，比接着算有用。' +
+        (mine.a ? '<br><span style="color:#7a5a12">你这边那格是 <b>' + (fmtMD(mine.d) || "那时") + '</b> 照他 <b>' + (fmtMD(mine.hd) || "当时那句") +
+          '</b> 填的——他现在的码已经不一样了，可能是他后来改过。</span>' : '') + '</div>';
+    else if (his && mine.v) h += mine.a
+      ? '<div style="color:#2f6b46">两边一样——但<b>你这格是照他记的填的</b>，这个「一样」是抄来的，不是你问到的。</div>'
+      : '<div style="color:#2f6b46">两边一样。</div>';
+    else if (his && !mine.v) h += '<div class="mini">你这边还没记——他说的先当参考，别当结论。</div>';
+    h += '</div>';
+    h += '<div class="row" style="margin-top:7px"><button id="shareGo">把我记的这一步带上，重发一次码</button>' +
+      (his && mine.v !== his ? '<button id="shareAdopt" style="background:#fff;color:#3145a5;border:1px solid #3145a5">照他记的填上（' + STEP_LB4[his] + '）</button>' : '') +
+      (p.sp ? '<button id="shareClr" style="background:#fff;color:#5b6678;border:1px solid #ccd5e2">撤掉这一格</button>' : '') + '</div>' +
+      '<div class="mini" id="shareTip" style="margin-top:5px">' +
+      (mine.v ? '' : '你这边还没记（按「还没问」算），点了也只会把这一格从码里去掉。') + '</div>';
+    el.innerHTML = h;
+    $("shareGo").onclick = function(){
+      var q = {}; for (var k in cur) if (Object.prototype.hasOwnProperty.call(cur, k)) q[k] = cur[k];
+      var mm = stepGet(cur);
+      if (mm.v) { q.sp = mm.v; q.sd = mm.d || _tieToday(); } else { delete q.sp; delete q.sd; }
+      var c = tieCode(q);
+      $("code").value = c; open(c);
+      /* P129：抄来的那一格也能重发，但重发出去就只剩「你的说法」了——
+         码里没有位置标记「这是抄的」，所以必须在这里说清，不能让它悄悄洗白。 */
+      $("shareTip").innerHTML = mm.v
+        ? (mm.a
+            ? '码已重发，带上了「' + STEP_LB4[mm.v] + '」。号没变（<b>' + esc(tieNo(q)) + '</b>）。<b>但要说清</b>：这一格是照他记的填的，' +
+              '对方收到只会看见「' + STEP_LB4[mm.v] + '（' + (fmtMD(mm.d) || "今天") + ' 点的）」，<b>看不见它是抄来的</b>。'
+            : '码已重发，带上了「' + STEP_LB4[mm.v] + '」。号没变（<b>' + esc(tieNo(q)) + '</b>）——同一批名字与勾选，人走到哪一步不换号。')
+        : '码里已经没有这一格了。';
+    };
+    if ($("shareClr")) $("shareClr").onclick = function(){
+      var q = {}; for (var k in cur) if (Object.prototype.hasOwnProperty.call(cur, k)) q[k] = cur[k];
+      delete q.sp; delete q.sd;
+      var c = tieCode(q);
+      $("code").value = c; open(c);
+      $("shareTip").textContent = '撤掉了：码跟他记之前一样。';
+    };
+    /* P126：一键照他记的填上。省的是「再点一遍四格」，不是省掉「问一句」——
+       填完这一格带 a 标记，页面永远说得出它是照谁记的。 */
+    if ($("shareAdopt")) $("shareAdopt").onclick = function(){
+      var h2 = cur.sp ? +cur.sp : 0; if (!h2) return;
+      stepSet(cur, h2, true, cur.sd);
+      drawShare(cur); drawAudit(cur);
+      var tip = $("shareTip");
+      if (tip) tip.innerHTML = '照他记的填上了：现在两边一样——<b>但这一格是你照他说的填的，不是你自己问到的</b>（' + adoptTxt(stepGet(cur)) + '）。他要是记错了，你这边也跟着错；想改回来，点上面那四格里的一格。';
+    };
+  }
+
+  /* P108：这码多旧。7 天是助手定的提醒线，超了只提示、不拦——
+     一家人讨论半个月很正常，票数不该因为「码旧了」就作废。 */
+  function drawAge(p){
+    var el = $("age"); el.className = "age"; el.textContent = "";
+    el.style.display = "none";
+    if (!p.x) {
+      el.className = "age same"; el.style.display = "block";
+      el.textContent = "这串码没带签发日期（1.98 及更早签的码都没有）。它不算坏，但也看不出多旧——数仍以码里为准。";
+      return;
+    }
+    var days = _tieDays(p.x);
+    if (days === null) return;
+    var x = String(p.x), dstr = "20" + x.slice(0,2) + " 年 " + (+x.slice(2,4)) + " 月 " + (+x.slice(4,6)) + " 日";
+    if (days < 0) {
+      el.className = "age same"; el.style.display = "block";
+      el.textContent = "这串码的签发日期是 " + dstr + "，在今天之后——对面那台设备的钟可能不准。日子对不上，数还是码里的数。";
+      return;
+    }
+    if (days <= TIE_STALE_DAYS) return;   // 7 天内不打扰
+    el.className = "age old"; el.style.display = "block";
+    var head = "这串码是 " + dstr + " 签的，到今天 " + days + " 天";
+    if (p.v && p.v === VER) {
+      // 同一个版本号就别编「引擎改过」——那是假的。同版本只能说到「应该没变」
+      el.textContent = head + "；引擎还是同一个版本（" + VER + "），数应该没变，只是这码放了 " + days + " 天。" +
+        "要接着比，现在就该重打一张——让他用今天的页面重发一次码，数会跟上今天。";
+    } else {
+      el.textContent = head + (p.v ? "；当时引擎 " + p.v + "，这一页是 " + VER + "，引擎这段时间改过——他那边的话是按旧引擎的数算的。" : "；") +
+        "它没坏，只是旧了：要接着比，现在就该重打一张——让他用今天的页面重发一次码。";
+    }
+  }
+
+  /* P119：后来改过没有。纸是记录，改主意也属于记录——不写下来，下一个人看到的还是原样，
+     改过的事就只活在聊天记录里。只说明，不参与任何计算。 */
+  function drawChg(p){
+    var el = $("chg"); var CH = (p.ch || "").trim();
+    if (!CH) { el.style.display = "none"; el.textContent = ""; return; }
+    var cd = String(p.cd || ""), ds = /^\d{6}$/.test(cd) ? ("20" + cd.slice(0, 2) + "-" + cd.slice(2, 4) + "-" + cd.slice(4, 6)) : "";
+    el.style.display = "block";
+    el.innerHTML = "这张纸" + (ds ? "在 <b>" + ds + "</b> 之后" : "") + "又<b>改过</b>：" + esc(CH) +
+      "<br><span style='color:#8a6a1e'>改的是主意，不是数——号码、分数都还是原来那一批；原来那张纸也还算数，只是不是最后一版。</span>";
+  }
+
+  /* P120：这张纸现在还作数吗。五件事分散在五行字里，人是拼不全的。
+     这里只判码里有的：判不了的说判不了，不猜。不改任何数。 */
+  function drawAudit(p){
+    var NO = tieNo(p), prev = ($("prevNo").value || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+    var days = p.x ? _tieDays(p.x) : null;
+    var rows = [], warn = 0, ok = 0, gray = 0;
+    function put(name, st, txt){
+      if (st === "ok") ok++; else if (st === "warn") warn++; else gray++;
+      rows.push({ n: name, st: st, t: txt });
+    }
+    /* ① 号：只有人抄来了上一张的号才判得了 */
+    if (!prev) put("号", "gray", "你还没填上一张的号——这条判不了（把那 4 位抄进上面的框里）。这张纸的号是 <b>" + NO + "</b>。");
+    else if (prev === NO) put("号", "ok", "和上一张一样（<b>" + NO + "</b>）：同一批名字与勾选，这是续页。");
+    else put("号", "warn", "和上一张<b>不一样</b>（上一张 " + esc(prev) + "，这一张 " + NO + "）：中间改过名字或勾选，<b>不是续页</b>。");
+    /* ② 轮次 */
+    put("第几轮", "ok", (p.rd && p.rd > 1) ? ("第 <b>" + p.rd + "</b> 轮。") : "第一张（码里没写轮次）。");
+    /* ③ 码多旧 */
+    if (days === null) put("码多旧", "gray", "码没带签发日期，看不出多旧——别把它当今天算的。");
+    else if (days < 0) put("码多旧", "gray", "签发日期在今天之后——对面那台设备的钟可能不准。");
+    else if (days <= TIE_STALE_DAYS) put("码多旧", "ok", (days <= 0 ? "今天签的。" : (days + " 天前签的，还在 " + TIE_STALE_DAYS + " 天内。")));
+    else put("码多旧", "warn", "<b>" + days + " 天前签的，超过 " + TIE_STALE_DAYS + " 天</b>——数该重打了（让发起人用今天的页面重发一次码）。过期的是数，不是你们谈拢的事。");
+    /* ④ 改过没有 */
+    if (p.ch) put("改过没有", "gray", "后来<b>改过</b>：" + esc(p.ch) + (p.cd ? "（" + ("20" + String(p.cd).slice(0,2) + "-" + String(p.cd).slice(2,4) + "-" + String(p.cd).slice(4,6)) + "）" : "") +
+      "。改的是主意，不是数；<b>原来那张纸也还算数</b>，只是不是最后一版。");
+    else put("改过没有", "ok", "码里没有「改过」——这张纸还是原来那一版（也可能改了没写，那就看不出来）。");
+    /* ⑤ 给谁挑的 */
+    if (p.w) put("给谁挑的", "ok", "写的是 <b>" + esc(p.w) + "</b>。");
+    else put("给谁挑的", "gray", "没写给谁——一家人同时谈两摊时，两张纸会混。");
+    var lab = { ok: ["没问题", "#2f6b46", "#f2f8f3"], warn: ["要补", "#8a5a12", "#fdf6e9"], gray: ["得自己看", "#5b6678", "#f5f7fa"] };
+    var h = '<table style="width:100%;border-collapse:collapse;font-size:13px">';
+    rows.forEach(function(r){
+      var L = lab[r.st];
+      h += '<tr><td style="width:78px;padding:6px 0;color:#8b95a6;vertical-align:top">' + r.n + '</td>' +
+           '<td style="padding:6px 0;vertical-align:top"><span style="display:inline-block;min-width:58px;text-align:center;font-size:11.5px;' +
+           'color:' + L[1] + ';background:' + L[2] + ';border-radius:3px;padding:1px 6px;margin-right:8px">' + L[0] + '</span>' + r.t + '</td></tr>';
+    });
+    h += '</table>';
+    var tail;
+    if (warn === 0 && gray === 0) tail = "<b>五条都对得上，这张纸可以接着用。</b>";
+    else if (warn === 0) tail = "没有要补的，但有 " + gray + " 条判不了——那几条得靠你自己看一眼。";
+    else tail = "<b>有 " + warn + " 条要补</b>" + (gray ? "、" + gray + " 条判不了" : "") + "。补的办法都在上面那行字里。";
+    h += '<p style="margin:9px 0 0;font-size:13px">' + tail + ' <span class="mini">这一栏不改任何数：它只把「还作不作数」从要推理变成一眼可见。</span></p>';
+    /* P121：接下来该谁。五条判完，人还是得知道下一步——只给一句，按最要紧的那条说，
+       其余要补的条目在上面的表里已经写了，不在这里重复。 */
+    var nx, why, green = false;
+    if (days !== null && days > TIE_STALE_DAYS) {
+      nx = "让发起人用今天的页面重发一次码，你等新码"; why = "码已经过期，再怎么比都是旧数；等新码再谈，别在这一版上改主意";
+    } else if (p.ch) {
+      nx = "你先把这句话读完，回一句「同意」或「不同意」"; why = "改过主意得有个人认，不能默默换掉——认了再往下谈";
+    } else if (prev && prev !== NO) {
+      nx = "先问清中间改了什么，再决定要不要接着比"; why = "号不一样：中间改过名字或勾选，这不是同一摊事的续页";
+    } else if (!p.w) {
+      nx = "先在这张纸上写明给哪个娃挑的"; why = "不写，两摊并排时分不清谁是谁的";
+    } else {
+      nx = "这边没你的事了，把纸（或这串码）交给对面"; why = "五条都对得上，剩下的就是对面点头";
+      green = true;
+    }
+    /* P122：说到哪一步了。上一版这句话没有前后记忆：你已经问过了、对方也回过「同意」，
+       重开页面它还是让你去问——等于每次从头念一遍。
+       这里给「这张纸谈到了哪一步」一个本地记录位。它只活在这台设备的浏览器里：
+       不进码、不传给对方、纸上看不出来——所以它是备忘，不是凭证。
+       五条里还有要补的，就先别记步：前置没补，走到哪一步都白走。 */
+    var sg = stepGet(p), st = sg.v, hsp = p.sp ? +p.sp : 0;
+    /* P125：两边都记了，才谈「你们」。这一层排在五条前置之后——数不新、
+       主意没认、不是同一摊、不知道给谁挑，这些没解决，谈「谁先开口」是空的。 */
+    if (green) {
+      if (hsp && st && hsp === st && !sg.a) {
+        if (st === 1) {
+          nx = "你们俩都在等对方——这一格最容易烂在半路：谁都以为对方会先动。挑一个人先开口（纸或码在谁手里，谁先去问）";
+          why = "两边都记着「问了，在等」：这已经不是信息问题，是没人先动";
+        } else if (st === 2) {
+          nx = "两边都记着「同意」——那就往下走：把定下的名字写进要办的那些手续";
+          why = "主意已经合上了，而且不是一边说了算";
+        } else {
+          nx = "两边都记着「不同意」——这次就是没谈成。回页面改一次主意，或换个名字重开一摊";
+          why = "两个「不同意」撞在一起，再等也不会自己变";
+        }
+      } else if (st === 1) { nx = "等对方回话，别重复问——同一张纸问两遍，对方会以为前一次没送到"; why = "你已经问了，现在球在对面"; }
+      else if (st === 2) { nx = "两边都认了：把定下的名字写进要办的那些手续——那一步这机器不管"; why = "主意已经合上了，剩下的不是比名字的事"; }
+      else if (st === 3) { nx = "对方不同意：回页面改主意、重发一次码——名字或勾选一变，号就变，下一张就是新的一摊"; why = "不同意不用硬谈；改主意也是记录，写下来再发"; }
+      /* 两边都有、却不在同一步：按你自己的走，但把不一样点出来——不替他改，也不假装一致 */
+      if (hsp && st && hsp === st && sg.a) why += "；不过你这一格是<b>照他记的填的</b>——「两边一样」是抄来的，不是你问到的。他要是记错了，这里也跟着错";
+      else if (hsp && st && hsp !== st) why += "；不过他记的是「" + ["", "问了，在等", "回了：同意", "回了：不同意"][hsp] + "」，跟你不一样（下面那一节写了）";
+      if (!st && hsp) why += "；他那边记着「" + ["", "问了，在等", "回了：同意", "回了：不同意"][hsp] + "」，你这边还没记";
+    }
+    h += '<div style="margin-top:10px;padding:9px 12px;background:#f5f8fe;border-left:3px solid #7d9bd1;border-radius:0 5px 5px 0">' +
+         '<div style="font-size:13.5px"><b>接下来是：</b>' + nx + '</div>' +
+         '<div class="mini" style="margin-top:3px">为什么是这句：' + why + '。这句话随上面的状态变，不是固定的建议。</div>' +
+         (green ? '' : '<div class="mini" style="margin-top:3px">五条里还有要补的——那些补齐之前，管到第几步都白管，所以这一格先不记。</div>') +
+         '</div>';
+    /* P122：四格。记到第几步，只改上面那句「接下来」，不改任何数。 */
+    /* P123：每格带日子。停太久的那一格自己会说「旧了」——跟码的 7 天寿命一套道理，
+       只是对象从「数」换成了「人的动作」。7 天这条线是助手定的，页面上写明。 */
+    if (green) {
+      var L = ["还没问", "问了，在等", "回了：同意", "回了：不同意"];
+      var sd = "", dd = null;
+      if (st && sg.d) { dd = _tieDays(sg.d); sd = (dd == null) ? "（日子读不出）" : (dd <= 0 ? "（今天点的）" : ("（" + dd + " 天前点的）")); }
+      else if (st) sd = "（这格是上一版记的，没带日子——不知道多久前点的）";
+      h += '<div style="margin-top:8px;font-size:13px">说到哪一步了：' +
+        L.map(function(t, i){ return '<button class="stbtn' + (i === st ? ' on' : '') + '" data-st="' + i + '">' + t + '</button>'; }).join('') +
+        '<span class="mini">' + (st ? '记着的是「' + L[st] + '」' + (sg.a ? '——<b>照他记的填的，不是你自己问到的</b>（' + adoptTxt(sg) + '）' : sd) : '没记，按「还没问」算') + '</span></div>' +
+        (st && dd !== null && dd > TIE_STALE_DAYS
+          ? '<div class="mini" style="margin-top:3px;color:#a3321f"><b>这一步是 ' + dd + ' 天前点的，旧了。</b>' +
+            (st === 1
+              ? '对面可能早回你了，也可能一直没回——别照这句话往下走，先去问一句，再回头改这一格。'
+              : st === 2
+                ? '你们「认了」已经 ' + dd + ' 天——还没去办？这一步机器不管、也不催；记它只是为了别把「认了」当成「办好了」。'
+                : '这次「不同意」是 ' + dd + ' 天前记的——中间要是又谈过，就在页面上改一次码；别让这一格一直停在旧的那次不同意上。') +
+            '<span style="color:#8a95a6">（' + TIE_STALE_DAYS + ' 天这条线是助手定的，不是规矩。）</span></div>'
+          : '') +
+        '<div class="mini" style="margin-top:2px">这一格只记在<b>你这台设备的浏览器</b>里：不进码、不传给对方、<b>纸上看不出来</b>——它是备忘，不是凭证。换台设备或清了缓存就没了，得重记。' +
+        '纸上另有一行四个方框，给不扫码的人手写圈一个；两边不会自动对上，得自己比。</div>';
+    }
+    $("auditOut").innerHTML = h;
+    [].slice.call($("auditOut").querySelectorAll(".stbtn")).forEach(function(b){
+      b.onclick = function(){ stepSet(p, +b.getAttribute("data-st")); drawAudit(p); };
+    });
+  }
+
+  function drawTable(p){
+    var M = p.t || [];
+    $("thead").innerHTML = "<tr><th class='lb'>数</th>" + M.map(function(m){
+      return "<th><span class='nm'>" + esc(m.n) + "</span></th>"; }).join("") + "</tr>";
+    var rows = [
+      ["简体笔画", function(m){ return m.st; }],
+      ["念着顺", function(m){ return (+m.ph).toFixed(2); }],
+      ["粤语", function(m){ return m.cant === 0 ? "最干净" : (m.cant >= 2 ? "有忌音" : "两字同收"); }],
+      ["换口径变动", function(m){ return m.cn == null ? "—" : (+m.cn).toFixed(3); }],
+      ["同名中点", function(m){ return m.dup == null ? "—" : (+m.dup).toFixed(2); }],
+      ["连读条数", function(m){ return m.cl; }],
+      ["已知坑", function(m){ return m.pit ? "有" : "无"; }],
+      ["依据档", function(m){ return ["D","C","B","A"][m.g] || "—"; }],
+      ["喜用贴合", function(m){ return (+m.el).toFixed(2); }]
+    ];
+    $("tbody").innerHTML = rows.map(function(r){
+      return "<tr><th class='lb'>" + r[0] + "</th>" + M.map(function(m){
+        return "<td>" + esc(r[1](m)) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+  }
+
+  /* 与比较卡同一条规矩：只给「这一档真能分出差别」的维度。
+     判法就是看这串码带来的数——某项在所有名字上一个样，勾了也只会得到「分不出来」。 */
+  function differs(k){
+    var M = cur.t || [], v = M.map(function(m){
+      if (k === "k_cn") return m.cn == null ? null : m.cn;
+      if (k === "k_dup") return m.dup == null ? null : m.dup;
+      if (k === "k_g") return m.g;
+      return m[k.replace("k_", "")];
+    });
+    if (v.some(function(x){ return x == null; })) return false;
+    return new Set(v).size > 1;
+  }
+  function drawMineBoxes(){
+    // 与比较卡同一条规矩：只列「参与打分、且这一档真能分出差别」的项
+    var keys = ORDER.filter(function(k){ return k !== "k_dup" && differs(k); });
+    $("mineBoxes").innerHTML = keys.map(function(k){
+      return "<label><input type='checkbox' data-k='" + k + "'>" + LB[k] + "</label>"; }).join("");
+    [].slice.call($("mineBoxes").querySelectorAll("input")).forEach(function(b){
+      b.addEventListener("change", function(){
+        mine = [].slice.call($("mineBoxes").querySelectorAll("input")).filter(function(x){ return x.checked; })
+          .map(function(x){ return x.getAttribute("data-k"); });
+        $("mine").innerHTML = mine.length ? tieSay(cur.t, mine) : '<p class="hint">你也还没勾。</p>';
+        drawCmp();
+      });
+    });
+    $("mine").innerHTML = '<p class="hint">你也还没勾。</p>';
+  }
+
+  function drawCmp(){
+    if (!cur) return;
+    if (!mine.length) { $("cmpText").innerHTML = '<span class="mini">你还没勾。</span>'; return; }
+    var his = (cur.k || []).filter(function(k){ return LB[k]; });
+    var both = his.filter(function(k){ return mine.indexOf(k) >= 0; });
+    var onlyH = his.filter(function(k){ return mine.indexOf(k) < 0; });
+    var onlyM = mine.filter(function(k){ return his.indexOf(k) < 0; });
+    var h = "<p>重合一共有 <b>" + both.length + "</b> 条" + (both.length ? "（" + both.map(function(k){ return LB[k]; }).join("、") + "）" : "") + "。</p>";
+    var F = (cur.f || "").trim();
+    if (onlyH.length) h += "<p>只有" + (F || "他") + "勾了：" + onlyH.map(function(k){ return LB[k]; }).join("、") + "。</p>";
+    if (onlyM.length) h += "<p>只有你勾了：" + onlyM.map(function(k){ return LB[k]; }).join("、") + "。</p>";
+    if (!onlyH.length && !onlyM.length) h += "<p><b>两边勾的完全一样。</b>那就照那段话看——差别只可能在你们各自怎么看那几条的分量，这机器不管。</p>";
+    else if (!both.length) h += "<p><b>你们勾的没有一条重合。</b>这不是谁对：说明你俩在意的根本不是同一件事，先把「最不能失去哪条」说清楚，比继续比名字有用。</p>";
+    else h += "<p>重合的那几条是共识；不重合的那几条，是你们还没谈拢的地方——名字只是把它显出来了。</p>";
+    $("cmpText").innerHTML = h;
+  }
+
+  function open(code, viaLink){
+    var p = null;
+    try { p = tieParse(code); } catch (e) { p = null; }
+    if (!p || !p.t || p.t.length < 2) {
+      $("err").style.display = "block";
+      $("err").textContent = code.trim()
+        ? (viaLink
+            ? "链接里的码打不开：多半是链接太长，被聊天软件折行截断了（码里改一个字符，码尾那两位校验就对不上）。让对方把码「单独复制」一份发过来，或者把这张纸上的码重新扫一次。"
+            : "这串码打不开：可能少复制了一段、或者被改过（码尾那两位是校验）。请让对方重新点一次「发给对方」。")
+        : "先把码贴进上面的框里。";
+      $("card").style.display = "none";
+      return;
+    }
+    cur = p; mine = [];
+    $("err").style.display = "none";
+    $("card").style.display = "block";
+    $("ttl").textContent = "这 " + p.t.length + " 个名字怎么挑";
+    /* P111：码里带了名字就用名字，没带就还是「他」——不填也完全能用 */
+    var F = (p.f || "").trim();
+    $("from").style.display = F ? "block" : "none";
+    $("from").textContent = F ? "这张纸是 " + F + " 打给你的。" : "";
+    $("hisTitle").textContent = (F || "他") + "勾的这几条 → " + (F || "他") + "那边算出来的话";
+    /* P113：续页。页面不知道上一轮谈了什么——不装知道，只把「它是第几轮」和「该去翻哪张纸」说清楚。 */
+    /* P116：这摊事给谁挑的——页面上也写出来（纸上同样印/留白），两处不能一个有一个没有 */
+    var WW = (p.w || "").trim();
+    $("forwho").style.display = "block";
+    $("forwho").innerHTML = WW
+      ? "这摊事是给 <b>" + WW.replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }) + "</b> 挑的。"
+      : "这摊事没写给谁挑的——一家人同时谈两摊时，写上是给谁，两张纸就不会混。";
+    var RD = (p.rd && p.rd > 1) ? p.rd : 0;
+    var NO = tieNo(p);
+    $("round").style.display = "block";
+    if (!RD) {
+      $("round").style.background = "#f5f8fe"; $("round").style.borderLeftColor = "#c5d3ee";
+      $("round").style.color = "#3145a5";
+      $("round").innerHTML = "<b>这一摊事的号是 " + NO + "。</b>同一批名字、同一批勾选，谈第几轮、哪天打的，号都一样；" +
+        "名字或勾选一改，号就变——所以两张纸对号，就是在问「这是不是同一件事的续页」。";
+    }
+    if (RD) {
+      $("round").innerHTML = "<b>这是第 " + RD + " 轮，号 " + NO + "。</b>前面几轮谈拢了什么，这一页都不知道——那些纸还在你们手里：" +
+        (RD >= 3
+          ? "把<b>第一轮</b>那张与<b>上一轮</b>那张上的「我们讨论后决定的是」分别抄到这张纸上面的两格里。"
+          : "把上一轮那张上的「我们讨论后决定的是」那一行照抄过来，接在这张后面。");
+    }
+    $("meta").textContent = (p.s ? p.s + "姓" : "") + (p.d ? "　·　" + p.d : "") +
+      (p.r ? "　·　第 " + p.r + " 名这一档" : "") + (p.v ? "　·　这串码是引擎 " + p.v + " 签的" : "");
+    drawAge(p);
+    drawChg(p);
+    $("chgSect").style.display = "block";
+    $("chgTxt").value = (p.ch || "");
+    $("chgTip").textContent = (p.ch || "") ? "这一句已经在码里了；改了再点一次重发。" : "";
+    $("auditSect").style.display = "block";
+    $("prevNo").value = "";
+    $("auditOut").innerHTML = '<span class="mini">点「帮我判一下」，看这五条现在什么状态。</span>';
+    /* P124：这一步能不能跟着纸走——只在自检下方摆，不掺进「接下来该谁」的判定 */
+    $("shareSect").style.display = "block";
+    drawShare(p);
+    drawTable(p);
+    $("his").innerHTML = tieSay(p.t, (p.k || []).filter(function(k){ return LB[k]; }));
+    drawMineBoxes();
+    drawCmp();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* P109 交接纸：为什么要有——所有输出都困在屏幕上。真实场景是手机在桌子中间传、
+     或者奶奶不会用手机只能听电话里念。一张能打印、能贴冰箱的纸，比再发一个链接有用。
+     二维码是必须的：565 个字符没人能用眼睛抄，纸上的码只能靠扫。 */
+  function drawHandoff(){
+    if (!cur) return;
+    var pk = (cur.k || []).filter(function(k){ return LB[k]; });
+    var mk = mine.slice();
+    var code = ($("code").value || "").trim();
+    /* 载荷决定扫码之后发生什么：网址 → 直接打开这一页并展开；只码 → 一段要贴的文本 */
+    var mode = hMode();
+    var payload = (mode === "url") ? (SITE + "#c=" + code) : code;
+    var svg = "", qv = 0, qn = 0;
+    try {
+      var q = window.QR ? QR.encode(payload) : null;
+      qv = q ? q.v : 0; qn = q ? q.size : 0;
+      svg = q ? QR.svg(payload, { width: 640 }) : "";
+    } catch (e) { svg = ""; }
+    if (!svg) svg = '<div style="font-size:6pt;color:#a33">这串码太长，二维码装不下</div>';
+    var perMod = qn ? (QR_MM / (qn + 8)).toFixed(2) : "?";
+    window.__hInfo = { mode: mode, len: payload.length, v: qv, modules: qn, mm: QR_MM, perMod: perMod };
+    var nm = function(ks){ return ks.length ? ks.map(function(k){ return LB[k]; }).join("、") : "（一条都没勾）"; };
+    var d = new Date();
+    var p2 = function(n){ return ("0" + n).slice(-2); };
+    var stamp = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+    var days = cur.x ? _tieDays(cur.x) : null;
+    /* P112：纸上必须有两个时间——「码签于」和「纸打于」。
+       一张 12 月 21 日签的码，可以在一周后被打出来；只有一个日期时，
+       拿在手里的人会以为「上面这些数就是今天算的」。 */
+    var x = cur.x ? String(cur.x) : "";
+    var signed = x ? ("20" + x.slice(0, 2) + "-" + x.slice(2, 4) + "-" + x.slice(4, 6)) : "";
+    /* 到期日：纸面上写「到 12-31 就别再拿它比了」，比写「7 天」好核 */
+    var expDay = function(dstr, n){
+      var t = new Date(dstr + "T00:00:00");
+      if (!dstr || isNaN(t.getTime())) return "";
+      t.setDate(t.getDate() + n);
+      return (t.getMonth() + 1) + "-" + t.getDate();
+    };
+    var age = (days === null) ? "码没带签发日期"
+      : (days <= 0 ? "码 " + signed + " 签（今天）" : "码 " + signed + " 签（" + days + " 天前）");
+    var h = "";
+    h += '<div class="hd-k">一 张 交 接 纸 · 不 是 决 定 ， 是 记 录</div>';
+    var R3 = (cur.rd && cur.rd > 2);
+    h += '<div class="hd-t">这 ' + cur.t.length + ' 个名字，' + (R3 ? '这几步我们谈到哪' : '我们讨论到哪一步') + '</div>';
+    var F = (cur.f || "").trim();
+    h += '<div class="hd-meta">' + esc((cur.s || "") + (cur.s ? "姓" : "")) + (cur.d ? "　·　" + esc(cur.d) : "") +
+         (cur.r ? "　·　第 " + cur.r + " 名这一档" : "") +
+         (F ? "　·　<b>这张纸是 " + esc(F) + " 打给你的</b>" : "") +
+         ((cur.rd && cur.rd > 1) ? "　·　谈第 " + cur.rd + " 轮" : "") +
+         "　·　号 " + esc(tieNo(cur)) + "　·　" + esc(age) + '</div>';
+    /* P116：这摊事给谁挑的。有 w 就印出来，没有就留一条手写横线——不填一样能用。 */
+    var W = (cur.w || "").trim();
+    h += '<div class="hd-for">这摊事是给 ' + (W ? '<b>' + esc(W) + '</b>' : '<i></i>') + ' 挑的' +
+         (W ? '' : '<span>（老大／老二…不填也行）</span>') + '</div>';
+    /* 纸只有 A5：同一句话不印两遍。两边勾的一样，就写一遍并说明「你也勾了同样的」；
+       收尾那句「占得多，不等于更好」在纸上挪到底部写一次，不在每段后面重复。 */
+    var flat = function(html){
+      return String(html)
+        .replace(/<\/p>\s*<p[^>]*>/g, "；").replace(/<\/?p[^>]*>/g, "")
+        .replace(/；?占得多，不等于更好[\s\S]*$/, "")   // 整段收尾删掉，纸底统一写一次
+        .replace(/^[\s；·]+/, "").replace(/。；/g, "；")
+        .replace(/；\s*·\s*/g, "；").replace(/；+/g, "；").replace(/；\s*$/, "");
+    };
+    /* P117：纸的寿命，用人话说。原来只在过期时插一条黄条，人不知道「这张纸本来就有寿命」；
+       现在改成常驻一行：不过期是灰字、写清「到哪天就别再拿它比」，过期整行变红、直接说「现在就该重打」。
+       同一件事只在一处说——黄条不再单独插入，避免纸上两段都在讲时间。 */
+    var who2 = F || "他";
+    if (days === null) {
+      h += '<div class="hd-life">这串码<b>没带签发日期</b>，看不出它有多旧——别把它当今天算的。要接着比，让' + who2 +
+           '用今天的页面重发一次码，再打一张。</div>';
+    } else if (days > TIE_STALE_DAYS) {
+      h += '<div class="hd-life dead"><b>这些数是 ' + days + ' 天前算的，现在就该重打。</b>' +
+           '别再拿这张比——让' + who2 + '用今天的页面重发一次码；过期的是数，不是你们谈拢的事，说过的话照样算。</div>';
+    } else {
+      var left = TIE_STALE_DAYS - days;
+      h += '<div class="hd-life">' +
+           (left <= 0 ? '到今天满 7 天，' : '还有 ' + left + ' 天（到 <b>' + expDay(signed, TIE_STALE_DAYS) + '</b>），') +
+           '<b>就别再拿它比了</b>——要接着比，让' + who2 + '用今天的页面重发一次码。</div>';
+    }
+    var same = pk.length === mk.length && pk.every(function(k){ return mk.indexOf(k) >= 0; });
+    if (same && pk.length) {
+      h += '<div class="hd-sec"><div class="hd-lb">两边勾的一样：' + esc(nm(pk)) + '（你也勾了同样的几条）</div>' +
+           '<div class="hd-out">' + flat(tieSay(cur.t, pk)) + '</div></div>';
+    } else {
+      h += '<div class="hd-sec"><div class="hd-lb">' + (F ? esc(F) + "勾的：" : "他勾的：") + esc(nm(pk)) + '</div><div class="hd-out">' + flat(tieSay(cur.t, pk)) + '</div></div>';
+      if (mk.length) h += '<div class="hd-sec"><div class="hd-lb">我勾的：' + esc(nm(mk)) + '</div><div class="hd-out">' + flat(tieSay(cur.t, mk)) + '</div></div>';
+    }
+    var cmp = $("cmpText").innerHTML;
+    if (cmp && cmp.indexOf("你还没勾") < 0) h += '<div class="hd-cmp">' + cmp + '</div>';
+    if (cur.rd && cur.rd > 1) {
+      /* P114：第 3 轮起往前多留一格——纸只记「上一轮」，第三轮时第一轮就没人记得了。
+         仍然不做自动记忆：多出来的那一行也是手写留白，只是把「翻两页」变成纸面结构。 */
+      var pads = R3
+        ? '<div class="lb2" style="color:#3145a5">第一轮定下的 ________</div>' +
+          '<div class="lb2" style="color:#3145a5">上一轮定下的 ________　　这一轮要谈 ________</div>'
+        : '<div class="lb2" style="color:#3145a5">上一轮定下的 ______　　这一轮要谈 ______</div>';
+      h += '<div class="hd-decide" style="border-top:none;margin-top:1.2mm;padding-top:0">' + pads +
+           '<div class="lb2" style="color:#6b7688;font-size:6.5pt">（照抄' + (R3 ? '前面几张' : '前一张') + '纸上的「我们讨论后决定的是」——这一页不知道它们写了什么。号 <b>' + esc(tieNo(cur)) + '</b>：上一张同号＝同一批名字与勾选。）</div></div>';
+    }
+    h += '<div class="hd-decide"><div class="lb2">我们讨论后决定的是（写在纸上，才是决定；这张纸只记到讨论为止）</div>' +
+         '<div class="ln"></div><div class="ln"></div><div class="ln"></div>' +
+         '<div class="hd-sign">日期 ______　　在场 ______　　这份是谁打的 ______</div>' +
+         '<div class="hd-sign" style="margin-top:.6mm">还没定也没关系：空着比瞎选好</div></div>';
+    /* P119：后来改过没有。纸上写一行——有 ch 就印出那句话和日期，没有就留手写三格。
+       纸是记录；「改主意」也是记录，只活在聊天记录里就等于没有。 */
+    var CH = (cur.ch || "").trim();
+    var CD = String(cur.cd || "");
+    var cds = /^\d{6}$/.test(CD) ? ("20" + CD.slice(0, 2) + "-" + CD.slice(2, 4) + "-" + CD.slice(4, 6)) : "";
+    h += '<div class="hd-chg">' + (CH
+      ? '后来<b>改过</b>：' + esc(CH) + '<span>（' + (cds ? cds + ' 改的' : '日期不明') + '·改的是主意，不是数）</span>'
+      : '后来改过没有：改了什么 ________　谁改 ________　哪天 ________') + '</div>';
+    /* P120：这张纸现在还作数吗。五件事分散在五行字里，人是拼不全的；
+       压成两行短句＋方框，人一条条对，缺哪条就补。 */
+    h += '<div class="hd-audit"><span class="hd-audit-h">这纸还作数吗</span>：' +
+      '<span class="qb">□</span>号同上一张 <span class="qb">□</span>轮次接上 <span class="qb">□</span>码未过 7 天 ' +
+      '<span class="qb">□</span>改过看过 <span class="qb">□</span>哪个娃的写了' +
+      '</div>';
+    /* P122：说到哪一步了。上一版那句「接下来」没有前后记忆——问过了、对方也回过话，
+       重开页面它还是让你去问。这里给纸留一格手写：四格里圈一个。
+       只记「人问到哪」，机器不读、不进码、不参与任何计算。 */
+    h += '<div class="hd-step">说到哪了：<span class="qb">□</span>没问 <span class="qb">□</span>问了在等　' +
+      '<span class="qb">□</span>回了同意 <span class="qb">□</span>回了不同意　' +
+      '<span class="g">哪天圈的</span> ____</div>';
+    var note;
+    if (mode === "url") {
+      note = '<b>扫这个码，直接打开这一页，两边对照已经在眼前。</b>不用打字、不用把码贴到哪儿。' +
+        '扫开的是 <b>george351419-sys.github.io</b> 上的同一页（这一页不联网、不存东西）。<br>' +
+        '<span style="color:#8a6a1e">打印请用 100% 比例（A5）——缩印会让码变小，扫不出别怪码。</span>';
+    } else {
+      note = '<b>扫这个码，出来的是一段以 NZ2. 开头的文本。</b>把它整段复制，贴到那一页的框里，就能看到两边各勾了什么。' +
+        '这一版没有放进网址，所以扫开只是一段字——给没有网、或者不想把链接散出去的人用。<br>' +
+        '<span style="color:#8a6a1e">打印请用 100% 比例（A5）——缩印会让码变小，扫不出别怪码。</span>';
+    }
+    h += '<div class="hd-foot"><div class="hd-qr">' + svg + '</div><div class="hd-note">' + note + '<br>' +
+         '纸上的字是记录，不是结论——<b>它不会因为印出来就变成推荐。</b><br>' +
+         '码只带这几个名字的几项数值，没有分数、没有报告。<br>' +
+         '<span style="color:#9aa4b4">码：v' + qv + '／每格约 ' + perMod + 'mm／' + payload.length + ' 字符</span></div></div>';
+    h += '<div class="hd-closer">占得多，不等于更好；这几个名字里挑哪个，还是你们的事。<b>这张纸没有推荐。</b></div>';
+    h += '<div class="hd-end">这张纸打于 ' + stamp + (signed ? '　·　码 ' + signed + ' 签' : '　·　码没带日期') +
+         '　·　号 ' + esc(tieNo(cur)) +
+         ((cur.rd && cur.rd > 1) ? '　·　谈第 ' + cur.rd + ' 轮' : '') +
+         '　·　引擎 ' + esc(VER) + '　·　这张纸没有推荐</div>';
+    $("handoff").innerHTML = h;
+  }
+
+  function refreshModeNote(){
+    var el = $("hdModeNote"); if (!el) return;
+    el.innerHTML = (hMode() === "url")
+      ? "纸上印的是网址 + 码：手机扫一下直接进这一页，对照已经展开。<b>扫了会先打开一个网页</b>——要有网。"
+      : "纸上只印码：扫出来是一段 NZ2. 开头的文本，得复制、再贴到页面里的框。<b>不用网也能看</b>，但多两步。";
+  }
+  [].slice.call(document.querySelectorAll('input[name="hMode"]')).forEach(function(r){
+    r.addEventListener("change", function(){ refreshModeNote(); if (cur) drawHandoff(); });
+  });
+  refreshModeNote();
+
+  $("mkHandoff").onclick = function(){
+    if (!cur) { alert("先把码贴进上面的框里，再打这张纸。"); return; }
+    // 交接纸要用「你勾的」，所以先让人看到自己勾了什么；一条没勾也能打，纸上会写「（一条都没勾）」
+    drawHandoff();
+    setTimeout(function(){ window.print(); }, 60);
+  };
+  // 直接 Cmd/Ctrl+P 时也要拿到最新的纸（否则打出来是空白页）
+  window.addEventListener("beforeprint", function(){ if (cur) drawHandoff(); });
+
+  $("go").onclick = function(){ open($("code").value); };
+  /* P119：把「后来改过」带上，重发一次码。号不变、数不变——只让看的人知道这不是最后一版。 */
+  $("chgGo").onclick = function(){
+    if (!cur) return;
+    var t = ($("chgTxt").value || "").replace(/[\s\u3000]+/g, " ").trim();
+    if (!t) { $("chgTip").textContent = "没写就不改——空着，码跟原来一模一样。"; return; }
+    var q = {};
+    for (var k2 in cur) if (Object.prototype.hasOwnProperty.call(cur, k2)) q[k2] = cur[k2];
+    q.ch = t; q.cd = _tieToday();
+    var c = tieCode(q);
+    $("code").value = c;
+    open(c);
+    $("chgSect").style.display = "block";
+    $("chgTxt").value = t;
+    $("chgTip").innerHTML = "码已重发，带上了这一句。<b>号码没变（" + esc(tieNo(q)) + "）</b>——同一批名字与勾选，改的只是主意。";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  $("auditGo").onclick = function(){ if (cur) drawAudit(cur); };
+  $("prevNo").addEventListener("keydown", function(e){ if (e.key === "Enter" && cur) drawAudit(cur); });
+  $("chgClr").onclick = function(){
+    if (!cur) return;
+    var q = {}; for (var k3 in cur) if (Object.prototype.hasOwnProperty.call(cur, k3)) q[k3] = cur[k3];
+    delete q.ch; delete q.cd;
+    var c = tieCode(q);
+    $("code").value = c;
+    open(c);
+    $("chgTxt").value = "";
+    $("chgTip").textContent = "撤掉了：码和这句话没写之前一样。";
+  };
+  $("code").addEventListener("keydown", function(e){ if ((e.metaKey || e.ctrlKey) && e.key === "Enter") open($("code").value); });
+  /* P110：扫码直达。#c= 后面就是码——纸上二维码扫出来就是这种链接，打开即展开，不用点任何东西。
+     也监听 hashchange：同一页再扫另一个码、或从浏览器历史里回来，都能立刻换。
+     注意：码里若带 & 会被 hash 提早截断，所以解析只认到 & 和 # 为止（码本身是 base64url，不含这两个字符）。 */
+  function fromHash(){
+    var m = /[#?&]c=([^&#]+)/.exec(location.href);
+    if (!m) return false;
+    var c = decodeURIComponent(m[1]);
+    $("code").value = c;
+    open(c, true);
+    return true;
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+<div class="handoff" id="handoff"></div>
+</body></html>
+"""
+
+
+def build_src() -> str:
+    return subprocess.run(["node", str(SRC_JS)], cwd=str(ROOT), capture_output=True, text=True, check=True).stdout
+
+
+def ver() -> str:
+    for line in (ROOT / "naming/__init__.py").read_text(encoding="utf-8").splitlines():
+        if line.startswith("__version__"):
+            return line.split('"')[1]
+    return "?"
+
+
+def build() -> str:
+    return TEMPLATE.replace("__TIE_SRC__", build_src()).replace("__VER__", ver())
+
+
+if __name__ == "__main__":
+    html = build()
+    if "--check" in sys.argv:
+        if not OUT.exists():
+            print("✗ web/tie.html 不存在，请先跑 python3 work/p107/mktie.py")
+            sys.exit(1)
+        if OUT.read_text(encoding="utf-8") != html:
+            print("✗ tie.html 与 app.js 不同源（结论函数改过？）请重跑 python3 work/p107/mktie.py")
+            sys.exit(1)
+        print("tie.html 自检：通过（结论函数与 app.js 同源）")
+        sys.exit(0)
+    OUT.write_text(html, encoding="utf-8")
+    print("写出 web/tie.html（%.1f KB）" % (len(html.encode()) / 1024))

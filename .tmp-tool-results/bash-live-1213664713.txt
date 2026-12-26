@@ -1,0 +1,8 @@
+  File "/home/user/Doubao/chats/38461192043542018/naming/tests.py", line 1270, in <module>
+    fn()
+  File "/home/user/Doubao/chats/38461192043542018/naming/tests.py", line 980, in t_dial_syll
+    assert r.returncode == 0, "触达表与 CANT_TABOO／名池不一致：\n" + (r.stdout + r.stderr)
+           ^^^^^^^^^^^^^^^^^
+AssertionError: 触达表与 CANT_TABOO／名池不一致：
+✗ 触达表页已过期：重跑 work/p97/mkreach.py
+

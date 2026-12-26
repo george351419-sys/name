@@ -1,0 +1,32 @@
+ok
+ 1/30 豹  paau3    vs baau3 paau3  一致（多音之一）
+ 2/30 容  jung4    vs jung4        一致
+ 3/30 澜  laan4    vs laan4        一致
+ 4/30 尾  mei5     vs mei5         一致
+ 5/30 溯  sou3     vs sou3         一致
+ 6/30 懋  mau6     vs mau6         一致
+ 7/30 曹  cou4     vs cou4         一致
+ 8/30 琤  zang1    vs saang1 zaang1 zang1 一致（多音之一）
+ 9/30 就  zau6     vs zau6         一致
+10/30 编  pin1     vs pin1         一致
+11/30 芒  mong4    vs mong4        一致
+12/30 轩  hin1     vs hin1         一致
+13/30 河  ho4      vs ho4          一致
+14/30 耀  jiu6     vs jiu6         一致
+15/30 恂  seon1    vs seon1        一致
+16/30 滨  ban1     vs ban1         一致
+17/30 沽  gu1      vs gu1          一致
+18/30 规  kwai1    vs kwai1        一致
+19/30 且  ce2      vs ce2 zeoi1 zoeng1 一致（多音之一）
+20/30 豆  dau6     vs dau2 dau6    一致（多音之一）
+21/30 凌  ling4    vs ling4        一致
+22/30 岫  zau6     vs zau6         一致
+23/30 杰  git6     vs git6         一致
+24/30 维  wai4     vs wai4         一致
+25/30 弘  wang4    vs wang4        一致
+26/30 粟  suk1     vs suk1         一致
+27/30 柔  jau4     vs jau4         一致
+28/30 永  wing5    vs wing5        一致
+29/30 森  sam1     vs sam1         一致
+30/30 继  gai3     vs gai3         一致
+写出 naming/data/cant_check.csv 30 行

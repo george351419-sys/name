@@ -1,0 +1,70 @@
+{
+ "engine": "2.23.3",
+ "prefixSur": 7,
+ "candidates": 830,
+ "distinctFirstChars": 67,
+ "phraseTable": false,
+ "tabooMark": false,
+ "examples": 14,
+ "examplesPrefixOnly": 9,
+ "examplesNeedThirdSyllable": 5,
+ "cover": [
+  {
+   "sn": "吴",
+   "syl": "ng4",
+   "word": "唔",
+   "knownFirsts": 6,
+   "knownChars": "正全刚用洁芬晓旭",
+   "candHit": 0
+  },
+  {
+   "sn": "莫",
+   "syl": "mok6",
+   "word": "冇",
+   "knownFirsts": 2,
+   "knownChars": "财／莫才飞",
+   "candHit": 0
+  },
+  {
+   "sn": "毕",
+   "syl": "bat1",
+   "word": "不",
+   "knownFirsts": 4,
+   "knownChars": "坚强忠竹",
+   "candHit": 2
+  },
+  {
+   "sn": "武",
+   "syl": "mou5",
+   "word": "冇",
+   "knownFirsts": 0,
+   "knownChars": "",
+   "candHit": 0
+  },
+  {
+   "sn": "米",
+   "syl": "mai5",
+   "word": "咪",
+   "knownFirsts": 0,
+   "knownChars": "",
+   "candHit": 0
+  },
+  {
+   "sn": "徐",
+   "syl": "ceoi4",
+   "word": "除",
+   "knownFirsts": 1,
+   "knownChars": "定富",
+   "candHit": 0
+  },
+  {
+   "sn": "林",
+   "syl": "lam4",
+   "word": "临",
+   "knownFirsts": 1,
+   "knownChars": "美香",
+   "candHit": 0
+  }
+ ],
+ "verdict": "只取「姓＋名首字」不可能判出忌讳：无短语词表、无忌讳标注，且 18 条真例里 5 条要第 3 个音节才成话；切分位置错了，不是数据不够。"
+}

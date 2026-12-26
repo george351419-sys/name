@@ -1,0 +1,308 @@
+{
+"匼": {
+"label": "韻會",
+"up": "鄔",
+"sm": "影",
+"wx": "土",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"哌": {
+"label": "唐韻",
+"up": "古",
+"sm": "見",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": "呱"
+},
+"垌": {
+"label": "玉篇",
+"up": "拖",
+"sm": "透",
+"wx": "火",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"垧": {
+"label": "唐韻",
+"up": "古",
+"sm": "見",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": "坰"
+},
+"埠": {
+"label": "唐韻",
+"up": "薄",
+"sm": "並",
+"wx": "水",
+"ev": "qieyun",
+"cf": "high",
+"via": "步"
+},
+"堽": {
+"label": "廣韻",
+"up": "古",
+"sm": "見",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": "岡"
+},
+"屙": {
+"label": "玉篇",
+"up": "烏",
+"sm": "影",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"忐": {
+"label": "五音集韻",
+"up": "吐",
+"sm": "透",
+"wx": "火",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"忑": {
+"label": "五音集韻",
+"up": "他",
+"sm": "透",
+"wx": "火",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"忺": {
+"label": "韻會",
+"up": "虛",
+"sm": "曉",
+"wx": "土",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"怎": {
+"label": "五音集韻",
+"up": "子",
+"sm": "精",
+"wx": "金",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"旮": {
+"label": "廣韻",
+"up": "許",
+"sm": "曉",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": "旭"
+},
+"晾": {
+"label": "唐韻",
+"up": "呂",
+"sm": "來",
+"wx": "火",
+"ev": "qieyun",
+"cf": "high",
+"via": "涼"
+},
+"暌": {
+"label": "玉篇",
+"up": "去",
+"sm": "溪",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"枧": {
+"label": "集韻",
+"up": "經",
+"sm": "見",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"爷": {
+"label": "玉篇",
+"up": "以",
+"sm": "以",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"甪": {
+"label": "唐韻",
+"up": "古",
+"sm": "見",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": "角"
+},
+"痦": {
+"label": "龍龕",
+"up": "普",
+"sm": "滂",
+"wx": "水",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"皈": {
+"label": "唐韻",
+"up": "舉",
+"sm": "見",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": "歸"
+},
+"碈": {
+"label": "唐韻",
+"up": "武",
+"sm": "微",
+"wx": "水",
+"ev": "qieyun",
+"cf": "high",
+"via": "珉"
+},
+"窝": {
+"label": "集韻",
+"up": "烏",
+"sm": "影",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"肷": {
+"label": "玉篇",
+"up": "許",
+"sm": "曉",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"褟": {
+"label": "玉篇",
+"up": "丁",
+"sm": "端",
+"wx": "火",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"酦": {
+"label": "韻會",
+"up": "北",
+"sm": "幫",
+"wx": "水",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"鋆": {
+"label": "五音集韻",
+"up": "羊",
+"sm": "以",
+"wx": "土",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"鑫": {
+"label": "玉篇",
+"up": "呼",
+"sm": "曉",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"锘": {
+"label": "玉篇",
+"up": "他",
+"sm": "透",
+"wx": "火",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"闫": {
+"label": "五音集韻",
+"up": "余",
+"sm": "以",
+"wx": "土",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"阌": {
+"label": "五音集韻",
+"up": "無",
+"sm": "微",
+"wx": "水",
+"ev": "post_qieyun",
+"cf": "mid",
+"via": null
+},
+"飓": {
+"label": "集韻",
+"up": "衢",
+"sm": "群",
+"wx": "木",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"饧": {
+"label": "集韻",
+"up": "徒",
+"sm": "定",
+"wx": "火",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"鲾": {
+"label": "玉篇",
+"up": "彼",
+"sm": "幫",
+"wx": "水",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"鸻": {
+"label": "玉篇",
+"up": "戸",
+"sm": "匣",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": null
+},
+"㺄": {
+"label": "唐韻",
+"up": "以",
+"sm": "以",
+"wx": "土",
+"ev": "qieyun",
+"cf": "high",
+"via": "貐"
+}
+}

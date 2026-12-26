@@ -1,0 +1,7 @@
+ok
+  ✓ t_cant_check
+中古声母核对: 10/12 完全一致（83.3%）｜口径差异 2｜真不一致 0｜页面一致
+  ✓ t_yinyun_check
+  ✓ t_pool_no_ghost
+
+全部自检通过
