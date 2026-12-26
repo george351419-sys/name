@@ -17,6 +17,11 @@ VER=$(python3 -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open(
 #             线上 fetch 它拿到 jsDelivr 的「Couldn't find the requested file」，前端 .json() 直接炸，
 #             页面报「内核已下载，但装源码这一步失败」。它是运行必需件，必须跟着 kernel.js 一起同步。
 cp web/py_src.json naming-report-site/
+# P152：排盘速览（纯 JS 历法）四件套 + 入口
+cp web/lunar.js web/jieqi_table.js web/lunar_table.js web/bazi_js.js web/quick.js naming-report-site/
+for f in lunar.js jieqi_table.js lunar_table.js bazi_js.js quick.js; do
+  [ -s "naming-report-site/$f" ] || { echo "站点缺少 $f"; exit 1; }
+done
 cp web/index.html web/report.js web/app.js web/data.js web/kernel.js web/nameeval.js web/share.html web/caliber.html web/caliber_cases.html web/cred.html web/changelog.html web/num_audit.html web/pits.html web/dial_syll.html web/wx_basis.html web/read_shape.html web/tie.html web/qr.js web/qr_tables.js naming-report-site/
 python3 - "$VER" <<'PY'
 import sys
@@ -65,7 +70,7 @@ grep -q "$VER" naming-report-site/about.html || { echo "about.html 里找不到�
 # P66：站里只该有「一个说明页 + 一个只读页」。早期 demo 快照冻结在旧口径、又没人链，
 # 被人翻到会当成现在的产品——已整体删除。这里设个守卫，谁再往里放就直接报错。
 [ -d naming-report-site/reports ] && { echo "站点里又出现 reports/ 目录：那批孤儿 demo 页已按 P66 删除，别再放回来"; exit 1; }
-EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|py_src\.json|README\.md)$' || true)
+EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|py_src\.json|lunar\.js|jieqi_table\.js|lunar_table\.js|bazi_js\.js|quick\.js|README\.md)$' || true)
 [ -n "$EXTRA" ] && { echo "站点根目录出现预期外文件：$EXTRA"; exit 1; }
 
 # 站内引用的本地文件必须真实存在（防止某个脚本被改名后线上 404）
