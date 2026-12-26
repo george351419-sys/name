@@ -616,12 +616,12 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   function keGxOf(stages) {
     var k = 0, g = 0, t = 0, n = 0;
     (stages || []).forEach(function (st) {
-      if (st && st.ke_score != null) {
-        k += st.ke_score;
-        g += (st.gx_score == null ? 0.5 : st.gx_score);
-        t += (st.stage_score == null ? 0.5 : st.stage_score);
-        n++;
-      }
+      /* JS 端 stage 对象是驼峰（keScore／gxScore／stageScore），Python 端是下划线，两套都认 */
+      var ks = (st && (st.ke_score != null ? st.ke_score : st.keScore));
+      if (ks == null) return;
+      var gs = (st.gx_score != null ? st.gx_score : st.gxScore);
+      var ts = (st.stage_score != null ? st.stage_score : st.stageScore);
+      k += ks; g += (gs == null ? 0.5 : gs); t += (ts == null ? 0.5 : ts); n++;
     });
     return n ? [k / n, g / n, t / n] : [null, null, null];
   }
@@ -629,8 +629,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     return (splits || []).map(function (sp) {
       var kg = keGxOf(sp.plum_ab_stages || sp.plumAbStages);
       var plum = (sp.plum_ab != null) ? sp.plum_ab : (kg[2] == null ? 0 : kg[2]);
+      /* 「无」「」这类都存成空串；存 "无" 会让渲染端查不到文案（上一版就显示成 undefined） */
       var rel = sp.dige_rel || sp.digeRel || "";
-      return [sp.a, sp.b, Math.round((sp.dige || 0) * 1000), REL_CODE[rel] || "(?)" + rel,
+      return [sp.a, sp.b, Math.round((sp.dige || 0) * 1000), REL_CODE[rel] || "",
         kg[0] == null ? null : Math.round(kg[0] * 1000),
         kg[1] == null ? null : Math.round(kg[1] * 1000),
         Math.round(plum * 1000),
@@ -659,7 +660,8 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       body += "<tr><td style=\"" + td + "font-weight:600\" rowspan=\"" + rows.length + "\">x＝" + grp.x + "</td>";
       rows.forEach(function (r, i) {
         if (i > 0) body += "<tr>";
-        var dg = r[3] ? REL_TXT[r[3]] : (r[2] >= 1000 ? "大吉 1.00" : r[2] >= 800 ? "吉 0.80" : r[2] >= 600 ? "小吉 0.60" : r[2] >= 300 ? "小凶 0.30" : "大凶 0.00");
+        var dgWx = (r[2] >= 1000 ? "大吉 1.00" : r[2] >= 800 ? "吉 0.80" : r[2] >= 600 ? "小吉 0.60" : r[2] >= 300 ? "小凶 0.30" : "大凶 0.00");
+        var dg = r[3] ? REL_TXT[r[3]] : ("无刑冲合害→五行 " + dgWx);
         var ke = r[4] == null ? "—" : (r[4] / 1000).toFixed(2);
         var gx = r[5] == null ? "—" : (r[5] / 1000).toFixed(2);
         var pl = (r[6] / 1000).toFixed(3);
