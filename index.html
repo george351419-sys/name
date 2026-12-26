@@ -280,6 +280,12 @@ h1 .mini{font-size:12px}
 .advbody details.grp>summary.sect:focus-visible{outline:2px solid #2f6fed;outline-offset:2px;border-radius:6px}
 .advbody details.grp>.grid{margin-top:8px}
 
+.advfoot{display:flex;justify-content:flex-end;margin-top:14px;padding-top:11px;border-top:1px dashed #e6ecf6}
+.advfoot .uireset{height:30px;padding:0 13px;font-size:12px;border-radius:999px;
+  background:#f4f7fd;color:#5a6b85;border:1px solid #e2e9f5;box-shadow:none}
+.advfoot .uireset:hover{background:#eaf1fc;color:#2f6fed;border-color:#c9dcff}
+
+
 
 label{display:block;font-size:12px;font-weight:640;color:var(--ink2);margin:0 0 5px;letter-spacing:.2px}
 label .mini{font-weight:400}
@@ -480,6 +486,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <div class="mini">同音按音节族算，不含声调差别</div></div>
           </div>
         </details>
+        <div class="advfoot"><button id="uiReset" type="button" class="ghost uireset">恢复默认布局</button></div>
       </div>
     </details>
   </div>
@@ -489,7 +496,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">136 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">137 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -659,6 +666,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <span class="mini"><b>134. 修 4 处内在逻辑的漏</b>：① 改笔画带时会真算一遍推荐带并提示「这只是带子的预览，名单还是上一次的结果」——此前这个提示函数<b>根本没定义</b>，点了没有任何反应；② 父母姓只填一个时明说「只填一个＝关系点算不了」，不再静默按不填处理；③ 选单字名时「笔画带」开关自动置灰并说明原因；④ 报告拆分表的列头把两套权重分开写清楚（三轴 0.25／0.70／0.05 与梅花内部 7 成生克＋3 成卦象）。</span><br>
 <span class="mini"><b>135. 高级设置做成两级：三组各自可折叠，6 段长说明收成「?」</b>：上一版把 14 个控件收进一个折叠区，展开后仍有近两千像素高——因为「算名口径／五行与音形／约束与输出」三组是平铺的，而且每组都挂着 100–200 字的解释。这一版把三组各自做成可折叠（默认只开第一组「算名口径」，另两组只剩一行标题），组里的 6 段长说明收成标题右侧一个「?」，点一下在原位展开、再点收起（不做悬浮卡：外层 details 的 overflow 会把绝对定位浮层裁掉，手机上也容易点偏）。实测展开区高度 <b>1927px → 495px</b>。控件 id、默认值、摘要行联动一个都没动。</span><br>
 <span class="mini"><b>136. 手机 390×844 实测过了</b>：用 390×844 视口＋移动端 UA 打开，展开高级设置，逐项量过——<b>document.scrollWidth 正好 390</b>，没有一个元素越界（按钮、四个勾选组、父母姓两个框、三条滑杆、六个下拉都在容器内），窄屏自动变单列。顺带把「?」从说明原位置挪到每个 label 右侧，手机上不用先找说明在哪。</span><br>
+<span class="mini"><b>137. 展开状态会记住，不用每次重新展开</b>：高级设置开没开、三组里哪一组开着、哪个「?」点开过，全部记进浏览器本地存储（键 <code>name_ui_layout_v1</code>），下次打开页面按上次的样子还原——你常看「五行与音形」，它就一直是开着的，不必每次点两下。折叠区底部加了一个低调的「恢复默认布局」，点一下清掉记录、回到默认（只开第一组、说明全收）。存储被禁用（隐私模式／file:// 限制）时静默降级：不报错，就是每次都是默认布局。</span><br>
     </div>
     </details>
   </div>
@@ -691,7 +699,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-40/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-41/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -851,12 +859,45 @@ function syncSingle() {
 if ($("namelen")) $("namelen").addEventListener("change", () => { syncSingle(); advSum(); });
 syncSingle();
 
-/* ④ P149：段长说明默认收起，点「?」原位展开（内容与 id 都不动，只加 class） */
+/* ④ P149：段长说明默认收起，点「?」原位展开（内容与 id 都不动，只加 class）
+   ⑤ P150：把「高级设置开没开、哪一组开着、哪个说明点开了」记进 localStorage，下次照上次的样子还原；
+           底下「恢复默认布局」清掉记录、回到默认（只开第一组）。 */
 (function () {
+  const KEY = "name_ui_layout_v1";
   const TIP = ["bothnote", "wxtip", "wxnote", "fsnote", "shapetip", "namelenNote"];
-  function initTips() {
+  const $1 = id => document.getElementById(id);
+
+  function readLayout() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+  }
+  function writeLayout(st) {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function grpList() { return [...document.querySelectorAll(".advbody details.grp")]; }
+  function snapshot() {
+    const box = $1("advbox");
+    return {
+      adv: !!(box && box.open),
+      grp: grpList().map(d => !!d.open),
+      tip: [...document.querySelectorAll(".form .hint.on")].map(e => e.id).filter(Boolean)
+    };
+  }
+  function applyLayout(st) {
+    const box = $1("advbox");
+    if (box && typeof st.adv === "boolean") box.open = st.adv;
+    grpList().forEach((d, i) => {
+      if (Array.isArray(st.grp) && typeof st.grp[i] === "boolean") d.open = st.grp[i];
+    });
+    (st.tip || []).forEach(id => {
+      const el = $1(id); if (!el) return;
+      el.classList.add("on");
+      const b = document.querySelector('.qh[data-tip="' + id + '"]');
+      if (b) b.setAttribute("aria-expanded", "true");
+    });
+  }
+  function buildTips() {
     TIP.forEach(id => {
-      const el = document.getElementById(id);
+      const el = $1(id);
       if (!el || el.dataset.tipDone) return;
       el.dataset.tipDone = "1";
       el.classList.add("hint");
@@ -865,18 +906,39 @@ syncSingle();
       b.setAttribute("aria-expanded", "false");
       b.setAttribute("aria-label", "这一段说明");
       b.title = "点开看这一段说明";
+      b.dataset.tip = id;
       b.textContent = "?";
       b.addEventListener("click", () => {
         const on = el.classList.toggle("on");
         b.setAttribute("aria-expanded", on ? "true" : "false");
+        writeLayout(snapshot());
       });
       const lb = el.parentNode && el.parentNode.querySelector("label");
       if (lb) { b.style.marginLeft = "6px"; b.style.verticalAlign = "-3px"; lb.appendChild(b); }
       else el.parentNode.insertBefore(b, el);
     });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTips);
-  else initTips();
+  function initLayout() {
+    buildTips();
+    const st = readLayout();
+    if (st) applyLayout(st);
+    const box = $1("advbox");
+    if (box) box.addEventListener("toggle", () => writeLayout(snapshot()));
+    grpList().forEach(d => d.addEventListener("toggle", () => writeLayout(snapshot())));
+    const rb = $1("uiReset");
+    if (rb) rb.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      try { localStorage.removeItem(KEY); } catch (err) {}
+      const box2 = $1("advbox");
+      applyLayout({ adv: !!(box2 && box2.open), grp: [true, false, false], tip: [] });
+      document.querySelectorAll(".form .hint.on").forEach(el => el.classList.remove("on"));
+      document.querySelectorAll(".advbody details.grp").forEach((d, i) => { d.open = (i === 0); });
+      document.querySelectorAll(".qh").forEach(b => b.setAttribute("aria-expanded", "false"));
+      writeLayout(snapshot());
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLayout);
+  else initLayout();
 })();
 
 
