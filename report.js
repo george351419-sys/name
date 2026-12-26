@@ -606,11 +606,20 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   function bandTxt(s, ctx) {
     const bi = bandInfoOf(ctx);
     if (!bi) return "";
-    const x = bandStrokes(Array.from(s.given || ""), (ctx && ctx.mode) || "kx", ctx && ctx.MAP);
-    const inb = x != null && (bi.x || []).indexOf(x) >= 0;
+    const cs = Array.from(s.given || "");
+    const x = bandStrokes(cs, (ctx && ctx.mode) || "kx", ctx && ctx.MAP);
+    /* P144：带子细化到「名 a ／ 字 b」之后，只报总和 x 会自相矛盾（宇泽 6+17=23，而旧带写 17、5）。
+       有笔画对就按对判、按对写；没有（老分享码）才退回总和口径。 */
+    const mk = (ctx && ctx.mode) === "cn" ? "cn" : "kx";
+    const stOf = ch => ((ctx && ctx.MAP && ctx.MAP[ch] && ctx.MAP[ch][mk === "kx" ? "_kx" : "_cn"]) || 0);
+    const ab = cs.length >= 2 ? [stOf(cs[0]), stOf(cs[1])] : null;
+    const hasPair = !!(bi.pairs && bi.pairs.length);
+    const inb = hasPair && ab ? bi.pairs.some(p => p[0] === ab[0] && p[1] === ab[1]) : (x != null && (bi.x || []).indexOf(x) >= 0);
     const modeTxt = ({ off: "不干预", prefer: "带内优先", only: "只看带内" })[bi.mode] || "不干预";
-    return `<div>笔画带（NameEvaluation 前半段）：x＝名＋字＝<b>${x == null ? "—" : x}</b>，`
-      + `${inb ? "落在推荐带" : "不在推荐带"}（带：${(bi.x || []).join("、")}；前 3：${(bi.top3 || []).join("、")}；本次取「${modeTxt}」）`
+    const pairTxt2 = hasPair ? `名 ${ab ? ab[0] : "—"} 画＋字 ${ab ? ab[1] : "—"} 画（合计 x＝${x == null ? "—" : x}）` : `x＝名＋字＝<b>${x == null ? "—" : x}</b>`;
+    const bandList = hasPair ? bi.pairs.map(p => `名${p[0]}＋字${p[1]}`).join("、") : (bi.x || []).join("、");
+    return `<div>笔画带（NameEvaluation 前半段：先扫 1—24 取总笔画，再拆成「名／字」各自笔画）：${pairTxt2}，`
+      + `${inb ? "落在推荐带" : "不在推荐带"}（带：${bandList}；本次取「${modeTxt}」）`
       + `<span class="mini">扫描只用 6 个能量点（配偶／财帛宫／事业宫要父母姓，本引擎没有），地格这一层算不了，带子可能与原作者站上给的不同；这一项默认不参与排序，也不改分</span>`
       + spanTxt(ctx) + `</div>`;
   }
