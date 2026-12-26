@@ -503,7 +503,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">141 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">143 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -678,6 +678,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <span class="mini"><b>139. 内核还没下来，四柱先出来——把排盘这一层从 Python 搬成 JS</b>：上一轮修的是「必失败」（源码包没上传），但「转圈」本身是 13.7MB 的内核，国内网络实测 24 秒到 301 秒都有可能。这一轮拆了第一刀：<b>四柱、节气、节后天数、真太阳时、夏令时、晚子时、农历</b>这七件事其实只靠历法，不需要 Python，于是把它们从 <code>bazi_core/paipan.py</code> 移植成 260 行 JS（<code>web/bazi_js.js</code>），现在一填生日就先摆出命盘，喜用再等内核。三处不肯照抄的地方：<b>① 节气时刻不现算</b>——JS 现算与 CPython 有 2—8 秒浮点差，边缘两秒内会翻柱，所以把 lunar_python 的 4,872 条节气时刻冻成表直接查；<b>② 农历不现算</b>——lunar.js 的朔算法在 2057 年差一天（实测 4/10,824），所以把 2,490 个农历月首也冻成表，按日相减得日序；<b>③ 全程用 UTC 字段算差值</b>——用本地时区会被运行环境的历史偏移咬一口，在新加坡时区下 1942 年 2 月的两个时刻直接差出 90 分钟。<b>对账 12,180 例零不一致</b>（1,356 例含立春／节气交界 ±61 分钟、1986—1991 夏令时空档与重复、真太阳时五个经度；10,824 例是 1900—2100 每个节 ±2 分钟加随机）。边界照旧：这一层只给「盘」，不给「喜用」；喜用、旺衰、格局、调候仍是 Python 精算，内核没就绪时点生成会先起内核。</span><br>
 <span class="mini"><b>140. 内核改成「点了才拉」，首屏从 24 秒回到 1 秒</b>：上一轮把四柱搬成 JS 之后我还在犯一个错——页面一打开就同步要 <code>pyodide.js</code>（1.2MB）与 13.7MB 的 wasm，于是「load 事件」实测要 24 秒，速览卡跟着一起慢，等于白搬。这一版把内核彻底挪出首屏：先出页面、先出四柱，用户<b>一动表单</b>（说明真要算了）才在后台预热，或者直接<b>点生成</b>时再拉，进度与「已等 N 秒」照旧摆在原来那个框里；点生成时内核还没好会自动先起内核再自动重入，不用再点第二次。失败提示也改了话术——先说清「四柱已经是对的，缺的只是喜用」，再给刷新与两个备用源。本地实测：首屏 24 秒 → <b>1 秒</b>，速览 1 秒，生成 5 秒（内核进缓存后）。随后又把它挪到脚本列表<b>第一位</b>（它只有 5KB，四件套异步注入不阻塞），这样连 <code>data.js</code>（450KB）都不必等——线上实测速览与首屏同步出现。</span><br>
 <b>141. 内核按文件分流到国内镜像后，线上「点生成」从 330 秒超时变成 8 秒出结果。</b><span class="mini" style="color:#8b95a6">内核按文件分流到国内镜像：真正的瓶颈不是内核大，是 13.7MB 从哪个域名下来——实测 pyodide.asm.wasm 前 2MB：cdn.jsdelivr.net 20 KB/s（要 8 分钟）、registry.npmmirror.com（阿里 npm 镜像）3.87 MB/s、cdn.bootcdn.net 2.99 MB/s，差两百倍；但 npmmirror 对 .zip／.whl 一律回 451，而 python_stdlib.zip(2.3MB) 与 tzdata 的 .whl(0.67MB) 正好是这两类，于是加一个 fetch 分流器：core 的 .js／.wasm／lock 走 npmmirror，.zip／.whl 走 jsDelivr(实测 1.2MB/s)，任一源不成自动往下换，装载器 pyodide.js 也按镜像顺序试。本地强制走镜像源实测：内核就绪 8 秒、生成 8 秒出 41 行（原来线上 330 秒超时）。</span><br>
+<b>142. 「名+字」总笔画只扫 1—12，再把前三名各扩成 X／X+12／X+24，取前 10 组笔画去组字。</b><span class="mini" style="color:#8b95a6">你的观察是对的：X 与 X+12 在多数项上同余——地支与五行循环 12、三才九星按 8、81 数理按 81，所以扫 1—24 等于把同一件事算两遍，真正会随 +12 变的只有<b>梅花上卦（X%8）</b>与<b>81 数理（X%81）</b>。改成：1—12 初筛 → 前三名各扩三档（九个 X）→ 对这九个重算「六点＋九星 0.55／梅花 0.30／81 数理 0.15」→ 拆成「名 a＋字 b」按三轴（地格 0.25／梅花 0.70／81 0.05）打分 → 汇总取前 10 组笔画 → 拿这 10 组去组字。两个防呆：每个 X 最多出 2 组（不够 10 组再放宽到 3 组），否则一个高分 X 会把十个名额吃满、十组笔画全挤在相邻两个数上，多样性反而更差；单字笔画限 2—24（字库里 1 画没有字、25 画只有 3 个）。实测林姓男孩：原 2 个 X／5 组笔画，现 5 个 X／10 组笔画，出 10 名落在 3 个 X 上。</span><br>
+<b>143. 结果页三件事：把「比过的几档」收起来、加「换一批」、勾两个就出 10 项对比表。</b><span class="mini" style="color:#8b95a6">① 那块「这次比过的几档」原来默认展开、术语又密（配额／义类／部首／基线／跨盘），你的原话是「看不懂，反而不敢用」，现在<b>默认收起</b>，标题改成「把名额松紧换几档试过的记录」，并在开头一句说清它只回答「调松或收紧会多出几个名字、谁排到前面」，不影响眼前名单、不进分数。② 新增<b>「换一批」</b>：同样条件把已经给过的名字排掉再排一遍（引擎 <code>generator(exclude=…)</code> 与生成页同一口径，剩不到 3 个就不排——宁可重复也不给空名单），实测两批零重复。③ 每行加<b>勾选框</b>，勾两个以上就在表下出一张只放 10 项的对比表：<b>地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花（本/互/变）·总分</b>；配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就写「—（填父母姓才算）」，不拿别的数顶替。</span><br>
     </div>
     </details>
   </div>
@@ -710,7 +712,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-47/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-48/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1255,6 +1257,7 @@ $("go").onclick = () => {
     const bandMode = ($("band") || {}).value || "off";          // P140：笔画带三态
     list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS,
                                          len: Number((($("namelen") || {}).value) || 2),
+                                         exclude: (window.__SEEN && window.__SEEN.size) ? Array.from(window.__SEEN) : null,
                                          radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
                                          semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
                                          nat: _nt == null ? 1 : Number(_nt) });
@@ -1410,7 +1413,9 @@ $("go").onclick = () => {
       ? "——两个字都落在主用五行（部首配额已自动关掉，否则整批同部首只会剩 4 个名额）。代价是<b>喜用覆盖这一项通常只算到主用那 0.6</b>（其余喜用五行没落到名字上），所以专榜的头名比通用榜低约 0.05 分；这不是它更差，是它没去凑「别的喜用也占一个字」。"
       : "——两字可以同时是主用五行，但它和次用／中立一起竞争，通常会被部首配额挤掉：想真看到「双补水」，用「只看双补」那一档，或把「名额松紧」调松。"}</div>` : ""}
     <div style="margin-bottom:8px"><b>候选 ${list.length} 个</b>
-      <span class="mini">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项</span></div>
+      <button id="btnShuffle" style="margin-left:8px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">换一批</button>
+      <span class="mini" id="shuffleNote" style="margin-left:6px">换一批＝同样条件，把已经给过的名字排掉再排一遍</span>
+      <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div></div>
     ${window.REPORT && REPORT.blindLine ? REPORT.blindLine(list, CURRENT) : ""}
     ${window.REPORT && REPORT.tabooLine ? REPORT.tabooLine(list, CURRENT) : ""}
     ${window.REPORT && REPORT.diffLine ? REPORT.diffLine(list, { dialect: CURRENT.dialect }) : ""}
@@ -1435,9 +1440,10 @@ $("go").onclick = () => {
     ${blkTip}
     <div class="mini" style="margin-bottom:8px">「${dupMode === "sound" ? "同音/年" : "同名/年"}」＝按 2020 年公安部姓名报告用字热度估算的<b>同龄${dupMode === "sound" ? "同音（同音节、不分声调）" : "同名"}人数</b>（量级，约 ±2—3 倍），只作提醒、不参与打分${prov ? `；当前按 <b>${prov}</b> 省姓氏集中度调整` : ""}：<span class="dup lv0">极少</span> &lt;0.5　<span class="dup lv2">正常</span> 3—15　<span class="dup lv4">多</span> 50—200　<span class="dup lv5">爆款</span> ≥200。本版按<b>区间</b>显示（下界—上界，P35）：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差，全龄段另有一把尺、单位是「人」不是「人/年」——两把尺不相加，见页脚第 27 条。</div>
     <table>
-      <thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总</th><th>三才（旧·对照）</th><th>调型</th><th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th>分</th></tr></thead>
+      <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总</th><th>三才（旧·对照）</th><th>调型</th><th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th>分</th></tr></thead>
       <tbody>${(() => { const _ti = APP.tieIndex(list); return list.map((s, i) => `
         <tr class="row" data-i="${i}">
+          <td data-l="选"><input type="checkbox" class="ckn" data-i="${i}" style="margin:0;cursor:pointer"></td>
           <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b></span>${_clip(s)}${_weak(s)}</td>
           <td class="mini" data-l="五格·梅花">${(() => {   /* P140：生成页主表也换成 NameEvaluation 口径（P139 只改了报告，页面上还是旧熊崎氏） */
             const ne = s.shapeNE;
@@ -1453,9 +1459,31 @@ $("go").onclick = () => {
       </tbody>
     </table>
     <div class="mini" style="margin:6px 0 0;color:#6b7688">${APP.tieNote(list, APP.tieIndex(list))}</div>
+    <div id="cmpBox" style="margin-top:10px"></div>
     <div id="tieBox"></div>
     <div id="detail"></div>`;
-  document.querySelectorAll("tr.row").forEach(tr => { tr.onclick = () => showDetail(parseInt(tr.dataset.i, 10)); });
+  document.querySelectorAll("tr.row").forEach(tr => { tr.onclick = ev => {
+    if (ev.target && ev.target.classList && ev.target.classList.contains("ckn")) return;   // 勾选不要顺手弹详情
+    showDetail(parseInt(tr.dataset.i, 10));
+  }; });
+  /* P154：勾选两个以上 → 表下出一张「10 项」对比表（地格/财格/灵格/总格/配偶/财帛宫/事业宫/机缘宫/梅花/总分） */
+  const _cmpDraw = () => {
+    const box = $("cmpBox"); if (!box) return;
+    const sel = Array.from(document.querySelectorAll("input.ckn")).filter(x => x.checked).map(x => parseInt(x.dataset.i, 10)).sort((a, b) => a - b);
+    if (sel.length < 2) { box.innerHTML = ""; return; }
+    const picked = sel.map(i => list[i]).filter(Boolean);
+    box.innerHTML = "<div style='margin:2px 0 6px'><b>对比这 " + picked.length + " 个</b>"
+      + "<span class='mini'>　只放这 10 项：地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花·总分</span></div>"
+      + (window.REPORT && REPORT.cmpTable ? REPORT.cmpTable(picked, CURRENT) : "");
+  };
+  document.querySelectorAll("input.ckn").forEach(ck => { ck.onchange = _cmpDraw; });
+  /* P154「换一批」：把这一批的名字记进 __SEEN，再照同样条件排一遍——引擎与前端都支持 exclude */
+  if ($("btnShuffle")) $("btnShuffle").onclick = () => {
+    window.__SEEN = window.__SEEN || new Set();
+    (list || []).forEach(s => window.__SEEN.add(s.given));
+    if ($("shuffleNote")) $("shuffleNote").innerHTML = "已排掉 <b>" + window.__SEEN.size + "</b> 个给过的名字，正在换…";
+    $("go").click();
+  };
   /* P104：档内比较器——点「并列N·比一比」在表下展开；再点同一档收起 */
   document.querySelectorAll("button.tiebtn").forEach(btn => {
     btn.onclick = ev => {
