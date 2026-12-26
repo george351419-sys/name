@@ -503,7 +503,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">143 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">144 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -680,6 +680,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>141. 内核按文件分流到国内镜像后，线上「点生成」从 330 秒超时变成 8 秒出结果。</b><span class="mini" style="color:#8b95a6">内核按文件分流到国内镜像：真正的瓶颈不是内核大，是 13.7MB 从哪个域名下来——实测 pyodide.asm.wasm 前 2MB：cdn.jsdelivr.net 20 KB/s（要 8 分钟）、registry.npmmirror.com（阿里 npm 镜像）3.87 MB/s、cdn.bootcdn.net 2.99 MB/s，差两百倍；但 npmmirror 对 .zip／.whl 一律回 451，而 python_stdlib.zip(2.3MB) 与 tzdata 的 .whl(0.67MB) 正好是这两类，于是加一个 fetch 分流器：core 的 .js／.wasm／lock 走 npmmirror，.zip／.whl 走 jsDelivr(实测 1.2MB/s)，任一源不成自动往下换，装载器 pyodide.js 也按镜像顺序试。本地强制走镜像源实测：内核就绪 8 秒、生成 8 秒出 41 行（原来线上 330 秒超时）。</span><br>
 <b>142. 「名+字」总笔画只扫 1—12，再把前三名各扩成 X／X+12／X+24，取前 10 组笔画去组字。</b><span class="mini" style="color:#8b95a6">你的观察是对的：X 与 X+12 在多数项上同余——地支与五行循环 12、三才九星按 8、81 数理按 81，所以扫 1—24 等于把同一件事算两遍，真正会随 +12 变的只有<b>梅花上卦（X%8）</b>与<b>81 数理（X%81）</b>。改成：1—12 初筛 → 前三名各扩三档（九个 X）→ 对这九个重算「六点＋九星 0.55／梅花 0.30／81 数理 0.15」→ 拆成「名 a＋字 b」按三轴（地格 0.25／梅花 0.70／81 0.05）打分 → 汇总取前 10 组笔画 → 拿这 10 组去组字。两个防呆：每个 X 最多出 2 组（不够 10 组再放宽到 3 组），否则一个高分 X 会把十个名额吃满、十组笔画全挤在相邻两个数上，多样性反而更差；单字笔画限 2—24（字库里 1 画没有字、25 画只有 3 个）。实测林姓男孩：原 2 个 X／5 组笔画，现 5 个 X／10 组笔画，出 10 名落在 3 个 X 上。</span><br>
 <b>143. 结果页三件事：把「比过的几档」收起来、加「换一批」、勾两个就出 10 项对比表。</b><span class="mini" style="color:#8b95a6">① 那块「这次比过的几档」原来默认展开、术语又密（配额／义类／部首／基线／跨盘），你的原话是「看不懂，反而不敢用」，现在<b>默认收起</b>，标题改成「把名额松紧换几档试过的记录」，并在开头一句说清它只回答「调松或收紧会多出几个名字、谁排到前面」，不影响眼前名单、不进分数。② 新增<b>「换一批」</b>：同样条件把已经给过的名字排掉再排一遍（引擎 <code>generator(exclude=…)</code> 与生成页同一口径，剩不到 3 个就不排——宁可重复也不给空名单），实测两批零重复。③ 每行加<b>勾选框</b>，勾两个以上就在表下出一张只放 10 项的对比表：<b>地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花（本/互/变）·总分</b>；配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就写「—（填父母姓才算）」，不拿别的数顶替。</span><br>
+<b>144. 勾选对比升级成一张 A5「对比卡」：能打印、能发微信，且不骗人。</b><span class="mini" style="color:#8b95a6">屏幕上的对比表只能截图，带不走。这一版把它做成纸卡（<code>@page size:A5</code>，最多排 4 个名字，多的写脚注），三条沿用第 97 条比较卡被验证过的做法：① <b>一处算、两处渲染</b>——数值在 <code>cmpCells</code> 里算一次，屏幕表与纸卡共用，不会出现「屏幕上说一样、纸上却有差别」；② <b>只留有差别的行</b>，一样的并成一句「完全一样的：灵格」——「一样」本身就是答案；③ 卡不给推荐、不加总、不排序。这一轮抓到两个只有真渲染才露的错：<b>① 灵格＝生肖数</b>，两边都是「7·吉」，但「7 与各自人格」的合冲不同，照全串比会判「这一项不一样」，家长看到的却是同一个 7 —— 改成按「主值＋吉凶」判等，地支关系只显示、不参与比较；<b>② 配偶／财帛宫／事业宫</b>缺父母姓时两边都是「—」，旧逻辑会把「没算」写成「这几个一模一样」，现在单独一句「没算的：…」并明写<b>它不表示一样，只是没有数</b>。另加一条只在「全一样」时出现的实话：这张卡只说明它们在这一层完全等价，剩下就看念着顺不顺。</span><br>
     </div>
     </details>
   </div>
@@ -712,7 +713,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-48/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-49/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1473,8 +1474,23 @@ $("go").onclick = () => {
     if (sel.length < 2) { box.innerHTML = ""; return; }
     const picked = sel.map(i => list[i]).filter(Boolean);
     box.innerHTML = "<div style='margin:2px 0 6px'><b>对比这 " + picked.length + " 个</b>"
-      + "<span class='mini'>　只放这 10 项：地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花·总分</span></div>"
+      + "<span class='mini'>　只放这 10 项：地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花·总分</span>"
+      + "<button id='cmpCardBtn' style='margin-left:8px;font-size:12px;padding:1px 9px;width:auto;min-width:0'>⤓ 对比卡（A5 一张 · 可截图 / 打印）</button></div>"
       + (window.REPORT && REPORT.cmpTable ? REPORT.cmpTable(picked, CURRENT) : "");
+    const cb2 = box.querySelector("#cmpCardBtn");
+    if (cb2) cb2.onclick = ev => {
+      ev.stopPropagation();
+      const html = REPORT.cmpCard(picked, CURRENT);
+      if (!html) { alert("至少勾两个名字才出对比卡。"); return; }
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const win = window.open(url, "_blank");
+      if (!win) {
+        const a = document.createElement("a");
+        a.href = url; a.download = "对比卡_" + (CURRENT.surname || "") + "姓_" + picked.map(x => x.given).join("_") + ".html";
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
   };
   document.querySelectorAll("input.ckn").forEach(ck => { ck.onchange = _cmpDraw; });
   /* P154「换一批」：把这一批的名字记进 __SEEN，再照同样条件排一遍——引擎与前端都支持 exclude */
