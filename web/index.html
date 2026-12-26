@@ -699,7 +699,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-41/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-42/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -864,7 +864,7 @@ syncSingle();
            底下「恢复默认布局」清掉记录、回到默认（只开第一组）。 */
 (function () {
   const KEY = "name_ui_layout_v1";
-  const TIP = ["bothnote", "wxtip", "wxnote", "fsnote", "shapetip", "namelenNote"];
+  const TIP = ["bothnote", "wxtip", "fsnote", "shapetip", "namelenNote"];
   const $1 = id => document.getElementById(id);
 
   function readLayout() {
