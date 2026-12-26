@@ -307,6 +307,12 @@
           <label><input type="checkbox" class="wx2" value="无定向">无定向</label>
         </div>
         <div class="mini" id="wxnote" style="margin-top:6px;color:#8a5410"></div></div>
+      <div class="wide"><label>父母姓 <span class="mini" style="font-weight:400">（可选，用来算长辈／兄弟等关系点）</span></label>
+        <div style="display:flex;gap:8px">
+          <input id="fsurname" type="text" placeholder="父姓（如 陈）" maxlength="2" style="flex:1">
+          <input id="msurname" type="text" placeholder="母姓（如 王）" maxlength="2" style="flex:1">
+        </div>
+        <div class="mini">填了，X 层（名＋字总笔画）会把<b>长辈／异性缘／情人／配偶／财帛宫／事业宫</b>这 6 个关系点各按 <b>0.5 份</b>算进去；不填就不进分母（不是按 0 分算）。<b>填了可能改变推荐笔画带</b>——因为 X 的排序变了，报告里会照实写。「父亲／母亲」两点要父母生肖、「兄弟／姊妹／子女」要拆到名首与末字，这几个点在这一层算不了。详见页脚第 131 条。</div></div>
       <div class="wide"><label>粤语方言权重 <b id="dwv">0.05</b></label>
         <input id="dialect" type="range" min="0" max="20" step="1" value="5" style="padding:0;height:26px;width:100%">
         <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判（第 89 条已撤）；没有「建议值」——那个数没有外部出处。详见页脚第 89 条"></div>
@@ -568,7 +574,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-31/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-32/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -870,6 +876,9 @@ $("go").onclick = () => {
   const gen = ($("gen") && $("gen").value || "").trim();
   const genPos = parseInt(($("genpos") && $("genpos").value) || "0", 10);
   const dupW = parseInt(($("dupw") && $("dupw").value) || "0", 10) / 100;
+  /* P147：父母姓（可选）——只取 1—2 个汉字，空串＝不算关系点 */
+  const fatherS = (($("fsurname") || {}).value || "").trim().slice(0, 2);
+  const motherS = (($("msurname") || {}).value || "").trim().slice(0, 2);
   if (!surname) { alert("请填姓氏"); return; }
   // P88：q 滑杆——先钳到 [Q_LO, Q_HI]（超出带与官方数据冲突，界面不给这个自由），再进引擎
   window.__Q = APP.setSingleQ((parseInt((($("qsingle") || {}).value) || "6", 10)) / 100);
@@ -900,7 +909,7 @@ $("go").onclick = () => {
     const wxPick = sel => Array.from(document.querySelectorAll(sel)).filter(x => x.checked).map(x => x.value);
     _wx1 = wxPick(".wx1"); _wx2 = wxPick(".wx2");                 // P144：按位定向五行（写在函数外层，CURRENT 要读）
     const bandMode = ($("band") || {}).value || "off";          // P140：笔画带三态
-    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2,
+    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS,
                                          len: Number((($("namelen") || {}).value) || 2),
                                          radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
                                          semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
