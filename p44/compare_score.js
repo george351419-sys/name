@@ -8,6 +8,9 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
 global.window = global;
 eval(fs.readFileSync(path.join(ROOT, "web/data.js"), "utf8"));
+/* P146：app.js 的 shapeOf 依赖 window.NAME_EVAL；这一行漏了，shape 会永远挂 0，
+   于是「字形 0.05」这一项恒定少给 0.028，看着像前后端不一致，其实是没加载对文件。 */
+eval(fs.readFileSync(path.join(ROOT, "web/nameeval.js"), "utf8"));
 eval(fs.readFileSync(path.join(ROOT, "web/app.js"), "utf8"));
 const A = global.APP;
 const G = JSON.parse(fs.readFileSync(path.join(__dirname, "score_golden.json"), "utf8"));
@@ -19,7 +22,7 @@ const MAP_DIM = [
   ["coverage", "喜用覆盖", wOf("coverage")],
   ["phonetic", "顺口", wOf("phonetic")],
   ["quality", "字质", wOf("quality")],
-  ["shape", "字形", wOf("shape")],
+  ["shape", "字形", window.DATA.shapeW === undefined ? 0.05 : window.DATA.shapeW],
   ["taste", "雅度", wOf("taste")],
   ["rarity", "稀缺", wOf("rarity")],
   ["colloc", "搭配", wOf("colloc")],
@@ -29,7 +32,9 @@ const MAP_DIM = [
 const rows = [];
 for (const c of G.cases) {
   if (c.skipped) { rows.push({ name: c.name, skipped: true }); continue; }
-  const ctx = A.mkCtx(c.surname, { favored: c.favored, weights: c.weights },
+  /* P146：必须把 bazi 传进 mkCtx，否则 ctx.zodiac 为空 → 五格·梅花的灵格/总格/机缘宫/动爻全算不了，
+     shape 直接挂 0，而引擎是 0.05×真分，总分就会差一个恒定 0.028（不是算法不一致，是这里少传一个参数）。 */
+  const ctx = A.mkCtx(c.surname, { favored: c.favored, weights: c.weights, bazi: c.bazi },
     { mode: "kx", dialect: window.DATA.dialectW, dupW: (G.meta && G.meta.dup_w) || 0 });
   const r = A.scoreOne(c.surname, A.CH[c.given[0]], A.CH[c.given[1]], ctx);
   const js = { element: r.parts.element, coverage: r.parts.coverage, phonetic: r.parts.phonetic,

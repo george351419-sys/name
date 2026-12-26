@@ -71,7 +71,8 @@ def score(given: str, chars: List[Char], p: BaziProfile,
           stroke_mode: str = "kx", use_shape: bool = True,
           dup_w: float = 0.0, dup_prov: str | None = None,
           dup_mode: str = "char",
-          zodiac: int | None = None, shape_w: float | None = None) -> Scored | None:
+          zodiac: int | None = None, shape_w: float | None = None,
+          drop_cov: bool = False) -> Scored | None:
     ws = [_char_weight(c, p) for c in chars]
     element = sum(ws) / len(ws)
     if element < min_element:                     # 硬门槛：名不可整体走忌
@@ -127,15 +128,24 @@ def score(given: str, chars: List[Char], p: BaziProfile,
     if dup_w:
         from .duplication import penalty_for
         dup_pen = penalty_for(given, surname, dup_prov, dup_mode, dup_w)
-    total = (W["element"] * (element + 1) / 2          # [-1,1] → [0,1]
-             + W["coverage"] * cov
-             + W["phonetic"] * ph
-             + W["quality"] * quality
-             + (W["shape"] if shape_w is None else float(shape_w)) * shp_score
-             + W["dialect"] * dia["score"]
-             + W["style"] * st
-             + W["rarity"] * rar.get("comfort", rar["scarce"])
-             + W["colloc"] * col["score"]
+    # P144：用户按位指定了五行 → 喜用覆盖这一项不再计（它本来就是在评判「系统挑的五行对不对」，
+    # 五行由用户定死之后这句话没有意义）。份额不蒸发，按比例补给其余六项固定项，总和仍为 1.00。
+    _wd = W["dialect"]
+    _ws = (W["shape"] if shape_w is None else float(shape_w))
+    _fixed = 1.0 - _wd - _ws
+    _scale = (_fixed / (_fixed - W["coverage"])) if drop_cov else 1.0
+    _w = {k: (v * _scale if k not in ("coverage", "dialect", "shape") else v) for k, v in W.items()}
+    if drop_cov:
+        _w["coverage"] = 0.0
+    total = (_w["element"] * (element + 1) / 2          # [-1,1] → [0,1]
+             + _w["coverage"] * cov
+             + _w["phonetic"] * ph
+             + _w["quality"] * quality
+             + _ws * shp_score
+             + _w["dialect"] * dia["score"]
+             + _w["style"] * st
+             + _w["rarity"] * rar.get("comfort", rar["scarce"])
+             + _w["colloc"] * col["score"]
              + W["neutral"] * neutral_share
              - (dup_pen["penalty"] if dup_pen else 0.0))
     return Scored(name=surname + given, given=given, chars=chars, score=round(total, 4),
@@ -145,6 +155,7 @@ def score(given: str, chars: List[Char], p: BaziProfile,
                           "style_fit": round(st, 2),
                           "shape": round(shp_score, 3),
                           "shape_w": round(W["shape"] if shape_w is None else float(shape_w), 4),
+                          "drop_cov": bool(drop_cov),
                           "shape_detail": nev,
                           "shape_mode": "nameeval",
                           "dual": {"same": dual["same"], "total": dual["total"],

@@ -135,6 +135,61 @@ RELATION_FORTUNE = {
 
 FORTUNE_SCORE = {"大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.3, "凶": 0.3, "大凶": 0.0}
 
+# ── P146：卦象本身的分级（新增第二轴）──────────────────────────────
+# 依据：《周易》各卦卦辞里的断占辞，按「元吉/元亨利贞 > 亨 > 利·无咎·悔亡 > 厉·吝 > 凶」
+# 五级归并；另外把传统「四大难卦」（水雷屯、坎为水、水山蹇、泽水困）直接压到「凶」级。
+# 这张表是本引擎整理的，不是唯一分法——别家会给得不一样，报告里标了可核可改。
+HEXA_GRADE_SCORE = {"大吉": 1.0, "吉": 0.8, "平": 0.6, "小凶": 0.35, "凶": 0.15}
+HEXA_GRADE: Dict[str, str] = {
+    "乾为天": "大吉", "坤为地": "大吉", "地天泰": "大吉", "地山谦": "大吉",
+    "火天大有": "大吉", "风雷益": "大吉", "地风升": "大吉", "火风鼎": "大吉",
+    "水雷屯": "小凶", "坎为水": "凶", "水山蹇": "凶", "泽水困": "凶",
+    "天地否": "凶", "山地剥": "凶", "雷泽归妹": "凶",
+    "天水讼": "小凶", "泽风大过": "小凶", "地火明夷": "小凶", "火泽睽": "小凶",
+    "泽天夬": "小凶", "天风姤": "小凶", "雷山小过": "小凶", "火水未济": "小凶",
+    "水天需": "吉", "水地比": "吉", "天火同人": "吉", "雷地豫": "吉",
+    "泽雷随": "吉", "地泽临": "吉", "地雷复": "吉", "山天大畜": "吉",
+    "离为火": "吉", "泽山咸": "吉", "雷风恒": "吉", "雷天大壮": "吉",
+    "火地晋": "吉", "雷水解": "吉", "山泽损": "吉", "泽地萃": "吉",
+    "泽火革": "吉", "风山渐": "吉", "雷火丰": "吉", "兑为泽": "吉",
+    "风水涣": "吉", "风泽中孚": "吉",
+    # 余下为中平（卦辞无明显吉凶偏向）：蒙、师、小畜、履、蛊、观、噬嗑、贲、无妄、颐、
+    # 遁、家人、井、震、艮、旅、巽、节、既济 —— 表里不写就是「平」，免得漏一条就 KeyError。
+}
+# 四大难卦：生克再好也要封顶（用户点名要求）
+HEXA_HARD = ("水雷屯", "坎为水", "水山蹇", "泽水困")
+HARD_CAP = 0.55          # 难卦单卦最高分（= 再好也只能算到「小吉偏上」）
+STAGE_KE = 0.70          # 单卦内：体用生克占 7
+STAGE_GX = 0.30          # 单卦内：卦象吉凶占 3
+
+# ── P146：81 数理吉凶（用户 2026-12-26 提供的《81吉凶数.xlsx》）─────────
+SHU81: Dict[int, str] = {}
+try:                                        # 表随包发布；读不到就整体不生效
+    import csv as _csv, os as _os
+    _p81 = _os.path.join(_os.path.dirname(__file__), "data", "shu81.csv")
+    with open(_p81, encoding="utf-8") as _f:
+        for _r in _csv.DictReader(_f):
+            SHU81[int(_r["n"])] = _r["grade"].strip()
+except Exception:                           # noqa: BLE001
+    SHU81 = {}
+SHU81_SCORE = {"吉": 1.0, "半吉半凶": 0.5, "凶": 0.0}
+
+
+def shu81_of(n: int) -> dict:
+    """数 → 81 数理一档（超过 81 的按传统「减 80 归位」循环）。"""
+    if not SHU81 or not n:
+        return {"n": n, "grade": "", "score": None}
+    m = n
+    while m > 81:
+        m -= 80
+    g = SHU81.get(m, "")
+    return {"n": n, "idx": m, "grade": g, "score": SHU81_SCORE.get(g)}
+
+# ── P146：拆分层三轴权重（用户指定）────────────────────────────────
+SPLIT_DIGE_W = 0.25      # 地格（第二字）单独一轴
+SPLIT_PLUM_W = 0.70      # 梅花易数（含卦象吉凶）
+SPLIT_SHU81_W = 0.05     # 81 数理
+
 
 def _r3(x: float) -> int:
     """千分位四舍五入成整数（floor(x*1000+0.5)）。
@@ -222,13 +277,27 @@ def _changed(upper: str, lower: str, moving: int) -> dict:
 
 
 def _stage(label: str, typ: str, hexa: dict, moving_in_upper: bool) -> dict:
+    """一卦定分 = 7 成看体用生克 + 3 成看卦象本身；四大难卦再封顶。
+
+    P146：用户指出只看生克太粗——「四大凶卦即使生克是好的也要扣分」。
+    所以这里加第二轴：卦象（卦德）自己一档，再对难卦做硬封顶。
+    """
     body = hexa["lower"] if moving_in_upper else hexa["upper"]
     use = hexa["upper"] if moving_in_upper else hexa["lower"]
     rel = _relation(BAGUA_WX[body], BAGUA_WX[use])
     fortune, interp = RELATION_FORTUNE[rel]
+    grade = HEXA_GRADE.get(hexa["name"], "平")
+    ke_s = FORTUNE_SCORE[fortune]
+    gx_s = HEXA_GRADE_SCORE[grade]
+    sc = STAGE_KE * ke_s + STAGE_GX * gx_s
+    hard = hexa["name"] in HEXA_HARD
+    if hard:
+        sc = min(sc, HARD_CAP)
     return {"stage": label, "type": typ, "hexagram": hexa["name"],
             "body": body, "use": use, "body_wx": BAGUA_WX[body], "use_wx": BAGUA_WX[use],
-            "relation": rel, "fortune": fortune, "interpretation": interp}
+            "relation": rel, "fortune": fortune, "interpretation": interp,
+            "hexa_grade": grade, "hexa_hard": hard,
+            "ke_score": ke_s, "gx_score": gx_s, "stage_score": _r3(sc) / 1000}
 
 
 # ── 主轴 ──────────────────────────────────────────────────
@@ -243,7 +312,7 @@ def plum(surname_strokes: int, name_strokes: int, zodiac_num: int) -> dict:
     stages = [_stage("早年", "本卦", ben, in_upper),
               _stage("中年", "互卦", mu, in_upper),
               _stage("晚年", "变卦", ch, in_upper)]
-    s = sum(FORTUNE_SCORE[st["fortune"]] for st in stages) / 3.0
+    s = sum(st["stage_score"] for st in stages) / 3.0
     return {"upper": upper, "lower": lower, "moving": yao,
             "stages": stages, "score": _r3(s) / 1000}
 
@@ -316,17 +385,59 @@ SCAN_KEYS = ("天格", "人格", "财格", "灵格", "总格", "机缘宫")
 SCAN_SKIPPED = ("地格", "配偶", "财帛宫", "事业宫")
 
 
-def _scan_row(x: int, s_st: int, zn: int) -> dict:
+# P147：X 层的三档权重（用户指定）
+W_CORE = 2.0      # 天/人/地…这 6 个核心点各 2 份
+W_EXT = 0.5       # 其余能算的关系点各 0.5 份
+W_NINE = 0.2      # 九星吉凶轴占总分 2 成
+
+
+def _nine_of(v: int, ren_bagua: int, ren_star_wx: str) -> Optional[str]:
+    """一个数 → 九星 → 与人格九星比五行（沿用 _compare_wx 五档）。"""
+    st = _nine_star(_bagua(v), ren_bagua)
+    if not st:
+        return None
+    return _compare_wx(st[1], ren_star_wx)
+
+
+def _scan_row(x: int, s_st: int, zn: int,
+              fs_st: Optional[int] = None, ms_st: Optional[int] = None) -> dict:
+    """X 层一行。
+
+    核心 6 点（天/人/财/灵/总/机缘）各算 2 份；能算的「关系点」各算 0.5 份；
+    再叠一条九星吉凶轴（每点的九星与人格九星比五行）占总分 0.2。
+    关系点要父母姓：填了才算，没填就不进分母（不是算 0）。
+    依赖「名首／末字」的关系点（兄弟／姊妹／儿子／女儿／同事／自己与孩子…）在 X 层
+    还没拆名，算不了 —— 它们到拆分层／单名打分才补。
+    """
     defs = [("天格", s_st), ("人格", x), ("财格", s_st + x), ("灵格", zn),
             ("总格", s_st + x + zn), ("机缘宫", zn + x)]
-    ren_wx = DI_ZHI_WX[_dizhi(x)]
+    ext = []
+    if fs_st and ms_st:
+        ext = [("长辈", fs_st + ms_st), ("异性缘", fs_st + ms_st + zn),
+               ("情人", fs_st + zn), ("配偶", ms_st + zn),
+               ("财帛宫", fs_st + ms_st + x), ("事业宫", fs_st + ms_st + x + zn)]
+    ren_dz = _dizhi(x)
+    ren_wx = DI_ZHI_WX[ren_dz]
+    ren_bagua = _bagua(x)
+    ren_star = _nine_star(ren_bagua, ren_bagua)
+    ren_star_wx = ren_star[1] if ren_star else "木"
+
     fc: Dict[str, int] = {}
     pts = []
-    for key, v in defs:
+    num = den = 0.0
+    for key, v, w in [(k, v, W_CORE) for k, v in defs] + [(k, v, W_EXT) for k, v in ext]:
         f = "大吉" if key == "人格" else _compare_wx(DI_ZHI_WX[_dizhi(v)], ren_wx)
+        nf = "大吉" if key == "人格" else _nine_of(v, ren_bagua, ren_star_wx)
         fc[f] = fc.get(f, 0) + 1
-        pts.append({"key": key, "value": v, "fortune": f})
-    return {"x": x, "points": pts, "fc": fc}
+        num += w * FORTUNE_SCORE[f]
+        den += w
+        pts.append({"key": key, "value": v, "fortune": f, "w": w, "nine": nf})
+    w5 = num / den if den else 0.0
+    n9s = [FORTUNE_SCORE[p["nine"]] for p in pts if p["nine"]]
+    n9 = sum(n9s) / len(n9s) if n9s else w5
+    sc = (1.0 - W_NINE) * w5 + W_NINE * n9
+    return {"x": x, "points": pts, "fc": fc, "w5": _r3(w5) / 1000,
+            "nine": _r3(n9) / 1000, "score": _r3(sc) / 1000}
 
 
 def _sort_key(fc: Dict[str, int]) -> tuple:
@@ -394,3 +505,117 @@ def score(surname: str, given: str, zodiac_num: Optional[int], mode: str = "kx")
     total = _r3((ep["score"] + pl["score"]) / 2.0) / 1000
     return {"ok": True, "score": total, "energy": ep, "plum": pl,
             "x": g_st, "surname_strokes": s_st, "mode": mode}
+
+
+# ── P144：1—24 全扫，以及把 X 拆成「名 a ／ 字 b」────────────────────
+# 原仓库（NameEvaluation）只扫 X=1…12，再用「前 3 与 +12」凑 6 个候选；
+# 用户要求「先用 1—24 分别测算找最佳名+字总笔画，再用梅花找出名与字各自的笔画」，
+# 所以这里把两层拆开：
+#   scan24()      X 层：1…24 每个 X 算 6 个能量点（天/人/财/灵/总/机缘），按源码 sortScore 排序
+#   split_of_x()  拆分层：X 固定，a+b=X（名 a 画、字 b 画），算 7 点（多一个「地格=字 b」）
+#                 ＋整体梅花（上卦=X，下卦=姓+X，与源码一致）
+#                 ＋分卦梅花（上卦=名 a，下卦=字 b）——**这一步原仓库没有**，是本次为「名/字各自笔画」新增，
+#                  报告里会注明是引擎自定用法。
+def scan24(surname_strokes: int, zodiac_num: int,
+           fs_st: Optional[int] = None, ms_st: Optional[int] = None) -> List[dict]:
+    return [_scan_row(x, surname_strokes, zodiac_num, fs_st, ms_st) for x in range(1, 25)]
+
+
+def plum_ab(a: int, b: int, zodiac_num: int) -> dict:
+    """分卦：上卦 = 名（a 画）、下卦 = 字（b 画）、动爻 = 生肖数。"""
+    upper = REMAINDER_TO_BAGUA[a % 8]
+    lower = REMAINDER_TO_BAGUA[b % 8]
+    yao = zodiac_num % 6
+    yao = 6 if yao == 0 else yao
+    in_upper = yao >= 4
+    ben, mu, ch = _hexagram(upper, lower), _mutual(upper, lower), _changed(upper, lower, yao)
+    stages = [_stage("早年", "本卦", ben, in_upper),
+              _stage("中年", "互卦", mu, in_upper),
+              _stage("晚年", "变卦", ch, in_upper)]
+    s = sum(st["stage_score"] for st in stages) / 3.0
+    return {"upper": upper, "lower": lower, "moving": yao,
+            "stages": stages, "score": _r3(s) / 1000}
+
+
+def split_of_x(x: int, surname_strokes: int, zodiac_num: int) -> List[dict]:
+    """把 X 拆成 (名 a, 字 b)。
+
+    P146 改口径（用户指定）：X 一旦定住，天格（姓）、人格（＝X）、财格（姓+X）、灵格（生肖）、
+    总格（姓+X+生肖）、机缘宫（生肖+X）**全部是常数**，唯一随拆分变的就是地格＝b。
+    所以再拿 7 点平均去比「谁的拆分更好」，等于 6 个常数把差别稀释成 1/7——没有区分度。
+    改成三轴：
+
+        拆分分 = 0.25 × 地格（b 与人格 X 的五行关系）
+               + 0.70 × 分卦梅花（三卦：7 成生克 + 3 成卦象，难卦封顶）
+               + 0.05 × 81 数理（地格数 b 的吉凶档）
+
+    energy 字段仍返回 7 点平均，供报告对照，但**不再进这一层的分**。
+    """
+    ren_wx = DI_ZHI_WX[_dizhi(x)]
+    out = []
+    for a in range(1, x):
+        b = x - a
+        if b < 1:
+            continue
+        ep = energy_points(surname_strokes, x, b, zodiac_num)
+        di_wx = DI_ZHI_WX[_dizhi(b)]
+        # P147：地格与人格之间的刑冲合害优先于五行档（用户指定：合＝吉、刑＝大凶、冲＝大凶、害＝小凶）
+        di_rel = DI_ZHI_RELATION.get(_dizhi(b) + _dizhi(x), "无")
+        if "六合" in di_rel:
+            di_grade, di_score = "大吉（六合）", 1.0
+        elif "半三合" in di_rel or "半三会" in di_rel or "拱会" in di_rel:
+            di_grade, di_score = "吉（半合）", 0.8
+        elif "同宫" in di_rel:
+            di_grade, di_score = "吉（同宫）", 0.8
+        elif "冲" in di_rel:
+            di_grade, di_score = "大凶（冲）", 0.0
+        elif "刑" in di_rel:
+            di_grade, di_score = "大凶（刑）", 0.0
+        elif "害" in di_rel:
+            di_grade, di_score = "小凶（害）", 0.3
+        else:
+            di_grade = "大吉" if b == x else _compare_wx(di_wx, ren_wx)
+            di_score = FORTUNE_SCORE[di_grade]
+        pa = plum_ab(a, b, zodiac_num)
+        s81 = shu81_of(b)
+        sc = (SPLIT_DIGE_W * di_score + SPLIT_PLUM_W * pa["score"]
+              + SPLIT_SHU81_W * (s81["score"] if s81["score"] is not None else 0.5))
+        out.append({"a": a, "b": b, "x": x,
+                    "energy": ep["score"], "plum_ab": pa["score"],
+                    "dige": di_score, "dige_grade": di_grade, "dige_rel": di_rel,
+                    "dige_dizhi": _dizhi(b),
+                    "dige_wx": di_wx, "shu81": s81,
+                    "plum_ab_top": pa["stages"][1]["hexagram"], "plum_ab_hex": pa["upper"] + pa["lower"],
+                    "plum_ab_stages": pa["stages"],
+                    "score": _r3(sc) / 1000})
+    out.sort(key=lambda r: (-r["score"], r["a"]))
+    return out
+
+
+def recommend2(surname_strokes: int, zodiac_num: int, top_x: int = 2,
+               per_x: int = 2, fs_st: Optional[int] = None,
+               ms_st: Optional[int] = None) -> dict:
+    """两层推荐：X 层取前 top_x（并列带上），每个 X 取拆分层前 per_x（并列带上）。"""
+    rows = scan24(surname_strokes, zodiac_num, fs_st, ms_st)
+    xs = _top_n(rows, top_x)
+    pairs, detail = [], []
+    for x in xs:
+        sp = split_of_x(x, surname_strokes, zodiac_num)
+        if not sp:
+            continue
+        cut = sp[per_x - 1]["score"] if len(sp) >= per_x else sp[-1]["score"]
+        best = [r for r in sp if r["score"] >= cut][:6]
+        detail.append({"x": x, "x_score": next(r["score"] for r in rows if r["x"] == x),
+                       "splits": best, "all": len(sp)})
+        for r in best:
+            pairs.append((r["a"], r["b"]))
+    # 去重保持顺序
+    seen, uniq = set(), []
+    for p in pairs:
+        if p not in seen:
+            seen.add(p); uniq.append(p)
+    return {"ok": True, "surname_strokes": surname_strokes, "zodiac": zodiac_num,
+            "rows": rows, "xs": xs, "pairs": uniq, "detail": detail,
+            "scan_keys": list(SCAN_KEYS), "skipped": list(SCAN_SKIPPED)}
+
+

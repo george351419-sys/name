@@ -60,6 +60,39 @@
     用克体: ["大凶", "外界环境阻碍命主发展"]
   };
   const FS = { 大吉: 1, 吉: 0.8, 小吉: 0.6, 小凶: 0.3, 凶: 0.3, 大凶: 0 };
+  /* P146：卦象本身的分级（第二轴）。依据各卦卦辞的断占辞：
+     元亨利贞/元吉 > 亨 > 利·无咎 > 厉·吝 > 凶；传统「四大难卦」直接压到「凶」。
+     这是引擎整理的招，别家会给得不一样——报告里标了可核可改。 */
+  const HEXA_GRADE_SCORE = { 大吉: 1.0, 吉: 0.8, 平: 0.6, 小凶: 0.35, 凶: 0.15 };
+  const HEXA_GRADE = {
+    乾为天: "大吉", 坤为地: "大吉", 地天泰: "大吉", 地山谦: "大吉",
+    火天大有: "大吉", 风雷益: "大吉", 地风升: "大吉", 火风鼎: "大吉",
+    水雷屯: "小凶", 坎为水: "凶", 水山蹇: "凶", 泽水困: "凶",
+    天地否: "凶", 山地剥: "凶", 雷泽归妹: "凶",
+    天水讼: "小凶", 泽风大过: "小凶", 地火明夷: "小凶", 火泽睽: "小凶",
+    泽天夬: "小凶", 天风姤: "小凶", 雷山小过: "小凶", 火水未济: "小凶",
+    水天需: "吉", 水地比: "吉", 天火同人: "吉", 雷地豫: "吉",
+    泽雷随: "吉", 地泽临: "吉", 地雷复: "吉", 山天大畜: "吉",
+    离为火: "吉", 泽山咸: "吉", 雷风恒: "吉", 雷天大壮: "吉",
+    火地晋: "吉", 雷水解: "吉", 山泽损: "吉", 泽地萃: "吉",
+    泽火革: "吉", 风山渐: "吉", 雷火丰: "吉", 兑为泽: "吉",
+    风水涣: "吉", 风泽中孚: "吉"
+    /* 余下为「平」，不写即平 */
+  };
+  const HEXA_HARD = ["水雷屯", "坎为水", "水山蹇", "泽水困"];
+  const HARD_CAP = 0.55, STAGE_KE = 0.70, STAGE_GX = 0.30;
+  const SPLIT_DIGE_W = 0.25, SPLIT_PLUM_W = 0.70, SPLIT_SHU81_W = 0.05;
+
+  /* P146：81 数理吉凶（用户 2026-12-26 提供的《81吉凶数.xlsx》，1—81 逐数照抄） */
+  const SHU81 = ["吉", "凶", "吉", "凶", "吉", "吉", "吉", "半吉半凶", "凶", "凶", "吉", "凶", "吉", "凶", "吉", "吉", "半吉半凶", "半吉半凶", "凶", "凶", "吉", "凶", "吉", "吉", "半吉半凶", "凶", "凶", "凶", "吉", "半吉半凶", "吉", "吉", "吉", "凶", "吉", "半吉半凶", "吉", "半吉半凶", "半吉半凶", "凶", "吉", "凶", "凶", "凶", "吉", "凶", "吉", "吉", "半吉半凶", "半吉半凶", "半吉半凶", "吉", "凶", "凶", "半吉半凶", "凶", "吉", "半吉半凶", "凶", "凶", "吉", "凶", "吉", "凶", "吉", "凶", "吉", "吉", "凶", "凶", "半吉半凶", "半吉半凶", "半吉半凶", "凶", "凶", "凶", "半吉半凶", "凶", "凶", "凶", "吉"];
+  const SHU81_SCORE = { 吉: 1.0, 半吉半凶: 0.5, 凶: 0.0 };
+
+  function shu81Of(n) {
+    if (!n) return { n, grade: "", score: null };
+    let m = n; while (m > 81) m -= 80;
+    const g = SHU81[m - 1] || "";
+    return { n, idx: m, grade: g, score: SHU81_SCORE[g] === undefined ? null : SHU81_SCORE[g] };
+  }
   /* 千分位四舍五入成整数：与 Python naming/nameeval.py 的 _r3 同一个算法（Math.floor(x*1000+0.5)），
      两端必须一字不差，否则同一个名字在网页与引擎会差 0.001。 */
   const r3 = x => Math.floor(x * 1000 + 0.5);
@@ -95,7 +128,15 @@
     const body = inUp ? h.lower : h.upper, use = inUp ? h.upper : h.lower;
     const r = rel(BAGUA_WX[body], BAGUA_WX[use]);
     const f = REL_F[r];
-    return { stage: label, type, hexagram: h.name, body, use, bodyWx: BAGUA_WX[body], useWx: BAGUA_WX[use], relation: r, fortune: f[0], interp: f[1] };
+    /* P146：一卦定分 = 7 成体用生克 + 3 成卦象本身；四大难卦封顶（生克再好也压住）。 */
+    const grade = HEXA_GRADE[h.name] || "平";
+    const keS = FS[f[0]], gxS = HEXA_GRADE_SCORE[grade];
+    let sc = STAGE_KE * keS + STAGE_GX * gxS;
+    const hard = HEXA_HARD.indexOf(h.name) >= 0;
+    if (hard && sc > HARD_CAP) sc = HARD_CAP;
+    return { stage: label, type, hexagram: h.name, body, use, bodyWx: BAGUA_WX[body], useWx: BAGUA_WX[use],
+             relation: r, fortune: f[0], interp: f[1],
+             hexaGrade: grade, hexaHard: hard, keScore: keS, gxScore: gxS, stageScore: r3(sc) / 1000 };
   }
 
   function plum(sSt, gSt, zn) {
@@ -103,7 +144,7 @@
     let mv = zn % 6; if (mv === 0) mv = 6;
     const inUp = mv >= 4;
     const stages = [stage("早年", "本卦", hx(u, l), inUp), stage("中年", "互卦", mutual(u, l), inUp), stage("晚年", "变卦", changed(u, l, mv), inUp)];
-    const s = stages.reduce((a, x) => a + FS[x.fortune], 0) / 3;
+    const s = stages.reduce((a, x) => a + x.stageScore, 0) / 3;
     return { upper: u, lower: l, moving: mv, stages, score: r3(s) / 1000 };
   }
 
@@ -161,16 +202,37 @@
   const SCAN_KEYS = ["天格", "人格", "财格", "灵格", "总格", "机缘宫"];
   const SCAN_SKIPPED = ["地格", "配偶", "财帛宫", "事业宫"];
 
-  function scanRow(x, sSt, zn) {
+  /* P147：X 层三档权重（核心 6 点 ×2／关系点 ×0.5／九星轴 0.2），与 Python 同口径 */
+  const W_CORE = 2.0, W_EXT = 0.5, W_NINE = 0.2;
+  function nineOf(v, renBagua, renStarWx) {
+    const st = star(bg(v), renBagua);
+    return st ? cmpWx(st[1], renStarWx) : null;
+  }
+  function scanRow(x, sSt, zn, fsSt, msSt) {
     const defs = [["天格", sSt], ["人格", x], ["财格", sSt + x], ["灵格", zn],
       ["总格", sSt + x + zn], ["机缘宫", zn + x]];
-    const rw = DZWX[dz(x)], fc = {}, pts = [];
-    for (const [key, v] of defs) {
-      const f = key === "人格" ? "大吉" : cmpWx(DZWX[dz(v)], rw);
-      fc[f] = (fc[f] || 0) + 1;
-      pts.push({ key, value: v, fortune: f });
+    const ext = [];
+    if (fsSt && msSt) {
+      ext.push(["长辈", fsSt + msSt], ["异性缘", fsSt + msSt + zn], ["情人", fsSt + zn],
+        ["配偶", msSt + zn], ["财帛宫", fsSt + msSt + x], ["事业宫", fsSt + msSt + x + zn]);
     }
-    return { x, points: pts, fc };
+    const rw = DZWX[dz(x)], rb = bg(x);
+    const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
+    const fc = {}, pts = [];
+    let num = 0, den = 0;
+    const all = defs.map(d => [d[0], d[1], W_CORE]).concat(ext.map(d => [d[0], d[1], W_EXT]));
+    for (const [key, v, w] of all) {
+      const f = key === "人格" ? "大吉" : cmpWx(DZWX[dz(v)], rw);
+      const nf = key === "人格" ? "大吉" : nineOf(v, rb, rsw);
+      fc[f] = (fc[f] || 0) + 1;
+      num += w * FS[f]; den += w;
+      pts.push({ key, value: v, fortune: f, w, nine: nf });
+    }
+    const w5 = den ? num / den : 0;
+    const n9a = pts.filter(p => p.nine).map(p => FS[p.nine]);
+    const n9 = n9a.length ? n9a.reduce((a, b) => a + b, 0) / n9a.length : w5;
+    const sc = (1 - W_NINE) * w5 + W_NINE * n9;
+    return { x, points: pts, fc, w5: r3(w5) / 1000, nine: r3(n9) / 1000, score: r3(sc) / 1000 };
   }
 
   function sortKey(fc) {
@@ -210,5 +272,80 @@
       x: topN(pc, 2), scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
   }
 
-  global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED };
+
+  /* ── P144：1—24 全扫 + 把 X 拆成「名 a ／ 字 b」────────────────────
+     用户要求：先用 1—24 分别测算找「名+字」总笔画，再用梅花找出名与字各自的笔画。
+     scan24  = X 层（6 个能量点；地格要拆开才算，所以这层不含地格）
+     splitOfX= 拆分层（7 个点，含地格=字 b）＋整体梅花（上卦=X，同源码）
+             ＋分卦梅花（上卦=名 a、下卦=字 b）——**分卦这一步源码没有**，是本引擎为「名/字各自笔画」新增
+     recommend2 = 两层合起来，给出若干 (a,b) 对 */
+  function scan24(sSt, zn, fsSt, msSt) {
+    const rows = [];
+    for (let x = 1; x <= 24; x++) rows.push(scanRow(x, sSt, zn, fsSt, msSt));
+    return rows;
+  }
+  function plumAB(a, b, zn) {
+    const u = R2B[a % 8], l = R2B[b % 8];
+    let mv = zn % 6; if (mv === 0) mv = 6;
+    const inUp = mv >= 4;
+    const stages = [stage("早年", "本卦", hx(u, l), inUp), stage("中年", "互卦", mutual(u, l), inUp), stage("晚年", "变卦", changed(u, l, mv), inUp)];
+    const sc = stages.reduce((a, x) => a + x.stageScore, 0) / 3;
+    return { upper: u, lower: l, moving: mv, stages, score: r3(sc) / 1000 };
+  }
+  function splitOfX(x, sSt, zn) {
+    /* P146：X 定住后，天格/人格/财格/灵格/总格/机缘宫全是常数，只有地格＝b 会变，
+       所以 7 点平均会把差别稀释成 1/7。改三轴：地格 0.25 ＋ 梅花 0.70 ＋ 81 数理 0.05。 */
+    const renWx = DZWX[dz(x)];
+    const out = [];
+    for (let a = 1; a < x; a++) {
+      const b = x - a;
+      if (b < 1) continue;
+      const ep = points(sSt, x, b, zn);
+      const diWx = DZWX[dz(b)];
+      /* P147：地格与人格的刑冲合害优先于五行档（合＝吉、刑/冲＝大凶、害＝小凶） */
+      const diRel = DZREL[dz(b) + dz(x)] || "无";
+      let diGrade, diScore;
+      if (diRel.indexOf("六合") >= 0) { diGrade = "大吉（六合）"; diScore = 1.0; }
+      else if (diRel.indexOf("半三合") >= 0 || diRel.indexOf("半三会") >= 0 || diRel.indexOf("拱会") >= 0) { diGrade = "吉（半合）"; diScore = 0.8; }
+      else if (diRel.indexOf("同宫") >= 0) { diGrade = "吉（同宫）"; diScore = 0.8; }
+      else if (diRel.indexOf("冲") >= 0) { diGrade = "大凶（冲）"; diScore = 0.0; }
+      else if (diRel.indexOf("刑") >= 0) { diGrade = "大凶（刑）"; diScore = 0.0; }
+      else if (diRel.indexOf("害") >= 0) { diGrade = "小凶（害）"; diScore = 0.3; }
+      else { diGrade = (b === x) ? "大吉" : cmpWx(diWx, renWx); diScore = FS[diGrade]; }
+      const pa = plumAB(a, b, zn);
+      const s81 = shu81Of(b);
+      const sc = SPLIT_DIGE_W * diScore + SPLIT_PLUM_W * pa.score
+        + SPLIT_SHU81_W * (s81.score === null ? 0.5 : s81.score);
+      out.push({ a, b, x, energy: ep.score, plumAb: pa.score,
+                 dige: diScore, digeGrade: diGrade, digeRel: diRel, digeDizhi: dz(b), digeWx: diWx,
+                 shu81: s81, plumAbHex: pa.upper + pa.lower, plumAbStages: pa.stages,
+                 score: r3(sc) / 1000 });
+    }
+    out.sort((p, q) => (q.score - p.score) || (p.a - q.a));
+    return out;
+  }
+  function recommend2(sSt, zn, topX, perX, fsSt, msSt) {
+    if (!sSt || !zn) return { ok: false, why: "笔画带要姓氏笔画与生肖" };
+    topX = topX || 2; perX = perX || 2;
+    const rows = scan24(sSt, zn, fsSt, msSt);
+    const xs = topN(rows, topX);
+    const pairs = [], detail = [];
+    for (const x of xs) {
+      const sp = splitOfX(x, sSt, zn);
+      if (!sp.length) continue;
+      const cut = sp.length >= perX ? sp[perX - 1].score : sp[sp.length - 1].score;
+      const best = sp.filter(r => r.score >= cut).slice(0, 6);
+      detail.push({ x, xScore: (rows.find(r => r.x === x) || {}).score, splits: best, all: sp.length });
+      for (const r of best) pairs.push([r.a, r.b]);
+    }
+    const seen = new Set(), uniq = [];
+    for (const p of pairs) { const k = p[0] + "," + p[1]; if (!seen.has(k)) { seen.add(k); uniq.push(p); } }
+    return { ok: true, surnameStrokes: sSt, zodiac: zn, rows, xs, pairs: uniq, detail, scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
+  }
+
+  global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED,
+    scan24, splitOfX, plumAB, recommend2,
+    SHU81, shu81Of, HEXA_GRADE, HEXA_HARD, HARD_CAP,
+    SPLIT_W: { dige: SPLIT_DIGE_W, plum: SPLIT_PLUM_W, shu81: SPLIT_SHU81_W },
+    SCAN_W: { core: W_CORE, ext: W_EXT, nine: W_NINE }, scanRow, DZREL };
 })(typeof window !== "undefined" ? window : global);

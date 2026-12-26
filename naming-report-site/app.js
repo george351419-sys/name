@@ -1662,13 +1662,22 @@
        与引擎（生成侧按笔画对过滤）出不满十个就是对不上。带子先算好，热循环里直接判。 */
     const stCh = ch => ((MAP[ch] && MAP[ch][mode === "kx" ? "_kx" : "_cn"]) || 0);
     const stOf = c => (mode === "kx" ? (c._kx || 0) : (c._cn || 0));
-    let prePairSet = null, preR2 = null, preRec = null, preSSt = 0, preZn = null;
+    let prePairSet = null, preR2 = null, preRec = null, preSSt = 0, preZn = null, preFs = 0, preMs = 0;
     if (global.NAME_EVAL && global.NAME_EVAL.recommend2) {
       try {
         preZn = global.NAME_EVAL.zodiacOf(String(prof.bazi || "").split(/\s+/)[0]);
         preSSt = Array.from(surname).reduce((a, ch) => a + stCh(ch), 0);
-        preR2 = global.NAME_EVAL.recommend2(preSSt, preZn);
+        /* P147：父母姓（可选）——填了就把「长辈／异性缘／情人／配偶／财帛宫／事业宫」这 6 个关系点
+           按 0.5 份加进 X 层；没填就不进分母（不是按 0 算）。 */
+        preFs = Array.from(String(opt.fs || "")).reduce((a, ch) => a + stCh(ch), 0);
+        preMs = Array.from(String(opt.ms || "")).reduce((a, ch) => a + stCh(ch), 0);
+        if (!preFs || !preMs) { preFs = 0; preMs = 0; }
+        preR2 = global.NAME_EVAL.recommend2(preSSt, preZn, 2, 2, preFs || undefined, preMs || undefined);
         preRec = global.NAME_EVAL.recommend(preSSt, preZn);
+        /* 填了父母姓，X 的排序会变，带子要以 recommend2 的新 xs 为准（recommend 那条是旧口径） */
+        if (preFs && preMs && preR2 && preR2.ok) {
+          preRec = Object.assign({}, preRec, { x: preR2.xs.slice() });
+        }
         if (preR2 && preR2.ok && preR2.pairs && preR2.pairs.length) {
           prePairSet = new Set(preR2.pairs.map(q => q[0] + "," + q[1]));
         }
@@ -1852,6 +1861,7 @@
         span: bandPoints(rec.x, mode),                        // P142：这个带子里到底有多少组可用
         pairs: (r2 && r2.ok) ? r2.pairs : null,               // P144：名／字分别笔画
         x24: (r2 && r2.ok) ? r2.xs : null,
+        fs: preFs || null, ms: preMs || null,
         split: (r2 && r2.ok) ? r2.detail : null };
     }
     const bpOf = given => {

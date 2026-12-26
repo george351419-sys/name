@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>起名助手 · 只读报告站</title>
-<meta name="description" content="这个站点只放起名报告的只读页：家人点开链接就能看，不用注册、不上传数据。生成器在本地跑。">
+<title>起名助手 · 关于这个站</title>
+<meta name="description" content="起名助手：纯网页，浏览器内算，出生信息不上传。这一页讲它算什么、不算什么。">
 <style>
   :root{--ink:#1b2433;--sub:#5b6675;--line:#e3e8ef;--brand:#133c9a;--bg:#f7f9fc}
   *{box-sizing:border-box}
@@ -41,27 +41,26 @@ if (/^#r=/.test(location.hash)) location.replace("share.html" + location.hash);
 </head>
 <body>
 <div class="wrap">
-  <div class="kicker">起 名 助 手 · 只 读 报 告 站</div>
-  <h1>这里只做一件事：让家人打开链接就看见报告</h1>
+  <div class="kicker">起 名 助 手 · 关 于 这 个 站</div>
+  <h1>关于这个站：它算什么、不算什么</h1>
 
   <div class="move">
-    <b>这个站已经搬家了。</b>新的地址是 <b>george351419-sys.github.io/name/</b>——
-    那边<b>不用下载压缩包，直接在网页上填姓氏和生辰就能生成</b>。
-    <br>这里的只读报告页和口径页都还在、旧链接不会失效，只是从今天起不再更新。
-    <a class="go" href="https://george351419-sys.github.io/name/">去新站看看 →</a>
+    <b>生成器就在本站首页。</b>填姓氏、生辰、性别，点 <b>生成候选</b> 就行——
+    不用下载压缩包。<b>算的过程全在你自己的浏览器里，出生信息不上传</b>。
+    <a class="go" href="./">去生成器 →</a>
   </div>
   <p class="lead">每一份报告都是一个链接，命盘、候选、每个名字的分项都在里面。打开就能看，不注册、不登录、也不上传任何数据——因为这里只有网页，没有服务器。</p>
 
   <div class="card">
-    <h2>想生成一份新报告？两个办法</h2>
-    <p class="note" style="margin-bottom:8px"><b>办法一（推荐，什么都不用装）：</b>打开新站
-      <a href="https://george351419-sys.github.io/name/">george351419-sys.github.io/name/</a>，
-      填姓氏、生辰、性别，点 <b>生成候选</b>。第一次要等 6—60 秒（在下载约 13MB 的计算内核），
-      之后浏览器会缓存，再开近乎秒开。算的过程全在你自己的浏览器里，出生信息不上传。</p>
+    <h2>怎么生成一份报告</h2>
+    <p class="note" style="margin-bottom:8px"><b>办法一（推荐，什么都不用装）：</b>
+      <a href="./">回到首页</a>，填姓氏、生辰、性别，点 <b>生成候选</b>。
+      第一次要等 6—60 秒（在下载约 13MB 的计算内核），之后浏览器会缓存，再开近乎秒开。
+      算的过程全在你自己的浏览器里，出生信息不上传。</p>
     <p class="note" style="margin-bottom:10px"><b>办法二（离线用）：</b>解压「起名引擎」压缩包，Mac 双击
       <span class="code">启动.command</span>，Windows 双击 <span class="code">启动.bat</span>，行为完全一样。</p>
     <p class="note">挑好之后点 <b>复制分享链接</b>，把那条链接发出去——家人点开就落到本站这样的只读报告页。</p>
-    <div class="warn">说明一下历史：这个老站确实<b>不能</b>生成——它当初只放了报告页，计算内核没往这儿部署。新站把内核一起部署了，所以现在能在线算。<b>这个老站保持只读，不再加功能</b>，免得两份代码各走各的。</div>
+    <div class="warn">同一份代码也放在 <a href="https://github.com/george351419-sys/name">GitHub 仓库</a>里。<b>网页版与压缩包的行为逐字一致</b>（同一套 JS、同一个内核版本），只是首页换成本地文件调用。</div>
   </div>
 
   <div class="card">
