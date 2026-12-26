@@ -20,7 +20,7 @@ const puppeteer = require('/home/user/pptools/node_modules/puppeteer-core');
     await p.waitForFunction('window.KERNEL && window.KERNEL.ready===true', { timeout: 300000 });
     await p.evaluate(() => document.getElementById('go').click());
     await p.waitForFunction('document.querySelectorAll("#mainTb tr.row").length>0', { timeout: 120000 });
-    await p.evaluate(() => { const md = document.getElementById('moreDetail'); window.scrollTo(0, md.getBoundingClientRect().top + window.scrollY - 40); });
+    await p.evaluate(() => { const sb = document.getElementById('sumBar') || document.getElementById('moreDetail'); window.scrollTo(0, sb.getBoundingClientRect().top + window.scrollY - 70); });
     await new Promise(r => setTimeout(r, 400));
     await p.screenshot({ path: 'work/p158_' + tag + '.png' });
     console.log(tag, await p.evaluate(() => document.querySelector('#moreDetail summary').innerText.replace(/\s+/g, ' ')));
