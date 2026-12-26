@@ -1,6 +1,6 @@
 {
- "engine": "2.23.2",
- "checked": "2026-12-25",
+ "engine": "2.24.0",
+ "checked": "2026-12-26",
  "plates": 32,
  "docs": 128,
  "surnameCount": 16,

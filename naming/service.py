@@ -32,7 +32,8 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         dup_w: float = 0.03, dup_mode: str = "char", dup_prov: str | None = None,
         rad_q: int = 4, sem_q: int = 3,
         stroke_mode: str = "kx", use_shape: bool = True, pool_mode: str = "s",
-        dual: str = "off", shape_w: float = 0.0, band: str = "off"):
+        dual: str = "allow", shape_w: float = 0.05, band: str = "auto",
+        shape_gate: bool = True, wx_pos=None):
     p = bazi_adapter.analyze(birth=birth, sex=sex, lon=lon, truesun=truesun, chart=chart)
     lib = get_lib()
     # 姓氏笔画缺失（生僻姓/异体姓）：字形路降级并明示，不静默按 0 画算
@@ -44,17 +45,22 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
                            f"不影响五行与音韵结论")
             use_shape = False
     # P140 笔画带：先算推荐带（总是算，报告要能解释），再按 band 决定要不要干预排序/过滤
-    band_x = None
+    band_x, band_pairs = None, None
     from . import nameeval as _ne
     from .strokes import strokes as _st
     if surname:
         _s_st = sum(_st(c, stroke_mode) for c in surname)
         _zn = p.zodiac_num()
         if _s_st > 0 and _zn:
+            # P144：两层扫描——X（名+字）1—24 全扫定总笔画，再把每个 X 拆成「名 a ／ 字 b」
+            _r2 = _ne.recommend2(_s_st, _zn)
+            band_pairs = set(_r2["pairs"])
             _rec = _ne.recommend(_s_st, _zn)
             band_x = set(_rec["recommended"])
-            p.band = {"mode": band if band in ("prefer", "only") else "off",
-                      "x": _rec["recommended"], "top3": _rec["top3"],
+            # P144 修：这里不写 mode（band 可能还是 "auto"），等开关判定完再回填，否则报告永远显示 off
+            p.band = {"x": _rec["recommended"], "top3": _rec["top3"],
+                      "x24": _r2["xs"], "pairs": _r2["pairs"],
+                      "split_detail": [{k: v for k, v in d.items() if k != "all"} for d in _r2["detail"]],
                       "skipped": _rec["skipped"], "scan_keys": _rec["scan_keys"],
                       "surname_strokes": _s_st, "zodiac": _zn,
                       "plum": [{"x": c["x"], "score": c["score"], "hex": c["hex"]}
@@ -62,15 +68,22 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         else:
             p.notes.append("笔画带要姓氏笔画与生肖才算得出，本次缺一项，按「不干预」处理")
             band = "off"
+    # band="auto"：由「字形筛选」开关决定——开＝只看带内（不够会自动退回优先），关＝不干预
+    if band == "auto":
+        band = "only" if (shape_gate and band_pairs) else "off"
     if band not in ("prefer", "only"):
-        band, band_x = "off", None
+        band = "off"
+    if getattr(p, "band", None):
+        p.band["mode"] = band          # 带子仍然算、仍然写进报告；「off」只是不干预
+        p.band["pairs"] = sorted([list(x) for x in band_pairs])
     cands = generate(p, lib, surname=surname, length=length, top=top,
                      pool_size=pool_size, allow_neutral=allow_neutral,
                      style=style, avoid=avoid, require=require,
                      gen=gen, gen_pos=gen_pos,
                      dup_w=dup_w, dup_mode=dup_mode, dup_prov=dup_prov, rad_q=rad_q, sem_q=sem_q,
                      stroke_mode=stroke_mode, use_shape=use_shape, pool_mode=pool_mode,
-                     dual=dual, shape_w=shape_w, band=band, band_x=band_x, )
+                     dual=dual, shape_w=shape_w, band=band, band_x=band_x,
+                     wx_pos=wx_pos, band_pairs=band_pairs)
     # P142：顺手把「池子有多宽」算出来——带里每个 x 有多少组、哪个 x 一组都没有
     try:
         from .bandreach import pool_span, band_points

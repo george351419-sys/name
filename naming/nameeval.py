@@ -394,3 +394,83 @@ def score(surname: str, given: str, zodiac_num: Optional[int], mode: str = "kx")
     total = _r3((ep["score"] + pl["score"]) / 2.0) / 1000
     return {"ok": True, "score": total, "energy": ep, "plum": pl,
             "x": g_st, "surname_strokes": s_st, "mode": mode}
+
+
+# ── P144：1—24 全扫，以及把 X 拆成「名 a ／ 字 b」────────────────────
+# 原仓库（NameEvaluation）只扫 X=1…12，再用「前 3 与 +12」凑 6 个候选；
+# 用户要求「先用 1—24 分别测算找最佳名+字总笔画，再用梅花找出名与字各自的笔画」，
+# 所以这里把两层拆开：
+#   scan24()      X 层：1…24 每个 X 算 6 个能量点（天/人/财/灵/总/机缘），按源码 sortScore 排序
+#   split_of_x()  拆分层：X 固定，a+b=X（名 a 画、字 b 画），算 7 点（多一个「地格=字 b」）
+#                 ＋整体梅花（上卦=X，下卦=姓+X，与源码一致）
+#                 ＋分卦梅花（上卦=名 a，下卦=字 b）——**这一步原仓库没有**，是本次为「名/字各自笔画」新增，
+#                  报告里会注明是引擎自定用法。
+def scan24(surname_strokes: int, zodiac_num: int) -> List[dict]:
+    rows = []
+    for x in range(1, 25):
+        r = _scan_row(x, surname_strokes, zodiac_num)
+        sc = sum(FORTUNE_SCORE[p["fortune"]] for p in r["points"]) / len(r["points"])
+        rows.append({"x": x, "fc": r["fc"], "score": _r3(sc) / 1000, "points": r["points"]})
+    return rows
+
+
+def plum_ab(a: int, b: int, zodiac_num: int) -> dict:
+    """分卦：上卦 = 名（a 画）、下卦 = 字（b 画）、动爻 = 生肖数。"""
+    upper = REMAINDER_TO_BAGUA[a % 8]
+    lower = REMAINDER_TO_BAGUA[b % 8]
+    yao = zodiac_num % 6
+    yao = 6 if yao == 0 else yao
+    in_upper = yao >= 4
+    ben, mu, ch = _hexagram(upper, lower), _mutual(upper, lower), _changed(upper, lower, yao)
+    stages = [_stage("早年", "本卦", ben, in_upper),
+              _stage("中年", "互卦", mu, in_upper),
+              _stage("晚年", "变卦", ch, in_upper)]
+    s = sum(FORTUNE_SCORE[st["fortune"]] for st in stages) / 3.0
+    return {"upper": upper, "lower": lower, "moving": yao,
+            "stages": stages, "score": _r3(s) / 1000}
+
+
+def split_of_x(x: int, surname_strokes: int, zodiac_num: int) -> List[dict]:
+    """把 X 拆成 (名 a, 字 b)。拆分分 = 一半看 7 个能量点、一半看分卦梅花。"""
+    out = []
+    for a in range(1, x):
+        b = x - a
+        if b < 1:
+            continue
+        ep = energy_points(surname_strokes, x, b, zodiac_num)
+        pa = plum_ab(a, b, zodiac_num)
+        sc = 0.5 * ep["score"] + 0.5 * pa["score"]
+        out.append({"a": a, "b": b, "x": x,
+                    "energy": ep["score"], "plum_ab": pa["score"],
+                    "plum_ab_top": pa["stages"][1]["hexagram"], "plum_ab_hex": pa["upper"] + pa["lower"],
+                    "score": _r3(sc) / 1000})
+    out.sort(key=lambda r: (-r["score"], r["a"]))
+    return out
+
+
+def recommend2(surname_strokes: int, zodiac_num: int, top_x: int = 2,
+               per_x: int = 2) -> dict:
+    """两层推荐：X 层取前 top_x（并列带上），每个 X 取拆分层前 per_x（并列带上）。"""
+    rows = scan24(surname_strokes, zodiac_num)
+    xs = _top_n(rows, top_x)
+    pairs, detail = [], []
+    for x in xs:
+        sp = split_of_x(x, surname_strokes, zodiac_num)
+        if not sp:
+            continue
+        cut = sp[per_x - 1]["score"] if len(sp) >= per_x else sp[-1]["score"]
+        best = [r for r in sp if r["score"] >= cut][:6]
+        detail.append({"x": x, "x_score": next(r["score"] for r in rows if r["x"] == x),
+                       "splits": best, "all": len(sp)})
+        for r in best:
+            pairs.append((r["a"], r["b"]))
+    # 去重保持顺序
+    seen, uniq = set(), []
+    for p in pairs:
+        if p not in seen:
+            seen.add(p); uniq.append(p)
+    return {"ok": True, "surname_strokes": surname_strokes, "zodiac": zodiac_num,
+            "rows": rows, "xs": xs, "pairs": uniq, "detail": detail,
+            "scan_keys": list(SCAN_KEYS), "skipped": list(SCAN_SKIPPED)}
+
+

@@ -1081,7 +1081,10 @@ def t_caliber_cases():
     assert kx["总格"] != cn["总格"] and kx["天格"] != cn["天格"], (kx, cn)
     lib = _S.get_lib()
     assert _Dl.scan([lib.by_ch["李"], lib.by_ch["思"], lib.by_ch["书"]])["score"] < 0.6
-    p, c = _S.run("李", birth="2026-12-21 10:00", sex="female", top=3)
+    # P144：这一条校验的是「案例页那一对并列」——口径必须与 case_tie 完全一致（关带、关双路、字形 0），
+    # 否则默认值一动，验的就不是案例页上印的那两个数了。
+    p, c = _S.run("李", birth="2026-12-21 10:00", sex="female", top=3,
+                  band="off", dual="off", shape_w=0.0)
     assert 0 < c[0].score - c[1].score < 0.01, (c[0].score, c[1].score)
     print("反例集:", 6, "例 / 生成器校验通过 / 数字反向核对通过")
 def t_print_page():
@@ -1288,9 +1291,16 @@ def t_band_modes():
     assert band_x == {17, 5}, band_x
     from .strokes import strokes as _st
     xs = lambda lst: [sum(_st(ch, "kx") for ch in r.given) for r in lst]
-    assert all(x in band_x for x in xs(ps["only"][1])), xs(ps["only"][1])
-    assert xs(ps["prefer"][1])[0] in band_x, xs(ps["prefer"][1])
-    assert ps["off"][1][0].given == "沐高", ps["off"][1][0].given     # 默认榜不受带影响
+    # P144：带子细化到「名 a ／ 字 b」，只看带内＝笔画对必须落在这四对里（不再只判总和）
+    pairs = {tuple(x) for x in ps["off"][0].band["pairs"]}
+    assert pairs == {(5, 6), (6, 5), (15, 8), (6, 17)}, pairs
+    assert ps["off"][0].band["x24"] == [11, 23], ps["off"][0].band["x24"]
+    bps = lambda lst: [tuple(_st(ch, "kx") for ch in r.given) for r in lst]
+    assert all(t in pairs for t in bps(ps["only"][1])), bps(ps["only"][1])
+    assert bps(ps["prefer"][1])[0] in pairs, bps(ps["prefer"][1])
+    assert ps["only"][0].band["mode"] == "only", ps["only"][0].band["mode"]   # P144 修：mode 不再永远写 off
+    # P144：默认放开「双主用」后不带筛选的基准榜首位换成了宥泽（原为沐高），这一条只钉「off＝不受带影响」
+    assert ps["off"][1][0].given == "宥泽", ps["off"][1][0].given
     assert ps["prefer"][1][0].score <= ps["off"][1][0].score          # 带内优先会让最高分下降
 
 
@@ -1314,6 +1324,25 @@ def t_band_span():
     assert spc["n"] == 1007 and spc["total"] == 506521
 
 
+def t_band_funnel():
+    """P142b：带内试算钉六个级数（林·男·2026-12-18 08:30·带 17/5）。
+    前端 web/app.js 的 bandFunnel 与这里必须同一组数——三处（引擎／生成页／只读页）任一漂了都算错。"""
+    from .service import get_lib
+    from . import service as _svc
+    from .bandfunnel import band_funnel
+    p, _c = _svc.run("林", birth="2026-12-18 08:30", sex="male", top=10, band="only")
+    f = band_funnel(p, get_lib(), surname="林", sex="male", mode="kx",
+                    dialect_w=0.05, gate=0.5, band=p.band["x"])
+    assert f == {"pool": 1007, "sexed": 877, "gated": 16181,
+                 "elem": 9335, "homo": 9332, "tab": 9154}, f
+    assert f["pool"] >= f["sexed"] >= 0
+    assert f["gated"] >= f["elem"] >= f["homo"] >= f["tab"], "四道闸只能越拦越少"
+    # 方言权重 0 ＝ 不看方言，最后一级不该再减
+    f0 = band_funnel(p, get_lib(), surname="林", sex="male", mode="kx",
+                     dialect_w=0.0, gate=0.5, band=p.band["x"])
+    assert f0["tab"] == f0["homo"], f0
+
+
 if __name__ == "__main__":
     for fn in (t_lib, t_profile, t_taboo, t_homophone, t_style, t_avoid_require,
                t_shape, t_rarity, t_dual, t_dialect, t_shuli81,
@@ -1321,7 +1350,7 @@ if __name__ == "__main__":
                t_report, t_generate, t_chart_mode, t_euphony, t_gen_char, t_diversity_dup, t_radical, t_semclass, t_collocation,
                test_dup, test_dup_prov, test_dup_sound, t_surname_clash, t_cohort_anchor, t_sound_age, t_interval, t_pen_iv, t_sound_iv, t_caliber, t_caliber_live, t_caliber_page, t_caliber_cover, t_caliber_cases, t_cant_check, t_yinyun_check, t_dual_check, t_cred_page, t_changelog_page, t_pits_page, t_dial_syll, t_print_page, t_print_plates, t_pool_no_ghost,
                t_single_dup, t_q_bound, t_p90_consistency, t_caliber_single,
-               t_band_scan, t_band_modes, t_band_span):
+               t_band_scan, t_band_modes, t_band_span, t_band_funnel):
         fn()
         print("  ✓", fn.__name__)
     print("\n全部自检通过")

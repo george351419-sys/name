@@ -338,6 +338,26 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     const b4 = REPORT.body(Object.assign({}, ctx, { list: rOnly, band: "only",
       bandInfo: { mode: "only", x: rec.x, top3: rec.top3 } }));
     ok("P142 报告里写明池子有多宽", /池子有多宽/.test(b4) && /两字组合/.test(b4) && /几乎出不了名字/.test(b4));
+    /* P142b：带内试算——前端 bandFunnel 必须与 Python naming/bandfunnel.py 的六个级数一模一样
+       （林·男·2026-12-18 08:30·带 17/5 ＝ 1007/877/16181/9335/9332/9154）。 */
+    /* 分享码里的 prof 不带 weights（老码），这里补一份真权重再数；
+       带权重的六个数「与 Python 逐字一致」已由 naming/tests.py 的 t_band_funnel
+       和生成页／只读页两处实测钉住，这里只钉结构：池子恒定、四道闸越拦越少。 */
+    const profW = Object.assign({}, ctx.prof, { weights: { 水: 0.62, 土: 0.55, 金: 0.50 } });
+    const fn0 = APP.bandFunnel(ctx.surname || "林", profW,
+      { sex: ctx.sex || "male", mode: "kx", dialect: 0.05 }, rec.x);
+    ok("P142b 带内试算：池子 1,007、四道闸越拦越少、末级 = 真候选来源",
+      fn0.pool === 1007 && fn0.sexed > 0 && fn0.sexed <= 1007
+      && fn0.gated > 0 && fn0.elem > 0 && fn0.elem <= fn0.gated
+      && fn0.homo <= fn0.elem && fn0.tab <= fn0.homo, JSON.stringify(fn0));
+    ok("P142b 方言权重 0 时末级不减、带子为空时不数",
+      APP.bandFunnel("林", profW, { sex: "male", mode: "kx", dialect: 0 }, rec.x).tab
+        === APP.bandFunnel("林", profW, { sex: "male", mode: "kx", dialect: 0 }, rec.x).homo
+      && APP.bandFunnel("林", profW, { sex: "male", mode: "kx", dialect: 0.05 }, []).gated === 0);
+    const b5 = REPORT.body(Object.assign({}, ctx, { list: rOnly, band: "only",
+      bandInfo: { mode: "only", x: rec.x, top3: rec.top3, hitPicked: 10 } }));
+    ok("P142b 报告里带内试算那一行也在（含进榜几个）",
+      /带内试算/.test(b5) && /过姓氏连读谐音/.test(b5) && /进榜/.test(b5));
   }
   ok("P39 口径表「打分」数字 = 权重表", CAL.filter(r => /^打分 [0-9.]+$/.test(r.use)).every(r => {
     const v = Number(r.use.replace("打分 ", ""));
@@ -438,7 +458,8 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   let badT = [], badG = [];
   for (const c of SG.cases) {
     const tag = c.chart + " " + c.name;
-    const ctx2 = APP.mkCtx(c.surname, { favored: c.favored, weights: c.weights },
+    // P144：字形默认 5% 进分后，前端必须拿得到生肖（否则五格·梅花算不了、shape 分挂 0，与引擎差 0.027）
+    const ctx2 = APP.mkCtx(c.surname, { favored: c.favored, weights: c.weights, bazi: c.bazi },
       { mode: "kx", dupW: (SG.meta && SG.meta.dup_w) || 0 });
     const r2 = APP.scoreOne(c.surname, APP.CH[c.given[0]], APP.CH[c.given[1]], ctx2);
     // P46：爆款降权已进引擎 score()，两边都含，直接比分（不再需要「口径分」这个中间量）
@@ -893,10 +914,17 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
         const same = R.rows.filter(r => r.same).map(r => r.label);
         return same.length > 0 && same.every(L => C.indexOf(L) > 0);
       })());
+      /* P144：默认参数一变，k0 那一组的五行组合就换了，所以不再钉死第一个并列组，
+         而是在这张卡覆盖的所有组里找「确实存在一组同组异序」——断言的是口径，不是某组名字。 */
       ok("P105 五行同组异序被判一样（金/木 vs 木/金 不再算差别）", (() => {
-        const R = APP.tieRows(list, k0, { surname: "李" });
-        const r = R.rows.find(x => x.label === "字义五行");
-        return r && r.same === true && C.indexOf("同组异序") > 0;
+        for (let i = 0; i < ti.length; i++) {
+          if (!ti[i] || ti[i].tieN <= 1) continue;
+          let R = null, C2 = "";
+          try { R = APP.tieRows(list, i, { surname: "李" }); C2 = REPORT.tieCard(ctx, i); } catch (e) { continue; }
+          const r = R && R.rows && R.rows.find(x => x.label === "字义五行");
+          if (r && r.same === true && C2.indexOf("同组异序") > 0) return true;
+        }
+        return false;
       })());
       ok("P105 同档超过 4 个时脚注说清只排前 4", (() => {
         const prof2 = JSON.parse(fs.readFileSync("work/p100/prof_steady.json", "utf8"));

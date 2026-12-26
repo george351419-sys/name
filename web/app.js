@@ -90,12 +90,21 @@
   }
   /* P139：字形（五格·梅花）与方言一样变成用户可调档，默认 0（不进分），最高 0.05。
      rest = 1 − 方言 − 字形，其余七项等比让出来，合计恒为 1。 */
-  const W_DEFAULT_SHAPE = 0.00;
+  const W_DEFAULT_SHAPE = 0.05;   // P144：用户要求默认 5%（原为 0）
   const W_MAX_SHAPE = 0.05;
-  function weightsOf(wd, ws) {
+  function weightsOf(wd, ws, dropCov) {
     const shp = (ws == null ? W_DEFAULT_SHAPE : Number(ws)) || 0;
     const rest = 1 - wd - shp, out = {};
     for (const k in PROP) out[k] = PROP[k] / PROP_SUM * rest;
+    if (dropCov) {
+      /* P144：用户按位指定了五行 → 「喜用覆盖」这一项不再计（它评的是「系统挑的五行对不对」，
+         五行由用户定死之后这句话没有意义）。它那份不蒸发，按比例补给其余固定项，合计仍为 1.00。 */
+      const share = out.coverage;
+      const others = ["element", "taste", "phonetic", "quality", "rarity", "colloc"];
+      const base = others.reduce((a, k) => a + out[k], 0) || 1;
+      others.forEach(k => { out[k] = out[k] + share * (out[k] / base); });
+      out.coverage = 0;
+    }
     out.dialect = wd;
     out.shape = Math.max(0, Math.min(W_MAX_SHAPE, shp));
     out.neutral = -0.10;      // P45：引擎的「中立惩罚」——无定向字占比每 10% 扣 0.01，不占权重预算
@@ -199,6 +208,49 @@
   DATA.chars.forEach(c => { MAP[c.c] = Object.assign({}, MAP[c.c] || {}, c); });
 
 
+  /* P142b：带内试算——用当前这张盘、当前门槛（五行硬门槛＋姓氏连读谐音＋方言忌讳）
+     在「笔画带里那几张笔画和」上跑一遍，把 20,008 组一层层拦到几个。
+     口径与 generate 逐条同源：池＝tier12 名单、五行门槛＝rawWOf 均值、谐音＝homophone(姓氏+名)、
+     忌讳＝字表里带的方言扣分（_dpen>0 且方言权重>0 时才算）。与 Python naming/bandfunnel.py 同一份逻辑。 */
+  function bandFunnel(surname, prof, opt, band) {
+    opt = opt || {};
+    const mode = opt.mode === "cn" ? "cn" : "kx";
+    const sex = opt.sex || "";
+    const wmap = normWeights(prof);
+    const G = (opt.gate === "off") ? -1 : ELEMENT_GATE;
+    const wd = opt.dialect === undefined ? W_DEFAULT_DIALECT : Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect));
+    const t12 = String(DATA.tier12 || "").split("|");
+    const allow = new Set((t12[0] || "") + (t12[1] || ""));
+    const fem = new Set(DATA.fem), masc = new Set(DATA.masc);
+    const want = new Set(band || []);
+    const stCh = c => (MAP[c] && MAP[c][mode === "cn" ? "_cn" : "_kx"]) || 0;
+    let pool = DATA.chars.filter(c => allow.has(c.c));
+    const nPool = pool.length;
+    pool = pool.filter(c => !(sex === "male" && fem.has(c.c)) && !(sex === "female" && masc.has(c.c)));
+    if (opt.avoid) pool = pool.filter(c => !opt.avoid.includes(c.c));
+    const nSex = pool.length;
+    const sBase = surnameBase(surname);
+    /* 返回结构故意与 Python naming/bandfunnel.py 一模一样（六个键、同序），
+       冒烟脚本和人工核对都直接对字符串，多一个键就会显得「两端不同口径」。 */
+    const out = { pool: nPool, sexed: nSex, gated: 0, elem: 0, homo: 0, tab: 0 };
+    for (let i = 0; i < pool.length; i++) {
+      const a = pool[i], sa = stCh(a.c);
+      for (let j = i + 1; j < pool.length; j++) {
+        const b = pool[j];
+        if (!want.has(sa + stCh(b.c))) continue;         // 只看带里的笔画和
+        out.gated++;                                      // 带内总组数
+        const el = (rawWOf(a, wmap) + rawWOf(b, wmap)) / 2;
+        if (el < G) continue;
+        out.elem++;
+        if (homophone(sBase + a._b + b._b)) continue;      // 姓氏连读撞谐音
+        out.homo++;
+        if (wd > 0 && (a._dpen > 0 || b._dpen > 0)) continue;   // 方言忌讳（权重 0 时不算）
+        out.tab++;
+      }
+    }
+    return out;
+  }
+
   /* P142：笔画带可达性——池子里每个「名＋字笔画和」到底有多少组。
      纯组合学：T1/T2 层全部字两两配（字序不重复），不含五行/谐音/性别任何门槛。
      五十多万次加法一次算完存起来，之后每次生成直接查表。与 Python naming/bandreach.py 同口径。 */
@@ -240,6 +292,34 @@
     });
     pts.sort((a, b) => (b.n - a.n) || (a.x - b.x));
     return { n: sp.n, total: sp.total, points: pts };
+  }
+
+  /* P144：按「名 a ／ 字 b」这一对算可达性——带子从「几个笔画和」细化到「名几画＋字几画」之后，
+     界面要能回答「这一对能出几个名字」，不能只报 X。池子、口径与 spanOf 完全一致（名感层 T1/T2、字序相邻不重复）。 */
+  const PAIR_CACHE = {};
+  function pairSpan(pairs, mode) {
+    const mk = mode === "cn" ? "_cn" : "_kx";
+    const key = mk + "|" + (pairs || []).map(p => p[0] + "-" + p[1]).join(",");
+    if (PAIR_CACHE[key]) return PAIR_CACHE[key];
+    const t12 = String(DATA.tier12 || "");
+    const allow = new Set((t12.split("|")[0] || "") + (t12.split("|")[1] || ""));
+    const cnt = {};
+    let n = 0;
+    (DATA.chars || []).forEach(c => {
+      if (!allow.has(c.c)) return;
+      const v = c[mk] || 0;
+      if (!v) return;
+      cnt[v] = (cnt[v] || 0) + 1; n++;
+    });
+    const total = n * (n - 1) / 2;
+    const rows = (pairs || []).map(([a, b]) => {
+      const na = cnt[a] || 0, nb = cnt[b] || 0;
+      const k = a === b ? na * (na - 1) / 2 : na * nb;
+      return { a, b, x: a + b, na, nb, n: k, pct: total ? Math.round(10000 * k / total) / 100 : 0, thin: k < 50 };
+    });
+    const out = { n, total, pairs: rows };
+    PAIR_CACHE[key] = out;
+    return out;
   }
 
   DATA.chars.forEach(enrich);
@@ -1316,7 +1396,8 @@
     /* P139：生肖从四柱年柱取（立春已由 bazi_core 分界），五格·梅花的灵格/总格/机缘宫/动爻都要它。 */
     ctx.zodiac = (global.NAME_EVAL && prof && prof.bazi)
       ? global.NAME_EVAL.zodiacOf(String(prof.bazi).split(/\s+/)[0]) : null;
-    ctx.Wt = weightsOf(ctx.wd, ctx.ws);
+    ctx.dropCov = !!((opt.wx1 && opt.wx1.length) || (opt.wx2 && opt.wx2.length));   // P144：定向了就关掉「喜用覆盖」
+    ctx.Wt = weightsOf(ctx.wd, ctx.ws, ctx.dropCov);
     ctx.need = ctx.favored.reduce((a, w) => a + Math.max(0.01, ctx.wmap[w] || 0), 0) || 1;
     const sBase = surnameBase(surname);
     ctx.gate = GATE;                                   // P46：门槛值随 ctx 走，scoreOne 用它判「整名走忌」
@@ -1573,13 +1654,34 @@
     const favored = prof.favored || [];
     const wd = Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect));
     const dupMode = opt.dupMode === "sound" ? "sound" : "char";
-    const Wt = weightsOf(wd, opt.shapeW);
+    const wx1 = (opt.wx1 && opt.wx1.length) ? new Set(opt.wx1) : null;   // P144 位 1 定向五行
+    const wx2 = (opt.wx2 && opt.wx2.length) ? new Set(opt.wx2) : null;   // P144 位 2 定向五行
+    const dropCov = !!(wx1 || wx2);
+    const Wt = weightsOf(wd, opt.shapeW, dropCov);
+    /* P144：字形筛选要在「枚举时就筛」——放在最后筛会把 1,200 个粗算候选砍到只剩几个，
+       与引擎（生成侧按笔画对过滤）出不满十个就是对不上。带子先算好，热循环里直接判。 */
+    const stCh = ch => ((MAP[ch] && MAP[ch][mode === "kx" ? "_kx" : "_cn"]) || 0);
+    const stOf = c => (mode === "kx" ? (c._kx || 0) : (c._cn || 0));
+    let prePairSet = null, preR2 = null, preRec = null, preSSt = 0, preZn = null;
+    if (global.NAME_EVAL && global.NAME_EVAL.recommend2) {
+      try {
+        preZn = global.NAME_EVAL.zodiacOf(String(prof.bazi || "").split(/\s+/)[0]);
+        preSSt = Array.from(surname).reduce((a, ch) => a + stCh(ch), 0);
+        preR2 = global.NAME_EVAL.recommend2(preSSt, preZn);
+        preRec = global.NAME_EVAL.recommend(preSSt, preZn);
+        if (preR2 && preR2.ok && preR2.pairs && preR2.pairs.length) {
+          prePairSet = new Set(preR2.pairs.map(q => q[0] + "," + q[1]));
+        }
+      } catch (e) { prePairSet = null; }
+    }
+    const bandGate = (opt.band === "prefer" || opt.band === "only") && prePairSet;
     const useDual = opt.dual !== false;
     /* P138「双补主用」三态（opt.both，避开已有的 opt.dual＝音韵路并表）：
        off  —— 两个字不会同时落在首用五行（与 Python 引擎 generator(dual="off") 同口径，默认）；
        allow—— 允许「双补水／双补土」这类（放开后 1.00 这一档才存在）；
        only —— 只看双补（专榜）：池里只留首用五行的字，且部首配额自动关掉。 */
-    const both = opt.both === "allow" ? "allow" : (opt.both === "only" ? "only" : "off");
+    /* P144：默认改为 allow——用户明确「次用池＝第一、二、三喜用＋中立池」，即第二个字也允许取首用五行 */
+    const both = opt.both === "off" ? "off" : (opt.both === "only" ? "only" : "allow");
     /* 注意：热循环体里另有一个 const prim（覆盖率那次），同块声明会遮蔽外层并造成 TDZ，
        所以这里换个名字，不用 prim。 */
     const dualPrim = favored[0] || "";
@@ -1627,11 +1729,14 @@
 
     for (let i = 0; i < N && !opt.gen; i++) {
       const a = P[i];
+      if (wx1 && !wx1.has(a.w)) continue;      // P144：位 1 只要用户指定的五行
       const va = vOf(a);
       const ja = a._b;
       for (let j = 0; j < N; j++) {
         if (i === j) continue;
         const b = P[j];
+        if (wx2 && !wx2.has(b.w)) continue;     // P144：位 2 只要用户指定的五行
+        if (bandGate && !prePairSet.has(stOf(a) + "," + stOf(b))) continue;   // P144：字形筛选在枚举时生效
         // 谐音：先拦，最便宜
         const joined = sBase + ja + b._b;
         const bad = homophone(joined);
@@ -1736,27 +1841,31 @@
     /* P140 笔画带（NameEvaluation 前半段）：推荐 x＝名+字总笔画，先算出来（报告要能解释），
        再按 opt.band 决定不干预 / 带内优先 / 只看带内。与引擎 generator(band=…) 同口径。 */
     const bandMode = opt.band === "prefer" ? "prefer" : (opt.band === "only" ? "only" : "off");
-    const stCh = ch => ((MAP[ch] && MAP[ch][mode === "kx" ? "_kx" : "_cn"]) || 0);
     const xOf = given => Array.from(given).reduce((a, ch) => a + stCh(ch), 0);
-    let bandSet = null, bandInfo = null;
-    if (global.NAME_EVAL && global.NAME_EVAL.recommend) {
-      const zn = global.NAME_EVAL.zodiacOf(String(prof.bazi || "").split(/\s+/)[0]);
-      const sSt = Array.from(surname).reduce((a, ch) => a + stCh(ch), 0);
-      const rec = global.NAME_EVAL.recommend(sSt, zn);
-      if (rec.ok) {
-        bandSet = new Set(rec.x);
-        bandInfo = { mode: bandMode, x: rec.x, top3: rec.top3, skipped: rec.skipped,
-          scanKeys: rec.scanKeys, surnameStrokes: sSt, zodiac: zn, plum: rec.plum,
-          span: bandPoints(rec.x, mode) };   // P142：这个带子里到底有多少组可用
-      }
+    let bandSet = null, bandInfo = null, pairSet = null;
+    if (preRec && preRec.ok) {
+      const rec = preRec, r2 = preR2;
+      bandSet = new Set(rec.x);
+      if (r2 && r2.ok && r2.pairs && r2.pairs.length) pairSet = prePairSet;
+      bandInfo = { mode: bandMode, x: rec.x, top3: rec.top3, skipped: rec.skipped,
+        scanKeys: rec.scanKeys, surnameStrokes: preSSt, zodiac: preZn, plum: rec.plum,
+        span: bandPoints(rec.x, mode),                        // P142：这个带子里到底有多少组可用
+        pairs: (r2 && r2.ok) ? r2.pairs : null,               // P144：名／字分别笔画
+        x24: (r2 && r2.ok) ? r2.xs : null,
+        split: (r2 && r2.ok) ? r2.detail : null };
     }
-    if (bandSet && bandMode === "only") {
-      const kept = out.filter(s => bandSet.has(xOf(s.given)));
+    const bpOf = given => {
+      const a = Array.from(given || "");
+      return a.length < 2 ? null : (stCh(a[0]) + "," + stCh(a[1]));
+    };
+    const inBand = s => (pairSet ? pairSet.has(bpOf(s.given)) : (bandSet ? bandSet.has(xOf(s.given)) : false));
+    if ((bandSet || pairSet) && bandMode === "only") {
+      const kept = out.filter(inBand);
       if (kept.length) out.splice(0, out.length, ...kept);
       else if (bandInfo) { bandInfo.fellBack = true; bandInfo.mode = "prefer"; }   // 带内一个都不剩 → 退回优先
     }
-    const bandFirst = (bandSet && bandInfo && bandInfo.mode === "prefer")
-      ? (s => (bandSet.has(xOf(s.given)) ? 0 : 1)) : (() => 0);
+    const bandFirst = (bandInfo && bandInfo.mode === "prefer")
+      ? (s => (inBand(s) ? 0 : 1)) : (() => 0);
     out.sort((x, y) => bandFirst(x) - bandFirst(y) || y.total - x.total || x.given.localeCompare(y.given));
     /* P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）；辈分字豁免。
        旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。 */
@@ -1824,7 +1933,7 @@
     if (bandInfo) {                                              // P140：这一版有没有被笔画带动过
       const dist = {};
       for (const s of picked) { const k = xOf(s.given); dist[k] = (dist[k] || 0) + 1; }
-      bandInfo.hitPicked = picked.filter(s => bandSet.has(xOf(s.given))).length;
+      bandInfo.hitPicked = picked.filter(inBand).length;
       bandInfo.dist = dist;                       // 最终名单的 x 分布（不是全池）
       picked.band = bandInfo;
     }
@@ -1882,6 +1991,6 @@
     dupRisk, soundRisk, dupPen, dupLevel, fmtDup, provMult, famOf, euphN, tieIndex, tieNote, tieCompare, tieRows, tieSay, tieCode, tieParse, tieNo, tieSrc, ivOfName, _tieDays, _tieToday, TIE_KEYS, TIE_STALE_DAYS, TIE_BAND, anchorOf, soundAgeOf, ivOf, dupPenIv, soundRiskIv,
     singleIv, Q_BAND, Q_LO, Q_HI, Q_DEFAULT, setSingleQ, getSingleQ, qNoteText,
     dialectHit, tabooReach, tabooDetail, dialEff, dialNoteText, DSENS, W_MAX_DIALECT, SURCANT, surCantNote, dialBlind, blindText,
-    knownPit, pitCount, spanOf, bandPoints,
+    knownPit, pitCount, spanOf, bandPoints, bandFunnel, pairSpan,
     get Q_SINGLE() { return Q_SINGLE; } };
 })(typeof window !== "undefined" ? window : globalThis);

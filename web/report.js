@@ -616,18 +616,53 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   }
   /* P142：带子宽不宽。数据取自 data.js 的名感层名单（与生成页、Python 三处同一份池子），
      分享页没有生成页那份缓存，现算一次（五十多万次加法，本地实测几十毫秒）。 */
+  /* P144：按「名 a ／ 字 b」这一对报可达性（与页面同一函数 APP.pairSpan，口径完全一致）
+     注意：本文件另有一个 P62 的 pairTxt(c, rival) 是「并列差值」文案，两个名字不能撞。 */
+  function bandPairTxt(ctx) {
+    if (!(typeof APP !== "undefined" && APP.pairSpan)) return "";
+    const bi = bandInfoOf(ctx) || {};
+    if (!bi.pairs || !bi.pairs.length) return "";
+    let ps = null;
+    try { ps = APP.pairSpan(bi.pairs, (ctx && ctx.mode) || "kx"); } catch (e) { return ""; }
+    if (!ps || !ps.pairs || !ps.pairs.length) return "";
+    const one = ps.pairs.map(p => `名${p.a}＋字${p.b} 有 <b>${p.n.toLocaleString("en-US")}</b> 组（${p.pct >= 0.01 ? p.pct + "%" : "＜0.01%"}）${p.thin ? "——几乎出不了名字" : ""}`).join("　·　");
+    return `<div class="mini" style="color:#8b95a6">笔画对有多宽（名感层 T1/T2 可用字 ${ps.n} 个，两字组合 ${ps.total.toLocaleString("en-US")} 组）：${one}。</div>`;
+  }
   function spanTxt(ctx) {
     if (!(typeof APP !== "undefined" && APP.spanOf && APP.bandPoints)) return "";
     let sp = null;
     try { sp = APP.bandPoints((bandInfoOf(ctx) || {}).x, (ctx && ctx.mode) || "kx"); } catch (e) { return ""; }
     if (!sp || !sp.points || !sp.points.length) return "";
     const one = sp.points.map(p => `x＝${p.x} 有 <b>${p.n.toLocaleString("en-US")}</b> 组（${p.pct >= 0.01 ? p.pct + "%" : "＜0.01%"}）${p.thin ? "——几乎出不了名字" : ""}`).join("　·　");
-    return `<div class="mini" style="color:#8b95a6">池子有多宽（名感层 T1/T2 可用字 ${sp.n} 个，两字组合 ${sp.total.toLocaleString("en-US")} 组）：${one}。纯组合数，不含五行／谐音／性别门槛——「只看带内」常常只剩一个笔画数，是池子就长这样。</div>`;
+    return bandPairTxt(ctx) + `<div class="mini" style="color:#8b95a6">池子有多宽（名感层 T1/T2 可用字 ${sp.n} 个，两字组合 ${sp.total.toLocaleString("en-US")} 组）：${one}。纯组合数，不含五行／谐音／性别门槛——「只看带内」常常只剩一个笔画数，是池子就长这样。</div>`
+      + funnelTxt(ctx);
+  }
+  /* P142b：带内试算。生成页那颗按钮的结果，原样跟着报告走一遍——
+     只读页没有生成页的缓存，但这几步都是现算的（十六万组两两相加，本地几十毫秒）。 */
+  function funnelTxt(ctx) {
+    if (!(typeof APP !== "undefined" && APP.bandFunnel)) return "";
+    const bi = bandInfoOf(ctx) || {};
+    if (!bi.x || !ctx || !ctx.prof) return "";
+    /* 老分享码没带五行权重（P142b 之前的码），中性权重会把五行门槛算成「一个都过不了」，
+       那不是真实数据，宁可少说一层，也不印一个假 0。 */
+    const hasW = !!(ctx.prof.weights && ctx.prof.weights["木"] !== undefined);
+    let f = null;
+    try {
+      f = APP.bandFunnel(ctx.surname || "", ctx.prof, {
+        sex: ctx.sex || "", mode: ctx.mode || "kx",
+        dialect: (ctx.dialect != null ? ctx.dialect : 0.05),
+        gate: hasW ? (ctx.gate || "auto") : "off"
+      }, bi.x);
+    } catch (e) { return ""; }
+    if (!f) return "";
+    const n = v => Number(v).toLocaleString("en-US");
+    const hit = bi.hitPicked == null ? null : bi.hitPicked;
+    return `<div class="mini" style="color:#8b95a6">带内试算（${bi.x.join("、")} 这${bi.x.length > 1 ? "几" : ""}个笔画和，一组两字、字序不计）：可用字 ${n(f.pool)} 个 → 按性别／避讳 ${n(f.sexed)} 个 → 带内组合 <b>${n(f.gated)}</b> 组 → ${hasW ? "过五行硬门槛 <b>" + n(f.elem) + "</b> 组" : "<span title=\"这条链接是 P142b 之前的分享码，没带五行权重\">五行门槛未随链接携带，这一层跳过</span>"} → 过姓氏连读谐音 <b>${n(f.homo)}</b> 组 → 过方言忌讳 <b>${n(f.tab)}</b> 组${hit == null ? "" : ` → 再按多样性配额取，本次进榜 <b>${hit}</b> 个`}。配额那一步是贪心排序的结果，不是再筛一遍，所以「组数」和「个数」不能直接相减。</div>`;
   }
   /* P139：字形（五格·梅花）退出固定配额，变成与方言并列的可调档。
      一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
   function wEff(k, wd, ws) { return (_WP[k] || 0) / _WS * (1 - wd - (ws || 0)); }
-  function wLine(wd, dupW, dual, qz, ws) {
+  function wLine(wd, dupW, dual, qz, ws, wx) {
     var q = function (k) { return wEff(k, wd, ws).toFixed(2); };
     var sw = ws == null ? null : Number(ws);
     return "打分权重：" + "五行 " + q("element") + "／喜用覆盖 " + q("coverage") + "／雅度 " + q("taste")
@@ -638,6 +673,12 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       /* P139：九项各自按两位小数显示，四舍五入后相加可能比 1.00 差 0.01—0.02（精确值恒为 1）。 */
       + "<span style=\"color:#8b95a6\">（各项两位小数，逐个四舍五入后合计可能与 1.00 差 0.01—0.02；精确值恒为 1.00）</span>"
       + (dual ? "　·　音韵路 V2.2 并表已开（旁证）" : "　·　音韵路并表已关")
+      /* P144：家长按位指定五行时，「喜用覆盖」不再计分（它的份额按比例分给其余六项），必须写清楚 */
+      + ((wx && (wx[0].length || wx[1].length))
+        ? "　·　<b>五行由家长指定</b>（名1：" + (wx[0].length ? wx[0].join("／") : "不限")
+          + "；名2：" + (wx[1].length ? wx[1].join("／") : "不限")
+          + "）→ 「喜用覆盖」不计分，其份额按比例分给其余六项"
+        : "")
       + (dupW ? "　·　爆款降权 −" + dupW.toFixed(2) + "（同名 5/年 起扣、200/年 扣满；按区间平均扣，不是按点值一刀切；<b>这一项已算进总分</b>，不是事后排序）"
               : "　·　爆款降权 关")
       + "　·　走忌门槛 " + GATE_TXT[gateOf()]
@@ -688,13 +729,18 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     neutral: "无定向字（罚）", dupPen: "爆款降权（罚）"
   };
   // 每一项在总分里的「实际得分额」＝权重×得分项。加起来必须等于总分，否则说明有一项没被拆开。
-  function contribs(s, wd) {
+  function contribs(s, wd, ws) {
     var p = (s && s.parts) || {}, out = [];
     var w = Math.max(0, Math.min(0.2, wd == null ? 0.05 : wd));
+    /* P144：字形默认 5% 进分后，「逐项相加回到总分」必须把字形那份也让出去，
+       否则八项各乘 (1−方言) 的和会比总分多出 0.05×字形分，差一条就说不圆。 */
+    var sw = Math.max(0, Math.min(0.05, ws == null ? 0.05 : ws));
     ["element", "coverage", "phonetic", "quality", "shape", "taste", "rarity", "colloc"].forEach(function (k) {
       var t = (k === "colloc") ? (p.colloc == null ? 1 : p.colloc) : p[k];
       if (t == null) return;
-      out.push({ k: k, c: wEff(k, w) * t });
+      /* 字形不在这七项的 100 里（DATA.prop 只有 element/coverage/taste/phonetic/quality/rarity/colloc），
+         它的权重就是用户那个滑杆本身，不能过 wEff，否则会被算成 0。 */
+      out.push({ k: k, c: (k === "shape" ? sw : wEff(k, w, sw)) * t });
     });
     if (p.dialect != null) out.push({ k: "dialect", c: w * p.dialect });
     if (p.neutral != null) out.push({ k: "neutral", c: -0.10 * p.neutral });   // 引擎的中立惩罚，不进权重预算
@@ -710,7 +756,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     if (!list || list.length < 2) return null;
     var a = list[0], b = list[1];
     var wd = (ctx && ctx.dialect != null) ? ctx.dialect : 0.05;
-    var ca = contribs(a, wd), cb = contribs(b, wd), mb = {};
+    var ca = contribs(a, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.05), cb = contribs(b, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.05), mb = {};
     cb.forEach(function (x) { mb[x.k] = x.c; });
     var ds = ca.map(function (x) { return { k: x.k, d: x.c - (mb[x.k] == null ? x.c : mb[x.k]) }; })
       .filter(function (x) { return Math.abs(x.d) >= 0.0005; });
@@ -1188,7 +1234,7 @@ ${row("忌音", s => (s.cantHit || []).length ? `<span style="color:#a2540a">${e
     h += `<h2>${ctx.compare && list.length > 1 ? "三" : "二"}、候选（按综合分排序）</h2>
 ${prevLine(ctx, list)}
 ${diffLine(list, { dialect: dialect })}
-<div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW)}</div>
+<div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW, [ctx.wx1 || [], ctx.wx2 || []])}</div>
 <div class="mini" style="margin:-2px 0 8px;color:#8b95a6">数字后面的 core／stat／est／calc 是来源标记（谁算的），逐条解释在下面「每个数字是谁说的」。</div>
 <div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th></tr></thead><tbody>`;
     /* P139：主表的「五格」换成 NameEvaluation 口径（天／人／地／总），旧熊崎氏五格（含外格）挪到详情。
@@ -1390,17 +1436,23 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       rq: ctx.quota ? ctx.quota.radQ : null, sq: ctx.quota ? ctx.quota.semQ : null,   // P51：名额约束随码走
       b2: (ctx.quota && ctx.quota.both) || (ctx.both || null),   // P138：两字同补三态随码走（老码没有 → null → 报告写「未记录」）
       bd: typeof ctx.band === "string" ? ctx.band : ((ctx.band && ctx.band.mode) || null),
+      /* P144：按位定向五行随码走。不带上，只读页会以为「喜用覆盖」还计入 → 分与名单都对不上。 */
+      wx: (ctx.wx1 && ctx.wx1.length) || (ctx.wx2 && ctx.wx2.length) ? [ctx.wx1 || [], ctx.wx2 || []] : null,
       bi: (function () {   // P141：扫描结果随码走，只读页不再重算（它没装 nameeval.js）
         const b = ctx.bandInfo || (ctx.band && ctx.band.x ? ctx.band : null);
         if (!b) return null;
         return { m: (typeof ctx.band === "string" ? ctx.band : b.mode) || "off",
           x: b.x || [], t3: b.top3 || [], sk: b.skipped || [],
-          h: b.hitPicked == null ? null : b.hitPicked, d: b.dist || null, f: !!b.fellBack };
+          h: b.hitPicked == null ? null : b.hitPicked, d: b.dist || null, f: !!b.fellBack,
+          ps: b.pairs || null, x24: b.x24 || null };
       })(),
       gx: ctx.gen ? [ctx.gen, ctx.genPos || 0] : null,
       pr: [pr.bazi, pr.version || "", pr.dayGan || "", pr.dayWx || "", pr.tag || "", pr.geju || "",
         pr.favored || [], ((pr.caution || []).concat(pr.disliked || [])), pr.tiaohou || [],
-        pr.confidence || 0, pr.status || ""],
+        pr.confidence || 0, pr.status || "",
+        /* P142b：五行权重随码走。不带上，分享页只能按「全 0.3」的中性权重重算，
+           带内试算的「过五行硬门槛」会一个都不剩（实测 16,181 → 0），那是假数。 */
+        pr.weights || null],
       bl: [ctx.list.blockedCount || 0, (ctx.list.blockedSample || []).map(x => [x.name, x.word])],
       cp: [ctx.list.capped ? 1 : 0, ctx.list.topAsked || 0],
       // P81：口径快照随链接走（数字而已，约 +60 字节）。老链接没有这一项，unpack 后 cred=null，回落当前 data.js
@@ -1413,7 +1465,8 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     const pr = p.pr;
     const prof = {
       bazi: pr[0], version: pr[1], dayGan: pr[2], dayWx: pr[3], tag: pr[4], geju: pr[5],
-      favored: pr[6], caution: pr[7], disliked: [], tiaohou: pr[8], confidence: pr[9], status: pr[10]
+      favored: pr[6], caution: pr[7], disliked: [], tiaohou: pr[8], confidence: pr[9], status: pr[10],
+      weights: pr[11] || null
     };
     const MAP = {};
     Object.keys(p.ch).forEach(c => {
@@ -1447,7 +1500,9 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
              compare: !!p.cq, gate: p.gt || "auto",
              singleQ: p.q1 == null ? null : p.q1,
              quota: (p.rq != null || p.sq != null || p.b2) ? { radQ: p.rq, semQ: p.sq, both: p.b2 || null } : null,
+             wx1: (p.wx && p.wx[0]) || [], wx2: (p.wx && p.wx[1]) || [],
              band: (p.bi || p.bd) ? { mode: (p.bi && p.bi.m) || p.bd || "off", x: (p.bi && p.bi.x) || [],
+               pairs: (p.bi && p.bi.ps) || null, x24: (p.bi && p.bi.x24) || null,
                top3: (p.bi && p.bi.t3) || [], skipped: (p.bi && p.bi.sk) || [],
                hitPicked: p.bi ? p.bi.h : null, dist: (p.bi && p.bi.d) || null,
                fellBack: !!(p.bi && p.bi.f), fromCode: true } : null,   // P141：分享页直接拿码里的带子

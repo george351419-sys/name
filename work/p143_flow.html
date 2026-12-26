@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f7fa;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;color:#1c2430}
+  .wrap{width:1180px;padding:34px 40px 30px}
+  h1{font-size:25px;margin:0 0 4px;letter-spacing:.5px}
+  .sub{font-size:13px;color:#77839a;margin-bottom:22px}
+  .row{display:flex;gap:14px;align-items:stretch;margin-bottom:2px}
+  .num{width:34px;flex:0 0 34px;display:flex;flex-direction:column;align-items:center}
+  .dot{width:30px;height:30px;border-radius:50%;background:#2f6fed;color:#fff;font-size:14px;font-weight:600;
+       display:flex;align-items:center;justify-content:center;flex:0 0 30px}
+  .line{width:2px;flex:1;background:#d5dcea;margin:4px 0}
+  .card{flex:1;background:#fff;border:1px solid #e3e9f2;border-radius:12px;padding:13px 16px 12px;
+        box-shadow:0 1px 2px rgba(20,40,80,.04)}
+  .t{font-size:15.5px;font-weight:650;margin-bottom:5px}
+  .t em{font-style:normal;font-size:12px;font-weight:500;color:#2f6fed;background:#eef3ff;
+        border:1px solid #dbe6ff;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:1px}
+  .d{font-size:12.8px;line-height:1.72;color:#4f5b6e}
+  .d b{color:#1c2430}
+  .k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f2f5fa;border-radius:5px;padding:1px 5px;color:#33415c}
+  .out{display:flex;gap:10px;margin-top:16px}
+  .pill{flex:1;background:#fff;border:1px solid #e3e9f2;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#4f5b6e}
+  .pill b{display:block;font-size:13px;color:#1c2430;margin-bottom:3px}
+  .wbar{margin-top:18px;background:#fff;border:1px solid #e3e9f2;border-radius:12px;padding:14px 16px}
+  .wbar .t{font-size:14px;margin-bottom:9px}
+  .bars{display:flex;height:26px;border-radius:6px;overflow:hidden;font-size:11px;color:#fff;font-weight:600}
+  .bars div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  .legend{font-size:11.5px;color:#77839a;margin-top:7px}
+</style></head><body><div class="wrap">
+  <h1>从「一个姓 + 一个生日」到「一组名字」</h1>
+  <div class="sub">引擎 2.23.3 · 站点 site-23 · 例子：林姓 · 男 · 2026-12-18 08:30 · 康熙笔画 · 默认设置</div>
+
+  <div class="row"><div class="num"><div class="dot">1</div><div class="line"></div></div>
+    <div class="card"><div class="t">排盘 → 三派喜用 → 五行权重表<em>bazi_core 原样注入</em></div>
+      <div class="d">丙午 庚子 丙寅 壬辰 · 日主丙火 · 中和偏弱 · 正官格 → 喜用 <b>水 · 土 · 金</b><br>
+      权重：首用 <b>1.00</b> / 次用 <b>0.80</b> / 三喜 <b>0.70</b> / 中立 <b>0.30</b> / 慎用 <b>−0.40</b> / 忌用 <b>−1.00</b> / 无定向 <b>0.15</b>　·　置信 0.60（三派未完全闭合）</div></div></div>
+
+  <div class="row"><div class="num"><div class="dot">2</div><div class="line"></div></div>
+    <div class="card"><div class="t">建池：首用池 × 其他池，再上四个筛子</div>
+      <div class="d">首用池 <span class="k">P</span> ＝ 水 × 名感层 × 性别 × 避讳；其他池 <span class="k">O</span> ＝ 土/金/中立 × 同样的筛子<br>
+      名感层：S 精挑 <b>374</b> 字（默认）／S+A <b>804</b> ／全部 <b>1,223</b>（字库里有五行数据的字 3,590）　·　双主用「双补水」把 P 并入 O</div></div></div>
+
+  <div class="row"><div class="num"><div class="dot">3</div><div class="line"></div></div>
+    <div class="card"><div class="t">组名：P 的每个字 × O 的每个字，两种字序都算</div>
+      <div class="d">枚举前先过一道成本筛：两字五行均值 &lt; 0.5 直接跳过　·　T3 字不能自成一对<br>
+      林盘默认设置下，真正进入打分的候选 <b>5,600 个</b>（沐高、高沐各算一个）</div></div></div>
+
+  <div class="row"><div class="num"><div class="dot">4</div><div class="line"></div></div>
+    <div class="card"><div class="t">逐名打 9 个分项 + 3 道硬门槛</div>
+      <div class="d">硬门槛：五行均值 ≥ 0.5　·　姓+名连读不撞谐音忌语　·　性别异性字剔除<br>
+      分项：五行契合 · 喜用覆盖 · 雅度 · 顺口 · 字质 · 稀缺 · 搭配 · 方言 · 字形（默认 0 分）　·　另有中性折扣 −0.10 与爆款降权 ≤0.03</div></div></div>
+
+  <div class="row"><div class="num"><div class="dot">5</div><div class="line"></div></div>
+    <div class="card"><div class="t">总分 = 九项加权和 − 中性折扣 − 爆款降权</div>
+      <div class="d">林沐高：五行 0.0451 ＋ 覆盖 0.0760 ＋ 雅度 0.2850 ＋ 顺口 0.2155 ＋ 字质 0.1429 ＋ 稀缺 0.0522 ＋ 搭配 0.0760 ＋ 方言 0.0500 − 降权 0.0014 ＝ <b>0.9412</b>（可拿计算器逐项核）</div></div></div>
+
+  <div class="row"><div class="num"><div class="dot">6</div><div class="line"></div></div>
+    <div class="card"><div class="t">排序 → 多样性配额 → 取前 N</div>
+      <div class="d">同名去重 → 总分降序 → 贪心挑：同字 ≤<b>2</b> 次、同部首 ≤<b>4</b> 个名、同义类 ≤<b>3</b> 个名 → 取前 10（可调到 20）<br>
+      名额不够就补位，并在候选表里写明「这是补位」</div></div></div>
+
+  <div class="row"><div class="num"><div class="dot">7</div><div class="line"></div></div>
+    <div class="card"><div class="t">笔画带（可选，默认不干预）<em>NameEvaluation 前半段</em></div>
+      <div class="d">扫 x＝1…12 的 6 个能量点 → 取前 3 → 各 +12 成 6 候选 → 梅花三卦取 2 → 推荐带（林盘 <b>17、5</b>）<br>
+      三态：不干预（默认）／带内优先（不改分）／只看带内（硬过滤，空了自动退回优先）</div></div></div>
+
+  <div class="row"><div class="num"><div class="dot" style="background:#1f9d55">出</div></div>
+    <div class="card"><div class="t">输出</div>
+      <div class="d">候选表（名 · 总分 · 五格梅花 · 三才 · 五行组合 · 音韵 · 同名人数）→ 报告（命盘 → 候选 → 逐项 → 口径 → 能信到什么程度）→ 分享码（只读页复现同一份）→ 一页纸/定稿卡/比较卡（A4 可打印）</div></div></div>
+
+  <div class="wbar"><div class="t">当前权重条（七项固定项 ×（1 − 方言 0.05 − 字形 0）＝ 0.95，加方言 0.05 合计 1.00）</div>
+    <div class="bars">
+      <div style="width:28.5%;background:#2f6fed">雅度 28.5%</div>
+      <div style="width:25.65%;background:#3f86f5">顺口 25.65%</div>
+      <div style="width:15.2%;background:#5fa2ff">字质 15.2%</div>
+      <div style="width:7.6%;background:#7fb6ff">覆盖 7.6%</div>
+      <div style="width:7.6%;background:#9cc8ff">搭配 7.6%</div>
+      <div style="width:5.7%;background:#b9d8ff">稀缺 5.7%</div>
+      <div style="width:5%;background:#c9d6e8">方言</div>
+      <div style="width:4.75%;background:#dfe7f3;color:#33415c">五行</div>
+    </div>
+    <div class="legend">方言 <b>5%</b>、五行 <b>4.75%</b>（喜用覆盖 7.6%）　·　五行契合只在「进不进门」上有力（硬门槛 0.5），在「排不排前面」上几乎不说话——这就是把它从 38% 砍到 5% 后榜单几乎没变的原因。</div>
+  </div>
+</div></body></html>

@@ -69,7 +69,7 @@ W_DEFAULT_DIALECT = 0.05
 W_MAX_DIALECT = 0.20
 # P139：字形路（五格·梅花）退出固定配额，改成与方言同样的「用户可调档」，
 # 默认 0（不进分），最高 0.05。理由见 caliber ROWS 里 shape 那一行。
-W_DEFAULT_SHAPE = 0.0
+W_DEFAULT_SHAPE = 0.05   # P144：用户要求默认 5%（原 0.0）
 W_MAX_SHAPE = 0.05
 
 
@@ -139,7 +139,7 @@ ROWS = [
      "ruler": "字形路：NameEvaluation 那套（天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格=生肖+全名／机缘宫）＋梅花易数本互变三卦",
      "lo": "能量点里小凶/大凶多，或三卦用克体多，折算低",
      "hi": "能量点多为大吉/吉，三卦多体用比肩、用生体，折算高",
-     "use": "打分 0—%.2f（字形档·用户可调，默认 %.2f＝不进分）" % (W_MAX_SHAPE, W_DEFAULT_SHAPE),
+     "use": "打分 0—%.2f（字形档·用户可调，默认 %.2f）" % (W_MAX_SHAPE, W_DEFAULT_SHAPE),
      "note": "口径按用户指定的 NameEvaluation 仓库实现（naming/nameeval.py 逐条移植），"
              "与熊崎氏五格不是一回事：本套地格＝第二字笔画、总格＝姓+名+字+生肖数；"
              "熊崎氏那一套只在 strokes.compare() 留作对照，不进分。"
