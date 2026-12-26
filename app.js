@@ -27,7 +27,7 @@
   /* P139：八项固定比例里已没有 shape（字形改成用户可调档），回落值跟着改。 */
   const PROP = (DATA && DATA.prop) || { element: 5, coverage: 8, taste: 30, phonetic: 27, quality: 16, rarity: 6, colloc: 8 };
   const PROP_SUM = (DATA && DATA.propSum) || 100;
-  const W_DEFAULT_DIALECT = 0.05;
+  const W_DEFAULT_DIALECT = 0;   // P156：方言默认不进分（引擎 scoring.DEFAULT_DIALECT_W 同值）
   /* P91：方言权重上界。0.20 不是「超过就不对」，而是再往上撞音名会被压到底、
      越过「名字好坏」这件事本身；界面滑杆 max=20（百分位）必须与这里同源。 */
   const W_MAX_DIALECT = 0.20;
@@ -939,7 +939,9 @@
       pts: ne.energy.points.map(p => ({ k: p.key, v: p.value, f: p.fortune, rel: p.relation, star: p.star })),
       upper: ne.plum.upper, lower: ne.plum.lower, moving: ne.plum.moving,
       /* NAME_EVAL 的字段名是 stage/type/hexagram/fortune，这里统一成报告要的 name/kind/hex/f（一处改名，别在两处猜） */
-      stages: ne.plum.stages.map(g => ({ name: g.stage, kind: g.type, hex: g.hexagram, f: g.fortune }))
+      stages: ne.plum.stages.map(g => ({ name: g.stage, kind: g.type, hex: g.hexagram, f: g.fortune,
+        body: g.body, use: g.use, bw: g.bodyWx, uw: g.useWx, rel: g.relation, interp: g.interp,
+        hexa: g.hexaGrade, hard: g.hexaHard, ke: g.keScore, gx: g.gxScore, sc: g.stageScore }))
     };
   }
   /* P139：字形路换成 NameEvaluation 那套（天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格／机缘宫
@@ -1453,6 +1455,11 @@
     const dualR2 = ctx.useDual && a._dual >= 0 && b._dual >= 0
       ? Math.round((a._dual + b._dual) / 2 * 100) / 100 : 0;   // 与引擎同一步四舍五入
     const shapeFin = Math.min(1, sh.score);   // P139：新算法自带吉凶，不再叠 0.10×双路一致率
+    /* P156：主表要显示「这名落在哪个笔画 X（名＋字）」——X 是拆分层的入口数，
+       同一批里 X 相同的名字在财格/灵格/总格/机缘宫上必然是同一个数，所以它值得单独一列。 */
+    const _pen = ch => { const r = MAP[ch]; return r ? (r[ctx.mode === "kx" ? "_kx" : "_cn"] || 0) : 0; };
+    const pens = { a: _pen(a.c), b: _pen(b.c) };
+    pens.x = pens.a + pens.b;
     const dial2 = dialScore(surname, a, b);   // P137：姓氏字也进粤语扫描
     const anc = anchorOf(surname, a.c, b.c, ctx.opt.prov);
     const dupModel = dupRisk(surname, a.c, b.c, ctx.opt.prov);
@@ -1481,6 +1488,7 @@
       clash: (ctx.opt.zuo === 0 ? { level: "", items: [] } : clash(surname, a, b)),
       parts: { element: r2(element), elementRaw: r2(elementRaw), coverage: r2(coverage), phonetic: r2(ph), quality: r2(quality), shape: r2(shapeFin), taste: r2(taste), rarity: r2(comfort), dialect: r2(dial2), dual: r2(dualR2), dupPen: dPen, neutral: r2(neutralShare), colloc: r2(col.score), collocHits: col.hits },
       shapeNE: nevPack(sh.ne, sh),
+      pens: pens,
       wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx, tones: [a._tone, b._tone], tiers: a.l + b.l,
       cant: [a._cs, b._cs], cantHit: [a._dhit, b._dhit].filter(Boolean).map(h => h.kind + h.word),
       dualHit: [a, b].map(c => c._dual === 1 ? "同" : (c._dual === 0 ? "异" : "—")),
