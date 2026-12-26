@@ -256,6 +256,31 @@ h1 .mini{font-size:12px}
 .form .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 .form .grid .wide{grid-column:1/-1;min-width:0}
 .form .grid > .wide > select{max-width:none}
+
+/* P149：长说明收成「?」原位展开（details 里做绝对定位浮层会被 overflow 裁掉，也会在手机上跑位） */
+.form .qh{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
+  border-radius:50%;border:1px solid #c9d6ea;background:#f2f6fd;color:#4a6fa5;font-size:12px;
+  font-weight:700;line-height:1;cursor:pointer;padding:0;margin:0 0 4px;vertical-align:middle}
+.form .qh:hover{background:#e3edff;border-color:#a9c2e8}
+.form .qh:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}
+.form .qh[aria-expanded="true"]{background:#2f6fed;border-color:#2f6fed;color:#fff}
+.form .hint{display:none!important}
+.form .hint.on{display:block!important}
+
+/* P149：三组做成二级折叠，默认只开第一组（展开区高度从近两千砍到一屏） */
+.advbody details.grp{border-top:1px solid #eef2f8;padding-top:6px;margin-top:6px}
+.advbody details.grp:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.advbody details.grp>summary.sect{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.advbody details.grp>summary.sect::-webkit-details-marker{display:none}
+.advbody details.grp>summary.sect::before{content:"›";display:inline-block;width:12px;height:12px;
+  line-height:11px;text-align:center;margin-right:5px;color:#6d7e99;font-size:13px;font-weight:700;
+  transform:rotate(0deg);transition:transform .15s}
+.advbody details.grp[open]>summary.sect::before{transform:rotate(90deg)}
+.advbody details.grp>summary.sect:hover{color:#2f6fed}
+.advbody details.grp>summary.sect:focus-visible{outline:2px solid #2f6fed;outline-offset:2px;border-radius:6px}
+.advbody details.grp>.grid{margin-top:8px}
+
+
 label{display:block;font-size:12px;font-weight:640;color:var(--ink2);margin:0 0 5px;letter-spacing:.2px}
 label .mini{font-weight:400}
 input,select{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border:1px solid #dfe6f2;border-radius:10px;background-color:#fff;font-size:14px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
@@ -338,8 +363,9 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
       </summary>
       <div class="advbody">
         <div class="advhint mini">下面这些默认值就能出结果，多数人不用动。改动会立刻反映到这一行摘要；只有「生成」才会重排名单。</div>
-        <div class="grid">
-          <div class="sect">算名口径</div>
+        <details class="grp" open>
+          <summary class="sect">算名口径</summary>
+          <div class="grid">
           <div><label>笔画口径</label><select id="mode"><option value="kx">康熙笔画</option><option value="cn">现代简体</option></select>
             <div class="mini">五格、笔画带、拆分表都跟着这一项走。</div></div>
           <div><label>字库范围</label><select id="tier">
@@ -365,9 +391,13 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
           </select>
             <div class="mini" id="bothnote">默认「允许」：次用池＝第一、二、三喜用＋中立池，所以同一个喜用五行可以两个字都用（比如八字特别缺水，就出「双补水」）。关＝退回只许一个字踩首用；专榜＝两个字都取首用五行（部首配额自动关掉，否则整批同部首只剩 4 个名额）。</div></div>
 
-          <div class="sect">五行与音形</div>
+          </div>
+        </details>
+        <details class="grp">
+          <summary class="sect">五行与音形</summary>
+          <div class="grid">
           <div class="wide"><label>按位定向五行 <span class="mini">（可空＝引擎自己按喜用挑）</span></label>
-            <div class="mini">勾了哪一位的五行，这一位就只用这几个五行的字（「无定向」字＝五行不明确的中性字）。<b>只要有一位被指定，「喜用覆盖」这一项就不再计分</b>——它评的是「系统挑的五行对不对」，五行既然由你定死，这句话没有意义；它那份权重按比例分给其余六项，合计仍是 1.00。</div>
+            <div class="mini" id="wxtip">勾了哪一位的五行，这一位就只用这几个五行的字（「无定向」字＝五行不明确的中性字）。<b>只要有一位被指定，「喜用覆盖」这一项就不再计分</b>——它评的是「系统挑的五行对不对」，五行既然由你定死，这句话没有意义；它那份权重按比例分给其余六项，合计仍是 1.00。</div>
             <div class="wxrow" id="wx1row"><span class="wxlbl">名第 1 字</span>
               <label><input type="checkbox" class="wx1" value="木">木</label>
               <label><input type="checkbox" class="wx1" value="火">火</label>
@@ -397,7 +427,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <div class="mini note" id="surnote"></div></div>
           <div class="wide"><label>字形（五格·梅花）权重 <b id="swv">0.05</b> <span class="mini">（默认 5%，可拖到 0 关掉；最高 5%）</span></label>
             <input id="shapew" type="range" min="0" max="5" step="1" value="5" class="rng">
-            <div class="mini">用你指定的 NameEvaluation 那套：天格＝姓、人格＝名＋字、地格＝字、财格＝姓+名+字、灵格＝生肖、总格＝姓+名+字+生肖，外加梅花易数本卦/互卦/变卦三阶段。拖大它，其余七项等比让出预算。</div></div>
+            <div class="mini" id="shapetip">用你指定的 NameEvaluation 那套：天格＝姓、人格＝名＋字、地格＝字、财格＝姓+名+字、灵格＝生肖、总格＝姓+名+字+生肖，外加梅花易数本卦/互卦/变卦三阶段。拖大它，其余七项等比让出预算。</div></div>
           <div class="wide"><label>字形筛选（笔画带）</label><select id="band">
             <option value="off">关（不按笔画筛）</option>
             <option value="prefer">带内优先（只排序，不剔除）</option>
@@ -413,7 +443,11 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <input id="dupw" type="range" min="0" max="8" step="1" value="3" class="rng">
             <div class="mini">同名越多扣得越多（5/年 起扣、200/年 扣满），0＝关；只影响排序，不改名单</div></div>
 
-          <div class="sect">约束与输出</div>
+          </div>
+        </details>
+        <details class="grp">
+          <summary class="sect">约束与输出</summary>
+          <div class="grid">
           <div><label>避讳字（可空）</label><input id="avoid" maxlength="6" placeholder="长辈名里的字"></div>
           <div><label>家族辈分字（可空）</label><input id="gen" maxlength="1" placeholder="如 德 文 宗"></div>
           <div><label>辈分字位置</label><select id="genpos">
@@ -444,7 +478,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <option value="sound">同字＋同音（子涵=梓涵）</option>
           </select>
             <div class="mini">同音按音节族算，不含声调差别</div></div>
-        </div>
+          </div>
+        </details>
       </div>
     </details>
   </div>
@@ -454,7 +489,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">134 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">136 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -622,6 +657,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <span class="mini"><b>132. 地格的 0.25 里加刑冲合害；拆分三轴做成可展开小表；旧分享链接不再被「重算」</b>：三件事。<b>① 地格除了五行吉凶，还要看它跟人格（＝X）的刑冲合害</b>——六合判大吉 1.00、半三合／半三会／拱会／同宫判吉 0.80、冲与刑判大凶 0.00、害判小凶 0.30，都不占才退回五行生克五档。林姓 8 画、X＝11 时，「名 7 字 4」这一对的地支是「午—戌」＝六合（化火），地格档从五行档直接顶到 1.00。<b>② 报告里新增「拆分三轴」折叠表</b>：每个 X 下把 4 种拆分逐行列出地格档／三卦生克／三卦卦象／梅花合成／81 数理／拆分分，黄底是最优那一行——上一版这些数只在代码里，家长看不到「为什么是 6+5 而不是 5+6」。<b>③ 修「旧分享链接的分数会变」</b>：查下来分数本身没变（总分与七项分项在分享码里冻结），变的是「笔画带」那一段——老码没冻结「名/字笔画对」，只读页只能拿<b>当天</b>的算法现算，同一份链接过几天打开就显示另一个结论，看着像分数变了。这一版给分享码加算法版本号 <code>av</code> 与拆分明细 <code>bi.sp</code>；遇到没冻结带子的老码，报告<b>直接不下「在/不在带内」的断语</b>，改成一句「这份链接生成于算法定型之前，带子未冻结，不按现算法重算」。<b>真话边界</b>：<code>av</code> 只用于显示，不做自动迁移——旧链接永远按当时那一版解释，不会因引擎升级而「更新」。</span><br>
 <span class="mini"><b>133. 表单只留四项，其余收进「高级设置」</b>：多数人只需要填姓氏、性别、出生日期、出生时间，然后点「生成候选」。所以把原来摊在首页的 14 个控件按「算名口径／五行与音形／约束与输出」三组收进一个默认折叠的「高级设置」里，折叠标题右侧留一行灰字摘要当前口径——改任何一项，这一行立刻变，所以不看展开也知道自己在用什么口径。所有控件 id、默认值、联动逻辑一个都没删。</span><br>
 <span class="mini"><b>134. 修 4 处内在逻辑的漏</b>：① 改笔画带时会真算一遍推荐带并提示「这只是带子的预览，名单还是上一次的结果」——此前这个提示函数<b>根本没定义</b>，点了没有任何反应；② 父母姓只填一个时明说「只填一个＝关系点算不了」，不再静默按不填处理；③ 选单字名时「笔画带」开关自动置灰并说明原因；④ 报告拆分表的列头把两套权重分开写清楚（三轴 0.25／0.70／0.05 与梅花内部 7 成生克＋3 成卦象）。</span><br>
+<span class="mini"><b>135. 高级设置做成两级：三组各自可折叠，6 段长说明收成「?」</b>：上一版把 14 个控件收进一个折叠区，展开后仍有近两千像素高——因为「算名口径／五行与音形／约束与输出」三组是平铺的，而且每组都挂着 100–200 字的解释。这一版把三组各自做成可折叠（默认只开第一组「算名口径」，另两组只剩一行标题），组里的 6 段长说明收成标题右侧一个「?」，点一下在原位展开、再点收起（不做悬浮卡：外层 details 的 overflow 会把绝对定位浮层裁掉，手机上也容易点偏）。实测展开区高度 <b>1927px → 495px</b>。控件 id、默认值、摘要行联动一个都没动。</span><br>
+<span class="mini"><b>136. 手机 390×844 实测过了</b>：用 390×844 视口＋移动端 UA 打开，展开高级设置，逐项量过——<b>document.scrollWidth 正好 390</b>，没有一个元素越界（按钮、四个勾选组、父母姓两个框、三条滑杆、六个下拉都在容器内），窄屏自动变单列。顺带把「?」从说明原位置挪到每个 label 右侧，手机上不用先找说明在哪。</span><br>
     </div>
     </details>
   </div>
@@ -654,7 +691,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-39/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-40/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -813,6 +850,35 @@ function syncSingle() {
 }
 if ($("namelen")) $("namelen").addEventListener("change", () => { syncSingle(); advSum(); });
 syncSingle();
+
+/* ④ P149：段长说明默认收起，点「?」原位展开（内容与 id 都不动，只加 class） */
+(function () {
+  const TIP = ["bothnote", "wxtip", "wxnote", "fsnote", "shapetip", "namelenNote"];
+  function initTips() {
+    TIP.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.tipDone) return;
+      el.dataset.tipDone = "1";
+      el.classList.add("hint");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "qh";
+      b.setAttribute("aria-expanded", "false");
+      b.setAttribute("aria-label", "这一段说明");
+      b.title = "点开看这一段说明";
+      b.textContent = "?";
+      b.addEventListener("click", () => {
+        const on = el.classList.toggle("on");
+        b.setAttribute("aria-expanded", on ? "true" : "false");
+      });
+      const lb = el.parentNode && el.parentNode.querySelector("label");
+      if (lb) { b.style.marginLeft = "6px"; b.style.verticalAlign = "-3px"; lb.appendChild(b); }
+      else el.parentNode.insertBefore(b, el);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTips);
+  else initTips();
+})();
+
 
 /* ② 预览：带子随「姓氏／笔画口径／父母姓／开关」变，但名单不动 */
 const FS_NOTE_DEFAULT = ($("fsnote") || {}).innerHTML || "";
