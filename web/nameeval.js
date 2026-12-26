@@ -60,6 +60,39 @@
     用克体: ["大凶", "外界环境阻碍命主发展"]
   };
   const FS = { 大吉: 1, 吉: 0.8, 小吉: 0.6, 小凶: 0.3, 凶: 0.3, 大凶: 0 };
+  /* P146：卦象本身的分级（第二轴）。依据各卦卦辞的断占辞：
+     元亨利贞/元吉 > 亨 > 利·无咎 > 厉·吝 > 凶；传统「四大难卦」直接压到「凶」。
+     这是引擎整理的招，别家会给得不一样——报告里标了可核可改。 */
+  const HEXA_GRADE_SCORE = { 大吉: 1.0, 吉: 0.8, 平: 0.6, 小凶: 0.35, 凶: 0.15 };
+  const HEXA_GRADE = {
+    乾为天: "大吉", 坤为地: "大吉", 地天泰: "大吉", 地山谦: "大吉",
+    火天大有: "大吉", 风雷益: "大吉", 地风升: "大吉", 火风鼎: "大吉",
+    水雷屯: "凶", 坎为水: "凶", 水山蹇: "凶", 泽水困: "凶",
+    天地否: "凶", 山地剥: "凶", 雷泽归妹: "凶",
+    天水讼: "小凶", 泽风大过: "小凶", 地火明夷: "小凶", 火泽睽: "小凶",
+    泽天夬: "小凶", 天风姤: "小凶", 雷山小过: "小凶", 火水未济: "小凶",
+    水天需: "吉", 水地比: "吉", 天火同人: "吉", 雷地豫: "吉",
+    泽雷随: "吉", 地泽临: "吉", 地雷复: "吉", 山天大畜: "吉",
+    离为火: "吉", 泽山咸: "吉", 雷风恒: "吉", 雷天大壮: "吉",
+    火地晋: "吉", 雷水解: "吉", 山泽损: "吉", 泽地萃: "吉",
+    泽火革: "吉", 风山渐: "吉", 雷火丰: "吉", 兑为泽: "吉",
+    风水涣: "吉", 风泽中孚: "吉"
+    /* 余下为「平」，不写即平 */
+  };
+  const HEXA_HARD = ["水雷屯", "坎为水", "水山蹇", "泽水困"];
+  const HARD_CAP = 0.55, STAGE_KE = 0.70, STAGE_GX = 0.30;
+  const SPLIT_DIGE_W = 0.25, SPLIT_PLUM_W = 0.70, SPLIT_SHU81_W = 0.05;
+
+  /* P146：81 数理吉凶（用户 2026-12-26 提供的《81吉凶数.xlsx》，1—81 逐数照抄） */
+  const SHU81 = ["吉", "凶", "吉", "凶", "吉", "吉", "吉", "半吉半凶", "凶", "凶", "吉", "凶", "吉", "凶", "吉", "吉", "半吉半凶", "半吉半凶", "凶", "凶", "吉", "凶", "吉", "吉", "半吉半凶", "凶", "凶", "凶", "吉", "半吉半凶", "吉", "吉", "吉", "凶", "吉", "半吉半凶", "吉", "半吉半凶", "半吉半凶", "凶", "吉", "凶", "凶", "凶", "吉", "凶", "吉", "吉", "半吉半凶", "半吉半凶", "半吉半凶", "吉", "凶", "凶", "半吉半凶", "凶", "吉", "半吉半凶", "凶", "凶", "吉", "凶", "吉", "凶", "吉", "凶", "吉", "吉", "凶", "凶", "半吉半凶", "半吉半凶", "半吉半凶", "凶", "凶", "凶", "半吉半凶", "凶", "凶", "凶", "吉"];
+  const SHU81_SCORE = { 吉: 1.0, 半吉半凶: 0.5, 凶: 0.0 };
+
+  function shu81Of(n) {
+    if (!n) return { n, grade: "", score: null };
+    let m = n; while (m > 81) m -= 80;
+    const g = SHU81[m - 1] || "";
+    return { n, idx: m, grade: g, score: SHU81_SCORE[g] === undefined ? null : SHU81_SCORE[g] };
+  }
   /* 千分位四舍五入成整数：与 Python naming/nameeval.py 的 _r3 同一个算法（Math.floor(x*1000+0.5)），
      两端必须一字不差，否则同一个名字在网页与引擎会差 0.001。 */
   const r3 = x => Math.floor(x * 1000 + 0.5);
@@ -95,7 +128,15 @@
     const body = inUp ? h.lower : h.upper, use = inUp ? h.upper : h.lower;
     const r = rel(BAGUA_WX[body], BAGUA_WX[use]);
     const f = REL_F[r];
-    return { stage: label, type, hexagram: h.name, body, use, bodyWx: BAGUA_WX[body], useWx: BAGUA_WX[use], relation: r, fortune: f[0], interp: f[1] };
+    /* P146：一卦定分 = 7 成体用生克 + 3 成卦象本身；四大难卦封顶（生克再好也压住）。 */
+    const grade = HEXA_GRADE[h.name] || "平";
+    const keS = FS[f[0]], gxS = HEXA_GRADE_SCORE[grade];
+    let sc = STAGE_KE * keS + STAGE_GX * gxS;
+    const hard = HEXA_HARD.indexOf(h.name) >= 0;
+    if (hard && sc > HARD_CAP) sc = HARD_CAP;
+    return { stage: label, type, hexagram: h.name, body, use, bodyWx: BAGUA_WX[body], useWx: BAGUA_WX[use],
+             relation: r, fortune: f[0], interp: f[1],
+             hexaGrade: grade, hexaHard: hard, keScore: keS, gxScore: gxS, stageScore: r3(sc) / 1000 };
   }
 
   function plum(sSt, gSt, zn) {
@@ -103,7 +144,7 @@
     let mv = zn % 6; if (mv === 0) mv = 6;
     const inUp = mv >= 4;
     const stages = [stage("早年", "本卦", hx(u, l), inUp), stage("中年", "互卦", mutual(u, l), inUp), stage("晚年", "变卦", changed(u, l, mv), inUp)];
-    const s = stages.reduce((a, x) => a + FS[x.fortune], 0) / 3;
+    const s = stages.reduce((a, x) => a + x.stageScore, 0) / 3;
     return { upper: u, lower: l, moving: mv, stages, score: r3(s) / 1000 };
   }
 
@@ -231,18 +272,29 @@
     let mv = zn % 6; if (mv === 0) mv = 6;
     const inUp = mv >= 4;
     const stages = [stage("早年", "本卦", hx(u, l), inUp), stage("中年", "互卦", mutual(u, l), inUp), stage("晚年", "变卦", changed(u, l, mv), inUp)];
-    const sc = stages.reduce((a, x) => a + FS[x.fortune], 0) / 3;
+    const sc = stages.reduce((a, x) => a + x.stageScore, 0) / 3;
     return { upper: u, lower: l, moving: mv, stages, score: r3(sc) / 1000 };
   }
   function splitOfX(x, sSt, zn) {
+    /* P146：X 定住后，天格/人格/财格/灵格/总格/机缘宫全是常数，只有地格＝b 会变，
+       所以 7 点平均会把差别稀释成 1/7。改三轴：地格 0.25 ＋ 梅花 0.70 ＋ 81 数理 0.05。 */
+    const renWx = DZWX[dz(x)];
     const out = [];
     for (let a = 1; a < x; a++) {
       const b = x - a;
       if (b < 1) continue;
       const ep = points(sSt, x, b, zn);
+      const diWx = DZWX[dz(b)];
+      const diGrade = (b === x) ? "大吉" : cmpWx(diWx, renWx);
+      const diScore = FS[diGrade];
       const pa = plumAB(a, b, zn);
-      const sc = 0.5 * ep.score + 0.5 * pa.score;
-      out.push({ a, b, x, energy: ep.score, plumAb: pa.score, plumAbHex: pa.upper + pa.lower, score: r3(sc) / 1000 });
+      const s81 = shu81Of(b);
+      const sc = SPLIT_DIGE_W * diScore + SPLIT_PLUM_W * pa.score
+        + SPLIT_SHU81_W * (s81.score === null ? 0.5 : s81.score);
+      out.push({ a, b, x, energy: ep.score, plumAb: pa.score,
+                 dige: diScore, digeGrade: diGrade, digeDizhi: dz(b), digeWx: diWx,
+                 shu81: s81, plumAbHex: pa.upper + pa.lower, plumAbStages: pa.stages,
+                 score: r3(sc) / 1000 });
     }
     out.sort((p, q) => (q.score - p.score) || (p.a - q.a));
     return out;
@@ -267,5 +319,7 @@
   }
 
   global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED,
-    scan24, splitOfX, plumAB, recommend2 };
+    scan24, splitOfX, plumAB, recommend2,
+    SHU81, shu81Of, HEXA_GRADE, HEXA_HARD, HARD_CAP,
+    SPLIT_W: { dige: SPLIT_DIGE_W, plum: SPLIT_PLUM_W, shu81: SPLIT_SHU81_W } };
 })(typeof window !== "undefined" ? window : global);

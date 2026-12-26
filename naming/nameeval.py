@@ -135,6 +135,61 @@ RELATION_FORTUNE = {
 
 FORTUNE_SCORE = {"大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.3, "凶": 0.3, "大凶": 0.0}
 
+# ── P146：卦象本身的分级（新增第二轴）──────────────────────────────
+# 依据：《周易》各卦卦辞里的断占辞，按「元吉/元亨利贞 > 亨 > 利·无咎·悔亡 > 厉·吝 > 凶」
+# 五级归并；另外把传统「四大难卦」（水雷屯、坎为水、水山蹇、泽水困）直接压到「凶」级。
+# 这张表是本引擎整理的，不是唯一分法——别家会给得不一样，报告里标了可核可改。
+HEXA_GRADE_SCORE = {"大吉": 1.0, "吉": 0.8, "平": 0.6, "小凶": 0.35, "凶": 0.15}
+HEXA_GRADE: Dict[str, str] = {
+    "乾为天": "大吉", "坤为地": "大吉", "地天泰": "大吉", "地山谦": "大吉",
+    "火天大有": "大吉", "风雷益": "大吉", "地风升": "大吉", "火风鼎": "大吉",
+    "水雷屯": "凶", "坎为水": "凶", "水山蹇": "凶", "泽水困": "凶",
+    "天地否": "凶", "山地剥": "凶", "雷泽归妹": "凶",
+    "天水讼": "小凶", "泽风大过": "小凶", "地火明夷": "小凶", "火泽睽": "小凶",
+    "泽天夬": "小凶", "天风姤": "小凶", "雷山小过": "小凶", "火水未济": "小凶",
+    "水天需": "吉", "水地比": "吉", "天火同人": "吉", "雷地豫": "吉",
+    "泽雷随": "吉", "地泽临": "吉", "地雷复": "吉", "山天大畜": "吉",
+    "离为火": "吉", "泽山咸": "吉", "雷风恒": "吉", "雷天大壮": "吉",
+    "火地晋": "吉", "雷水解": "吉", "山泽损": "吉", "泽地萃": "吉",
+    "泽火革": "吉", "风山渐": "吉", "雷火丰": "吉", "兑为泽": "吉",
+    "风水涣": "吉", "风泽中孚": "吉",
+    # 余下为中平（卦辞无明显吉凶偏向）：蒙、师、小畜、履、蛊、观、噬嗑、贲、无妄、颐、
+    # 遁、家人、井、震、艮、旅、巽、节、既济 —— 表里不写就是「平」，免得漏一条就 KeyError。
+}
+# 四大难卦：生克再好也要封顶（用户点名要求）
+HEXA_HARD = ("水雷屯", "坎为水", "水山蹇", "泽水困")
+HARD_CAP = 0.55          # 难卦单卦最高分（= 再好也只能算到「小吉偏上」）
+STAGE_KE = 0.70          # 单卦内：体用生克占 7
+STAGE_GX = 0.30          # 单卦内：卦象吉凶占 3
+
+# ── P146：81 数理吉凶（用户 2026-12-26 提供的《81吉凶数.xlsx》）─────────
+SHU81: Dict[int, str] = {}
+try:                                        # 表随包发布；读不到就整体不生效
+    import csv as _csv, os as _os
+    _p81 = _os.path.join(_os.path.dirname(__file__), "data", "shu81.csv")
+    with open(_p81, encoding="utf-8") as _f:
+        for _r in _csv.DictReader(_f):
+            SHU81[int(_r["n"])] = _r["grade"].strip()
+except Exception:                           # noqa: BLE001
+    SHU81 = {}
+SHU81_SCORE = {"吉": 1.0, "半吉半凶": 0.5, "凶": 0.0}
+
+
+def shu81_of(n: int) -> dict:
+    """数 → 81 数理一档（超过 81 的按传统「减 80 归位」循环）。"""
+    if not SHU81 or not n:
+        return {"n": n, "grade": "", "score": None}
+    m = n
+    while m > 81:
+        m -= 80
+    g = SHU81.get(m, "")
+    return {"n": n, "idx": m, "grade": g, "score": SHU81_SCORE.get(g)}
+
+# ── P146：拆分层三轴权重（用户指定）────────────────────────────────
+SPLIT_DIGE_W = 0.25      # 地格（第二字）单独一轴
+SPLIT_PLUM_W = 0.70      # 梅花易数（含卦象吉凶）
+SPLIT_SHU81_W = 0.05     # 81 数理
+
 
 def _r3(x: float) -> int:
     """千分位四舍五入成整数（floor(x*1000+0.5)）。
@@ -222,13 +277,27 @@ def _changed(upper: str, lower: str, moving: int) -> dict:
 
 
 def _stage(label: str, typ: str, hexa: dict, moving_in_upper: bool) -> dict:
+    """一卦定分 = 7 成看体用生克 + 3 成看卦象本身；四大难卦再封顶。
+
+    P146：用户指出只看生克太粗——「四大凶卦即使生克是好的也要扣分」。
+    所以这里加第二轴：卦象（卦德）自己一档，再对难卦做硬封顶。
+    """
     body = hexa["lower"] if moving_in_upper else hexa["upper"]
     use = hexa["upper"] if moving_in_upper else hexa["lower"]
     rel = _relation(BAGUA_WX[body], BAGUA_WX[use])
     fortune, interp = RELATION_FORTUNE[rel]
+    grade = HEXA_GRADE.get(hexa["name"], "平")
+    ke_s = FORTUNE_SCORE[fortune]
+    gx_s = HEXA_GRADE_SCORE[grade]
+    sc = STAGE_KE * ke_s + STAGE_GX * gx_s
+    hard = hexa["name"] in HEXA_HARD
+    if hard:
+        sc = min(sc, HARD_CAP)
     return {"stage": label, "type": typ, "hexagram": hexa["name"],
             "body": body, "use": use, "body_wx": BAGUA_WX[body], "use_wx": BAGUA_WX[use],
-            "relation": rel, "fortune": fortune, "interpretation": interp}
+            "relation": rel, "fortune": fortune, "interpretation": interp,
+            "hexa_grade": grade, "hexa_hard": hard,
+            "ke_score": ke_s, "gx_score": gx_s, "stage_score": _r3(sc) / 1000}
 
 
 # ── 主轴 ──────────────────────────────────────────────────
@@ -243,7 +312,7 @@ def plum(surname_strokes: int, name_strokes: int, zodiac_num: int) -> dict:
     stages = [_stage("早年", "本卦", ben, in_upper),
               _stage("中年", "互卦", mu, in_upper),
               _stage("晚年", "变卦", ch, in_upper)]
-    s = sum(FORTUNE_SCORE[st["fortune"]] for st in stages) / 3.0
+    s = sum(st["stage_score"] for st in stages) / 3.0
     return {"upper": upper, "lower": lower, "moving": yao,
             "stages": stages, "score": _r3(s) / 1000}
 
@@ -425,24 +494,45 @@ def plum_ab(a: int, b: int, zodiac_num: int) -> dict:
     stages = [_stage("早年", "本卦", ben, in_upper),
               _stage("中年", "互卦", mu, in_upper),
               _stage("晚年", "变卦", ch, in_upper)]
-    s = sum(FORTUNE_SCORE[st["fortune"]] for st in stages) / 3.0
+    s = sum(st["stage_score"] for st in stages) / 3.0
     return {"upper": upper, "lower": lower, "moving": yao,
             "stages": stages, "score": _r3(s) / 1000}
 
 
 def split_of_x(x: int, surname_strokes: int, zodiac_num: int) -> List[dict]:
-    """把 X 拆成 (名 a, 字 b)。拆分分 = 一半看 7 个能量点、一半看分卦梅花。"""
+    """把 X 拆成 (名 a, 字 b)。
+
+    P146 改口径（用户指定）：X 一旦定住，天格（姓）、人格（＝X）、财格（姓+X）、灵格（生肖）、
+    总格（姓+X+生肖）、机缘宫（生肖+X）**全部是常数**，唯一随拆分变的就是地格＝b。
+    所以再拿 7 点平均去比「谁的拆分更好」，等于 6 个常数把差别稀释成 1/7——没有区分度。
+    改成三轴：
+
+        拆分分 = 0.25 × 地格（b 与人格 X 的五行关系）
+               + 0.70 × 分卦梅花（三卦：7 成生克 + 3 成卦象，难卦封顶）
+               + 0.05 × 81 数理（地格数 b 的吉凶档）
+
+    energy 字段仍返回 7 点平均，供报告对照，但**不再进这一层的分**。
+    """
+    ren_wx = DI_ZHI_WX[_dizhi(x)]
     out = []
     for a in range(1, x):
         b = x - a
         if b < 1:
             continue
         ep = energy_points(surname_strokes, x, b, zodiac_num)
+        di_wx = DI_ZHI_WX[_dizhi(b)]
+        di_grade = "大吉" if b == x else _compare_wx(di_wx, ren_wx)
+        di_score = FORTUNE_SCORE[di_grade]
         pa = plum_ab(a, b, zodiac_num)
-        sc = 0.5 * ep["score"] + 0.5 * pa["score"]
+        s81 = shu81_of(b)
+        sc = (SPLIT_DIGE_W * di_score + SPLIT_PLUM_W * pa["score"]
+              + SPLIT_SHU81_W * (s81["score"] if s81["score"] is not None else 0.5))
         out.append({"a": a, "b": b, "x": x,
                     "energy": ep["score"], "plum_ab": pa["score"],
+                    "dige": di_score, "dige_grade": di_grade, "dige_dizhi": _dizhi(b),
+                    "dige_wx": di_wx, "shu81": s81,
                     "plum_ab_top": pa["stages"][1]["hexagram"], "plum_ab_hex": pa["upper"] + pa["lower"],
+                    "plum_ab_stages": pa["stages"],
                     "score": _r3(sc) / 1000})
     out.sort(key=lambda r: (-r["score"], r["a"]))
     return out
