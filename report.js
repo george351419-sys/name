@@ -603,6 +603,82 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     if (!rec.ok) return null;
     return { mode: ((ctx && ctx.band && ctx.band.mode) || "off"), x: rec.x, top3: rec.top3, recomputed: true };
   }
+  /* ===== P147：拆分三轴的展开小表 =====
+     数据来源两种：① 生成页 ctx.bandInfo.split（Python/JS 的 r2.detail 原样）；
+     ② 分享码 bi.sp（压缩：每格 ×1000 存整数）。两者都缺就不画这张表，不猜。 */
+  var REL_CODE = { "六合": "L", "半三合": "H", "半三会": "H", "拱会": "H", "同宫": "S", "冲": "C", "刑": "X", "害": "A" };
+  var REL_TXT = { L: "六合 → 大吉 1.00", H: "半合 → 吉 0.80", S: "同宫 → 吉 0.80",
+    C: "冲 → 大凶 0.00", X: "刑 → 大凶 0.00", A: "害 → 小凶 0.30", "": "无刑冲合害 → 按五行档" };
+  var SH_CODE = { "吉": "G", "半吉半凶": "B", "凶": "X" };
+  var SH_TXT = { G: "吉 1.00", B: "半吉半凶 0.50", X: "凶 0.00" };
+  function keGxOf(stages) {
+    var k = 0, g = 0, n = 0;
+    (stages || []).forEach(function (st) {
+      if (st && st.ke_score != null) { k += st.ke_score; g += (st.gx_score == null ? 0.5 : st.gx_score); n++; }
+    });
+    return n ? [k / n, g / n] : [null, null];
+  }
+  function spPack(splits) {
+    return (splits || []).map(function (sp) {
+      var kg = keGxOf(sp.plum_ab_stages);
+      return [sp.a, sp.b, Math.round((sp.dige || 0) * 1000), REL_CODE[sp.dige_rel] || "",
+        kg[0] == null ? null : Math.round(kg[0] * 1000),
+        kg[1] == null ? null : Math.round(kg[1] * 1000),
+        Math.round((sp.plum_ab || 0) * 1000),
+        SH_CODE[(sp.shu81 && sp.shu81.grade) || ""] || "",
+        Math.round((sp.score || 0) * 1000)];
+    });
+  }
+  function splitGroups(ctx) {
+    var bi = (ctx && ctx.bandInfo) || (ctx && ctx.band) || null;
+    if (bi && bi.split && bi.split.length) {
+      return bi.split.map(function (d) { return { x: d.x, rows: spPack(d.splits) }; });
+    }
+    if (bi && bi.sp && bi.sp.length) return bi.sp;
+    return null;
+  }
+  function splitTbl(ctx) {
+    var g = null;
+    try { g = splitGroups(ctx); } catch (e) { return ""; }
+    if (!g || !g.length) return "";
+    var th = "padding:4px 6px;border-bottom:1px solid #e6e8ee;font-weight:600;white-space:nowrap";
+    var td = "padding:3px 6px;border-bottom:1px solid #f0f1f5;white-space:nowrap";
+    var body = "";
+    g.forEach(function (grp) {
+      var rows = grp.rows || [];
+      var best = rows.length ? rows[0][8] : null;
+      body += "<tr><td style=\"" + td + "font-weight:600\" rowspan=\"" + rows.length + "\">x＝" + grp.x + "</td>";
+      rows.forEach(function (r, i) {
+        if (i > 0) body += "<tr>";
+        var dg = r[3] ? REL_TXT[r[3]] : (r[2] >= 1000 ? "大吉 1.00" : r[2] >= 800 ? "吉 0.80" : r[2] >= 600 ? "小吉 0.60" : r[2] >= 300 ? "小凶 0.30" : "大凶 0.00");
+        var ke = r[4] == null ? "—" : (r[4] / 1000).toFixed(2);
+        var gx = r[5] == null ? "—" : (r[5] / 1000).toFixed(2);
+        var pl = (r[6] / 1000).toFixed(3);
+        var sh = r[7] ? SH_TXT[r[7]] : "—";
+        var sc = (r[8] / 1000).toFixed(3);
+        var hi = (r[8] === best) ? "background:#fff8e8;font-weight:700" : "";
+        body += "<td style=\"" + td + "\">名 " + r[0] + " ＋ 字 " + r[1] + "</td>"
+          + "<td style=\"" + td + "\">" + dg + "</td>"
+          + "<td style=\"" + td + "\">" + ke + "</td><td style=\"" + td + "\">" + gx + "</td>"
+          + "<td style=\"" + td + "\">" + pl + "</td>"
+          + "<td style=\"" + td + "\">" + sh + "</td>"
+          + "<td style=\"" + td + hi + "\">" + sc + "</td></tr>";
+      });
+    });
+    return "<details style=\"margin:8px 0 4px\"><summary style=\"cursor:pointer;color:#0b62c4;font-size:13px\">"
+      + "展开「拆分三轴」明细（X 定住之后，每个「名／字」怎么拆、三轴各得多少）</summary>"
+      + "<div style=\"overflow-x:auto;margin-top:6px\"><table style=\"border-collapse:collapse;font-size:12px\">"
+      + "<thead><tr><th style=\"" + th + "\">X</th><th style=\"" + th + "\">拆分</th>"
+      + "<th style=\"" + th + "\">地格档 ×0.25</th><th style=\"" + th + "\">三卦生克 ×0.70</th>"
+      + "<th style=\"" + th + "\">三卦卦象</th><th style=\"" + th + "\">梅花合成 ×0.70</th>"
+      + "<th style=\"" + th + "\">81 数理 ×0.05</th><th style=\"" + th + "\">拆分分</th></tr></thead>"
+      + "<tbody>" + body + "</tbody></table></div>"
+      + "<div class=\"mini\" style=\"color:#8b95a6;margin-top:4px\">读法：地格＝字（b）的笔画，"
+      + "先看它与人格（＝X）的刑冲合害——六合判大吉、半合/同宫判吉、冲与刑判大凶、害判小凶，"
+      + "都不占才退回五行生克五档；梅花分＝三卦（本/互/变）各 7 成生克＋3 成卦象再平均；"
+      + "81 数理查的是地格数 b（>81 减 80 归位）；拆分分＝0.25×地格＋0.70×梅花＋0.05×81。"
+      + "黄底那一行是这个 X 下的最优拆分。</div></details>";
+  }
   function bandTxt(s, ctx) {
     const bi = bandInfoOf(ctx);
     if (!bi) return "";
@@ -626,10 +702,18 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const modeTxt = ({ off: "不干预", prefer: "带内优先", only: "只看带内" })[bi.mode] || "不干预";
     const pairTxt2 = hasPair ? `名 ${ab ? ab[0] : "—"} 画＋字 ${ab ? ab[1] : "—"} 画（合计 x＝${x == null ? "—" : x}）` : `x＝名＋字＝<b>${x == null ? "—" : x}</b>`;
     const bandList = hasPair ? bi.pairs.map(p => `名${p[0]}＋字${p[1]}`).join("、") : (bi.x || []).join("、");
+    /* P147 修「旧分享链接的分数会变」：带子只有在码里冻结过（bi.x / bi.ps）才敢下「在/不在带内」的断语。
+       老码没有冻结就现算，等于拿今天的算法去解释昨天的分数，看起来就像分数变了。 */
+    const frozen = !!(bi.pairs && bi.pairs.length) || !!(bi.x && bi.x.length);
+    const stale = !frozen;
     return `<div>笔画带（NameEvaluation 前半段：先扫 1—24 取总笔画，再拆成「名／字」各自笔画）：${pairTxt2}，`
-      + `${inb ? "落在推荐带" : "不在推荐带"}（带：${bandList}；本次取「${modeTxt}」）`
-      + `<span class="mini">扫描只用 6 个能量点（配偶／财帛宫／事业宫要父母姓，本引擎没有），地格这一层算不了，带子可能与原作者站上给的不同；X 定住之后各拆分按「地格 0.25 ＋ 梅花 0.70（7 成生克、3 成卦象，四大难卦封顶）＋ 81 数理 0.05」比较；这一项上面那一层默认不参与排序，也不改主分</span>`
-      + spanTxt(ctx) + `</div>`;
+      + (stale
+        ? `<span style="color:#a2540a">这份链接生成于笔画带算法定型之前，带子没有随链接冻结，这里<b>不按现在的算法重算</b>（否则会显示一个与当初不同的结论）；分数与分项已冻结在链接里，不受影响</span>`
+        : `${inb ? "落在推荐带" : "不在推荐带"}（带：${bandList}；本次取「${modeTxt}」）`)
+      + `<span class="mini">X 层扫 1—24 时：6 个核心点（天／人／财／灵／总／机缘）各算 2 份，`
+      + `能算的关系点各 0.5 份（长辈／异性缘／情人／配偶／财帛宫／事业宫，要父姓与母姓，填了才进分母），`
+      + `再加一条九星吉凶轴占总分 0.2；X 定住之后各拆分按「地格 0.25（含刑冲合害）＋ 梅花 0.70（7 成生克、3 成卦象，四大难卦封顶）＋ 81 数理 0.05」比较；这一项上面那一层默认不参与排序，也不改主分</span>`
+      + spanTxt(ctx) + `</div>` + splitTbl(ctx);
   }
   /* P142：带子宽不宽。数据取自 data.js 的名感层名单（与生成页、Python 三处同一份池子），
      分享页没有生成页那份缓存，现算一次（五十多万次加法，本地实测几十毫秒）。 */
@@ -1457,6 +1541,8 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     });
     const pr = ctx.prof;
     return {
+      /* P147：算法版本号随码走，只读页用它区分「这份分数是哪一版算的」 */
+      av: (global.DATA && DATA.meta && (DATA.meta.engine || DATA.meta.ver)) || null,
       v: 1, s: ctx.surname, b: ctx.birth, x: ctx.sex, m: ctx.mode, t: ctx.tier,
       dl: ctx.dialect, dw: ctx.dupW || 0, du: ctx.dual ? 1 : 0, cq: ctx.compare ? 1 : 0, pv: ctx.prov || "", dm: ctx.dupMode || "char",
       gt: ctx.gate || "auto",
@@ -1473,7 +1559,15 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
         return { m: (typeof ctx.band === "string" ? ctx.band : b.mode) || "off",
           x: b.x || [], t3: b.top3 || [], sk: b.skipped || [],
           h: b.hitPicked == null ? null : b.hitPicked, d: b.dist || null, f: !!b.fellBack,
-          ps: b.pairs || null, x24: b.x24 || null };
+          ps: b.pairs || null, x24: b.x24 || null,
+          /* P147：拆分明细与父母姓笔画随码走——只读页没有 nameeval.js，不带上就只能显示一句空话 */
+          sp: (function () {
+            try {
+              var g = splitGroups({ bandInfo: b, band: b });
+              return g && g.length ? g : null;
+            } catch (e) { return null; }
+          })(),
+          fsp: (b.fs || b.ms) ? [b.fs || null, b.ms || null] : null };
       })(),
       gx: ctx.gen ? [ctx.gen, ctx.genPos || 0] : null,
       pr: [pr.bazi, pr.version || "", pr.dayGan || "", pr.dayWx || "", pr.tag || "", pr.geju || "",
@@ -1530,8 +1624,11 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
              singleQ: p.q1 == null ? null : p.q1,
              quota: (p.rq != null || p.sq != null || p.b2) ? { radQ: p.rq, semQ: p.sq, both: p.b2 || null } : null,
              wx1: (p.wx && p.wx[0]) || [], wx2: (p.wx && p.wx[1]) || [],
+             av: p.av || null,
              band: (p.bi || p.bd) ? { mode: (p.bi && p.bi.m) || p.bd || "off", x: (p.bi && p.bi.x) || [],
                pairs: (p.bi && p.bi.ps) || null, x24: (p.bi && p.bi.x24) || null,
+               sp: (p.bi && p.bi.sp) || null, fs: (p.bi && p.bi.fsp) ? p.bi.fsp[0] : null,
+               ms: (p.bi && p.bi.fsp) ? p.bi.fsp[1] : null,
                top3: (p.bi && p.bi.t3) || [], skipped: (p.bi && p.bi.sk) || [],
                hitPicked: p.bi ? p.bi.h : null, dist: (p.bi && p.bi.d) || null,
                fellBack: !!(p.bi && p.bi.f), fromCode: true } : null,   // P141：分享页直接拿码里的带子

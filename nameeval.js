@@ -67,7 +67,7 @@
   const HEXA_GRADE = {
     乾为天: "大吉", 坤为地: "大吉", 地天泰: "大吉", 地山谦: "大吉",
     火天大有: "大吉", 风雷益: "大吉", 地风升: "大吉", 火风鼎: "大吉",
-    水雷屯: "凶", 坎为水: "凶", 水山蹇: "凶", 泽水困: "凶",
+    水雷屯: "小凶", 坎为水: "凶", 水山蹇: "凶", 泽水困: "凶",
     天地否: "凶", 山地剥: "凶", 雷泽归妹: "凶",
     天水讼: "小凶", 泽风大过: "小凶", 地火明夷: "小凶", 火泽睽: "小凶",
     泽天夬: "小凶", 天风姤: "小凶", 雷山小过: "小凶", 火水未济: "小凶",
@@ -202,16 +202,37 @@
   const SCAN_KEYS = ["天格", "人格", "财格", "灵格", "总格", "机缘宫"];
   const SCAN_SKIPPED = ["地格", "配偶", "财帛宫", "事业宫"];
 
-  function scanRow(x, sSt, zn) {
+  /* P147：X 层三档权重（核心 6 点 ×2／关系点 ×0.5／九星轴 0.2），与 Python 同口径 */
+  const W_CORE = 2.0, W_EXT = 0.5, W_NINE = 0.2;
+  function nineOf(v, renBagua, renStarWx) {
+    const st = star(bg(v), renBagua);
+    return st ? cmpWx(st[1], renStarWx) : null;
+  }
+  function scanRow(x, sSt, zn, fsSt, msSt) {
     const defs = [["天格", sSt], ["人格", x], ["财格", sSt + x], ["灵格", zn],
       ["总格", sSt + x + zn], ["机缘宫", zn + x]];
-    const rw = DZWX[dz(x)], fc = {}, pts = [];
-    for (const [key, v] of defs) {
-      const f = key === "人格" ? "大吉" : cmpWx(DZWX[dz(v)], rw);
-      fc[f] = (fc[f] || 0) + 1;
-      pts.push({ key, value: v, fortune: f });
+    const ext = [];
+    if (fsSt && msSt) {
+      ext.push(["长辈", fsSt + msSt], ["异性缘", fsSt + msSt + zn], ["情人", fsSt + zn],
+        ["配偶", msSt + zn], ["财帛宫", fsSt + msSt + x], ["事业宫", fsSt + msSt + x + zn]);
     }
-    return { x, points: pts, fc };
+    const rw = DZWX[dz(x)], rb = bg(x);
+    const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
+    const fc = {}, pts = [];
+    let num = 0, den = 0;
+    const all = defs.map(d => [d[0], d[1], W_CORE]).concat(ext.map(d => [d[0], d[1], W_EXT]));
+    for (const [key, v, w] of all) {
+      const f = key === "人格" ? "大吉" : cmpWx(DZWX[dz(v)], rw);
+      const nf = key === "人格" ? "大吉" : nineOf(v, rb, rsw);
+      fc[f] = (fc[f] || 0) + 1;
+      num += w * FS[f]; den += w;
+      pts.push({ key, value: v, fortune: f, w, nine: nf });
+    }
+    const w5 = den ? num / den : 0;
+    const n9a = pts.filter(p => p.nine).map(p => FS[p.nine]);
+    const n9 = n9a.length ? n9a.reduce((a, b) => a + b, 0) / n9a.length : w5;
+    const sc = (1 - W_NINE) * w5 + W_NINE * n9;
+    return { x, points: pts, fc, w5: r3(w5) / 1000, nine: r3(n9) / 1000, score: r3(sc) / 1000 };
   }
 
   function sortKey(fc) {
@@ -258,13 +279,9 @@
      splitOfX= 拆分层（7 个点，含地格=字 b）＋整体梅花（上卦=X，同源码）
              ＋分卦梅花（上卦=名 a、下卦=字 b）——**分卦这一步源码没有**，是本引擎为「名/字各自笔画」新增
      recommend2 = 两层合起来，给出若干 (a,b) 对 */
-  function scan24(sSt, zn) {
+  function scan24(sSt, zn, fsSt, msSt) {
     const rows = [];
-    for (let x = 1; x <= 24; x++) {
-      const r = scanRow(x, sSt, zn);
-      const sc = r.points.reduce((a, p) => a + FS[p.fortune], 0) / r.points.length;
-      rows.push({ x, fc: r.fc, score: r3(sc) / 1000, points: r.points });
-    }
+    for (let x = 1; x <= 24; x++) rows.push(scanRow(x, sSt, zn, fsSt, msSt));
     return rows;
   }
   function plumAB(a, b, zn) {
@@ -285,24 +302,32 @@
       if (b < 1) continue;
       const ep = points(sSt, x, b, zn);
       const diWx = DZWX[dz(b)];
-      const diGrade = (b === x) ? "大吉" : cmpWx(diWx, renWx);
-      const diScore = FS[diGrade];
+      /* P147：地格与人格的刑冲合害优先于五行档（合＝吉、刑/冲＝大凶、害＝小凶） */
+      const diRel = DZREL[dz(b) + dz(x)] || "无";
+      let diGrade, diScore;
+      if (diRel.indexOf("六合") >= 0) { diGrade = "大吉（六合）"; diScore = 1.0; }
+      else if (diRel.indexOf("半三合") >= 0 || diRel.indexOf("半三会") >= 0 || diRel.indexOf("拱会") >= 0) { diGrade = "吉（半合）"; diScore = 0.8; }
+      else if (diRel.indexOf("同宫") >= 0) { diGrade = "吉（同宫）"; diScore = 0.8; }
+      else if (diRel.indexOf("冲") >= 0) { diGrade = "大凶（冲）"; diScore = 0.0; }
+      else if (diRel.indexOf("刑") >= 0) { diGrade = "大凶（刑）"; diScore = 0.0; }
+      else if (diRel.indexOf("害") >= 0) { diGrade = "小凶（害）"; diScore = 0.3; }
+      else { diGrade = (b === x) ? "大吉" : cmpWx(diWx, renWx); diScore = FS[diGrade]; }
       const pa = plumAB(a, b, zn);
       const s81 = shu81Of(b);
       const sc = SPLIT_DIGE_W * diScore + SPLIT_PLUM_W * pa.score
         + SPLIT_SHU81_W * (s81.score === null ? 0.5 : s81.score);
       out.push({ a, b, x, energy: ep.score, plumAb: pa.score,
-                 dige: diScore, digeGrade: diGrade, digeDizhi: dz(b), digeWx: diWx,
+                 dige: diScore, digeGrade: diGrade, digeRel: diRel, digeDizhi: dz(b), digeWx: diWx,
                  shu81: s81, plumAbHex: pa.upper + pa.lower, plumAbStages: pa.stages,
                  score: r3(sc) / 1000 });
     }
     out.sort((p, q) => (q.score - p.score) || (p.a - q.a));
     return out;
   }
-  function recommend2(sSt, zn, topX, perX) {
+  function recommend2(sSt, zn, topX, perX, fsSt, msSt) {
     if (!sSt || !zn) return { ok: false, why: "笔画带要姓氏笔画与生肖" };
     topX = topX || 2; perX = perX || 2;
-    const rows = scan24(sSt, zn);
+    const rows = scan24(sSt, zn, fsSt, msSt);
     const xs = topN(rows, topX);
     const pairs = [], detail = [];
     for (const x of xs) {
@@ -321,5 +346,6 @@
   global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED,
     scan24, splitOfX, plumAB, recommend2,
     SHU81, shu81Of, HEXA_GRADE, HEXA_HARD, HARD_CAP,
-    SPLIT_W: { dige: SPLIT_DIGE_W, plum: SPLIT_PLUM_W, shu81: SPLIT_SHU81_W } };
+    SPLIT_W: { dige: SPLIT_DIGE_W, plum: SPLIT_PLUM_W, shu81: SPLIT_SHU81_W },
+    SCAN_W: { core: W_CORE, ext: W_EXT, nine: W_NINE }, scanRow, DZREL };
 })(typeof window !== "undefined" ? window : global);
