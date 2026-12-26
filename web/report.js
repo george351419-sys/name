@@ -676,7 +676,15 @@ th{color:var(--sub);font-weight:600;font-size:12px}
      一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
   function wEff(k, wd, ws) { return (_WP[k] || 0) / _WS * (1 - wd - (ws || 0)); }
   function wLine(wd, dupW, dual, qz, ws, wx) {
-    var q = function (k) { return wEff(k, wd, ws).toFixed(2); };
+    /* P144：家长按位指定五行时，「喜用覆盖」不计分，它那份按比例补给其余六项——
+       权重行必须跟着变，否则页面上写着「喜用覆盖 0.07」，跟「不计分」那句话自相矛盾。 */
+    var dropCov = !!(wx && ((wx[0] && wx[0].length) || (wx[1] && wx[1].length)));
+    var _covShare = (_WP.coverage || 0) / _WS;
+    var q = function (k) {
+      if (dropCov && k === "coverage") return "0.00";
+      var base = wEff(k, wd, ws);
+      return (dropCov ? base / (1 - _covShare) : base).toFixed(2);
+    };
     var sw = ws == null ? null : Number(ws);
     return "打分权重：" + "五行 " + q("element") + "／喜用覆盖 " + q("coverage") + "／雅度 " + q("taste")
       + "／顺口 " + q("phonetic") + "／字质 " + q("quality")
