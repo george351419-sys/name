@@ -321,8 +321,10 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
       + " pre分=" + rPre[0].total.toFixed(3) + " off分=" + rOff[0].total.toFixed(3));
     const b3 = REPORT.body(Object.assign({}, ctx, { list: rOff, band: "off",
       bandInfo: { mode: "off", x: rec.x, top3: rec.top3 } }));
+    /* P144：带子改成「名 a／字 b」两层后，正文开头变成「…前半段：先扫 1—24…」，
+       但三句实话（6 点、缺地格、分卦无出处）必须还在，所以按更关键的那几句判。 */
     ok("P140 详情有笔画带且写明 6 点/缺地格",
-      /笔画带（NameEvaluation 前半段）/.test(b3) && /只用 6 个能量点/.test(b3) && /地格这一层算不了/.test(b3));
+      /笔画带（NameEvaluation 前半段/.test(b3) && /只用 6 个能量点/.test(b3) && /地格这一层算不了/.test(b3));
     /* P142：可达性刻度——数字必须与 Python naming/tests.py 的 t_band_span 四个数完全一致，
        否则「两端同口径」这句话在这里就破了。 */
     const sp0 = APP.spanOf("kx");
