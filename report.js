@@ -629,9 +629,18 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     return (splits || []).map(function (sp) {
       var kg = keGxOf(sp.plum_ab_stages || sp.plumAbStages);
       var plum = (sp.plum_ab != null) ? sp.plum_ab : (kg[2] == null ? 0 : kg[2]);
-      /* 「无」「」这类都存成空串；存 "无" 会让渲染端查不到文案（上一版就显示成 undefined） */
+      /* 关系串是「六合（化火）」这种带注解的长串，不能直接当键查（上一版就这么丢的） */
       var rel = sp.dige_rel || sp.digeRel || "";
-      return [sp.a, sp.b, Math.round((sp.dige || 0) * 1000), REL_CODE[rel] || "",
+      var rc = "";
+      if (rel && rel !== "无") {
+        if (rel.indexOf("六合") >= 0) rc = "L";
+        else if (rel.indexOf("半三合") >= 0 || rel.indexOf("半三会") >= 0 || rel.indexOf("拱会") >= 0) rc = "H";
+        else if (rel.indexOf("同宫") >= 0) rc = "S";
+        else if (rel.indexOf("冲") >= 0) rc = "C";
+        else if (rel.indexOf("刑") >= 0) rc = "X";
+        else if (rel.indexOf("害") >= 0) rc = "A";
+      }
+      return [sp.a, sp.b, Math.round((sp.dige || 0) * 1000), rc,
         kg[0] == null ? null : Math.round(kg[0] * 1000),
         kg[1] == null ? null : Math.round(kg[1] * 1000),
         Math.round(plum * 1000),
