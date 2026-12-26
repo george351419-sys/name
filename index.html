@@ -270,6 +270,13 @@ table th.thax{color:#4a6fa5;cursor:help;text-decoration:underline dotted #b9c8e2
 table td.ax{cursor:pointer;text-decoration:underline dotted #cfd8e6;text-underline-offset:3px}
 table td.ax:hover{background:#f4f8ff}
 table th.thax:hover{color:#2f6fed}
+table th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+table th.sortable .caret{display:inline-block;margin-left:3px;font-size:10px;opacity:.45}
+table th.sortable .caret::after{content:"↕"}
+table th.sortable:hover{background:#f2f6ff}
+table th.sortable.on{color:#2f6fed;background:#e9f1ff}
+table th.sortable.on .caret{opacity:1}
+table th.sortable.on .caret::after{content:"↓"}
 
 .form .qh{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
   border-radius:50%;border:1px solid #c9d6ea;background:#f2f6fd;color:#4a6fa5;font-size:12px;
@@ -507,7 +514,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">146 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">147 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -687,6 +694,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>144. 勾选对比升级成一张 A5「对比卡」：能打印、能发微信，且不骗人。</b><span class="mini" style="color:#8b95a6">屏幕上的对比表只能截图，带不走。这一版把它做成纸卡（<code>@page size:A5</code>，最多排 4 个名字，多的写脚注），三条沿用第 97 条比较卡被验证过的做法：① <b>一处算、两处渲染</b>——数值在 <code>cmpCells</code> 里算一次，屏幕表与纸卡共用，不会出现「屏幕上说一样、纸上却有差别」；② <b>只留有差别的行</b>，一样的并成一句「完全一样的：灵格」——「一样」本身就是答案；③ 卡不给推荐、不加总、不排序。这一轮抓到两个只有真渲染才露的错：<b>① 灵格＝生肖数</b>，两边都是「7·吉」，但「7 与各自人格」的合冲不同，照全串比会判「这一项不一样」，家长看到的却是同一个 7 —— 改成按「主值＋吉凶」判等，地支关系只显示、不参与比较；<b>② 配偶／财帛宫／事业宫</b>缺父母姓时两边都是「—」，旧逻辑会把「没算」写成「这几个一模一样」，现在单独一句「没算的：…」并明写<b>它不表示一样，只是没有数</b>。另加一条只在「全一样」时出现的实话：这张卡只说明它们在这一层完全等价，剩下就看念着顺不顺。</span><br>
 <b>145. 第 144 条的版面收尾：4 列不折行、梅花独占整宽。</b><span class="mini" style="color:#8b95a6">勾满 4 个名字时，「10·小凶（六合·化金）」在 A5 的 26mm 列里被折成两行；梅花「本卦→互卦→变卦」塞进一格更是折成三行，读起来像乱码。改三处：<b>①</b> 4 个名字以上只留「主值＋吉凶」，括号里的地支关系省掉——判等本来就只按主值＋吉凶，省掉不改变「一样／不一样」的结论；<b>②</b> 梅花独占整宽，每个名字一行、左名右卦；<b>③</b> 格内小注改成 <code>title</code>，鼠标停上去才看，纸上本来也用不到。</span><br>
 <b>146. 父母姓改必填、主表换成能分辨的五列、方言默认 0%。</b><span class="mini" style="color:#8b95a6">三件事是同一条逻辑：<b>别让人看见「不算」还以为是「算出来是空」</b>。<b>① 主表</b>原来那列「天/人/地/总」在 X 相同的名字上四位数里三个是常数（天格＝姓、人格＝X、财格＝姓+X、灵格＝生肖、总格、机缘宫全是 X 的函数），占一列却什么也没说。换成「<b>笔画 X</b>（名首＋名末）·<b>X 分</b>·<b>地格</b>·<b>梅花</b>·<b>喜用·雅·顺</b>」：X 分＝0.8×（6 个核心点各 2 份＋6 个关系点各 0.5 份的加权）＋0.2×九星，与拆分层同一份算法；地格／梅花／X 三格都能点开——这个数是什么、为什么是这个吉凶（六合／半三合／刑冲害逐条写清）、三卦的体用生克与四大难卦封顶，一屏看完。<b>② 父母姓</b>从「高级设置里可选」提到主表单、改<b>必填</b>：配偶／财帛宫／事业宫没有父母姓笔画就只能写「—」，用户看到的是「没算」，很容易读成「算出来是空」。缺一个就红框拦下，填上立刻撤掉。<b>③ 粤语方言权重默认 5% → 0%</b>：多数用户不在粤语区，却被一条没有外部出处的规则分走 5% 预算。引擎 <code>scoring</code> 新增 <code>dialect_w</code>（默认 0），与前端同一条缩放规则。这一轮踩到一个只有对账才露的坑：<code>caliber.weights()</code> 已经按 (1−方言−字形) 摊过一次，<code>scoring</code> 里又摊一次，36 例对账全线差 0.077——现在权重只从 <code>weights(方言, 字形)</code> 要一次。</span><br>
+<b>147. 表头能点了：X 分／地格／梅花／分 四把尺子随便换，表下自己写一句「换个标准就换人」。</b><span class="mini" style="color:#8b95a6">起因很实在：<b>总分第一未必是你要的那个</b>——有人只要地格大吉，有人不接受梅花落四大难卦，可之前只能按总分看，得自己在 10 行里数。现在点表头就能按 <b>X 分／地格／梅花</b> 排，点「分」回总分。<b>只重排显示的节点，不动底层名单</b>：每行还挂在原来那个候选对象上，所以点行看详情、勾选对比、A5 对比卡全不受影响，<b>分数一个都没变</b>；非总分视图下 # 列写成「视图名次」、下面小字是「总分第N」，回到「分」时连并列按钮一起还原。表下那块会自动写四句：四把尺子各自的前三＋「总分第一 X 在地格这一列只排第 5」——实测这一盘总分第一是李瑶菡、地格第一是李莹馥（总分第 2）、梅花第一是李初燕（总分第 8），<b>四把尺子确实不指同一个人</b>。X 分与梅花经常指同一个名字（都吃那 12 个点），真正常跟总分分歧的是<b>地格</b>。</span><br>
     </div>
     </details>
   </div>
@@ -719,7 +727,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-51/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-52/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1316,6 +1324,24 @@ $("go").onclick = () => {
     hist: HIST.concat(XCROSS).map(histProj),   // P53/P54 清单+归因；P56/P57 参数指纹；P58/P59 命盘指纹与跨盘只读行
   };
 
+  /* P157：三个"真能分辨名字"的排序键。全部复用已经算好的字段／同一条 scanRow，不重跑引擎。 */
+  window.__PV = (function () {
+    const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
+    const st = t => [...(t || "")].reduce((a, c) => a + ((APP.MAP[c] || {})[m] || 0), 0);
+    const sSt = st(surname), fsSt = st(fatherS), msSt = st(motherS);
+    let zn = null;
+    try { zn = NAME_EVAL.zodiacOf(String((prof || {}).bazi || "").split(/\s+/)[0]); } catch (e) {}
+    const gp = (s, k) => {
+      const ne = s.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
+      const p = ne.pts.find(x => x.k === k); return p && p.v != null ? p : null;
+    };
+    return {
+      total: s => s.total,
+      xs: s => { if (!s.pens) return -1; try { return NAME_EVAL.scanRow(s.pens.x, sSt, zn, fsSt, msSt).score; } catch (e) { return -1; } },
+      di: s => { const p = gp(s, "地格"); return p ? p.v : -1; },
+      pl: s => (s.shapeNE && s.shapeNE.stages) ? s.shapeNE.plum : -1
+    };
+  })();
   /* P144：按位定向五行——勾了就写清楚「锁了哪一位的哪几个五行」以及「覆盖这一项已不计分」 */
   (function wxNote() {
     const el = $("wxnote"); if (!el) return;
@@ -1465,15 +1491,15 @@ $("go").onclick = () => {
     <div class="mini" style="margin-bottom:8px">字库：${{s:"精挑 S",sa:"S＋A",all:"全库 S/A/B"}[CURRENT.tier]}｜无定向字按中性 ${0.15} 计，不占喜用额度</div>
     ${blkTip}
     <div class="mini" style="margin-bottom:8px">「${dupMode === "sound" ? "同音/年" : "同名/年"}」＝按 2020 年公安部姓名报告用字热度估算的<b>同龄${dupMode === "sound" ? "同音（同音节、不分声调）" : "同名"}人数</b>（量级，约 ±2—3 倍），只作提醒、不参与打分${prov ? `；当前按 <b>${prov}</b> 省姓氏集中度调整` : ""}：<span class="dup lv0">极少</span> &lt;0.5　<span class="dup lv2">正常</span> 3—15　<span class="dup lv4">多</span> 50—200　<span class="dup lv5">爆款</span> ≥200。本版按<b>区间</b>显示（下界—上界，P35）：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差，全龄段另有一把尺、单位是「人」不是「人/年」——两把尺不相加，见页脚第 27 条。</div>
-    <table>
+    <table id="mainTbl">
       <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th>
         <th class="thax" data-tip="名＋字总笔画，拆分层的入口数（P156 起单独一列）">笔画 X</th>
-        <th class="thax" data-tip="X 层加权分：6 个核心点各 2 份＋6 个关系点各 0.5 份＋九星轴 0.2">X 分</th>
-        <th class="thax" data-tip="地格＝名末字笔画，与人格（姓＋名首）比合冲">地格</th>
-        <th class="thax" data-tip="梅花易数：本卦→互卦→变卦，7 成体用生克＋3 成卦象">梅花</th>
+        <th class="thax sortable" data-sort="xs" title="点这里按 X 分排（6 个核心点各 2 份＋6 个关系点各 0.5 份＋九星轴 0.2）">X 分<span class="caret"></span></th>
+        <th class="thax sortable" data-sort="di" title="点这里按地格排（地格＝名末字笔画，与人格比合冲；全表唯一随怎么拆而变的格）">地格<span class="caret"></span></th>
+        <th class="thax sortable" data-sort="pl" title="点这里按梅花排（本卦→互卦→变卦，7 成体用生克＋3 成卦象）">梅花<span class="caret"></span></th>
         <th class="thax" data-tip="喜用契合（五行）／雅度（字义）／顺口（音韵）——这三项是真正能拉开差距的">喜用·雅·顺</th>
-        <th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th>分</th></tr></thead>
-      <tbody>${(() => {
+        <th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th class="sortable" data-sort="total" title="点这里回到按总分排">分<span class="caret"></span></th></tr></thead>
+      <tbody id="mainTb">${(() => {
         /* P156：主表把「同一批里必然相同的 6 个格」换成能分辨的三列（X／X 分／地格／梅花／三小分）。
            以前那列「天/人/地/总」在 X 相同的名字上四位数里三个是常数，等于占了一列却什么也没说。 */
         const _ne = (s, k) => { const ne = s.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
@@ -1512,6 +1538,7 @@ $("go").onclick = () => {
         </tr>`).join(""); })()}
       </tbody>
     </table>
+    <div id="sortLine" class="mini" style="margin:9px 0 0;padding:9px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.75"></div>
     <div class="mini" style="margin:6px 0 0;color:#6b7688">${APP.tieNote(list, APP.tieIndex(list))}</div>
     <div id="cmpBox" style="margin-top:10px"></div>
     <div id="tieBox"></div>
@@ -1524,6 +1551,37 @@ $("go").onclick = () => {
     if (cell) { showDetail(parseInt(tr.dataset.i, 10), cell.dataset.axis); return; }
     showDetail(parseInt(tr.dataset.i, 10));
   }; });
+  /* P157：点表头换排序键。只重排 DOM 节点、不重排 list——
+     data-i 仍指向同一个对象，所以点行看详情、勾选对比、A5 卡全部不受影响；分数一个都没变。 */
+  (function wireSort() {
+    const tb = document.getElementById("mainTb");
+    const line = document.getElementById("sortLine");
+    if (!tb) return;
+    const ths = [...document.querySelectorAll("#mainTbl th[data-sort]")];
+    const pv = window.__PV || {};
+    const val = (s, k) => { try { return pv[k] ? pv[k](s) : -1; } catch (e) { return -1; } };
+    const rankOf = new Map(list.map((s, i) => [s.name, i + 1]));
+    const draw = k => {
+      window.__SORT = k;
+      const rows = [...tb.querySelectorAll("tr.row")];
+      rows.forEach(r => { if (!r._rHTML) r._rHTML = r.children[1].innerHTML; });   // 先存原 # 列（含并列按钮）
+      const ord = rows.slice().sort((a, b) => {
+        const ia = +a.dataset.i, ib = +b.dataset.i;
+        return (val(list[ib], k) - val(list[ia], k)) || (list[ib].total - list[ia].total);
+      });
+      ord.forEach(r => tb.appendChild(r));
+      ord.forEach((r, n) => {
+        const c = r.children[1];
+        if (k === "total") { c.innerHTML = r._rHTML; return; }
+        const t = rankOf.get(list[+r.dataset.i].name);
+        c.innerHTML = `<span>${n + 1}</span><span class="mini" style="display:block;color:#9aa4b4;font-size:10px;line-height:1.2">总分第${t}</span>`;
+      });
+      ths.forEach(t => t.classList.toggle("on", t.dataset.sort === k));
+      if (line) line.innerHTML = sortLine(list);
+    };
+    ths.forEach(t => { t.onclick = ev => { ev.stopPropagation(); draw(t.dataset.sort); }; });
+    draw(window.__SORT || "total");
+  })();
   /* P154：勾选两个以上 → 表下出一张「10 项」对比表（地格/财格/灵格/总格/配偶/财帛宫/事业宫/机缘宫/梅花/总分） */
   const _cmpDraw = () => {
     const box = $("cmpBox"); if (!box) return;
@@ -1836,6 +1894,45 @@ function axBlock(s, axis) {
   }
   return "";
 }
+
+/* P157：一句话结论——换个标准，冠军就换人。
+   四把尺子（总分／X 分／地格／梅花）各自的前三一次全写出来，不用用户自己数 10 行。 */
+window.sortLine = function (L) {
+  const pv = window.__PV || {};
+  if (!L || !L.length) return "";
+  const ord = k => L.slice().sort((a, b) => ((pv[k] ? pv[k](b) : -1) - (pv[k] ? pv[k](a) : -1)) || (b.total - a.total));
+  const tR = new Map(ord("total").map((s, i) => [s.name, i + 1]));
+  const top = k => ord(k).slice(0, 3);
+  const T = top("total"), X = top("xs"), D = top("di"), P = top("pl");
+  const cur = window.__SORT || "total";
+  const tg = k => cur === k ? ' style="background:#e9f1ff;border-radius:4px;padding:0 4px;color:#1a4fa0;font-weight:700"' : "";
+  const nm = a => a.map(s => s.name).join("、");
+  const chief = s => { const r = tR.get(s.name); return `<b>${s.name}</b>` + (r === 1 ? "" : `<span style="color:#a2540a">（总分第${r}）</span>`); };
+  const allSame = T[0].name === X[0].name && T[0].name === D[0].name && T[0].name === P[0].name;
+  let head;
+  if (allSame) {
+    head = `这一批不用纠结：总分、X 分、地格、梅花的第一名都是 <b>${T[0].name}</b>，四把尺子指同一个。`;
+  } else {
+    const d = [];
+    if (D[0].name !== T[0].name) d.push(`地格第一是 ${chief(D[0])}`);
+    if (P[0].name !== T[0].name) d.push(`梅花第一是 ${chief(P[0])}`);
+    if (X[0].name !== T[0].name) d.push(`X 分第一是 ${chief(X[0])}`);
+    head = `换个标准就换人：总分第一 <b>${T[0].name}</b>` + (d.length ? `，但` + d.join("、") + "。" : "。");
+  }
+  const curTxt = { total: "总分", xs: "X 分", di: "地格", pl: "梅花" }[cur] || "总分";
+  const curTop = { total: T, xs: X, di: D, pl: P }[cur] || T;
+  const nowLine = cur === "total" ? ""
+    : `<div style="margin-top:2px;color:#1a4fa0">你现在的视图是<b>按${curTxt}排</b>：前三 <b>${nm(curTop)}</b>——`
+      + (curTop[0].name === T[0].name ? `第一名跟总分一致，不用纠结。`
+        : `注意总分第一是 <b>${T[0].name}</b>，它在${curTxt}这一列只排第 ${new Map(ord(cur).map((s2, i2) => [s2.name, i2 + 1])).get(T[0].name)}。`)
+      + `</div>`;
+  return nowLine + head
+    + `<div style="margin-top:4px"><span${tg("total")}>总分</span> ${nm(T)}　·　`
+    + `<span${tg("xs")}>X 分</span> ${nm(X)}　·　`
+    + `<span${tg("di")}>地格</span> ${nm(D)}　·　`
+    + `<span${tg("pl")}>梅花</span> ${nm(P)}</div>`
+    + `<div style="margin-top:4px;color:#8b95a6">点表头「X 分／地格／梅花／分」换排序——只改显示顺序：# 列写成「视图名次」、下面小字是原来的总分名次，分数一个都没变。</div>`;
+};
 
 function showDetail(i, axis) {
   CUR_I = i;
