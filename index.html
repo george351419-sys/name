@@ -959,7 +959,7 @@ $("go").onclick = () => {
     const bi = list.band;
     const MODE_CN = { off: "关（不按笔画筛）", prefer: "带内优先（只排序）", only: "开（只看带内）" };
     const cmp = `${list.length} 个里带内 ${bi.hitPicked == null ? 0 : bi.hitPicked} 个`;
-    const tail = "扫描层只用 6 个能量点、且不含地格，带子可能与原作者站上给的不同。";
+    const tail = "扫描层只用 7 个能量点里的 6 个核心点（地格不参与，它要拆到名/字才有），另按 2 份／0.5 份加权并叠九星轴 0.2（P147）。";
     if (bi.pairs && bi.pairs.length) {
       /* P144：带子细化到「名几画＋字几画」，直接把这一串写在开关下面 */
       $("bandnote").innerHTML = `本次推荐带：<b>${bi.pairs.map(p => `名 ${p[0]}＋字 ${p[1]}（X=${p[0] + p[1]}）`).join("、")}</b>；` +
