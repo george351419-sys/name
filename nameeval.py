@@ -225,6 +225,18 @@ def _compare_wx(point_wx: str, ref_wx: str) -> str:
     return "吉"
 
 
+def di_fortune(name_strokes: int, second_char_strokes: int) -> Optional[str]:
+    """地格吉凶——与 energy_points() 里那个「地格」同一条算式（P160）。
+
+    地格＝第二字笔画，跟人格（名+字）的支五行比五档。这里单独抽出来，是因为生成侧要在
+    挑选候选时判它（地格大凶硬筛），不可能为了一个格把 7 个能量点全算一遍。
+    两处必须同源：改这里就得改 energy_points，否则「筛的时候说不凶、卡上写大凶」。
+    """
+    if not name_strokes or name_strokes <= 0 or not second_char_strokes or second_char_strokes <= 0:
+        return None
+    return _compare_wx(DI_ZHI_WX[_dizhi(second_char_strokes)], DI_ZHI_WX[_dizhi(name_strokes)])
+
+
 def _nine_star(point_bagua: int, ren_bagua: int):
     code = "%d%d" % (BAGUA_TO_POSITION[point_bagua], BAGUA_TO_POSITION[ren_bagua])
     return _NINE_STAR.get(code)
