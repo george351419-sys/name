@@ -1640,6 +1640,11 @@
     picked.gateRelaxed = (gateMode === "auto" && GATE < ELEMENT_GATE);
     picked.relaxedIn = picked.filter(x => x.belowGate).length;
     picked.quota = { radQ: radQ, semQ: semQ };
+    /* P160：单字名没有地格（五格·梅花要求「名＋字」两字），硬筛对它不生效——但要明说没生效，
+       否则用户会以为勾了却没反应，或者更糟：以为这一个字的名字地格是吉的。 */
+    if (opt.diFilter === "bad") picked.diFilter = { on: false, blocked: 0, want: want, refilled: picked.length,
+      short: 0, baseN: picked.length, sample: [], all: [],
+      why: "单字名的地格在这套算法里不存在（它要一个「名」一个「字」），所以这条筛不生效" };
     picked.poolSize = P.length;
     picked.scanned = P.length;
     picked.stat = { all: DATA.chars.length, tier: DATA.chars.filter(c => tier === "s" ? c.l === "S" : true).length,
@@ -1896,14 +1901,24 @@
     out.sort((x, y) => bandFirst(x) - bandFirst(y) || y.total - x.total || x.given.localeCompare(y.given));
     /* P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）；辈分字豁免。
        旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。 */
-    const picked = [], seen = {}, seenRad = {};
     const genC = out.genChar ? out.genChar.ch : "";
     /* P138：only 专榜整批都是同一个部首（都是氵），按 rad_q=4 限部首等于只给 4 个名额，
        所以只在这一态把它关掉（与引擎 generator 里 dual=="only" → rad_q=0 同一条理由）。 */
     const radQ = (both === "only") ? 0 : (opt.radQ == null ? 4 : opt.radQ);      // P22：同部首候选配额（0＝不限）
     const semQ = (both === "only") ? 0 : (opt.semQ == null ? 3 : opt.semQ);      // P23：同义类候选配额（0＝不限）
-    const seenSem = {};
-    for (const s of out) {
+    /* P160：地格大凶硬筛。勾上之后在**挑选时**跳过地格大凶的候选——跳过不是降权：
+       被跳过的不占配额（同字≤2／同部首／同义类），名额自动让给后面地格不凶的名字。
+       「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，否则「原本第 2 名被拦了」就是假的。 */
+    const diBadOf = s0 => {
+      const ne = s0.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
+      const q = ne.pts.find(x => x.k === "地格");
+      return (q && q.f === "大凶") ? q : null;
+    };
+    const pickOnce = skipDi => {
+      const list2 = [], seen = {}, seenRad = {}, seenSem = {};
+      let qb = 0;
+      for (const s of out) {
+        if (skipDi && diBadOf(s)) continue;
       const cnt = {}, rads = {}, sems = {};
       for (const ch of s.given) {
         if (ch === genC) continue;
@@ -1918,13 +1933,29 @@
       for (const ch in cnt) if ((seen[ch] || 0) + cnt[ch] > 2) { ok = false; break; }
       if (ok && radQ) for (const k in rads) if ((seenRad[k] || 0) + rads[k] > radQ) { ok = false; break; }
       if (ok && semQ) for (const k in sems) if ((seenSem[k] || 0) + sems[k] > semQ) { ok = false; break; }
-      if (!ok) { quotaBlocked++; continue; }
+      if (!ok) { qb++; continue; }
       for (const ch in cnt) seen[ch] = (seen[ch] || 0) + cnt[ch];
       if (radQ) for (const k in rads) seenRad[k] = (seenRad[k] || 0) + rads[k];
       if (semQ) for (const k in sems) seenSem[k] = (seenSem[k] || 0) + sems[k];
-      picked.push(s);
-      if (picked.length >= (opt.top || 10)) break;
+      list2.push(s);
+      if (list2.length >= (opt.top || 10)) break;
+      }
+      return { list: list2, qb: qb };
+    };
+    let picked, _pr, diInfo = null;
+    const _want = opt.top || 10;
+    if (opt.diFilter === "bad") {
+      const _base = pickOnce(false);
+      const _badOn = [];
+      _base.list.forEach((s2, i2) => { const q = diBadOf(s2); if (q) _badOn.push({ given: s2.given, rank: i2 + 1, score: s2.total, v: q.v }); });
+      _pr = pickOnce(true);
+      diInfo = { on: true, blocked: _badOn.length, want: _want, refilled: _pr.list.length,
+                 short: Math.max(0, _want - _pr.list.length), sample: _badOn.slice(0, 3), all: _badOn,
+                 baseN: _base.list.length };
+    } else {
+      _pr = pickOnce(false);
     }
+    picked = _pr.list; quotaBlocked = _pr.qb;
     // P49：放宽按「配额筛完还差几个」判（这是真闸），并把严格那一遍的数字留全
     const topAsked0 = opt.top || 10;
     if (gateMode === "auto" && GATE > 0 && picked.length < topAsked0 && !opt.__relaxed) {
@@ -1957,6 +1988,7 @@
     picked.gateMode = gateMode;
     picked.relaxedIn = picked.filter(x => x.belowGate).length;   // 其中低于标准门槛的（放宽才进来的）
     picked.quota = { radQ: radQ, semQ: semQ, both: both };       // P51：这次实际用的名额约束（P138 加两字同补三态）
+    picked.diFilter = diInfo;                                    // P160：地格硬筛拦掉了谁（null＝没开）
     if (bandInfo) {                                              // P140：这一版有没有被笔画带动过
       const dist = {};
       for (const s of picked) { const k = xOf(s.given); dist[k] = (dist[k] || 0) + 1; }
