@@ -271,12 +271,13 @@ table td.ax{cursor:pointer;text-decoration:underline dotted #cfd8e6;text-underli
 table td.ax:hover{background:#f4f8ff}
 table th.thax:hover{color:#2f6fed}
 table th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
-table th.sortable .caret{display:inline-block;margin-left:3px;font-size:10px;opacity:.45}
-table th.sortable .caret::after{content:"↕"}
+table th.sortable .caret{position:relative;display:inline-block;width:7px;height:11px;margin-left:4px;vertical-align:-1px}
+table th.sortable .caret::before{content:"";position:absolute;left:0;top:1px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-bottom:4px solid #a9b4c6;opacity:.75}
+table th.sortable .caret::after{content:"";position:absolute;left:0;bottom:1px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid #a9b4c6;opacity:.75}
 table th.sortable:hover{background:#f2f6ff}
 table th.sortable.on{color:#2f6fed;background:#e9f1ff}
-table th.sortable.on .caret{opacity:1}
-table th.sortable.on .caret::after{content:"↓"}
+table th.sortable.on .caret::before{opacity:.22}
+table th.sortable.on .caret::after{border-top-color:#2f6fed;opacity:1}
 
 .form .qh{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
   border-radius:50%;border:1px solid #c9d6ea;background:#f2f6fd;color:#4a6fa5;font-size:12px;
@@ -1574,7 +1575,7 @@ $("go").onclick = () => {
         const c = r.children[1];
         if (k === "total") { c.innerHTML = r._rHTML; return; }
         const t = rankOf.get(list[+r.dataset.i].name);
-        c.innerHTML = `<span>${n + 1}</span><span class="mini" style="display:block;color:#9aa4b4;font-size:10px;line-height:1.2">总分第${t}</span>`;
+        c.innerHTML = `<span>${n + 1}</span><span class="mini" style="display:block;margin-top:1px;color:#a3adbf;font-size:9.5px;line-height:1.15;letter-spacing:-.2px">总分第${t}</span>`;
       });
       ths.forEach(t => t.classList.toggle("on", t.dataset.sort === k));
       if (line) line.innerHTML = sortLine(list);
