@@ -611,7 +611,15 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     /* P144：带子细化到「名 a ／ 字 b」之后，只报总和 x 会自相矛盾（宇泽 6+17=23，而旧带写 17、5）。
        有笔画对就按对判、按对写；没有（老分享码）才退回总和口径。 */
     const mk = (ctx && ctx.mode) === "cn" ? "cn" : "kx";
-    const stOf = ch => ((ctx && ctx.MAP && ctx.MAP[ch] && ctx.MAP[ch][mk === "kx" ? "_kx" : "_cn"]) || 0);
+    /* 单字笔画要按 bandStrokes 同一套取（先 _kx 再 kx）——只读页的 ctx.MAP 是精简副本，
+       直接读 _kx 会全落 0，那行就印成「名 0 画＋字 0 画」。 */
+    const stOf = ch => {
+      const M = (ctx && ctx.MAP) || (global.APP && APP.MAP) || {};
+      const m = M[ch] || ((global.APP && APP.CH) ? APP.CH[ch] : null);
+      if (!m) return 0;
+      const v = mk === "kx" ? (m._kx != null ? m._kx : m.kx) : (m._cn != null ? m._cn : m.cn);
+      return v || 0;
+    };
     const ab = cs.length >= 2 ? [stOf(cs[0]), stOf(cs[1])] : null;
     const hasPair = !!(bi.pairs && bi.pairs.length);
     const inb = hasPair && ab ? bi.pairs.some(p => p[0] === ab[0] && p[1] === ab[1]) : (x != null && (bi.x || []).indexOf(x) >= 0);
