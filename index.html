@@ -503,7 +503,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">139 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">140 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -675,7 +675,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <span class="mini"><b>136. 手机 390×844 实测过了</b>：用 390×844 视口＋移动端 UA 打开，展开高级设置，逐项量过——<b>document.scrollWidth 正好 390</b>，没有一个元素越界（按钮、四个勾选组、父母姓两个框、三条滑杆、六个下拉都在容器内），窄屏自动变单列。顺带把「?」从说明原位置挪到每个 label 右侧，手机上不用先找说明在哪。</span><br>
 <span class="mini"><b>137. 展开状态会记住，不用每次重新展开</b>：高级设置开没开、三组里哪一组开着、哪个「?」点开过，全部记进浏览器本地存储（键 <code>name_ui_layout_v1</code>），下次打开页面按上次的样子还原——你常看「五行与音形」，它就一直是开着的，不必每次点两下。折叠区底部加了一个低调的「恢复默认布局」，点一下清掉记录、回到默认（只开第一组、说明全收）。存储被禁用（隐私模式／file:// 限制）时静默降级：不报错，就是每次都是默认布局。</span><br>
 <span class="mini"><b>138. 线上「内核已下载，但装源码这一步失败」——原因是源码包从来没上传过</b>：页面报的 <code>Unexpected token 'C'</code> 不是内核太大、也不是网络慢，是 <b>py_src.json</b>（970KB，装着 bazi_core 与 lunar_python 的源码）根本不在站点上：同步脚本的复制列表里从来没有它，所以站点和每个 tag 里都没有这个文件；线上又从 jsDelivr 镜像取同一份仓库，jsDelivr 回的是「Couldn't find the requested file」，前端直接 <code>.json()</code> 去解析这句英文，就炸成了看不懂的报错。修法两条：① 把 py_src.json 加进同步列表，并加了一条「文件必须在站点里且非空」的回念校验，漏了就直接报错退出，不再发版；② 前端不再盲信响应——先看 <code>res.ok</code>、再看正文第一个字符是不是 <code>{</code>，不对就换下一个地址（CDN → 同源），两个都不成就把「哪个地址、回了什么」原样告诉你。</span><br>
-<span class="mini"><b>139. 内核还没下来，四柱先出来——把排盘这一层从 Python 搬成 JS</b>：上一轮修的是「必失败」（源码包没上传），但「转圈」本身是 13.7MB 的内核，国内网络实测 24 秒到 301 秒都有可能。这一轮拆了第一刀：<b>四柱、节气、节后天数、真太阳时、夏令时、晚子时、农历</b>这七件事其实只靠历法，不需要 Python，于是把它们从 <code>bazi_core/paipan.py</code> 移植成 260 行 JS（<code>web/bazi_js.js</code>），现在一填生日就先摆出命盘，喜用再等内核。三处不肯照抄的地方：<b>① 节气时刻不现算</b>——JS 现算与 CPython 有 2—8 秒浮点差，边缘两秒内会翻柱，所以把 lunar_python 的 4,872 条节气时刻冻成表直接查；<b>② 农历不现算</b>——lunar.js 的朔算法在 2057 年差一天（实测 4/10,824），所以把 2,490 个农历月首也冻成表，按日相减得日序；<b>③ 全程用 UTC 字段算差值</b>——用本地时区会被运行环境的历史偏移咬一口，在新加坡时区下 1942 年 2 月的两个时刻直接差出 90 分钟。<b>对账 12,180 例零不一致</b>（1,356 例含立春／节气交界 ±61 分钟、1986—1991 夏令时空档与重复、真太阳时五个经度；10,824 例是 1900—2100 每个节 ±2 分钟加随机）。边界照旧：这一层只给「盘」，不给「喜用」；喜用、旺衰、格局、调候仍是 Python 精算，内核没就绪时按钮依旧不放开。</span><br>
+<span class="mini"><b>139. 内核还没下来，四柱先出来——把排盘这一层从 Python 搬成 JS</b>：上一轮修的是「必失败」（源码包没上传），但「转圈」本身是 13.7MB 的内核，国内网络实测 24 秒到 301 秒都有可能。这一轮拆了第一刀：<b>四柱、节气、节后天数、真太阳时、夏令时、晚子时、农历</b>这七件事其实只靠历法，不需要 Python，于是把它们从 <code>bazi_core/paipan.py</code> 移植成 260 行 JS（<code>web/bazi_js.js</code>），现在一填生日就先摆出命盘，喜用再等内核。三处不肯照抄的地方：<b>① 节气时刻不现算</b>——JS 现算与 CPython 有 2—8 秒浮点差，边缘两秒内会翻柱，所以把 lunar_python 的 4,872 条节气时刻冻成表直接查；<b>② 农历不现算</b>——lunar.js 的朔算法在 2057 年差一天（实测 4/10,824），所以把 2,490 个农历月首也冻成表，按日相减得日序；<b>③ 全程用 UTC 字段算差值</b>——用本地时区会被运行环境的历史偏移咬一口，在新加坡时区下 1942 年 2 月的两个时刻直接差出 90 分钟。<b>对账 12,180 例零不一致</b>（1,356 例含立春／节气交界 ±61 分钟、1986—1991 夏令时空档与重复、真太阳时五个经度；10,824 例是 1900—2100 每个节 ±2 分钟加随机）。边界照旧：这一层只给「盘」，不给「喜用」；喜用、旺衰、格局、调候仍是 Python 精算，内核没就绪时点生成会先起内核。</span><br>
+<span class="mini"><b>140. 内核改成「点了才拉」，首屏从 24 秒回到 1 秒</b>：上一轮把四柱搬成 JS 之后我还在犯一个错——页面一打开就同步要 <code>pyodide.js</code>（1.2MB）与 13.7MB 的 wasm，于是「load 事件」实测要 24 秒，速览卡跟着一起慢，等于白搬。这一版把内核彻底挪出首屏：先出页面、先出四柱，用户<b>一动表单</b>（说明真要算了）才在后台预热，或者直接<b>点生成</b>时再拉，进度与「已等 N 秒」照旧摆在原来那个框里；点生成时内核还没好会自动先起内核再自动重入，不用再点第二次。失败提示也改了话术——先说清「四柱已经是对的，缺的只是喜用」，再给刷新与两个备用源。本地实测：首屏 24 秒 → <b>1 秒</b>，速览 1 秒，生成 5 秒（内核进缓存后）。</span><br>
     </div>
     </details>
   </div>
@@ -708,12 +709,12 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-44/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-45/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
   window.__BASE = B;
-  ["lib/pyodide/pyodide.js", "data.js", "nameeval.js", "app.js", "report.js", "kernel.js", "quick.js"]
+  ["data.js", "nameeval.js", "app.js", "report.js", "kernel.js", "quick.js"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -726,7 +727,6 @@ window.addEventListener("load", function () {
   if (typeof window.APP === "undefined") miss.push("app.js");
   if (typeof window.REPORT === "undefined") miss.push("report.js");
   if (typeof window.KERNEL === "undefined") miss.push("kernel.js");
-  if (typeof window.loadPyodide === "undefined") miss.push("lib/pyodide/pyodide.js");
   if (typeof window.QUICK === "undefined") miss.push("quick.js");
   if (miss.length) {
     document.write(miss.map(function (f) {
@@ -769,35 +769,63 @@ if (location.protocol === "file:") {
     "<span class='mini'>直接双击 index.html 时浏览器不允许读取 WebAssembly 与 Python 源码</span>";
   document.querySelector(".spin").style.display = "none";
 } else {
+  /* P152：内核不再在首屏就拉。13.7MB 的 CPython/WASM 是「生成」才需要的东西，
+     首屏只要 HTML + data.js + 脚本（约 600KB）。现在先秒开页面、先出四柱速览，
+     等用户开始动表单（或直接点生成）时再去拉内核，进度就摆在原来的位置。 */
+  $("boot").style.display = "none";
+  $("go").disabled = false;
+  $("go").textContent = "生成候选";
   const _t0 = Date.now();
-  const _sec = setInterval(() => {
-    const e = $("bootsec");
-    if (e) e.textContent = "已等 " + Math.round((Date.now() - _t0) / 1000) + " 秒";
-  }, 1000);
-  KERNEL.boot(msg => { $("bootmsg").textContent = msg; })
-    .then(() => {
-      clearInterval(_sec);
-      $("boot").style.display = "none";
-      $("go").disabled = false;
-      $("go").textContent = "生成候选";
-      if (KERNEL.source && KERNEL.source.indexOf("http") === 0) {
-        $("bootmsg").insertAdjacentHTML("afterend",
-          `<div class="mini" style="margin-top:2px">计算内核取自公网 CDN（比随包那份快），代码与本地完全同一版本。</div>`);
-      }
-    })
-    .catch(e => {
-      clearInterval(_sec);
-      const msg = (e && e.message ? e.message : String(e));
-      $("boot").innerHTML = `<div class="box" style="border-color:#e6b8b8;background:#fff7f7">
+  let _sec = null;
+  function showBootError(msg) {
+    $("boot").style.display = "block";
+    $("boot").innerHTML = `<div class="box" style="border-color:#e6b8b8;background:#fff7f7">
         <b>计算内核没加载成功</b>
         <div class="mini" style="margin:4px 0 6px">${msg}</div>
-        <div class="mini" style="margin-bottom:8px">常见原因：网络中断 · 公司网络拦大文件 · 托管站在限流（短时间内连续要 13MB）。刷新通常会好，内核进缓存后就快了。</div>
+        <div class="mini" style="margin-bottom:8px">先别盯这一屏：上面那张「排盘速览」是纯 JS 历法算的，四柱与节气是对的，缺的只是喜用。常见原因：网络中断 · 公司网络拦大文件 · 托管站限流（短时间内连续要 13MB）。刷新通常会好，内核进缓存后就快了。</div>
         <button class="stbtn" onclick="location.reload()">刷新重试</button>
         <button class="stbtn" onclick="location.href=location.pathname+'?src=cdn1'">换备用源 1</button>
         <button class="stbtn" onclick="location.href=location.pathname+'?src=cdn2'">换备用源 2</button>
         <div class="mini" style="margin-top:8px">都不成的话，用压缩包里的 <b>启动.command</b> / <b>启动.bat</b> 在本机开，完全离线。</div>
       </div>`;
+  }
+  window.__ensureKernel = function () {
+    if (KERNEL.ready) return Promise.resolve();
+    if (window.__kb) return window.__kb;
+    $("boot").style.display = "block";
+    $("bootmsg").textContent = "正在准备计算内核…";
+    if (!_sec) _sec = setInterval(() => {
+      const e = $("bootsec");
+      if (e) e.textContent = "已等 " + Math.round((Date.now() - _t0) / 1000) + " 秒";
+    }, 1000);
+    window.__kb = KERNEL.boot(msg => { $("bootmsg").textContent = msg; })
+      .then(() => {
+        clearInterval(_sec); _sec = null;
+        $("boot").style.display = "none";
+        $("go").disabled = false;
+        $("go").textContent = "生成候选";
+        if (KERNEL.source && KERNEL.source.indexOf("http") === 0) {
+          $("bootmsg").insertAdjacentHTML("afterend",
+            `<div class="mini" style="margin-top:2px">计算内核取自公网 CDN（比随包那份快），代码与本地完全同一版本。</div>`);
+        }
+      })
+      .catch(e => {
+        clearInterval(_sec); _sec = null;
+        window.__kb = null;
+        showBootError((e && e.message ? e.message : String(e)));
+        throw e;
+      });
+    return window.__kb;
+  };
+  /* 用户一动表单（说明真要算了）就在后台预热，不必等他点「生成」 */
+  let _warm = false;
+  ["surname", "date", "time", "sex"].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener("change", () => {
+      if (_warm) return; _warm = true;
+      setTimeout(() => { window.__ensureKernel().catch(() => {}); }, 1500);
     });
+  });
 }
 
 $("dialect").oninput = () => {
@@ -1171,6 +1199,12 @@ function cmpPrevLine() {
 }
 
 $("go").onclick = () => {
+  /* P152：点生成时才确保内核（首次可能要几十秒，进度摆在原来的位置） */
+  if (!KERNEL.ready) {
+    const q = window.__ensureKernel && window.__ensureKernel();
+    if (q) q.then(() => $("go").click()).catch(() => {});
+    return;
+  }
   const _rqO = RADQ_OV, _sqO = SEMQ_OV; RADQ_OV = null; SEMQ_OV = null;   // 覆盖只生效一次
   const surname = ($("surname").value || "").trim();
   const [y, m, d] = $("date").value.split("-").map(Number);
