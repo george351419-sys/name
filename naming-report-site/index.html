@@ -326,7 +326,7 @@
         <option value="prefer">带内优先（只排序，不剔除）</option>
         <option value="only" selected>开（只看带内，默认）</option>
       </select>
-        <div class="mini" id="bandnote">P144 起默认打开，两层算：① <b>先扫 1—24</b>（原来只扫 1—12）找「名＋字」总笔画 X，按 6 个能量点的吉凶数排序取前 2；② 再把每个 X <b>拆成「名 a ／ 字 b」</b>——能量 7 点（含地格＝字 b）与梅花两头各占一半，取每个 X 下最好的 2 个 (a,b)，得到若干「名几画＋字几画」的带子，按笔画对筛名字。注：①「1—24 全扫」与②「名/字分别笔画」是你点名要的加项，原仓库只扫 1—12、且明写不做单字拆分，所以这两步没有外部出处；② 里梅花取哪一卦也是本引擎自定（上卦＝名、下卦＝字、动爻＝生肖）。</div>
+        <div class="mini" id="bandnote">默认打开，两层算：① <b>先扫 1—24</b> 找「名＋字」总笔画 X——6 个核心点（天／人／财／灵／总／机缘）<b>各算 2 份</b>，能算的关系点（长辈／异性缘／情人／配偶／财帛宫／事业宫，填了父姓母姓才有）<b>各算 0.5 份</b>，再加一条<b>九星吉凶轴占总分 0.2</b>，按此排序取前 2；② 再把每个 X <b>拆成「名 a ／ 字 b」</b>，按「地格 0.25（含与人格的刑冲合害）＋ 梅花 0.70 ＋ 81 数理 0.05」取每个 X 下最好的 2 个 (a,b)，得到若干「名几画＋字几画」的带子，按笔画对筛名字。注：「1—24 全扫」「名/字分别笔画」「三轴权重」都是本引擎自定加项，原仓库只扫 1—12、明写不做单字拆分，也没有这套权重，所以没有外部出处；梅花取哪一卦也是本引擎自定（上卦＝名、下卦＝字、动爻＝生肖）。</div>
         <div class="mini" id="bandreach" style="margin-top:4px;color:#8b95a6"></div>
         <div style="margin-top:8px"><button id="bandcalc" type="button" style="width:auto;display:inline-block;padding:7px 14px;font-size:13px;line-height:1.35;border-radius:999px;background:#2f6fed;color:#fff;border:0;cursor:pointer">试算：这一盘带内能出几个</button><span class="mini" id="bandcalcHint" style="margin-left:8px;color:#8b95a6">用当前这张盘、当前门槛数一遍，不改名单</span></div>
         <div class="mini" id="bandcalcOut" style="margin-top:9px;color:#4a5568;line-height:1.7"></div></div>
@@ -574,7 +574,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-33/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-35/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
