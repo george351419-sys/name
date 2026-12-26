@@ -533,8 +533,11 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     const site = fs.readFileSync("naming-report-site/index.html", "utf8");
     const about = fs.readFileSync("naming-report-site/about.html", "utf8");
     ok("P65 说明页（about.html）写着同一个版本", about.indexOf(">" + vPy + "<") > 0, "查找 >" + vPy + "<");
-    ok("P145 站点根页就是生成器（有 #surname、引 Pyodide、有结果区）",
-       site.indexOf('id="surname"') > 0 && site.indexOf("lib/pyodide") > 0 && site.indexOf('id="result"') > 0);
+    /* P152：内核改为按需加载后，首屏不再 document.write pyodide.js，
+       所以判据从「引 Pyodide」改成「引速览模块 quick.js + 仍能起内核」。 */
+    ok("P145/P152 站点根页就是生成器（有 #surname、有速览模块、有结果区、内核按需起）",
+       site.indexOf('id="surname"') > 0 && site.indexOf("quick.js") > 0 &&
+       site.indexOf('id="result"') > 0 && site.indexOf("window.__ensureKernel") > 0);
     ok("P145 生成器根页带着定向五行控件", site.indexOf("按位定向五行") > 0);
     ok("P145 说明页从根页让位，且明确写「生成器就在本站首页」",
        about.indexOf("生成器就在本站首页") > 0 && about.indexOf('href="./"') > 0);
