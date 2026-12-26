@@ -526,19 +526,18 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     const mv = (D.meta && D.meta.engine) || "", mv2 = (D.meta && D.meta.ver) || "";
     ok("P65 数据集版本 = 引擎 __version__（" + vPy + "）", !!vPy && mv === vPy, "meta.engine=" + mv);
     ok("P65 meta.ver 带 v 前缀且同源", mv2 === "v" + vPy, "meta.ver=" + mv2);
+    /* P145：站点根 index.html 从「说明页」换成了「生成器」——用户要的是打开就能填姓氏算，
+       说明页挪到 about.html。断言随之改：根页查生成器特征，说明页查 about.html。 */
     const site = fs.readFileSync("naming-report-site/index.html", "utf8");
-    ok("P65 站点根页写着同一个版本", site.indexOf(">" + vPy + "<") > 0, "查找 >" + vPy + "<");
-    /* P132：老站（naming-report）已经不再更新，新站（name）能在线生成。
-       老站根页必须把人往新站引，否则搜到老站的人会以为「起名工具不能在线用」。 */
-    ok("P132 老站根页有搬家提示、指向新站",
-       site.indexOf("这个站已经搬家了") > 0 &&
-       site.indexOf("https://george351419-sys.github.io/name/") > 0);
-    ok("P132 老站不再自称「本站不能直接生成」",
-       site.indexOf("本站<b>不能</b>直接生成：") < 0);
-    // 判「是不是生成器」要看它有没有引 Pyodide / 结果区，而不是看有没有「生成候选」四个字——
-    // 说明页本来就要教用户去生成页点「生成候选」，第一版断言因此误报。
-    ok("P65 站点根页是说明页、不是生成器",
-       site.indexOf("只读报告站") > 0 && site.indexOf("lib/pyodide") < 0 && site.indexOf('id="result"') < 0);
+    const about = fs.readFileSync("naming-report-site/about.html", "utf8");
+    ok("P65 说明页（about.html）写着同一个版本", about.indexOf(">" + vPy + "<") > 0, "查找 >" + vPy + "<");
+    ok("P145 站点根页就是生成器（有 #surname、引 Pyodide、有结果区）",
+       site.indexOf('id="surname"') > 0 && site.indexOf("lib/pyodide") > 0 && site.indexOf('id="result"') > 0);
+    ok("P145 生成器根页带着定向五行控件", site.indexOf("按位定向五行") > 0);
+    ok("P145 说明页从根页让位，且明确写「生成器就在本站首页」",
+       about.indexOf("生成器就在本站首页") > 0 && about.indexOf('href="./"') > 0);
+    ok("P145 说明页不再自指「搬家到 /name/」（那曾是本站自己）",
+       about.indexOf("这个站已经搬家了") < 0);
     const gen = fs.readFileSync("web/index.html", "utf8");
     ok("P65 生成页不再手写版本号", gen.indexOf("id=\"verno\"") > 0 && !/verno[^>]*>\s*v?1\.\d+\.\d+</.test(gen));
   }
@@ -546,15 +545,15 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   {
     const dir = "naming-report-site";
     const files = fs.readdirSync(dir).filter(f => f !== ".git").sort();
-    const allow = ["README.md", "app.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "kernel.js", "nameeval.js", "num_audit.html", "pits.html", "qr.js", "qr_tables.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html"];
+    const allow = ["README.md", "about.html", "app.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "kernel.js", "nameeval.js", "num_audit.html", "pits.html", "qr.js", "qr_tables.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html"];
     ok("P66 站点根目录只有白名单文件", JSON.stringify(files) === JSON.stringify(allow), files.join(","));
     ok("P66 孤儿目录 reports/ 已删除", !fs.existsSync(dir + "/reports"));
     // 站内引用的本地文件必须真实存在（别只证明「页面能开」，要证明「每个 script 都落得住」）
-    const html = ["index.html", "share.html", "caliber.html", "cred.html", "caliber_cases.html", "changelog.html", "num_audit.html"].map(f => fs.readFileSync(dir + "/" + f, "utf8")).join("\n");
+    const html = ["index.html", "about.html", "share.html", "caliber.html", "cred.html", "caliber_cases.html", "changelog.html", "num_audit.html"].map(f => fs.readFileSync(dir + "/" + f, "utf8")).join("\n");
     /* P131：页面改成「document.write 拼 script 标签」后，HTML 里会出现
        src="' + B + f + '" 这种片段，会被当成一个叫 ' 的文件。含引号/加号/尖括号的一律跳过。 */
     const refs = [...html.matchAll(/(?:src|href)="([^"#:?]+)"/g)].map(m => m[1])
-      .filter(r => !/['"+<> ]/.test(r));
+      .filter(r => !/['"+<>$ ]/.test(r));
     const missing = [...new Set(refs)].filter(r => !fs.existsSync(dir + "/" + r));
     ok("P66 站内每个本地引用都真实存在", missing.length === 0, "缺：" + missing.join(","));
     const rd = fs.readFileSync(dir + "/README.md", "utf8");
@@ -573,7 +572,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     const missKey = keys.filter(k => cal.indexOf(">" + k + "<") < 0);
     ok("P67 口径页 18 行齐全", missKey.length === 0, "缺：" + missKey.join(","));
     ok("P67 口径页不依赖 JS（纯表格，可打印）", cal.indexOf("<script") < 0);
-    const landing = fs.readFileSync(dir + "/index.html", "utf8");
+    const landing = fs.readFileSync(dir + "/about.html", "utf8");   // P145：说明页已挪到 about.html
     ok("P67 说明页有去口径页的入口", landing.indexOf('href="caliber.html"') > 0);
     ok("P67 口径页写着「只说明/不进分」的项权重为 0", cal.indexOf("权重恒 0") > 0 || cal.indexOf("权重 0") > 0);
   }
@@ -607,7 +606,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const na = fs.readFileSync(dir + "/num_audit.html", "utf8");
   ok("P90 数字户口本在站里", na.indexOf("数字户口本") > 0 && na.indexOf("裸数队列") > 0);
   ok("P90 户口本写着引擎版本", na.indexOf("引擎 " + process.env.SMOKE_VER || "") >= 0 || /引擎 \d+\.\d+\.\d+/.test(na));
-  ok("P90 说明页链到户口本", fs.readFileSync(dir + "/index.html", "utf8").indexOf('href="num_audit.html"') > 0);
+  ok("P90 说明页链到户口本", fs.readFileSync(dir + "/about.html", "utf8").indexOf('href="num_audit.html"') > 0);
   const pj = JSON.parse(fs.readFileSync("work/p83/pages.json", "utf8"));
   ok("P83 打印留档里一页纸/定稿卡全是 1 页", pj.rows.every(r => !r.must || r.pages === r.must) && pj.cards >= 12 && pj.families >= 11 && pj.famTicked >= 11);
   ok("P83 打印留档的版本与页面版本一致", pj.engine === (fs.readFileSync(dir + "/share.html", "utf8").match(/report\.js\?v=([0-9.]+)/) || [])[1]);
@@ -616,7 +615,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const p4 = JSON.parse(fs.readFileSync("work/p84/pages_plates.json", "utf8"));
   ok("P84 32 个盘 128 份全是 1 页", p4.rows.length >= 120 && p4.rows.every(r => r.pages === 1) && p4.surnameCount >= 16);
   ok("P84 多盘留档版本与页面一致", p4.engine === (fs.readFileSync(dir + "/share.html", "utf8").match(/report\.js\?v=([0-9.]+)/) || [])[1]);
-    const landing = fs.readFileSync(dir + "/index.html", "utf8");
+    const landing = fs.readFileSync(dir + "/about.html", "utf8");   // P145：说明页已挪到 about.html
     ok("P68 说明页有反例集入口", landing.indexOf('href="caliber_cases.html"') > 0);
   }
   // P69：可信度标尺——三条必须都吃这一次的 ctx，不许写成文档里的一句空话
