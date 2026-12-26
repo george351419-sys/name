@@ -33,7 +33,7 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         rad_q: int = 4, sem_q: int = 3,
         stroke_mode: str = "kx", use_shape: bool = True, pool_mode: str = "s",
         dual: str = "allow", shape_w: float = 0.05, band: str = "auto",
-        shape_gate: bool = True, wx_pos=None):
+        shape_gate: bool = True, wx_pos=None, fs: str = "", ms: str = ""):
     p = bazi_adapter.analyze(birth=birth, sex=sex, lon=lon, truesun=truesun, chart=chart)
     lib = get_lib()
     # 姓氏笔画缺失（生僻姓/异体姓）：字形路降级并明示，不静默按 0 画算
@@ -53,7 +53,10 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         _zn = p.zodiac_num()
         if _s_st > 0 and _zn:
             # P144：两层扫描——X（名+字）1—24 全扫定总笔画，再把每个 X 拆成「名 a ／ 字 b」
-            _r2 = _ne.recommend2(_s_st, _zn)
+            # P147：父母姓（可选）→ 6 个关系点按 0.5 份加进 X 层
+            _fs_st = sum(_st(c, stroke_mode) for c in (fs or "")) if fs else 0
+            _ms_st = sum(_st(c, stroke_mode) for c in (ms or "")) if ms else 0
+            _r2 = _ne.recommend2(_s_st, _zn, 2, 2, _fs_st or None, _ms_st or None)
             band_pairs = set(_r2["pairs"])
             _rec = _ne.recommend(_s_st, _zn)
             band_x = set(_rec["recommended"])
@@ -62,6 +65,7 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
                       "x24": _r2["xs"], "pairs": _r2["pairs"],
                       "split_detail": [{k: v for k, v in d.items() if k != "all"} for d in _r2["detail"]],
                       "skipped": _rec["skipped"], "scan_keys": _rec["scan_keys"],
+                      "fs": _fs_st or None, "ms": _ms_st or None,
                       "surname_strokes": _s_st, "zodiac": _zn,
                       "plum": [{"x": c["x"], "score": c["score"], "hex": c["hex"]}
                                for c in _rec["plum_candidates"]]}

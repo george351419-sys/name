@@ -143,7 +143,7 @@ HEXA_GRADE_SCORE = {"大吉": 1.0, "吉": 0.8, "平": 0.6, "小凶": 0.35, "凶"
 HEXA_GRADE: Dict[str, str] = {
     "乾为天": "大吉", "坤为地": "大吉", "地天泰": "大吉", "地山谦": "大吉",
     "火天大有": "大吉", "风雷益": "大吉", "地风升": "大吉", "火风鼎": "大吉",
-    "水雷屯": "凶", "坎为水": "凶", "水山蹇": "凶", "泽水困": "凶",
+    "水雷屯": "小凶", "坎为水": "凶", "水山蹇": "凶", "泽水困": "凶",
     "天地否": "凶", "山地剥": "凶", "雷泽归妹": "凶",
     "天水讼": "小凶", "泽风大过": "小凶", "地火明夷": "小凶", "火泽睽": "小凶",
     "泽天夬": "小凶", "天风姤": "小凶", "雷山小过": "小凶", "火水未济": "小凶",
@@ -385,17 +385,59 @@ SCAN_KEYS = ("天格", "人格", "财格", "灵格", "总格", "机缘宫")
 SCAN_SKIPPED = ("地格", "配偶", "财帛宫", "事业宫")
 
 
-def _scan_row(x: int, s_st: int, zn: int) -> dict:
+# P147：X 层的三档权重（用户指定）
+W_CORE = 2.0      # 天/人/地…这 6 个核心点各 2 份
+W_EXT = 0.5       # 其余能算的关系点各 0.5 份
+W_NINE = 0.2      # 九星吉凶轴占总分 2 成
+
+
+def _nine_of(v: int, ren_bagua: int, ren_star_wx: str) -> Optional[str]:
+    """一个数 → 九星 → 与人格九星比五行（沿用 _compare_wx 五档）。"""
+    st = _nine_star(_bagua(v), ren_bagua)
+    if not st:
+        return None
+    return _compare_wx(st[1], ren_star_wx)
+
+
+def _scan_row(x: int, s_st: int, zn: int,
+              fs_st: Optional[int] = None, ms_st: Optional[int] = None) -> dict:
+    """X 层一行。
+
+    核心 6 点（天/人/财/灵/总/机缘）各算 2 份；能算的「关系点」各算 0.5 份；
+    再叠一条九星吉凶轴（每点的九星与人格九星比五行）占总分 0.2。
+    关系点要父母姓：填了才算，没填就不进分母（不是算 0）。
+    依赖「名首／末字」的关系点（兄弟／姊妹／儿子／女儿／同事／自己与孩子…）在 X 层
+    还没拆名，算不了 —— 它们到拆分层／单名打分才补。
+    """
     defs = [("天格", s_st), ("人格", x), ("财格", s_st + x), ("灵格", zn),
             ("总格", s_st + x + zn), ("机缘宫", zn + x)]
-    ren_wx = DI_ZHI_WX[_dizhi(x)]
+    ext = []
+    if fs_st and ms_st:
+        ext = [("长辈", fs_st + ms_st), ("异性缘", fs_st + ms_st + zn),
+               ("情人", fs_st + zn), ("配偶", ms_st + zn),
+               ("财帛宫", fs_st + ms_st + x), ("事业宫", fs_st + ms_st + x + zn)]
+    ren_dz = _dizhi(x)
+    ren_wx = DI_ZHI_WX[ren_dz]
+    ren_bagua = _bagua(x)
+    ren_star = _nine_star(ren_bagua, ren_bagua)
+    ren_star_wx = ren_star[1] if ren_star else "木"
+
     fc: Dict[str, int] = {}
     pts = []
-    for key, v in defs:
+    num = den = 0.0
+    for key, v, w in [(k, v, W_CORE) for k, v in defs] + [(k, v, W_EXT) for k, v in ext]:
         f = "大吉" if key == "人格" else _compare_wx(DI_ZHI_WX[_dizhi(v)], ren_wx)
+        nf = "大吉" if key == "人格" else _nine_of(v, ren_bagua, ren_star_wx)
         fc[f] = fc.get(f, 0) + 1
-        pts.append({"key": key, "value": v, "fortune": f})
-    return {"x": x, "points": pts, "fc": fc}
+        num += w * FORTUNE_SCORE[f]
+        den += w
+        pts.append({"key": key, "value": v, "fortune": f, "w": w, "nine": nf})
+    w5 = num / den if den else 0.0
+    n9s = [FORTUNE_SCORE[p["nine"]] for p in pts if p["nine"]]
+    n9 = sum(n9s) / len(n9s) if n9s else w5
+    sc = (1.0 - W_NINE) * w5 + W_NINE * n9
+    return {"x": x, "points": pts, "fc": fc, "w5": _r3(w5) / 1000,
+            "nine": _r3(n9) / 1000, "score": _r3(sc) / 1000}
 
 
 def _sort_key(fc: Dict[str, int]) -> tuple:
@@ -474,13 +516,9 @@ def score(surname: str, given: str, zodiac_num: Optional[int], mode: str = "kx")
 #                 ＋整体梅花（上卦=X，下卦=姓+X，与源码一致）
 #                 ＋分卦梅花（上卦=名 a，下卦=字 b）——**这一步原仓库没有**，是本次为「名/字各自笔画」新增，
 #                  报告里会注明是引擎自定用法。
-def scan24(surname_strokes: int, zodiac_num: int) -> List[dict]:
-    rows = []
-    for x in range(1, 25):
-        r = _scan_row(x, surname_strokes, zodiac_num)
-        sc = sum(FORTUNE_SCORE[p["fortune"]] for p in r["points"]) / len(r["points"])
-        rows.append({"x": x, "fc": r["fc"], "score": _r3(sc) / 1000, "points": r["points"]})
-    return rows
+def scan24(surname_strokes: int, zodiac_num: int,
+           fs_st: Optional[int] = None, ms_st: Optional[int] = None) -> List[dict]:
+    return [_scan_row(x, surname_strokes, zodiac_num, fs_st, ms_st) for x in range(1, 25)]
 
 
 def plum_ab(a: int, b: int, zodiac_num: int) -> dict:
@@ -521,15 +559,31 @@ def split_of_x(x: int, surname_strokes: int, zodiac_num: int) -> List[dict]:
             continue
         ep = energy_points(surname_strokes, x, b, zodiac_num)
         di_wx = DI_ZHI_WX[_dizhi(b)]
-        di_grade = "大吉" if b == x else _compare_wx(di_wx, ren_wx)
-        di_score = FORTUNE_SCORE[di_grade]
+        # P147：地格与人格之间的刑冲合害优先于五行档（用户指定：合＝吉、刑＝大凶、冲＝大凶、害＝小凶）
+        di_rel = DI_ZHI_RELATION.get(_dizhi(b) + _dizhi(x), "无")
+        if "六合" in di_rel:
+            di_grade, di_score = "大吉（六合）", 1.0
+        elif "半三合" in di_rel or "半三会" in di_rel or "拱会" in di_rel:
+            di_grade, di_score = "吉（半合）", 0.8
+        elif "同宫" in di_rel:
+            di_grade, di_score = "吉（同宫）", 0.8
+        elif "冲" in di_rel:
+            di_grade, di_score = "大凶（冲）", 0.0
+        elif "刑" in di_rel:
+            di_grade, di_score = "大凶（刑）", 0.0
+        elif "害" in di_rel:
+            di_grade, di_score = "小凶（害）", 0.3
+        else:
+            di_grade = "大吉" if b == x else _compare_wx(di_wx, ren_wx)
+            di_score = FORTUNE_SCORE[di_grade]
         pa = plum_ab(a, b, zodiac_num)
         s81 = shu81_of(b)
         sc = (SPLIT_DIGE_W * di_score + SPLIT_PLUM_W * pa["score"]
               + SPLIT_SHU81_W * (s81["score"] if s81["score"] is not None else 0.5))
         out.append({"a": a, "b": b, "x": x,
                     "energy": ep["score"], "plum_ab": pa["score"],
-                    "dige": di_score, "dige_grade": di_grade, "dige_dizhi": _dizhi(b),
+                    "dige": di_score, "dige_grade": di_grade, "dige_rel": di_rel,
+                    "dige_dizhi": _dizhi(b),
                     "dige_wx": di_wx, "shu81": s81,
                     "plum_ab_top": pa["stages"][1]["hexagram"], "plum_ab_hex": pa["upper"] + pa["lower"],
                     "plum_ab_stages": pa["stages"],
@@ -539,9 +593,10 @@ def split_of_x(x: int, surname_strokes: int, zodiac_num: int) -> List[dict]:
 
 
 def recommend2(surname_strokes: int, zodiac_num: int, top_x: int = 2,
-               per_x: int = 2) -> dict:
+               per_x: int = 2, fs_st: Optional[int] = None,
+               ms_st: Optional[int] = None) -> dict:
     """两层推荐：X 层取前 top_x（并列带上），每个 X 取拆分层前 per_x（并列带上）。"""
-    rows = scan24(surname_strokes, zodiac_num)
+    rows = scan24(surname_strokes, zodiac_num, fs_st, ms_st)
     xs = _top_n(rows, top_x)
     pairs, detail = [], []
     for x in xs:

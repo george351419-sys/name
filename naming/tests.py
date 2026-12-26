@@ -1293,7 +1293,8 @@ def t_band_modes():
     xs = lambda lst: [sum(_st(ch, "kx") for ch in r.given) for r in lst]
     # P144：带子细化到「名 a ／ 字 b」，只看带内＝笔画对必须落在这四对里（不再只判总和）
     pairs = {tuple(x) for x in ps["off"][0].band["pairs"]}
-    assert pairs == {(5, 6), (6, 5), (15, 8), (6, 17)}, pairs
+    # P147：X 层加九星轴后，11 与 23 的分序对调（23 在前），拆分排序随之变
+    assert pairs == {(5, 6), (7, 4), (7, 16), (8, 15), (16, 7)}, pairs
     assert ps["off"][0].band["x24"] == [11, 23], ps["off"][0].band["x24"]
     bps = lambda lst: [tuple(_st(ch, "kx") for ch in r.given) for r in lst]
     assert all(t in pairs for t in bps(ps["only"][1])), bps(ps["only"][1])

@@ -239,6 +239,71 @@
   .wxrow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:13px; }
   .wxrow .wxlbl { min-width:64px; color:#4a5568; }
   .wxrow label { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+
+/* ===== P148：界面上的一轮整理（只覆盖观感，不动任何计算） ===== */
+:root{--ink:#16233b;--ink2:#4a5a75;--ink3:#8b95a6;--line:#e6ecf6;--brand:#2f6fed;--brand2:#4f8cff;--bg:#f5f7fc}
+body{background:linear-gradient(180deg,#f2f5fb 0%,#f7f9fd 240px,#f7f9fd 100%);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 18px 40px}
+h1{font-size:23px;letter-spacing:.2px;margin:0 0 10px}
+h1 .mini{font-size:12px}
+.lead{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pill{display:inline-block;padding:4px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.pill.ok{background:#eef6ff;border-color:#cfe3ff;color:#1c5fd0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(24,42,80,.05);padding:20px 20px 22px;margin:0 0 16px}
+.card.form{padding-bottom:18px}
+.card.form::before{height:4px!important;background:linear-gradient(90deg,#2f6fed 0%,#5b95ff 55%,#c9dcff 100%)!important;border-radius:16px 16px 0 0}
+.form .grid.base{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;margin-bottom:14px}
+.form .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.form .grid .wide{grid-column:1/-1;min-width:0}
+.form .grid > .wide > select{max-width:none}
+label{display:block;font-size:12px;font-weight:640;color:var(--ink2);margin:0 0 5px;letter-spacing:.2px}
+label .mini{font-weight:400}
+input,select{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border:1px solid #dfe6f2;border-radius:10px;background-color:#fff;font-size:14px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+select{padding-right:34px;background-repeat:no-repeat;background-position:right 12px center}
+input[type=date],input[type=time]{padding-right:6px}
+input:focus,select:focus{outline:0;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(79,140,255,.16)}
+input::placeholder{color:#aab4c6}
+#go{width:100%;height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 20px rgba(47,111,237,.24);transition:transform .12s,box-shadow .12s,opacity .12s}
+#go:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 26px rgba(47,111,237,.3)}
+#go:disabled{background:#c9d4e8;box-shadow:none;cursor:default}
+.mini{font-size:12px;line-height:1.72;color:var(--ink3)}
+.mini.note{color:#8a94a6}
+details.adv{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+details.adv>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 2px;border-radius:10px}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary:before{content:"›";display:inline-block;width:18px;height:18px;line-height:17px;text-align:center;border-radius:6px;background:#eef3fd;color:var(--brand);font-size:15px;font-weight:700;transition:transform .18s}
+details.adv[open]>summary:before{transform:rotate(90deg)}
+.advt{font-size:14px;font-weight:700;color:var(--ink)}
+.advsum{flex:1 1 320px;min-width:0}
+.advbody{margin-top:10px;padding:16px;border-radius:14px;background:#fbfcff;border:1px solid #eef3fb}
+.advhint{margin:0 0 12px}
+.advbody .sect{grid-column:1/-1;margin:10px 0 2px;padding-left:9px;border-left:3px solid var(--brand2);font-size:13px;font-weight:750;color:#213a63;letter-spacing:.3px}
+.advbody .sect:first-child{margin-top:0}
+.duo{display:flex;gap:8px}
+.rng{height:34px;padding:0;border:0;background:transparent;box-shadow:none}
+.rng:focus{box-shadow:none}
+.btnline{display:flex;align-items:center;gap:10px;margin:8px 0 4px;flex-wrap:wrap}
+.ghost{width:auto;height:36px;padding:0 15px;border:1px solid #cfe0ff;border-radius:999px;background:#f2f7ff;color:#1c5fd0;font-size:13px;font-weight:640;cursor:pointer;transition:background .15s}
+.ghost:hover{background:#e6f0ff}
+.wxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wxlbl{font-size:12px;font-weight:640;color:var(--ink2);min-width:62px}
+.wxrow label{display:inline-flex;align-items:center;gap:5px;margin:0;padding:5px 10px;border:1px solid #e2e9f5;border-radius:999px;background:#fff;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer}
+.wxrow label:has(input:checked){border-color:#b9d4ff;background:#eef5ff;color:#1c5fd0}
+.wxrow input{width:14px;height:14px;margin:0;padding:0}
+#result table{width:100%;border-collapse:collapse}
+#result tr.row:hover td{background:#f7faff}
+#result th{font-size:12px;color:var(--ink3);font-weight:640;border-bottom:1px solid var(--line)}
+.qscale{display:flex;justify-content:space-between;margin-top:2px}
+.qscale span{font-size:11px;color:var(--ink3)}
+.qscale b{display:block;font-size:10px;font-weight:500;color:#a7b1c2}
+@media (max-width:760px){
+  .wrap{padding:16px 12px 32px}
+  .form .grid.base{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form .grid{grid-template-columns:1fr}
+  .card{padding:16px 14px 18px;border-radius:14px}
+  h1{font-size:20px}
+  #go{height:46px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -258,111 +323,130 @@
   </div>
 
   <div class="card form">
-    <div class="grid">
-      <div class="sect">一、宝宝的生辰</div>
-      <div><label>姓氏</label><input id="surname" value="李" maxlength="2"></div>
+    <div class="grid base">
+      <div><label>姓氏</label><input id="surname" value="李" maxlength="2" placeholder="如 李／欧阳"></div>
+      <div><label>性别</label><select id="sex"><option value="female">女</option><option value="male">男</option></select></div>
       <div><label>出生日期</label><input id="date" type="date" value="2026-12-21"></div>
       <div><label>出生时间</label><input id="time" type="time" value="10:00"></div>
-      <div><label>性别</label><select id="sex"><option value="female">女</option><option value="male">男</option></select></div>
-      <div class="sect">二、算名口径（这几项会改分数）</div>
-      <div><label>笔画口径</label><select id="mode"><option value="kx">康熙笔画</option><option value="cn">现代简体</option></select></div>
-      <div><label>字库范围</label><select id="tier">
-        <option value="s">精挑 S（推荐）</option>
-        <option value="sa">S＋A 可用</option>
-        <option value="all">全库 S/A/B</option>
-      </select></div>
-      <div><label>名额松紧</label><select id="quota">
-        <option value="std" selected>默认（义类 ≤3／部首 ≤4）</option>
-        <option value="strict">严格（义类 ≤2／部首 ≤3）</option>
-        <option value="loose">宽松（义类 ≤4／部首 ≤5）</option>
-        <option value="off">不限（只看单字 ≤2）</option>
-      </select></div>
-      <div><label>走忌的名字（门槛）</label><select id="gate">
-        <option value="auto" selected>自动放宽（默认）</option>
-        <option value="strict">严格剔除</option>
-        <option value="off">完全不筛</option>
-      </select></div>
-      <div><label>两字同补主用（P138）</label><select id="both">
-        <option value="off">关（两个字不会同时落在首用五行）</option>
-        <option value="allow" selected>允许（默认，能出「双补水」这类）</option>
-        <option value="only">只看双补（专榜）</option>
-      </select>
-        <div class="mini" id="bothnote">P144 起默认「允许」：次用池＝第一、二、三喜用＋中立池，所以同一个喜用五行可以两个字都用（比如八字特别缺水，就出「双补水」）。关＝退回只许一个字踩首用；专榜＝两个字都取首用五行（部首配额自动关掉，否则整批同部首只剩 4 个名额）。</div></div>
-      <div class="wide"><label>按位定向五行 <span class="mini" style="font-weight:400">（可空＝引擎自己按喜用挑）</span></label>
-        <div class="mini">勾了哪一位的五行，这一位就只用这几个五行的字（「无定向」字＝五行不明确的中性字）。<b>只要有一位被指定，「喜用覆盖」这一项就不再计分</b>——它评的是「系统挑的五行对不对」，五行既然由你定死，这句话没有意义；它那份权重按比例分给其余六项，合计仍是 1.00。</div>
-        <div class="wxrow" id="wx1row"><span class="wxlbl">名第 1 字</span>
-          <label><input type="checkbox" class="wx1" value="木">木</label>
-          <label><input type="checkbox" class="wx1" value="火">火</label>
-          <label><input type="checkbox" class="wx1" value="土">土</label>
-          <label><input type="checkbox" class="wx1" value="金">金</label>
-          <label><input type="checkbox" class="wx1" value="水">水</label>
-          <label><input type="checkbox" class="wx1" value="无定向">无定向</label>
-        </div>
-        <div class="wxrow" id="wx2row" style="margin-top:6px"><span class="wxlbl">名第 2 字</span>
-          <label><input type="checkbox" class="wx2" value="木">木</label>
-          <label><input type="checkbox" class="wx2" value="火">火</label>
-          <label><input type="checkbox" class="wx2" value="土">土</label>
-          <label><input type="checkbox" class="wx2" value="金">金</label>
-          <label><input type="checkbox" class="wx2" value="水">水</label>
-          <label><input type="checkbox" class="wx2" value="无定向">无定向</label>
-        </div>
-        <div class="mini" id="wxnote" style="margin-top:6px;color:#8a5410"></div></div>
-      <div class="wide"><label>粤语方言权重 <b id="dwv">0.05</b></label>
-        <input id="dialect" type="range" min="0" max="20" step="1" value="5" style="padding:0;height:26px;width:100%">
-        <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判（第 89 条已撤）；没有「建议值」——那个数没有外部出处。详见页脚第 89 条"></div>
-        <div class="mini" id="surnote" style="margin-top:6px;color:#8a5410"></div></div>
-      <div class="wide"><label>字形（五格·梅花）权重 <b id="swv">0.05</b>
-        <span class="mini" style="font-weight:400">（P144 起默认 5%，可拖到 0 关掉；最高 5%）</span></label>
-        <input id="shapew" type="range" min="0" max="5" step="1" value="5" style="padding:0;height:26px;width:100%">
-        <div class="mini">用你指定的 NameEvaluation 那套：天格＝姓、人格＝名＋字、地格＝字、财格＝姓+名+字、灵格＝生肖、总格＝姓+名+字+生肖，外加梅花易数本卦/互卦/变卦三阶段。默认 0 是因为这套算法没有大样本验证；拖大它，其余七项等比让出预算。详见页脚第 124 条。</div></div>
-      <div class="wide"><label>字形筛选（笔画带）</label><select id="band">
-        <option value="off">关（不按笔画筛）</option>
-        <option value="prefer">带内优先（只排序，不剔除）</option>
-        <option value="only" selected>开（只看带内，默认）</option>
-      </select>
-        <div class="mini" id="bandnote">P144 起默认打开，两层算：① <b>先扫 1—24</b>（原来只扫 1—12）找「名＋字」总笔画 X，按 6 个能量点的吉凶数排序取前 2；② 再把每个 X <b>拆成「名 a ／ 字 b」</b>——能量 7 点（含地格＝字 b）与梅花两头各占一半，取每个 X 下最好的 2 个 (a,b)，得到若干「名几画＋字几画」的带子，按笔画对筛名字。注：①「1—24 全扫」与②「名/字分别笔画」是你点名要的加项，原仓库只扫 1—12、且明写不做单字拆分，所以这两步没有外部出处；② 里梅花取哪一卦也是本引擎自定（上卦＝名、下卦＝字、动爻＝生肖）。</div>
-        <div class="mini" id="bandreach" style="margin-top:4px;color:#8b95a6"></div>
-        <div style="margin-top:8px"><button id="bandcalc" type="button" style="width:auto;display:inline-block;padding:7px 14px;font-size:13px;line-height:1.35;border-radius:999px;background:#2f6fed;color:#fff;border:0;cursor:pointer">试算：这一盘带内能出几个</button><span class="mini" id="bandcalcHint" style="margin-left:8px;color:#8b95a6">用当前这张盘、当前门槛数一遍，不改名单</span></div>
-        <div class="mini" id="bandcalcOut" style="margin-top:9px;color:#4a5568;line-height:1.7"></div></div>
-      <div><label>音韵路并表</label><select id="dual">
-        <option value="1">开（中古五音旁证）</option><option value="0">关</option></select></div>
-      <div><label>爆款降权 <b id="dpw">0.03</b></label>
-        <input id="dupw" type="range" min="0" max="8" step="1" value="3" style="padding:0;height:26px;width:100%">
-        <div class="mini">同名越多扣得越多（5/年 起扣、200/年 扣满），0＝关；只影响排序，不改名单</div></div>
-      <div class="sect">三、名字的约束与输出（多半只筛不改分）</div>
-      <div><label>避讳字（可空）</label><input id="avoid" maxlength="6" placeholder="长辈名里的字"></div>
-      <div><label>家族辈分字（可空）</label><input id="gen" maxlength="1" placeholder="如 德 文 宗"></div>
-      <div><label>辈分字位置</label><select id="genpos">
-        <option value="0">不指定（前后皆可）</option>
-        <option value="1">第 1 字（辈分在前）</option>
-        <option value="2">第 2 字（辈分在后）</option>
-      </select>
-        <div class="mini">可选。辈分字只在指定位置出现，不参与常规轮换</div></div>
-      <div><label>名字字数</label><select id="namelen">
-        <option value="2" selected>两字（默认）</option>
-        <option value="1">单字（姓＋1 字）</option>
-      </select>
-        <div class="mini">单字名没有两字连读，这一路不适用（权重退给其它路）；同名按 <b>q·U</b> 估，q＝这一代取单字名的比例，点值 6%，<b>上界 11% 由 2021 年榜「top10 无一个单字名」反推</b>，下界 3% 无出处——见页脚第 79 条</div></div>
-      <div><label>单字名同名假设 <b id="qv">0.06</b></label>
-        <input id="qsingle" type="range" min="3" max="11" step="1" value="6" style="padding:0;height:26px;width:100%">
-        <!-- P89：出处贴在手边——拖动时这句跟着变，不用翻到报告第 2 页或页脚第 80 条 -->
-        <div class="qscale"><span>0.03<b>无出处</b></span><span class="qend">0.11<b>有出处</b></span></div>
-        <div class="mini" id="qnote">默认值。只影响「单字名」的同名人数与降权，不改任何分数。</div></div>
-      <div><label>候选数</label><input id="top" type="number" value="10" min="5" max="30"></div>
-      <div><label>同名口径（省份）</label><select id="prov">
-        <option value="">全国</option>
-        <option value="浙江">浙江</option>
-        <option value="福建">福建</option>
-        <option value="广东">广东</option>
-      </select>
-        <div class="mini">只影响改名估算；目前仅覆盖有省级姓氏统计的省</div></div>
-      <div><label>同名怎么算</label><select id="dupmode">
-        <option value="char">只算同字</option>
-        <option value="sound">同字＋同音（子涵=梓涵）</option>
-      </select>
-        <div class="mini">同音按音节族算，不含声调差别</div></div>
     </div>
     <button id="go" disabled>内核加载中…</button>
+
+    <details class="adv" id="advbox">
+      <summary>
+        <span class="advt">高级设置</span>
+        <span class="mini advsum" id="advsum">康熙笔画 · 精挑 S · 名额默认 · 带内筛选开 · 方言 5% · 字形 5%</span>
+      </summary>
+      <div class="advbody">
+        <div class="advhint mini">下面这些默认值就能出结果，多数人不用动。改动会立刻反映到这一行摘要；只有「生成」才会重排名单。</div>
+        <div class="grid">
+          <div class="sect">算名口径</div>
+          <div><label>笔画口径</label><select id="mode"><option value="kx">康熙笔画</option><option value="cn">现代简体</option></select>
+            <div class="mini">五格、笔画带、拆分表都跟着这一项走。</div></div>
+          <div><label>字库范围</label><select id="tier">
+            <option value="s">精挑 S（推荐）</option>
+            <option value="sa">S＋A 可用</option>
+            <option value="all">全库 S/A/B</option>
+          </select></div>
+          <div><label>名额松紧</label><select id="quota">
+            <option value="std" selected>默认（义类 ≤3／部首 ≤4）</option>
+            <option value="strict">严格（义类 ≤2／部首 ≤3）</option>
+            <option value="loose">宽松（义类 ≤4／部首 ≤5）</option>
+            <option value="off">不限（只看单字 ≤2）</option>
+          </select></div>
+          <div><label>走忌的名字（门槛）</label><select id="gate">
+            <option value="auto" selected>自动放宽（默认）</option>
+            <option value="strict">严格剔除</option>
+            <option value="off">完全不筛</option>
+          </select></div>
+          <div class="wide"><label>两字同补主用</label><select id="both">
+            <option value="off">关（两个字不会同时落在首用五行）</option>
+            <option value="allow" selected>允许（默认，能出「双补水」这类）</option>
+            <option value="only">只看双补（专榜）</option>
+          </select>
+            <div class="mini" id="bothnote">默认「允许」：次用池＝第一、二、三喜用＋中立池，所以同一个喜用五行可以两个字都用（比如八字特别缺水，就出「双补水」）。关＝退回只许一个字踩首用；专榜＝两个字都取首用五行（部首配额自动关掉，否则整批同部首只剩 4 个名额）。</div></div>
+
+          <div class="sect">五行与音形</div>
+          <div class="wide"><label>按位定向五行 <span class="mini">（可空＝引擎自己按喜用挑）</span></label>
+            <div class="mini">勾了哪一位的五行，这一位就只用这几个五行的字（「无定向」字＝五行不明确的中性字）。<b>只要有一位被指定，「喜用覆盖」这一项就不再计分</b>——它评的是「系统挑的五行对不对」，五行既然由你定死，这句话没有意义；它那份权重按比例分给其余六项，合计仍是 1.00。</div>
+            <div class="wxrow" id="wx1row"><span class="wxlbl">名第 1 字</span>
+              <label><input type="checkbox" class="wx1" value="木">木</label>
+              <label><input type="checkbox" class="wx1" value="火">火</label>
+              <label><input type="checkbox" class="wx1" value="土">土</label>
+              <label><input type="checkbox" class="wx1" value="金">金</label>
+              <label><input type="checkbox" class="wx1" value="水">水</label>
+              <label><input type="checkbox" class="wx1" value="无定向">无定向</label>
+            </div>
+            <div class="wxrow" id="wx2row"><span class="wxlbl">名第 2 字</span>
+              <label><input type="checkbox" class="wx2" value="木">木</label>
+              <label><input type="checkbox" class="wx2" value="火">火</label>
+              <label><input type="checkbox" class="wx2" value="土">土</label>
+              <label><input type="checkbox" class="wx2" value="金">金</label>
+              <label><input type="checkbox" class="wx2" value="水">水</label>
+              <label><input type="checkbox" class="wx2" value="无定向">无定向</label>
+            </div>
+            <div class="mini note" id="wxnote"></div></div>
+          <div class="wide"><label>父母姓 <span class="mini">（可选，用来算长辈／兄弟等关系点）</span></label>
+            <div class="duo">
+              <input id="fsurname" type="text" placeholder="父姓（如 陈）" maxlength="2">
+              <input id="msurname" type="text" placeholder="母姓（如 王）" maxlength="2">
+            </div>
+            <div class="mini note" id="fsnote">两个都填才算：X 层（名＋字总笔画）会把<b>长辈／异性缘／情人／配偶／财帛宫／事业宫</b>这 6 个关系点各按 <b>0.5 份</b>算进去；只填一个或都不填就不进分母（不是按 0 分算）。<b>填了可能改变推荐笔画带</b>。「父亲／母亲」要父母生肖、「兄弟／姊妹／子女」要拆到名首与末字，这一层算不了。</div></div>
+          <div class="wide"><label>粤语方言权重 <b id="dwv">0.05</b></label>
+            <input id="dialect" type="range" min="0" max="20" step="1" value="5" class="rng">
+            <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判；没有「建议值」——那个数没有外部出处"></div>
+            <div class="mini note" id="surnote"></div></div>
+          <div class="wide"><label>字形（五格·梅花）权重 <b id="swv">0.05</b> <span class="mini">（默认 5%，可拖到 0 关掉；最高 5%）</span></label>
+            <input id="shapew" type="range" min="0" max="5" step="1" value="5" class="rng">
+            <div class="mini">用你指定的 NameEvaluation 那套：天格＝姓、人格＝名＋字、地格＝字、财格＝姓+名+字、灵格＝生肖、总格＝姓+名+字+生肖，外加梅花易数本卦/互卦/变卦三阶段。拖大它，其余七项等比让出预算。</div></div>
+          <div class="wide"><label>字形筛选（笔画带）</label><select id="band">
+            <option value="off">关（不按笔画筛）</option>
+            <option value="prefer">带内优先（只排序，不剔除）</option>
+            <option value="only" selected>开（只看带内，默认）</option>
+          </select>
+            <div class="mini" id="bandnote"></div>
+            <div class="mini" id="bandreach"></div>
+            <div class="btnline"><button id="bandcalc" type="button" class="ghost">试算：这一盘带内能出几个</button><span class="mini" id="bandcalcHint">用当前这张盘、当前门槛数一遍，不改名单</span></div>
+            <div class="mini" id="bandcalcOut"></div></div>
+          <div><label>音韵路并表</label><select id="dual">
+            <option value="1">开（中古五音旁证）</option><option value="0">关</option></select></div>
+          <div><label>爆款降权 <b id="dpw">0.03</b></label>
+            <input id="dupw" type="range" min="0" max="8" step="1" value="3" class="rng">
+            <div class="mini">同名越多扣得越多（5/年 起扣、200/年 扣满），0＝关；只影响排序，不改名单</div></div>
+
+          <div class="sect">约束与输出</div>
+          <div><label>避讳字（可空）</label><input id="avoid" maxlength="6" placeholder="长辈名里的字"></div>
+          <div><label>家族辈分字（可空）</label><input id="gen" maxlength="1" placeholder="如 德 文 宗"></div>
+          <div><label>辈分字位置</label><select id="genpos">
+            <option value="0">不指定（前后皆可）</option>
+            <option value="1">第 1 字（辈分在前）</option>
+            <option value="2">第 2 字（辈分在后）</option>
+          </select>
+            <div class="mini">可选。辈分字只在指定位置出现，不参与常规轮换</div></div>
+          <div><label>名字字数</label><select id="namelen">
+            <option value="2" selected>两字（默认）</option>
+            <option value="1">单字（姓＋1 字）</option>
+          </select>
+            <div class="mini" id="namelenNote">单字名没有两字连读，这一路不适用（权重退给其它路）；同名按 <b>q·U</b> 估，q＝这一代取单字名的比例，点值 6%。</div></div>
+          <div><label>单字名同名假设 <b id="qv">0.06</b></label>
+            <input id="qsingle" type="range" min="3" max="11" step="1" value="6" class="rng">
+            <div class="qscale"><span>0.03<b>无出处</b></span><span class="qend">0.11<b>有出处</b></span></div>
+            <div class="mini" id="qnote">默认值。只影响「单字名」的同名人数与降权，不改任何分数。</div></div>
+          <div><label>候选数</label><input id="top" type="number" value="10" min="5" max="30"></div>
+          <div><label>同名口径（省份）</label><select id="prov">
+            <option value="">全国</option>
+            <option value="浙江">浙江</option>
+            <option value="福建">福建</option>
+            <option value="广东">广东</option>
+          </select>
+            <div class="mini">只影响改名估算；目前仅覆盖有省级姓氏统计的省</div></div>
+          <div><label>同名怎么算</label><select id="dupmode">
+            <option value="char">只算同字</option>
+            <option value="sound">同字＋同音（子涵=梓涵）</option>
+          </select>
+            <div class="mini">同音按音节族算，不含声调差别</div></div>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div id="bazi" class="card" style="display:none"></div>
@@ -370,7 +454,7 @@
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">130 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">134 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -533,7 +617,11 @@
 <span class="mini"><b>128. 「带内试算」：把 16,181 组一路拦到 10 个的过程摆出来</b>：上一轮只写了池子有多宽，读者仍不知道中间那几道门槛各切掉多少。现在开关下面多一颗按钮，点一下用<b>当前这张盘、当前门槛</b>现算一遍漏斗：可用字 <b>1,007</b> → 按性别／避讳 <b>877</b> → 带内组合 <b>16,181</b> 组 → 过五行硬门槛 <b>9,335</b> → 过姓氏连读谐音 <b>9,332</b> → 过方言忌讳 <b>9,154</b> → 多样性配额后进榜 <b>10</b> 个。同一行也写进只读报告，数字两端同源。<b>顺手抓到一个真错</b>：分享码原本没带五行权重，只读页只能按「全 0.3」的中性权重重算，五行那道闸会把 16,181 组全判死（显示 0）——那不是数据，是缺参数。现在权重随码走，老码则明说「五行这一层跳过」，不印假 0。</span><br>
 
 <span class="mini"><b>129. 名字用哪个五行，交回给家长</b>：此前系统只能按八字的喜用自动配五行，家长想说「第二个字就要水」没有入口。现在输入端多了<b>按位定向五行</b>——名1、名2 各可勾木／火／土／金／水与「无定向」，勾了就只用这几个五行的字。<b>只要有一位被指定，「喜用覆盖」这一项就不再计分</b>：它评的是「系统挑的五行对不对」，五行由你定死之后这句话没有意义，它那份权重按比例分给其余六项，合计仍是 1.00。同时按你的口径把三件事一起改了：① 未指定时次用池＝第一、二、三喜用＋中立池，所以默认允许「双补水」这类（原来默认关）；② 方言、字形各默认 <b>5%</b>（字形原为 0）；③ 字形筛选开关默认<b>打开</b>，打开后按你先扫 <b>1—24</b>、再把每个 X 拆成<b>「名 a ／ 字 b」</b>的两层算带，按笔画对筛名字——这一层原仓库只扫 1—12、且明写不做单字拆分，属本引擎自定加项，口径页写明无外部出处。
-<span class="mini"><b>130. 拆分层换成三轴，梅花加「卦象」这一轴</b>：X 一旦定住，天格（姓）、人格（＝X）、财格、灵格、总格、机缘宫<b>全是常数</b>，唯一随拆分变的是地格（＝第二个字）。所以继续拿 7 点平均去比「哪种拆分更好」，等于被 6 个常数稀释成 1/7，几乎没有区分度——这一点是按你的指正改的。拆分层现在＝<b>地格 0.25 ＋ 梅花 0.70 ＋ 81 数理 0.05</b>，81 数理表逐数照抄你给的《81吉凶数.xlsx》（吉 1.0／半吉半凶 0.5／凶 0.0）。梅花也不再只看生克：单卦＝<b>7 成体用生克 ＋ 3 成卦象档</b>（大吉1.0／吉0.8／平0.6／小凶0.35／凶0.15，按各卦卦辞断占辞归并），并且传统<b>四大难卦（水雷屯・坎为水・水山蹇・泽水困）</b>即使生克再好也<b>封顶 0.55</b>。分卦与整体梅花的分数因此都变了，旧分享链接的分数会跟着变——这是有意的口径变更，不是回归。
+<span class="mini"><b>130. 拆分层换成三轴，梅花加「卦象」这一轴</b>：X 一旦定住，天格（姓）、人格（＝X）、财格、灵格、总格、机缘宫<b>全是常数</b>，唯一随拆分变的是地格（＝第二个字）。所以继续拿 7 点平均去比「哪种拆分更好」，等于被 6 个常数稀释成 1/7，几乎没有区分度——这一点是按你的指正改的。拆分层现在＝<b>地格 0.25 ＋ 梅花 0.70 ＋ 81 数理 0.05</b>，81 数理表逐数照抄你给的《81吉凶数.xlsx》（吉 1.0／半吉半凶 0.5／凶 0.0）。梅花也不再只看生克：单卦＝<b>7 成体用生克 ＋ 3 成卦象档</b>（大吉1.0／吉0.8／平0.6／小凶0.35／凶0.15，按各卦卦辞断占辞归并），并且传统<b>四大难卦（水雷屯・坎为水・水山蹇・泽水困）</b>即使生克再好也<b>封顶 0.55</b>。分卦与整体梅花的分数因此都变了。<b>但旧分享链接的分数不会再跟着变</b>——链接里的总分与分项本来就冻结，这一版给码加了算法版本号，只读页不再拿新算法去重算旧链接（见第 132 条）。
+<span class="mini"><b>131. X 层不再只用 6 个能量点——核心点各 2 份、关系点各 0.5 份，再叠一条九星轴 0.2</b>：上一版 X 层是「6 个点（天/人/财/灵/总/机缘）取平均」。这 6 个点里天格＝姓、财格＝姓+X、灵格＝生肖、总格＝姓+X+生肖、机缘宫＝生肖+X，X 一变它们全跟着变，但地格与那十几个「关系点」被整个扔掉了。这一版按指定三档权重重算：<b>6 个核心点各算 2 份</b>；<b>能算的关系点各 0.5 份</b>——长辈（父姓+母姓）、异性缘（父+母+生肖）、情人（父+生肖）、配偶（母+生肖）、财帛宫（父+母+X）、事业宫（父+母+X+生肖），这 6 个只要家长填了父姓与母姓就能算（输入端新增「父母姓」两个可选框）；<b>再加一条九星吉凶轴</b>（每个数的九星与人格九星比五行）占总分 <b>0.2</b>。即 X 分＝0.8×（核心点与关系点的加权平均）＋0.2×（九星轴平均）。<b>填父母姓会改变推荐带</b>：林姓、2026-12-18 08:30 男，不填时 X＝11／23、榜首沐宽 0.883；填「陈/王」（16 画／4 画）时 X 仍是 11／23、顺序微调；换成 12 画／10 画的父母姓，X 会直接变成 2／14。<b>仍然算不了的点</b>：父亲／母亲要父母生肖，孩子与其朋友要孩子生肖，兄弟／姊妹／儿子／女儿／同事／自己与孩子要拆到「名首」或「末字」——这些在 X 层没有名可拆，到单名打分的 7 点层才补。<b>这条只动拆分层与笔画带，不动主分</b>：上面八项打分口径一个字没改。</span><br>
+<span class="mini"><b>132. 地格的 0.25 里加刑冲合害；拆分三轴做成可展开小表；旧分享链接不再被「重算」</b>：三件事。<b>① 地格除了五行吉凶，还要看它跟人格（＝X）的刑冲合害</b>——六合判大吉 1.00、半三合／半三会／拱会／同宫判吉 0.80、冲与刑判大凶 0.00、害判小凶 0.30，都不占才退回五行生克五档。林姓 8 画、X＝11 时，「名 7 字 4」这一对的地支是「午—戌」＝六合（化火），地格档从五行档直接顶到 1.00。<b>② 报告里新增「拆分三轴」折叠表</b>：每个 X 下把 4 种拆分逐行列出地格档／三卦生克／三卦卦象／梅花合成／81 数理／拆分分，黄底是最优那一行——上一版这些数只在代码里，家长看不到「为什么是 6+5 而不是 5+6」。<b>③ 修「旧分享链接的分数会变」</b>：查下来分数本身没变（总分与七项分项在分享码里冻结），变的是「笔画带」那一段——老码没冻结「名/字笔画对」，只读页只能拿<b>当天</b>的算法现算，同一份链接过几天打开就显示另一个结论，看着像分数变了。这一版给分享码加算法版本号 <code>av</code> 与拆分明细 <code>bi.sp</code>；遇到没冻结带子的老码，报告<b>直接不下「在/不在带内」的断语</b>，改成一句「这份链接生成于算法定型之前，带子未冻结，不按现算法重算」。<b>真话边界</b>：<code>av</code> 只用于显示，不做自动迁移——旧链接永远按当时那一版解释，不会因引擎升级而「更新」。</span><br>
+<span class="mini"><b>133. 表单只留四项，其余收进「高级设置」</b>：多数人只需要填姓氏、性别、出生日期、出生时间，然后点「生成候选」。所以把原来摊在首页的 14 个控件按「算名口径／五行与音形／约束与输出」三组收进一个默认折叠的「高级设置」里，折叠标题右侧留一行灰字摘要当前口径——改任何一项，这一行立刻变，所以不看展开也知道自己在用什么口径。所有控件 id、默认值、联动逻辑一个都没删。</span><br>
+<span class="mini"><b>134. 修 4 处内在逻辑的漏</b>：① 改笔画带时会真算一遍推荐带并提示「这只是带子的预览，名单还是上一次的结果」——此前这个提示函数<b>根本没定义</b>，点了没有任何反应；② 父母姓只填一个时明说「只填一个＝关系点算不了」，不再静默按不填处理；③ 选单字名时「笔画带」开关自动置灰并说明原因；④ 报告拆分表的列头把两套权重分开写清楚（三轴 0.25／0.70／0.05 与梅花内部 7 成生克＋3 成卦象）。</span><br>
     </div>
     </details>
   </div>
@@ -566,7 +654,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-30/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-39/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -679,7 +767,98 @@ $("shapew").oninput = () => {
 };
 $("shapew").oninput();
 /* P140：笔画带三态说明 + 跟着姓氏/生辰算一眼推荐带（不生成，只预览）。 */
-$("band").onchange = () => { if (window.__bandPreview) window.__bandPreview(); };
+/* ===== P148：三件小事，都是为了「改了参数却看不到反馈」 =====
+   ① 高级设置折叠条的右侧摘要（改了哪一项立刻反映，不用展开找）
+   ② #band 开关与父母姓一变，就地重算「这次会落在哪几个笔画对」（预览，不重排名单）
+   ③ 单字名不走笔画带，开关置灰并说清                                    */
+const ADV_DFLT = {
+  mode: ["kx", "康熙笔画", { cn: "现代简体" }],
+  tier: ["s", "精挑 S", { sa: "S＋A", all: "全库" }],
+  quota: ["std", "名额默认", { strict: "名额严格", loose: "名额宽松", off: "名额不限" }],
+  gate: ["auto", "门槛自动", { strict: "门槛严格", off: "不筛门槛" }],
+  band: ["only", "带内筛选开", { prefer: "带内优先", off: "不筛带" }],
+};
+function advSum() {
+  const el = $("advsum"); if (!el) return;
+  const pick = (id) => {
+    const d = ADV_DFLT[id], v = ($(id) || {}).value;
+    if (v == null) return d[1];
+    if (v === d[0]) return d[1];
+    return (d[2] && d[2][v]) || v;
+  };
+  const wd = (parseInt((($("dialect") || {}).value) || "5", 10) / 100).toFixed(2);
+  const ws = (parseInt((($("shapew") || {}).value) || "5", 10) / 100).toFixed(2);
+  const fs = (($("fsurname") || {}).value || "").trim();
+  const ms = (($("msurname") || {}).value || "").trim();
+  const nl = (($("namelen") || {}).value || "2");
+  const wxN = [...document.querySelectorAll(".wx1:checked")].length + [...document.querySelectorAll(".wx2:checked")].length;
+  const bits = [pick("mode"), pick("tier"), pick("quota"), pick("gate"), pick("band"), `方言 ${wd}`, `字形 ${ws}`];
+  if (nl === "1") bits.push("单字名");
+  if (wxN) bits.push(`定向五行 ${wxN} 位`);
+  if (fs && ms) bits.push(`父母姓 ${fs}／${ms}`);
+  else if (fs || ms) bits.push("父母姓只填一个(不计)");
+  el.textContent = bits.join(" · ");
+}
+["surname", "mode", "tier", "quota", "gate", "band", "dialect", "shapew", "namelen", "fsurname", "msurname", "both", "dual", "top"]
+  .forEach(id => { const el = $(id); if (el) { el.addEventListener("input", advSum); el.addEventListener("change", advSum); } });
+document.querySelectorAll(".wx1,.wx2").forEach(el => el.addEventListener("change", advSum));
+advSum();
+
+/* ③ 单字名：没有「名 a＋字 b」两画，带子无从谈起 */
+function syncSingle() {
+  const one = (($("namelen") || {}).value === "1");
+  const b = $("band"), nt = $("namelenNote"), bn = $("bandnote");
+  if (b) { b.disabled = one; b.title = one ? "单字名没有「名+字」两画，笔画带不适用" : ""; }
+  if (one && bn) bn.innerHTML = "单字名不走笔画带：这里只有「字」一画，没有「名 a＋字 b」的拆分，所以这一层自动跳过。";
+}
+if ($("namelen")) $("namelen").addEventListener("change", () => { syncSingle(); advSum(); });
+syncSingle();
+
+/* ② 预览：带子随「姓氏／笔画口径／父母姓／开关」变，但名单不动 */
+const FS_NOTE_DEFAULT = ($("fsnote") || {}).innerHTML || "";
+window.__bandPreview = function () {
+  if (!window.NAME_EVAL || !window.NAME_EVAL.recommend2) return;
+  const sn = (($("surname") || {}).value || "").trim();
+  const fs = (($("fsurname") || {}).value || "").trim();
+  const ms = (($("msurname") || {}).value || "").trim();
+  const nt = $("fsnote");
+  if (nt) nt.innerHTML = (!!fs !== !!ms)
+    ? "<b style=\"color:#a2540a\">父母姓只填了一个——两个都填才会把 6 个关系点按 0.5 份算进 X 层；现在等于没填。</b> "
+    : FS_NOTE_DEFAULT;
+  const one = (($("namelen") || {}).value === "1");
+  if (one) { syncSingle(); return; }
+  const mode = (($("mode") || {}).value) || "kx";
+  const key = mode === "kx" ? "_kx" : "_cn";
+  /* 字表在 APP.CH（app.js 导出的原始对象），不在 DATA.CH —— 这里曾写错，预览一跑就抛 */
+  const TB = (window.APP && window.APP.CH) || null;
+  const st = ch => ((TB && TB[ch] ? (TB[ch][key] || 0) : 0));
+  const snSt = Array.from(sn).reduce((a, c) => a + st(c), 0);
+  const fss = Array.from(fs).reduce((a, c) => a + st(c), 0);
+  const mss = Array.from(ms).reduce((a, c) => a + st(c), 0);
+  const use = fss && mss;
+  const bazi = (CURRENT && CURRENT.prof && CURRENT.prof.bazi) || "";
+  if (!bazi || !snSt) {
+    if ($("bandnote")) $("bandnote").innerHTML = "生成一次之后，这里会写出本次的推荐笔画带（换父母姓会换带子）。";
+    return;
+  }
+  let zn = null;
+  try { zn = window.NAME_EVAL.zodiacOf(String(bazi).split(/\s+/)[0]); } catch (e) { zn = null; }
+  if (!zn) return;
+  const r2 = window.NAME_EVAL.recommend2(snSt, zn, 2, 2, use ? fss : undefined, use ? mss : undefined);
+  if (!r2 || !r2.ok) return;
+  const MODE_CN = { off: "关（不按笔画筛）", prefer: "带内优先（只排序）", only: "开（只看带内）" };
+  const bm = (($("band") || {}).value) || "only";
+  if ($("bandnote")) {
+    $("bandnote").innerHTML = `<b>预览</b>：推荐带 <b>${r2.pairs.map(q => `名 ${q[0]}＋字 ${q[1]}`).join("、")}</b>；`
+      + `X 层取 ${r2.xs.join("、")}；本次取「${MODE_CN[bm] || "不干预"}」。`
+      + `<span class="mini" style="color:#a2540a">这只是带子的预览——下面名单还是上一次生成的结果，点「生成候选」才会按新带重排。</span>`;
+  }
+};
+$("band").onchange = () => { advSum(); if (window.__bandPreview) window.__bandPreview(); };
+["surname", "fsurname", "msurname", "mode", "date", "time", "sex"].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener("change", () => { if (window.__bandPreview) window.__bandPreview(); });
+});
 /* P88：q 滑杆——初始值取引擎默认（data.js 的 meta.qSingle.q），不是页面里写死的 6；
    拖动时立刻回写跨度标签。真正的钳制在生成入口做（APP.setSingleQ）。 */
 if ($("qsingle")) {
@@ -868,6 +1047,9 @@ $("go").onclick = () => {
   const gen = ($("gen") && $("gen").value || "").trim();
   const genPos = parseInt(($("genpos") && $("genpos").value) || "0", 10);
   const dupW = parseInt(($("dupw") && $("dupw").value) || "0", 10) / 100;
+  /* P147：父母姓（可选）——只取 1—2 个汉字，空串＝不算关系点 */
+  const fatherS = (($("fsurname") || {}).value || "").trim().slice(0, 2);
+  const motherS = (($("msurname") || {}).value || "").trim().slice(0, 2);
   if (!surname) { alert("请填姓氏"); return; }
   // P88：q 滑杆——先钳到 [Q_LO, Q_HI]（超出带与官方数据冲突，界面不给这个自由），再进引擎
   window.__Q = APP.setSingleQ((parseInt((($("qsingle") || {}).value) || "6", 10)) / 100);
@@ -898,7 +1080,7 @@ $("go").onclick = () => {
     const wxPick = sel => Array.from(document.querySelectorAll(sel)).filter(x => x.checked).map(x => x.value);
     _wx1 = wxPick(".wx1"); _wx2 = wxPick(".wx2");                 // P144：按位定向五行（写在函数外层，CURRENT 要读）
     const bandMode = ($("band") || {}).value || "off";          // P140：笔画带三态
-    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2,
+    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS,
                                          len: Number((($("namelen") || {}).value) || 2),
                                          radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
                                          semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
@@ -948,7 +1130,7 @@ $("go").onclick = () => {
     const bi = list.band;
     const MODE_CN = { off: "关（不按笔画筛）", prefer: "带内优先（只排序）", only: "开（只看带内）" };
     const cmp = `${list.length} 个里带内 ${bi.hitPicked == null ? 0 : bi.hitPicked} 个`;
-    const tail = "扫描层只用 6 个能量点、且不含地格，带子可能与原作者站上给的不同。";
+    const tail = "扫描层只用 7 个能量点里的 6 个核心点（地格不参与，它要拆到名/字才有），另按 2 份／0.5 份加权并叠九星轴 0.2（P147）。";
     if (bi.pairs && bi.pairs.length) {
       /* P144：带子细化到「名几画＋字几画」，直接把这一串写在开关下面 */
       $("bandnote").innerHTML = `本次推荐带：<b>${bi.pairs.map(p => `名 ${p[0]}＋字 ${p[1]}（X=${p[0] + p[1]}）`).join("、")}</b>；` +
