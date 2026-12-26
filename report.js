@@ -1352,6 +1352,121 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + "配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就留「—」，不拿别的数顶替。</div>";
   }
 
+
+  /* ── P155：勾选对比 → A5 一张「对比卡」───────────────────────────────
+     沿用第 97 条比较卡三条被验证过的做法：
+     ① 一处算、两处渲染：数值全在 cmpCells 里算一次，屏幕表与纸卡共用；
+     ② 只留有差别的行，其余合并成一句（「这几个在这 8 项完全一样」本身就是答案）；
+     ③ 卡最多排 4 个名字，多的写脚注。
+     另外这条卡要说清一件数学事实：X（名+字总笔画）一旦相同，人格／财格／灵格／总格／
+     机缘宫全是常数，只有地格（第二字笔画）与梅花会随「怎么拆」变——不写清，用户会以为卡坏了。 */
+  function cmpCells(list, ctx) {
+    const out = [];
+    const put = (label, fn, note) => {
+      const cells = list.map(s => { try { return fn(s) || "—"; } catch (e) { return "—"; } });
+      /* 「一样」按<b>主值＋吉凶</b>比，不按括号里的地支关系比：
+         灵格＝生肖数，两边都是 7·吉，只是「7 与各自人格」的合冲不同——照全串比会说这一项不一样，
+         家长看到的却是同一个 7，那才是真的误导。关系照样显示在括号里，只是不参与判等。 */
+      const key = c => String(c).replace(/（[^）]*）/g, "").trim();
+      const uniq = new Set(cells.map(c => key(c).replace(/<[^>]+>/g, "")));
+      const noData = cells.every(c => /^—/.test(String(c)));
+      out.push({ label: label, cells: cells, same: uniq.size === 1, noData: noData, note: note || "" });
+    };
+    const P = (s, k) => {
+      const p = cmpPoint(s, k);
+      /* 关系写成「10·小凶（六合·化金）」：内层括号压平成 ·，否则「（六合（化金））」在 A5 里会串行，
+         而且比对时括号一旦被渲染裁掉，就会把「关系不同」误判成「完全一样」（P106 踩过同一个坑）。 */
+      const _r = (p.rel && p.rel !== "无") ? String(p.rel).replace(/[（）]/g, "·").replace(/·+$/, "") : "";
+      const rel = _r ? "（" + _r + "）" : "";
+      return p && p.v != null ? p.v + "·" + (p.f || "") + rel : "—";
+    };
+    put("地格", s => P(s, "地格"), "第二字笔画，随「怎么拆」变");
+    put("财格", s => P(s, "财格"));
+    put("灵格", s => P(s, "灵格"), "生肖，全批同一个");
+    put("总格", s => P(s, "总格"));
+    put("配偶", s => { const e = cmpExt(s, ctx); return e ? (e.spouse && e.spouse.v != null ? e.spouse.v + "·" + (e.spouse.f || "") : "—") : "—（缺父母姓）"; });
+    put("财帛宫", s => { const e = cmpExt(s, ctx); return e ? (e.wealth && e.wealth.v != null ? e.wealth.v + "·" + (e.wealth.f || "") : "—") : "—（缺父母姓）"; });
+    put("事业宫", s => { const e = cmpExt(s, ctx); return e ? (e.career && e.career.v != null ? e.career.v + "·" + (e.career.f || "") : "—") : "—（缺父母姓）"; });
+    put("机缘宫", s => P(s, "机缘宫"));
+    put("梅花", s => {
+      const ne = s && s.shapeNE;
+      if (!ne || ne.ok === false || !ne.stages) return "—";
+      return ne.stages.map(g => (g.hex || "") + "·" + (g.f || "")).join(" → ");
+    }, "本卦 → 互卦 → 变卦");
+    put("总分", s => s.total.toFixed(3));
+    return out;
+  }
+  function cmpCard(list, ctx) {
+    if (!list || list.length < 2) return "";
+    const MAXC = 4, shown = list.slice(0, MAXC), cut = list.length - shown.length;
+    const esc = esc5r;
+    const ver = (DATA.meta && DATA.meta.engine) || "";
+    const rows = cmpCells(shown, ctx);
+    /* 「都没算」不能算「完全一样」——那样卡上会说「配偶这一项这几个一模一样」，
+       其实是缺父母姓笔画、两边都是「—」。分成三类：有差别／完全一样／没算。 */
+    const noData = rows.filter(r => r.noData), rest = rows.filter(r => !r.noData);
+    const diff = rest.filter(r => !r.same && r.label !== "总分"), same = rest.filter(r => r.same);
+    /* X 相同 → 8 项常数：拿人格值判（缺的五格·梅花时按 null 处理，不硬说） */
+    const ren = shown.map(s => { const p = cmpPoint(s, "人格"); return p && p.v != null ? p.v : null; });
+    const sameX = ren.every(v => v != null && v === ren[0]) ? ren[0] : null;
+    const head = shown.map(s => '<th><span class="nm">' + esc(s.name.replace(ctx.surname || "", "")) + "</span>" +
+      '<div class="py">' + s.total.toFixed(3) + "</div></th>").join("");
+    const body = diff.map(r => '<tr><th class="lb">' + esc(r.label) + (r.note ? '<div class="mini">' + esc(r.note) + "</div>" : "") + "</th>" +
+      r.cells.map(c => "<td>" + esc(String(c)) + "</td>").join("") + "</tr>").join("");
+    const tail = rows.filter(r => r.label === "总分").map(r => '<tr class="tot"><th class="lb">分数<div class="mini">仅供参考</div></th>' +
+      r.cells.map(c => "<td>" + esc(String(c)) + "</td>").join("") + "</tr>").join("");
+    return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>对比卡 · ${esc(ctx.surname || "")}姓</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#eef1f6;display:flex;justify-content:center;padding:8mm 4mm;font:13px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#20242c}
+.sheet{background:#fff;width:148mm;padding:9mm 8mm 6mm;box-shadow:0 2px 14px rgba(30,45,80,.14)}
+.k{font-size:8.6px;letter-spacing:.18em;color:#8b95a6}
+h1{font-size:19px;margin:1.8mm 0 1.2mm;letter-spacing:.01em}
+.meta{font-size:10px;color:#6b7688;margin-bottom:2.4mm}
+.intro{background:#f4f7fd;border:1px solid #e2eaf8;border-radius:5px;padding:2.2mm 2.8mm;font-size:10.4px;line-height:1.66;color:#243043;margin-bottom:2.6mm}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:1.1mm 1.6mm;border-bottom:1px solid #eef1f6;font-size:10.6px;vertical-align:top}
+thead th{border-bottom:1.5px solid #d8e0ee;padding-bottom:1.4mm}
+thead th .nm{font-size:14px;font-weight:700}
+thead th .py{font-size:9px;color:#8b95a6;font-weight:400}
+.lb{width:24mm;color:#4a5568;font-weight:500}
+.mini{font-size:8.2px;color:#9aa4b4;font-weight:400;line-height:1.4}
+tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
+.say{margin-top:3mm;padding-top:2.4mm;border-top:1px solid #e6ebf4;font-size:10.6px;line-height:1.78}
+.say p{margin-bottom:1.2mm}
+.norec{margin-top:2.6mm;font-size:11px;color:#20242c;background:#fff8ec;border:1px solid #f2e2c4;border-radius:5px;padding:2mm 2.6mm}
+.foot{margin-top:2.6mm;padding-top:1.6mm;border-top:1px solid #eef1f6;font-size:7.8px;line-height:1.6;color:#9aa4b4}
+.bar{padding:6px 0;text-align:center}
+.bar button{font:inherit;font-size:12px;padding:5px 14px;border:1px solid #c9d6ef;background:#fff;color:#1a4fa0;border-radius:6px;cursor:pointer}
+@media print{body{background:#fff;display:block;padding:0}.bar{display:none}.sheet{box-shadow:none;width:148mm;padding:8mm 8mm 5mm}
+  h1{font-size:17px}.intro{font-size:9.4px;padding:1.8mm 2.4mm}th,td{padding:.8mm 1.3mm;font-size:9.6px}.say{font-size:9.6px}}
+@page{size:A5;margin:0}
+@media screen and (max-width:600px){.sheet{width:auto}}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">打印 / 存为 PDF</button></div>
+<div class="sheet">
+  <div class="k">一 张 对 比 卡 · 不 排 名</div>
+  <h1>这 ${shown.length} 个名字，差在哪</h1>
+  <div class="meta">${esc(ctx.surname || "")}姓　·　${esc(ctx.birth || "")}　·　你勾的 ${shown.length} 个</div>
+  <div class="intro">只摆<b>你点名的那 10 项</b>：地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花·总分。
+    同一个字数的拆分下，很多格本来就是同一个数——<b>下面只留有差别的那几行</b>，一样的并成一句写在结论里。</div>
+  <table>
+    <thead><tr><th class="lb">比什么</th>${head}</tr></thead>
+    <tbody>${body}${tail}</tbody>
+  </table>
+  <div class="say">
+    <p><b>真正分出差别的</b>：${diff.length ? diff.map(r => r.label).join("、") : "没有——这几项在这几个名字上一模一样"}。</p>
+    <p><b>完全一样的</b>：${same.length ? same.map(r => r.label).join("、") : "无"}${same.length ? "——并排看是同一个数，别在这些行里找区别。" : "。"}</p>
+    ${noData.length ? `<p><b>没算的</b>：${noData.map(r => r.label).join("、")}——这几项要父母姓笔画才成立，这次没填，所以两边都是「—」；<b>它不表示「一样」，只是没有数</b>。</p>` : ""}
+    ${diff.length === 0 && !noData.length ? `<p><b>这张卡只说明一件事</b>：它们在你点名的这 10 项上完全等价，机器这边挑不出高下——剩下就看念着顺不顺、写着顺不顺手。</p>` : ""}
+    ${sameX != null ? `<p><b>为什么一样</b>：这几个名字的「名＋字」总笔画都是 <b>${sameX}</b>，人格＝${sameX}、财格＝姓＋${sameX}、灵格＝生肖、总格、机缘宫就全是常数，只有<b>地格（第二字笔画）</b>和<b>梅花</b>会随「怎么拆」变。想看真正拉开差距的对比，请勾<b>总笔画不同的</b>名字。</p>` : ""}
+  </div>
+  <div class="norec"><b>这张纸没有推荐。</b>它只把差别摊开，选哪个是你们的事。</div>
+  ${cut > 0 ? `<div class="foot">你勾了 ${list.length} 个，卡上只排了前 ${MAXC} 个（顺序无意义）；其余在生成页的表里看。</div>` : ""}
+  <div class="foot">引擎 ${esc(ver)}　·　配偶／财帛宫／事业宫要父母姓笔画才算，缺就留「—」　·　机器能给的到此为止。</div>
+</div></body></html>`;
+  }
+
   function body(ctx) {
     const { surname, prof, list, mode, tier, dialect, dual, birth, sex, top } = ctx;
     const prov = ctx.prov || "";
@@ -2461,5 +2576,5 @@ ${APP.tieSrc()}
     return { rows: rows, bad: bad };
   }
 
-  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable };
+  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable, cmpCells, cmpCard };
 })(typeof window !== "undefined" ? window : globalThis);
