@@ -1663,7 +1663,7 @@
     const stCh = ch => ((MAP[ch] && MAP[ch][mode === "kx" ? "_kx" : "_cn"]) || 0);
     const stOf = c => (mode === "kx" ? (c._kx || 0) : (c._cn || 0));
     let prePairSet = null, preR2 = null, preRec = null, preSSt = 0, preZn = null, preFs = 0, preMs = 0;
-    if (global.NAME_EVAL && global.NAME_EVAL.recommend2) {
+    if (global.NAME_EVAL && global.NAME_EVAL.recommend3) {
       try {
         preZn = global.NAME_EVAL.zodiacOf(String(prof.bazi || "").split(/\s+/)[0]);
         preSSt = Array.from(surname).reduce((a, ch) => a + stCh(ch), 0);
@@ -1672,9 +1672,9 @@
         preFs = Array.from(String(opt.fs || "")).reduce((a, ch) => a + stCh(ch), 0);
         preMs = Array.from(String(opt.ms || "")).reduce((a, ch) => a + stCh(ch), 0);
         if (!preFs || !preMs) { preFs = 0; preMs = 0; }
-        preR2 = global.NAME_EVAL.recommend2(preSSt, preZn, 2, 2, preFs || undefined, preMs || undefined);
+        preR2 = global.NAME_EVAL.recommend3(preSSt, preZn, 3, 10, preFs || undefined, preMs || undefined);
         preRec = global.NAME_EVAL.recommend(preSSt, preZn);
-        /* 填了父母姓，X 的排序会变，带子要以 recommend2 的新 xs 为准（recommend 那条是旧口径） */
+        /* 带子以 recommend3 的 xs（前 10 组笔画涉及的 X）为准；recommend 那条是 1—12 旧口径 */
         if (preFs && preMs && preR2 && preR2.ok) {
           preRec = Object.assign({}, preRec, { x: preR2.xs.slice() });
         }
@@ -1847,6 +1847,12 @@
         out.push(mk(P[i], P[j]));
       }
     }
+    /* P154「换一批」：把已经给过的那批名字排掉再排序。剩不到 3 个就不排（宁可重复，不给空名单）。 */
+    if (opt.exclude && opt.exclude.length) {
+      const _ex = new Set(opt.exclude);
+      const _left = out.filter(x => !_ex.has(x.given));
+      if (_left.length >= Math.min(opt.top || 10, 3)) out.splice(0, out.length, ..._left);
+    }
     /* P140 笔画带（NameEvaluation 前半段）：推荐 x＝名+字总笔画，先算出来（报告要能解释），
        再按 opt.band 决定不干预 / 带内优先 / 只看带内。与引擎 generator(band=…) 同口径。 */
     const bandMode = opt.band === "prefer" ? "prefer" : (opt.band === "only" ? "only" : "off");
@@ -1854,15 +1860,18 @@
     let bandSet = null, bandInfo = null, pairSet = null;
     if (preRec && preRec.ok) {
       const rec = preRec, r2 = preR2;
-      bandSet = new Set(rec.x);
+      /* P154：带子以 recommend3 为准（X 只扫 1—12，前三扩 X／X+12／X+24，取前 10 组笔画）。
+         报告里的「推荐带」以前读的是 recommend()（1—12 的 top2），与引擎 p.band 不是一套，这里统一。 */
+      const xs = (r2 && r2.ok && r2.xs && r2.xs.length) ? r2.xs : rec.x;
+      bandSet = new Set(xs);
       if (r2 && r2.ok && r2.pairs && r2.pairs.length) pairSet = prePairSet;
-      bandInfo = { mode: bandMode, x: rec.x, top3: rec.top3, skipped: rec.skipped,
-        scanKeys: rec.scanKeys, surnameStrokes: preSSt, zodiac: preZn, plum: rec.plum,
-        span: bandPoints(rec.x, mode),                        // P142：这个带子里到底有多少组可用
-        pairs: (r2 && r2.ok) ? r2.pairs : null,               // P144：名／字分别笔画
-        x24: (r2 && r2.ok) ? r2.xs : null,
-        fs: preFs || null, ms: preMs || null,
-        split: (r2 && r2.ok) ? r2.detail : null };
+      bandInfo = { mode: bandMode, x: xs, top3: (r2 && r2.ok) ? r2.xs12 : rec.top3,
+        skipped: rec.skipped, scanKeys: rec.scanKeys, surnameStrokes: preSSt, zodiac: preZn,
+        plum: rec.plum, span: bandPoints(xs, mode),
+        pairs: (r2 && r2.ok) ? r2.pairs : null,
+        x24: xs, fs: preFs || null, ms: preMs || null,
+        split: (r2 && r2.ok) ? r2.detail : null,
+        expanded: (r2 && r2.ok) ? r2.expanded : null };
     }
     const bpOf = given => {
       const a = Array.from(given || "");

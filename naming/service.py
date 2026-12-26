@@ -33,7 +33,7 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         rad_q: int = 4, sem_q: int = 3,
         stroke_mode: str = "kx", use_shape: bool = True, pool_mode: str = "s",
         dual: str = "allow", shape_w: float = 0.05, band: str = "auto",
-        shape_gate: bool = True, wx_pos=None, fs: str = "", ms: str = ""):
+        shape_gate: bool = True, wx_pos=None, fs: str = "", ms: str = "", exclude=None):
     p = bazi_adapter.analyze(birth=birth, sex=sex, lon=lon, truesun=truesun, chart=chart)
     lib = get_lib()
     # 姓氏笔画缺失（生僻姓/异体姓）：字形路降级并明示，不静默按 0 画算
@@ -56,14 +56,17 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
             # P147：父母姓（可选）→ 6 个关系点按 0.5 份加进 X 层
             _fs_st = sum(_st(c, stroke_mode) for c in (fs or "")) if fs else 0
             _ms_st = sum(_st(c, stroke_mode) for c in (ms or "")) if ms else 0
-            _r2 = _ne.recommend2(_s_st, _zn, 2, 2, _fs_st or None, _ms_st or None)
-            band_pairs = set(_r2["pairs"])
+            # P154：1—12 初筛 → 前三扩 X／X+12／X+24 → 重算梅花＋81 → 前 10 组笔画再去组字
+            _r3 = _ne.recommend3(_s_st, _zn, 3, _ne.DEFAULT_N_PAIRS,
+                                 _fs_st or None, _ms_st or None)
+            band_pairs = set(_r3["pairs"])
             _rec = _ne.recommend(_s_st, _zn)
-            band_x = set(_rec["recommended"])
-            # P144 修：这里不写 mode（band 可能还是 "auto"），等开关判定完再回填，否则报告永远显示 off
-            p.band = {"x": _rec["recommended"], "top3": _rec["top3"],
-                      "x24": _r2["xs"], "pairs": _r2["pairs"],
-                      "split_detail": [{k: v for k, v in d.items() if k != "all"} for d in _r2["detail"]],
+            band_x = set(_r3["xs"])
+            p.band = {"x": _r3["xs"], "top3": _r3["xs12"], "x24": _r3["xs"],
+                      "pairs": _r3["pairs"], "n_pairs": len(_r3["pairs"]),
+                      "expanded": [{k: v for k, v in e.items() if k != "plum_hex"}
+                                   for e in _r3["expanded"]],
+                      "split_detail": [dict(d) for d in _r3["detail"]],
                       "skipped": _rec["skipped"], "scan_keys": _rec["scan_keys"],
                       "fs": _fs_st or None, "ms": _ms_st or None,
                       "surname_strokes": _s_st, "zodiac": _zn,
@@ -87,7 +90,7 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
                      dup_w=dup_w, dup_mode=dup_mode, dup_prov=dup_prov, rad_q=rad_q, sem_q=sem_q,
                      stroke_mode=stroke_mode, use_shape=use_shape, pool_mode=pool_mode,
                      dual=dual, shape_w=shape_w, band=band, band_x=band_x,
-                     wx_pos=wx_pos, band_pairs=band_pairs)
+                     wx_pos=wx_pos, band_pairs=band_pairs, exclude=exclude)
     # P142：顺手把「池子有多宽」算出来——带里每个 x 有多少组、哪个 x 一组都没有
     try:
         from .bandreach import pool_span, band_points

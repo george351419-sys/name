@@ -343,8 +343,69 @@
     return { ok: true, surnameStrokes: sSt, zodiac: zn, rows, xs, pairs: uniq, detail, scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
   }
 
+  /* ── P154：X 层只扫 1—12，再把前三名展开 X／X+12／X+24 ──────────────
+     用户观察（对）：X 与 X+12 在多数项上同结果——地支循环 12、五行循环 12、
+     三才／九星按 8、81 数理按 81，所以 +12 真正会变的是梅花上卦（X%8）与 81 数理（X%81）。
+     于是：1—12 初筛 → 前三名各扩三档 → 重算「梅花＋81」→ 拆 a+b → 三轴打分
+     → 取前 n 组笔画组合（每个 X 最多 2 组，不够再放宽）→ 拿这 n 组去组字。
+     与 Python 侧 naming/nameeval.py:recommend3 同口径（权重 0.55／0.30／0.15）。 */
+  const X_EXPAND = [0, 12, 24], X_BASE_W = 0.55, X_PLUM_W = 0.30, X_SHU81_W = 0.15, N_PAIRS = 10;
+  function xRecheck(y, sSt, zn) {
+    const base = scanRow(y, sSt, zn), pl = plum(sSt, y, zn), s81 = shu81Of(y);
+    const s81v = s81.score === null ? 0.5 : s81.score;
+    const sc = X_BASE_W * base.score + X_PLUM_W * pl.score + X_SHU81_W * s81v;
+    return { x: y, score: r3(sc) / 1000, base: base.score, plum: pl.score,
+             plumHex: pl.stages.map(st => st.hexagram), shu81: s81v, shu81Grade: s81.grade };
+  }
+  function recommend3(sSt, zn, topX, nPairs, fsSt, msSt) {
+    if (!sSt || !zn) return { ok: false, why: "笔画带要姓氏笔画与生肖" };
+    topX = topX || 3; nPairs = nPairs || N_PAIRS;
+    const rows = [];
+    for (let x = 1; x <= 12; x++) rows.push(scanRow(x, sSt, zn, fsSt, msSt));
+    const xs12 = topN(rows, topX), baseOf = {};
+    rows.forEach(r => { baseOf[r.x] = r.score; });
+    const expanded = [];
+    for (const x of xs12) {
+      for (const d of X_EXPAND) {
+        const y = x + d;
+        if (y < 1 || y > 48) continue;
+        const r = xRecheck(y, sSt, zn);
+        r.x12 = x; r.delta = d; r.xScore = baseOf[x];
+        expanded.push(r);
+      }
+    }
+    expanded.sort((p, q) => (q.score - p.score) || (p.x - q.x));
+    const pool = [];
+    for (const c of expanded) {
+      const sp = splitOfX(c.x, sSt, zn).filter(r => r.a >= 2 && r.a <= 24 && r.b >= 2 && r.b <= 24);
+      sp.slice(0, 6).forEach((r, i) => {
+        pool.push({ a: r.a, b: r.b, x: c.x, xScore: c.score, rankInX: i, score: r.score,
+                    dige: r.dige, digeGrade: r.digeGrade, digeRel: r.digeRel,
+                    plumAb: r.plumAb, plumAbHex: r.plumAbHex,
+                    shu81: r.shu81 && r.shu81.grade, shu81Score: r.shu81 && r.shu81.score });
+      });
+    }
+    pool.sort((p, q) => (q.score - p.score) || (p.a - q.a));
+    const pairs = [], detail = [];
+    for (const cap of [2, 3, 6]) {
+      const perX = {};
+      detail.forEach(r => { perX[r.x] = (perX[r.x] || 0) + 1; });
+      for (const r of pool) {
+        if (pairs.length >= nPairs) break;
+        if (pairs.some(q => q[0] === r.a && q[1] === r.b)) continue;
+        if ((perX[r.x] || 0) >= cap) continue;
+        pairs.push([r.a, r.b]); detail.push(r); perX[r.x] = (perX[r.x] || 0) + 1;
+      }
+      if (pairs.length >= nPairs) break;
+    }
+    const xs = [];
+    pairs.forEach(([a, b]) => { if (xs.indexOf(a + b) < 0) xs.push(a + b); });
+    return { ok: true, surnameStrokes: sSt, zodiac: zn, rows, xs12, expanded, xs,
+             pairs, detail, nPairs, scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
+  }
+
   global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED,
-    scan24, splitOfX, plumAB, recommend2,
+    scan24, splitOfX, plumAB, recommend2, recommend3, xRecheck,
     SHU81, shu81Of, HEXA_GRADE, HEXA_HARD, HARD_CAP,
     SPLIT_W: { dige: SPLIT_DIGE_W, plum: SPLIT_PLUM_W, shu81: SPLIT_SHU81_W },
     SCAN_W: { core: W_CORE, ext: W_EXT, nine: W_NINE }, scanRow, DZREL };

@@ -618,4 +618,93 @@ def recommend2(surname_strokes: int, zodiac_num: int, top_x: int = 2,
             "rows": rows, "xs": xs, "pairs": uniq, "detail": detail,
             "scan_keys": list(SCAN_KEYS), "skipped": list(SCAN_SKIPPED)}
 
+# ── P154：X 层只扫 1—12，再把前三名展开 X／X+12／X+24 ─────────────────────
+# 用户的观察（正确）：X 与 X+12 在多数项上结果一样——地支循环 12、五行循环 12、
+# 三才／九星按 8 循环、81 数理按 81 循环，所以「+12」真正变的是
+# **梅花上卦（X%8）** 与 **81 数理（X%81）**，其余全是同一个地支。
+# 既然两者同余，扫 1—24 就是白扫一遍：只扫 1—12，再把前三名各扩成三档
+# （X、X+12、X+24），对这九个 X 重算「梅花＋81」，然后拆 a+b、按三轴打分，
+# 汇总取前 n 组笔画组合去组字——多样性来自「十组不同笔画」而不是「一个 X 硬撑」。
+X_EXPAND = (0, 12, 24)
+X_BASE_W, X_PLUM_W, X_SHU81_W = 0.55, 0.30, 0.15   # X 层复算：六点＋九星 0.55／梅花 0.30／81 数理 0.15
+DEFAULT_N_PAIRS = 10
 
+
+def x_recheck(y: int, s_st: int, zn: int) -> dict:
+    """X 层复算：把 1—12 里筛出来的 X 扩到 X／X+12／X+24 后重算分。
+
+    六点＋九星那条（_scan_row）占 0.55，它随 +12 几乎不变（地支同余）；
+    梅花（上卦 = y%8）占 0.30、81 数理（人格数 y）占 0.15——这两条才会真的变。
+    """
+    base = _scan_row(y, s_st, zn)
+    pl = plum(s_st, y, zn)
+    s81 = shu81_of(y)
+    s81v = s81["score"] if s81["score"] is not None else 0.5
+    sc = X_BASE_W * base["score"] + X_PLUM_W * pl["score"] + X_SHU81_W * s81v
+    return {"x": y, "score": _r3(sc) / 1000, "base": base["score"],
+            "plum": pl["score"], "plum_hex": [st["hexagram"] for st in pl["stages"]],
+            "shu81": s81v, "shu81_grade": s81.get("grade")}
+
+
+def recommend3(surname_strokes: int, zodiac_num: int, top_x: int = 3,
+               n_pairs: int = DEFAULT_N_PAIRS, fs_st: Optional[int] = None,
+               ms_st: Optional[int] = None, lo: int = 2, hi: int = 24) -> dict:
+    """1—12 初筛 → 前三名扩成 X／X+12／X+24 → 重算梅花与 81 → 拆 a+b → 取前 n 组笔画。
+
+    lo／hi：单字可用笔画区间（默认 2—24，字库里 1 画没有字、25 画只有 3 个字）。
+    组字时再去掉池子里真的凑不出的组合，所以这里只做粗筛。
+    每个 X 最多出 2 组（不够 10 组时放宽到 3 组），否则一个高分 X 会把 10 个名额吃满，
+    十组笔画全挤在同一对相近数字上，多样性反而更差。
+    """
+    rows = [_scan_row(x, surname_strokes, zodiac_num, fs_st, ms_st) for x in range(1, 13)]
+    xs12 = _top_n(rows, top_x)
+    base_of = {r["x"]: r["score"] for r in rows}
+    expanded = []
+    for x in xs12:
+        for d in X_EXPAND:
+            y = x + d
+            if y < 1 or y > 48:
+                continue
+            r = x_recheck(y, surname_strokes, zodiac_num)
+            r["x12"] = x
+            r["delta"] = d
+            r["x_score"] = base_of.get(x)
+            expanded.append(r)
+    expanded.sort(key=lambda r: (-r["score"], r["x"]))
+    pool = []
+    for c in expanded:
+        sp = split_of_x(c["x"], surname_strokes, zodiac_num)
+        sp = [r for r in sp if lo <= r["a"] <= hi and lo <= r["b"] <= hi]
+        for i, r in enumerate(sp[:6]):
+            pool.append({"a": r["a"], "b": r["b"], "x": c["x"], "x_score": c["score"],
+                         "rank_in_x": i, "score": r["score"], "dige": r["dige"],
+                         "dige_grade": r["dige_grade"], "dige_rel": r["dige_rel"],
+                         "plum_ab": r["plum_ab"], "plum_ab_hex": r["plum_ab_hex"],
+                         "shu81": (r["shu81"] or {}).get("grade"),
+                         "shu81_score": (r["shu81"] or {}).get("score")})
+    pool.sort(key=lambda r: (-r["score"], r["a"]))
+    pairs, detail = [], []
+    for cap in (2, 3, 6):
+        per_x: Dict[int, int] = {}
+        for r in detail:
+            per_x[r["x"]] = per_x.get(r["x"], 0) + 1
+        for r in pool:
+            if len(pairs) >= n_pairs:
+                break
+            if (r["a"], r["b"]) in pairs:
+                continue
+            if per_x.get(r["x"], 0) >= cap:
+                continue
+            pairs.append((r["a"], r["b"]))
+            detail.append(r)
+            per_x[r["x"]] = per_x.get(r["x"], 0) + 1
+        if len(pairs) >= n_pairs:
+            break
+    xs = []
+    for a, b in pairs:
+        if a + b not in xs:
+            xs.append(a + b)
+    return {"ok": True, "surname_strokes": surname_strokes, "zodiac": zodiac_num,
+            "rows": rows, "xs12": xs12, "expanded": expanded, "xs": xs,
+            "pairs": pairs, "detail": detail, "n_pairs": n_pairs,
+            "scan_keys": list(SCAN_KEYS), "skipped": list(SCAN_SKIPPED)}

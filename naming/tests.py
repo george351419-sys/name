@@ -1287,15 +1287,18 @@ def t_band_modes():
     for band in ("off", "prefer", "only"):
         p, c = service.run("林", birth="2026-12-18 08:30", sex="male", top=6, band=band)
         ps[band] = (p, c)
+    # P154：X 层只扫 1—12（X 与 X+12 同余），再扩成 X／X+12／X+24，取前 10 组笔画
     band_x = set(ps["off"][0].band["x"])
-    assert band_x == {17, 5}, band_x
+    assert band_x == {26, 14, 29, 23, 17}, band_x
     from .strokes import strokes as _st
     xs = lambda lst: [sum(_st(ch, "kx") for ch in r.given) for r in lst]
     # P144：带子细化到「名 a ／ 字 b」，只看带内＝笔画对必须落在这四对里（不再只判总和）
     pairs = {tuple(x) for x in ps["off"][0].band["pairs"]}
     # P147：X 层加九星轴后，11 与 23 的分序对调（23 在前），拆分排序随之变
-    assert pairs == {(5, 6), (7, 4), (7, 16), (8, 15), (16, 7)}, pairs
-    assert ps["off"][0].band["x24"] == [11, 23], ps["off"][0].band["x24"]
+    assert pairs == {(7, 10), (7, 16), (7, 22), (8, 15), (9, 5),
+                     (9, 17), (11, 3), (13, 13), (15, 2), (15, 14)}, pairs
+    assert len(pairs) == 10, pairs
+    assert ps["off"][0].band["x24"] == [26, 14, 29, 23, 17], ps["off"][0].band["x24"]
     bps = lambda lst: [tuple(_st(ch, "kx") for ch in r.given) for r in lst]
     assert all(t in pairs for t in bps(ps["only"][1])), bps(ps["only"][1])
     assert bps(ps["prefer"][1])[0] in pairs, bps(ps["prefer"][1])
@@ -1334,8 +1337,9 @@ def t_band_funnel():
     p, _c = _svc.run("林", birth="2026-12-18 08:30", sex="male", top=10, band="only")
     f = band_funnel(p, get_lib(), surname="林", sex="male", mode="kx",
                     dialect_w=0.05, gate=0.5, band=p.band["x"])
-    assert f == {"pool": 1007, "sexed": 877, "gated": 16181,
-                 "elem": 9335, "homo": 9332, "tab": 9154}, f
+    # P154：带子从「5 组笔画」放宽到「前 10 组」（X 扩了三档），试算级数随之变大
+    assert f == {"pool": 1007, "sexed": 877, "gated": 85800,
+                 "elem": 51385, "homo": 51362, "tab": 50737}, f
     assert f["pool"] >= f["sexed"] >= 0
     assert f["gated"] >= f["elem"] >= f["homo"] >= f["tab"], "四道闸只能越拦越少"
     # 方言权重 0 ＝ 不看方言，最后一级不该再减

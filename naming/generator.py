@@ -22,7 +22,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
              dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3,
              dual: str = "off", shape_w: float = 0.0,
              band: str = "off", band_x=None,
-             wx_pos=None, band_pairs=None) -> List[Scored]:
+             wx_pos=None, band_pairs=None, exclude=None) -> List[Scored]:
     """生成候选名。
 
     规则：
@@ -199,6 +199,11 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
         if r.given not in best or r.score > best[r.given].score:
             best[r.given] = r
     vals = list(best.values())
+    # P154「换一批」：把上一批已经给过的名字排掉；排掉后不够 top 就不排（宁可重复也不给空名单）
+    if exclude:
+        _left = [r for r in vals if r.given not in exclude]
+        if len(_left) >= min(top, 3):
+            vals = _left
     if require:
         vals = [r for r in vals if all(ch in r.given for ch in require)]
         if not vals:

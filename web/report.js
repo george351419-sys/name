@@ -1290,12 +1290,66 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     var foot = opt.page
       ? "「基线」是你这次会话第一次生成的那一档。<b>改了方言／降权／门槛／并表／同名口径就算换了一组参数</b>，会另起一组、不再互相覆盖；同一组里换配额才是同一行表格内的若干档。活跃组最多留 5 组、每组 5 档，更早的组折叠进「更早」而不是删除。换姓名／命盘／字库或刷新页面都会清空。"
       : "「基线」是这次会话第一次生成用的那一档；报告是当时的快照，不带按钮。";
-    return "<details class='cal' style='margin:10px 0'" + (opt.page ? " open" : "") + "><summary>这次比过的几档（" + h.length + " 条"
-      + (all.length > 1 ? "，分 " + all.length + " 组参数" : "") + "，活跃最多 5 组）</summary>"
+    /* P154：这块以前默认展开、术语又密（配额／义类／部首／基线／跨盘），用户原话是
+       「放这么多在这里，看不懂，反而不敢用」。改成默认收起，标题只说人话：
+       它回答的只有一个问题——「换个名额松紧，能出几个、谁排前面」。 */
+    return "<details class='cal' style='margin:10px 0'><summary>把名额松紧换几档试过的记录（" + h.length + " 档"
+      + (all.length > 1 ? "，分 " + all.length + " 组参数" : "") + "）· 点开看每档出了几个</summary>"
+      + "<div class='mini' style='margin:4px 0 2px'>这一块只回答一件事：<b>把「同部首最多几个／同义类最多几个」调松或收紧，会多出几个名字、谁排到前面</b>。它不影响你眼前这份名单，也不进分数——不想看可以一直收着。</div>"
       + (crossN ? "<div class='mini' style='color:#a33;margin:6px 0'>⚠ 跨命盘对照：下面有 <b>" + crossN + "</b> 档来自别的姓氏／命盘／字库／省份（悬停行首可看来源），分数不能横比——只能看各自「出几名／谁在前」与「为什么是这么多」；<b>最高分只作记录，别拿来比大小</b>。</div>" : "")
       + body + "<div class='mini' style='margin-top:6px'>" + foot
       + (opt.clear ? " <button id='histClear' style='margin-left:8px;font-size:12px;padding:1px 8px;width:auto;min-width:0'>清空清单</button>" : "")
       + "</div></details>";
+  }
+
+  /* ── P154：勾选对比表（只放用户点名的那 10 项）─────────────────────────
+     地格／财格／灵格／总格／配偶／财帛宫／事业宫／机缘宫／梅花／总分。
+     前四项＋机缘宫来自这名自己的七个能量点；配偶／财帛宫／事业宫要父母姓笔画，
+     没填就给「—（填父母姓才算）」，不拿别的数冒充；梅花给本/互/变三卦的卦名与吉凶。 */
+  function cmpPoint(s, k) {
+    const ne = s && s.shapeNE;
+    if (!ne || ne.ok === false || !ne.pts) return null;
+    return ne.pts.find(p => p.k === k) || null;
+  }
+  function cmpCell(p) {
+    if (!p || p.v == null) return '<span class="mini" style="color:#a2540a">—</span>';
+    const rel = (p.rel && p.rel !== "无") ? '<span class="mini">（' + esc(p.rel) + '）</span>' : "";
+    return "<b>" + p.v + "</b>·" + esc(p.f || "—") + rel;
+  }
+  function cmpExt(s, ctx) {
+    const bi = (ctx && ctx.bandInfo) || {};
+    const NE = global.NAME_EVAL;
+    const ren = cmpPoint(s, "人格");
+    if (!NE || !NE.scanRow || !ren || !bi.surnameStrokes || !bi.zodiac || !bi.fs || !bi.ms) return null;
+    try {
+      const r = NE.scanRow(ren.v, bi.surnameStrokes, bi.zodiac, bi.fs, bi.ms);
+      const g = k => (r.points || []).find(p => p.key === k) || null;
+      return { spouse: g("配偶"), wealth: g("财帛宫"), career: g("事业宫") };
+    } catch (e) { return null; }
+  }
+  function cmpPlum(s) {
+    const ne = s && s.shapeNE;
+    if (!ne || ne.ok === false || !ne.stages) return '<span class="mini" style="color:#a2540a">—</span>';
+    return ne.stages.map(g => '<span class="mini">' + esc(g.kind || "") + "</span> " + esc(g.hex || "") + "·" + esc(g.f || "")).join("<br>");
+  }
+  function cmpTable(list, ctx) {
+    const nm = list.map(s => "<th>" + esc(s.name) + '<br><span class="sc">' + s.total.toFixed(3) + "</span></th>").join("");
+    const row = (label, fn) => "<tr><th style='width:92px'>" + label + "</th>" + list.map(s => "<td>" + fn(s) + "</td>").join("") + "</tr>";
+    const ext = s => cmpExt(s, ctx);
+    return "<div class='tw'><table class='cmp'><thead><tr><th style='width:92px'>对比项</th>" + nm + "</tr></thead><tbody>"
+      + row("地格", s => cmpCell(cmpPoint(s, "地格")))
+      + row("财格", s => cmpCell(cmpPoint(s, "财格")))
+      + row("灵格", s => cmpCell(cmpPoint(s, "灵格")))
+      + row("总格", s => cmpCell(cmpPoint(s, "总格")))
+      + row("配偶", s => { const e = ext(s); return e ? cmpCell(e.spouse) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
+      + row("财帛宫", s => { const e = ext(s); return e ? cmpCell(e.wealth) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
+      + row("事业宫", s => { const e = ext(s); return e ? cmpCell(e.career) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
+      + row("机缘宫", s => cmpCell(cmpPoint(s, "机缘宫")))
+      + row("梅花（本/互/变）", cmpPlum)
+      + row("总分", s => '<span class="sc">' + s.total.toFixed(3) + "</span>")
+      + "</tbody></table></div>"
+      + "<div class='mini' style='margin:4px 0 0;color:#6b7688'>每一格是「数·吉凶（与人格的地支关系）」；梅花那行是早年/中年/晚年三卦（本卦/互卦/变卦）的卦名与卦象档。"
+      + "配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就留「—」，不拿别的数顶替。</div>";
   }
 
   function body(ctx) {
@@ -2407,5 +2461,5 @@ ${APP.tieSrc()}
     return { rows: rows, bad: bad };
   }
 
-  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU };
+  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable };
 })(typeof window !== "undefined" ? window : globalThis);

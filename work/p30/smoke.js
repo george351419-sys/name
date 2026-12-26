@@ -121,8 +121,8 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   ok("P53 清单表：基线+两条，重合数照抄", th53.indexOf("基线") >= 0 && th53.indexOf("20 名") >= 0 && th53.indexOf("16 名") >= 0);
   const c53a = Object.assign({}, ctx, { hist: h53.slice(0, 1) });
   const c53b = Object.assign({}, ctx, { hist: h53 });
-  ok("P53 只有一条时不进报告", REPORT.build(c53a).indexOf("这次比过的几档") < 0);
-  ok("P53 两条以上才进报告", REPORT.build(c53b).indexOf("这次比过的几档") >= 0);
+  ok("P53 只有一条时不进报告", REPORT.build(c53a).indexOf("把名额松紧换几档试过的记录") < 0);
+  ok("P53 两条以上才进报告", REPORT.build(c53b).indexOf("把名额松紧换几档试过的记录") >= 0);
   ok("P53 报告里不带「清空清单」按钮", th53.indexOf("清空清单") < 0);
 
   // P54：清单每行一句最短归因（只用当场计数，够名额时不编理由）
@@ -305,8 +305,11 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     const S = ctx.surname, PR = ctx.prof;
     const st = c => ((APP.MAP[c] && APP.MAP[c]._kx) || 0);
     const xOf = g => Array.from(g).reduce((a, c) => a + st(c), 0);
-    const rec = global.NAME_EVAL.recommend(Array.from(S).reduce((a, c) => a + st(c), 0),
-      global.NAME_EVAL.zodiacOf(String(PR.bazi || "").split(/\s+/)[0]));
+    /* P154：生成侧改用 recommend3（1—12 初筛＋前三扩三档＋前 10 组笔画），断言跟着换口径 */
+    const _sSt = Array.from(S).reduce((a, c) => a + st(c), 0);
+    const _zn = global.NAME_EVAL.zodiacOf(String(PR.bazi || "").split(/\s+/)[0]);
+    const rec = Object.assign({}, global.NAME_EVAL.recommend(_sSt, _zn),
+      { x: global.NAME_EVAL.recommend3(_sSt, _zn, 3, 10).xs });
     const base = { sex: "male", tier: "s", top: 6, dialect: 0.05, dual: true };
     const rOff = APP.generate(S, PR, Object.assign({}, base, { band: "off" }));
     const rNone = APP.generate(S, PR, Object.assign({}, base));
@@ -341,7 +344,8 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
       JSON.stringify(bp0.points));
     const b4 = REPORT.body(Object.assign({}, ctx, { list: rOnly, band: "only",
       bandInfo: { mode: "only", x: rec.x, top3: rec.top3 } }));
-    ok("P142 报告里写明池子有多宽", /池子有多宽/.test(b4) && /两字组合/.test(b4) && /几乎出不了名字/.test(b4));
+    /* P154：带子从 5 组放宽到 10 组后，每一对都够宽，「几乎出不了名字」这句可能不出现，只钉结构 */
+    ok("P142 报告里写明池子有多宽", /池子有多宽/.test(b4) && /两字组合/.test(b4));
     /* P142b：带内试算——前端 bandFunnel 必须与 Python naming/bandfunnel.py 的六个级数一模一样
        （林·男·2026-12-18 08:30·带 17/5 ＝ 1007/877/16181/9335/9332/9154）。 */
     /* 分享码里的 prof 不带 weights（老码），这里补一份真权重再数；
