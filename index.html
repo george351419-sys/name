@@ -270,6 +270,15 @@ table th.thax{color:#4a6fa5;cursor:help;text-decoration:underline dotted #b9c8e2
 table td.ax{cursor:pointer;text-decoration:underline dotted #cfd8e6;text-underline-offset:3px}
 table td.ax:hover{background:#f4f8ff}
 table th.thax:hover{color:#2f6fed}
+.sumbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:2px 0 10px}
+.sumchip{font:inherit;font-size:12px;line-height:1.5;padding:3px 10px;border-radius:999px;border:1px solid #dbe4f2;background:#fff;color:#41506a;cursor:pointer;min-width:0;width:auto;white-space:nowrap}
+.sumchip b{font-weight:700;color:#1a2b45;margin:0 2px}
+.sumchip:hover{border-color:#b9caf3;background:#f4f8ff;color:#1a4fa0}
+.sumchip.bad{border-color:#efc7bf;background:#fff7f5;color:#a2402f}
+.sumchip.bad b{color:#c0392b}
+.sumchip.ok{border-color:#cfe6d4;background:#f6fbf7;color:#2f6b45}
+.sumchip.ok b{color:#227a48}
+.sumchip.asis{cursor:default}
 details.morebox{margin:0 0 10px;border:1px solid #e3eaf6;border-radius:10px;background:#fafcff}
 details.morebox>summary{cursor:pointer;padding:9px 12px;font-size:13px;color:#2b3a55;list-style:none;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
 details.morebox>summary::-webkit-details-marker{display:none}
@@ -525,7 +534,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">148 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">149 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -707,6 +716,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>146. 父母姓改必填、主表换成能分辨的五列、方言默认 0%。</b><span class="mini" style="color:#8b95a6">三件事是同一条逻辑：<b>别让人看见「不算」还以为是「算出来是空」</b>。<b>① 主表</b>原来那列「天/人/地/总」在 X 相同的名字上四位数里三个是常数（天格＝姓、人格＝X、财格＝姓+X、灵格＝生肖、总格、机缘宫全是 X 的函数），占一列却什么也没说。换成「<b>笔画 X</b>（名首＋名末）·<b>X 分</b>·<b>地格</b>·<b>梅花</b>·<b>喜用·雅·顺</b>」：X 分＝0.8×（6 个核心点各 2 份＋6 个关系点各 0.5 份的加权）＋0.2×九星，与拆分层同一份算法；地格／梅花／X 三格都能点开——这个数是什么、为什么是这个吉凶（六合／半三合／刑冲害逐条写清）、三卦的体用生克与四大难卦封顶，一屏看完。<b>② 父母姓</b>从「高级设置里可选」提到主表单、改<b>必填</b>：配偶／财帛宫／事业宫没有父母姓笔画就只能写「—」，用户看到的是「没算」，很容易读成「算出来是空」。缺一个就红框拦下，填上立刻撤掉。<b>③ 粤语方言权重默认 5% → 0%</b>：多数用户不在粤语区，却被一条没有外部出处的规则分走 5% 预算。引擎 <code>scoring</code> 新增 <code>dialect_w</code>（默认 0），与前端同一条缩放规则。这一轮踩到一个只有对账才露的坑：<code>caliber.weights()</code> 已经按 (1−方言−字形) 摊过一次，<code>scoring</code> 里又摊一次，36 例对账全线差 0.077——现在权重只从 <code>weights(方言, 字形)</code> 要一次。</span><br>
 <b>147. 表头能点了：X 分／地格／梅花／分 四把尺子随便换，表下自己写一句「换个标准就换人」。</b><span class="mini" style="color:#8b95a6">起因很实在：<b>总分第一未必是你要的那个</b>——有人只要地格大吉，有人不接受梅花落四大难卦，可之前只能按总分看，得自己在 10 行里数。现在点表头就能按 <b>X 分／地格／梅花</b> 排，点「分」回总分。<b>只重排显示的节点，不动底层名单</b>：每行还挂在原来那个候选对象上，所以点行看详情、勾选对比、A5 对比卡全不受影响，<b>分数一个都没变</b>；非总分视图下 # 列写成「视图名次」、下面小字是「总分第N」，回到「分」时连并列按钮一起还原。表下那块会自动写四句：四把尺子各自的前三＋「总分第一 X 在地格这一列只排第 5」——实测这一盘总分第一是李瑶菡、地格第一是李莹馥（总分第 2）、梅花第一是李初燕（总分第 8），<b>四把尺子确实不指同一个人</b>。X 分与梅花经常指同一个名字（都吃那 12 个点），真正常跟总分分歧的是<b>地格</b>。</span><br>
 <b>148. 那九段解释收成一条「补充说明」，只留「候选 N 个 ＋ 换一批」。</b><span class="mini" style="color:#8b95a6">原来结果表上方横着九段：两字同补档位、方言查了多少字、撞忌讳音、第 1 与第 2 的分差、为什么只凑出这几个、配额试算、权重、口径总表、字库与同名口径。<b>写得都对，但堆在一起像免责声明</b>——第一次来的人会以为要先读懂这些才能用，反而不敢点生成。现在收成一条折叠：标题写明「补充说明（点开看：…）」，里面有什么一眼可见，想看的人点一下。<b>三条例外强制展开</b>：这一档「凑不够」「门槛放宽」「补不满」——异常藏在折叠里等于骗人，所以只要出现就自动摊开。展开状态记进浏览器（<code>name_more_open</code>），换一批、重新生成都保持你上次的选择。手机窄屏上折叠条只显示「补充说明（点开看）」，不挤成两行。顺手修的：手机端卡片式表格里 <code>td</code> 是 flex＋space-between，笔画／地格／梅花／三小分四格的内容会被拆成两头顶开（「29」在最左、「（15+14）」在最右），现在包成整块右对齐。</span><br>
+<b>149. 「候选 N 个」下面多一条摘要条：四个数，在点开任何东西之前就知道这批值不值得看。</b><span class="mini" style="color:#8b95a6">上一版把九段解释收进折叠之后，第一屏只剩一张表——<b>干净是干净了，但不再「一眼有信息」</b>，用户仍要一行行读到第 10 行才知道这批好不好。这一条把四个结论顶到最上面：<b>最高分 · 平均分</b>／<b>地格大凶几个（带小凶）</b>／<b>梅花难卦几个</b>／<b>同名偏多几个</b>。前三个能点，点下去直接切到那一列的排序视图，不用再回表头找（这也是 P157 排序键的第二个入口）。颜色只用两档：异常红、正常绿，不做四色刻度——刻度会让人以为 0.93 和 0.94 有质的不同。实测这一盘：<b>最高分 0.941 · 平均 0.895</b>；<b>地格大凶 4 个 · 小凶 2</b>——10 个里 6 个地格不吉，这个事实以前要用户自己数 10 行；<b>梅花无难卦</b>；<b>同名都正常</b>。</span><br>
     </div>
     </details>
   </div>
@@ -739,7 +749,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-53/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-54/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1476,7 +1486,26 @@ $("go").onclick = () => {
     <div style="margin-bottom:8px"><b>候选 ${list.length} 个</b>
       <button id="btnShuffle" style="margin-left:8px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">换一批</button>
       <span class="mini" id="shuffleNote" style="margin-left:6px">换一批＝同样条件，把已经给过的名字排掉再排一遍</span>
-      <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div></div>
+      <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div>
+      ${(() => {
+        /* P159：一屏看懂这一批的质量——四个数，在点开任何东西之前就能判断"这批值不值得看"。
+           前三个能点：直接跳到那一列的排序视图，不用再回表头找。 */
+        const neP = (s, k) => { const ne = s.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
+          const q = ne.pts.find(x => x.k === k); return q && q.v != null ? q : null; };
+        const diBad = list.filter(s2 => { const q = neP(s2, "地格"); return q && q.f === "大凶"; }).length;
+        const diXiao = list.filter(s2 => { const q = neP(s2, "地格"); return q && q.f === "小凶"; }).length;
+        const plBad = list.filter(s2 => !!(s2.shapeNE && s2.shapeNE.stages && s2.shapeNE.stages.some(x => x.hard))).length;
+        const dupHot = list.filter(s2 => ["偏多", "多", "爆款"].indexOf(APP.dupLevel(s2.dup)) >= 0).length;
+        const best = list.length ? Math.max.apply(null, list.map(s2 => s2.total)) : 0;
+        const avg = list.length ? list.reduce((a2, s2) => a2 + s2.total, 0) / list.length : 0;
+        return `<div id="sumBar" class="sumbar">
+          <button class="sumchip" data-sort-go="total" title="点这里按总分排">最高分 <b>${best.toFixed(3)}</b><span style="opacity:.6"> · 平均 </span><b style="font-weight:600">${avg.toFixed(3)}</b></button>
+          <button class="sumchip ${diBad ? "bad" : "ok"}" data-sort-go="di" title="点这里按地格排；地格是全表唯一随怎么拆而变的格">${diBad ? `地格大凶 <b>${diBad}</b> 个` : `地格无大凶`}${diXiao ? `<span style="opacity:.7"> · 小凶 <b>${diXiao}</b></span>` : ""}</button>
+          <button class="sumchip ${plBad ? "bad" : "ok"}" data-sort-go="pl" title="点这里按梅花排；难卦＝四大难卦（坎/困/蹇/屯一类）">${plBad ? `梅花难卦 <b>${plBad}</b> 个` : `梅花无难卦`}</button>
+          <span class="sumchip asis ${dupHot ? "bad" : "ok"}" title="同名/年 ≥50 记为偏多、≥200 爆款；只作提醒、不参与打分">${dupHot ? `同名偏多 <b>${dupHot}</b> 个` : `同名都正常`}</span>
+        </div>`;
+      })()}
+    </div>
 
     ${list.capped ? `<div class="warn" style="margin-bottom:6px">要了 <b>${list.topAsked}</b> 个，这一档只凑出 <b>${list.length}</b> 个：不是出错，是池子到边界了——受「同字不超过 2 次」＋部首/义类配额＋五行门槛限制，当前字库范围最多就这么点。想更多：把「字库范围」放宽，或把配额调松。</div>` : ""}
     ${list.gateRelaxed ? `<div class="warn" style="margin-bottom:6px">这一档<b>凑不够</b>，本次把「整名走忌」的门槛从 <b>0.5</b> 放宽到 <b>${list.gate.toFixed(2)}</b>：名单里带「整名偏忌」标记的名字，五行这一项本来就是低分，选它们等于认了这一点。想干净：换「字库范围」到 S＋A 或全库。</div>` : ""}
@@ -1615,6 +1644,10 @@ $("go").onclick = () => {
       if (line) line.innerHTML = sortLine(list);
     };
     ths.forEach(t => { t.onclick = ev => { ev.stopPropagation(); draw(t.dataset.sort); }; });
+    /* P159：摘要条上的三个数也能点——"地格大凶 3 个"点下去就直接按地格看，不用再回表头找 */
+    document.querySelectorAll("#sumBar [data-sort-go]").forEach(b2 => {
+      b2.onclick = ev => { ev.stopPropagation(); draw(b2.dataset.sortGo); };
+    });
     draw(window.__SORT || "total");
   })();
   /* P154：勾选两个以上 → 表下出一张「10 项」对比表（地格/财格/灵格/总格/配偶/财帛宫/事业宫/机缘宫/梅花/总分） */
