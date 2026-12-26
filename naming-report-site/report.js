@@ -611,20 +611,29 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     C: "冲 → 大凶 0.00", X: "刑 → 大凶 0.00", A: "害 → 小凶 0.30", "": "无刑冲合害 → 按五行档" };
   var SH_CODE = { "吉": "G", "半吉半凶": "B", "凶": "X" };
   var SH_TXT = { G: "吉 1.00", B: "半吉半凶 0.50", X: "凶 0.00" };
+  /* 注意：Python 端键是 dige_rel / plum_ab / plum_ab_stages，JS 端是 digeRel / plumAbStages
+     且 JS 端没有 plum_ab 这个总分（要用 stage_score 平均）——两路都要认，否则表里三列全空。 */
   function keGxOf(stages) {
-    var k = 0, g = 0, n = 0;
+    var k = 0, g = 0, t = 0, n = 0;
     (stages || []).forEach(function (st) {
-      if (st && st.ke_score != null) { k += st.ke_score; g += (st.gx_score == null ? 0.5 : st.gx_score); n++; }
+      if (st && st.ke_score != null) {
+        k += st.ke_score;
+        g += (st.gx_score == null ? 0.5 : st.gx_score);
+        t += (st.stage_score == null ? 0.5 : st.stage_score);
+        n++;
+      }
     });
-    return n ? [k / n, g / n] : [null, null];
+    return n ? [k / n, g / n, t / n] : [null, null, null];
   }
   function spPack(splits) {
     return (splits || []).map(function (sp) {
-      var kg = keGxOf(sp.plum_ab_stages);
-      return [sp.a, sp.b, Math.round((sp.dige || 0) * 1000), REL_CODE[sp.dige_rel] || "",
+      var kg = keGxOf(sp.plum_ab_stages || sp.plumAbStages);
+      var plum = (sp.plum_ab != null) ? sp.plum_ab : (kg[2] == null ? 0 : kg[2]);
+      var rel = sp.dige_rel || sp.digeRel || "";
+      return [sp.a, sp.b, Math.round((sp.dige || 0) * 1000), REL_CODE[rel] || "(?)" + rel,
         kg[0] == null ? null : Math.round(kg[0] * 1000),
         kg[1] == null ? null : Math.round(kg[1] * 1000),
-        Math.round((sp.plum_ab || 0) * 1000),
+        Math.round(plum * 1000),
         SH_CODE[(sp.shu81 && sp.shu81.grade) || ""] || "",
         Math.round((sp.score || 0) * 1000)];
     });
