@@ -666,7 +666,11 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     if (!f) return "";
     const n = v => Number(v).toLocaleString("en-US");
     const hit = bi.hitPicked == null ? null : bi.hitPicked;
-    return `<div class="mini" style="color:#8b95a6">带内试算（${bi.x.join("、")} 这${bi.x.length > 1 ? "几" : ""}个笔画和，一组两字、字序不计）：可用字 ${n(f.pool)} 个 → 按性别／避讳 ${n(f.sexed)} 个 → 带内组合 <b>${n(f.gated)}</b> 组 → ${hasW ? "过五行硬门槛 <b>" + n(f.elem) + "</b> 组" : "<span title=\"这条链接是 P142b 之前的分享码，没带五行权重\">五行门槛未随链接携带，这一层跳过</span>"} → 过姓氏连读谐音 <b>${n(f.homo)}</b> 组 → 过方言忌讳 <b>${n(f.tab)}</b> 组${hit == null ? "" : ` → 再按多样性配额取，本次进榜 <b>${hit}</b> 个`}。配额那一步是贪心排序的结果，不是再筛一遍，所以「组数」和「个数」不能直接相减。</div>`;
+    /* P144：这条漏斗是按「名＋字总和 X」数的（P142b 的算法），带子细化到笔画对之后口径不同，
+       所以在这一行前面把口径写明白，不让人拿它跟上一行的「名 a＋字 b」直接对。 */
+    const scopeNote = (bi.pairs && bi.pairs.length)
+      ? "（口径：按<b>总笔画和 X</b> 数，不是按上一行的「名/字笔画对」；对的分法见上一行）" : "";
+    return `<div class="mini" style="color:#8b95a6">带内试算${scopeNote}（${bi.x.join("、")} 这${bi.x.length > 1 ? "几" : ""}个笔画和，一组两字、字序不计）：可用字 ${n(f.pool)} 个 → 按性别／避讳 ${n(f.sexed)} 个 → 带内组合 <b>${n(f.gated)}</b> 组 → ${hasW ? "过五行硬门槛 <b>" + n(f.elem) + "</b> 组" : "<span title=\"这条链接是 P142b 之前的分享码，没带五行权重\">五行门槛未随链接携带，这一层跳过</span>"} → 过姓氏连读谐音 <b>${n(f.homo)}</b> 组 → 过方言忌讳 <b>${n(f.tab)}</b> 组${hit == null ? "" : ` → 再按多样性配额取，本次进榜 <b>${hit}</b> 个`}。配额那一步是贪心排序的结果，不是再筛一遍，所以「组数」和「个数」不能直接相减。</div>`;
   }
   /* P139：字形（五格·梅花）退出固定配额，变成与方言并列的可调档。
      一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
