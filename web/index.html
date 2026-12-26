@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <span class="mini"><b>137. 展开状态会记住，不用每次重新展开</b>：高级设置开没开、三组里哪一组开着、哪个「?」点开过，全部记进浏览器本地存储（键 <code>name_ui_layout_v1</code>），下次打开页面按上次的样子还原——你常看「五行与音形」，它就一直是开着的，不必每次点两下。折叠区底部加了一个低调的「恢复默认布局」，点一下清掉记录、回到默认（只开第一组、说明全收）。存储被禁用（隐私模式／file:// 限制）时静默降级：不报错，就是每次都是默认布局。</span><br>
 <span class="mini"><b>138. 线上「内核已下载，但装源码这一步失败」——原因是源码包从来没上传过</b>：页面报的 <code>Unexpected token 'C'</code> 不是内核太大、也不是网络慢，是 <b>py_src.json</b>（970KB，装着 bazi_core 与 lunar_python 的源码）根本不在站点上：同步脚本的复制列表里从来没有它，所以站点和每个 tag 里都没有这个文件；线上又从 jsDelivr 镜像取同一份仓库，jsDelivr 回的是「Couldn't find the requested file」，前端直接 <code>.json()</code> 去解析这句英文，就炸成了看不懂的报错。修法两条：① 把 py_src.json 加进同步列表，并加了一条「文件必须在站点里且非空」的回念校验，漏了就直接报错退出，不再发版；② 前端不再盲信响应——先看 <code>res.ok</code>、再看正文第一个字符是不是 <code>{</code>，不对就换下一个地址（CDN → 同源），两个都不成就把「哪个地址、回了什么」原样告诉你。</span><br>
 <span class="mini"><b>139. 内核还没下来，四柱先出来——把排盘这一层从 Python 搬成 JS</b>：上一轮修的是「必失败」（源码包没上传），但「转圈」本身是 13.7MB 的内核，国内网络实测 24 秒到 301 秒都有可能。这一轮拆了第一刀：<b>四柱、节气、节后天数、真太阳时、夏令时、晚子时、农历</b>这七件事其实只靠历法，不需要 Python，于是把它们从 <code>bazi_core/paipan.py</code> 移植成 260 行 JS（<code>web/bazi_js.js</code>），现在一填生日就先摆出命盘，喜用再等内核。三处不肯照抄的地方：<b>① 节气时刻不现算</b>——JS 现算与 CPython 有 2—8 秒浮点差，边缘两秒内会翻柱，所以把 lunar_python 的 4,872 条节气时刻冻成表直接查；<b>② 农历不现算</b>——lunar.js 的朔算法在 2057 年差一天（实测 4/10,824），所以把 2,490 个农历月首也冻成表，按日相减得日序；<b>③ 全程用 UTC 字段算差值</b>——用本地时区会被运行环境的历史偏移咬一口，在新加坡时区下 1942 年 2 月的两个时刻直接差出 90 分钟。<b>对账 12,180 例零不一致</b>（1,356 例含立春／节气交界 ±61 分钟、1986—1991 夏令时空档与重复、真太阳时五个经度；10,824 例是 1900—2100 每个节 ±2 分钟加随机）。边界照旧：这一层只给「盘」，不给「喜用」；喜用、旺衰、格局、调候仍是 Python 精算，内核没就绪时点生成会先起内核。</span><br>
-<span class="mini"><b>140. 内核改成「点了才拉」，首屏从 24 秒回到 1 秒</b>：上一轮把四柱搬成 JS 之后我还在犯一个错——页面一打开就同步要 <code>pyodide.js</code>（1.2MB）与 13.7MB 的 wasm，于是「load 事件」实测要 24 秒，速览卡跟着一起慢，等于白搬。这一版把内核彻底挪出首屏：先出页面、先出四柱，用户<b>一动表单</b>（说明真要算了）才在后台预热，或者直接<b>点生成</b>时再拉，进度与「已等 N 秒」照旧摆在原来那个框里；点生成时内核还没好会自动先起内核再自动重入，不用再点第二次。失败提示也改了话术——先说清「四柱已经是对的，缺的只是喜用」，再给刷新与两个备用源。本地实测：首屏 24 秒 → <b>1 秒</b>，速览 1 秒，生成 5 秒（内核进缓存后）。</span><br>
+<span class="mini"><b>140. 内核改成「点了才拉」，首屏从 24 秒回到 1 秒</b>：上一轮把四柱搬成 JS 之后我还在犯一个错——页面一打开就同步要 <code>pyodide.js</code>（1.2MB）与 13.7MB 的 wasm，于是「load 事件」实测要 24 秒，速览卡跟着一起慢，等于白搬。这一版把内核彻底挪出首屏：先出页面、先出四柱，用户<b>一动表单</b>（说明真要算了）才在后台预热，或者直接<b>点生成</b>时再拉，进度与「已等 N 秒」照旧摆在原来那个框里；点生成时内核还没好会自动先起内核再自动重入，不用再点第二次。失败提示也改了话术——先说清「四柱已经是对的，缺的只是喜用」，再给刷新与两个备用源。本地实测：首屏 24 秒 → <b>1 秒</b>，速览 1 秒，生成 5 秒（内核进缓存后）。随后又把它挪到脚本列表<b>第一位</b>（它只有 5KB，四件套异步注入不阻塞），这样连 <code>data.js</code>（450KB）都不必等——线上实测速览与首屏同步出现。</span><br>
     </div>
     </details>
   </div>
@@ -709,12 +709,12 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-45/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-46/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
   window.__BASE = B;
-  ["data.js", "nameeval.js", "app.js", "report.js", "kernel.js", "quick.js"]
+  ["quick.js", "data.js", "nameeval.js", "app.js", "report.js", "kernel.js"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
