@@ -210,5 +210,62 @@
       x: topN(pc, 2), scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
   }
 
-  global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED };
+
+  /* ── P144：1—24 全扫 + 把 X 拆成「名 a ／ 字 b」────────────────────
+     用户要求：先用 1—24 分别测算找「名+字」总笔画，再用梅花找出名与字各自的笔画。
+     scan24  = X 层（6 个能量点；地格要拆开才算，所以这层不含地格）
+     splitOfX= 拆分层（7 个点，含地格=字 b）＋整体梅花（上卦=X，同源码）
+             ＋分卦梅花（上卦=名 a、下卦=字 b）——**分卦这一步源码没有**，是本引擎为「名/字各自笔画」新增
+     recommend2 = 两层合起来，给出若干 (a,b) 对 */
+  function scan24(sSt, zn) {
+    const rows = [];
+    for (let x = 1; x <= 24; x++) {
+      const r = scanRow(x, sSt, zn);
+      const sc = r.points.reduce((a, p) => a + FS[p.fortune], 0) / r.points.length;
+      rows.push({ x, fc: r.fc, score: r3(sc) / 1000, points: r.points });
+    }
+    return rows;
+  }
+  function plumAB(a, b, zn) {
+    const u = R2B[a % 8], l = R2B[b % 8];
+    let mv = zn % 6; if (mv === 0) mv = 6;
+    const inUp = mv >= 4;
+    const stages = [stage("早年", "本卦", hx(u, l), inUp), stage("中年", "互卦", mutual(u, l), inUp), stage("晚年", "变卦", changed(u, l, mv), inUp)];
+    const sc = stages.reduce((a, x) => a + FS[x.fortune], 0) / 3;
+    return { upper: u, lower: l, moving: mv, stages, score: r3(sc) / 1000 };
+  }
+  function splitOfX(x, sSt, zn) {
+    const out = [];
+    for (let a = 1; a < x; a++) {
+      const b = x - a;
+      if (b < 1) continue;
+      const ep = points(sSt, x, b, zn);
+      const pa = plumAB(a, b, zn);
+      const sc = 0.5 * ep.score + 0.5 * pa.score;
+      out.push({ a, b, x, energy: ep.score, plumAb: pa.score, plumAbHex: pa.upper + pa.lower, score: r3(sc) / 1000 });
+    }
+    out.sort((p, q) => (q.score - p.score) || (p.a - q.a));
+    return out;
+  }
+  function recommend2(sSt, zn, topX, perX) {
+    if (!sSt || !zn) return { ok: false, why: "笔画带要姓氏笔画与生肖" };
+    topX = topX || 2; perX = perX || 2;
+    const rows = scan24(sSt, zn);
+    const xs = topN(rows, topX);
+    const pairs = [], detail = [];
+    for (const x of xs) {
+      const sp = splitOfX(x, sSt, zn);
+      if (!sp.length) continue;
+      const cut = sp.length >= perX ? sp[perX - 1].score : sp[sp.length - 1].score;
+      const best = sp.filter(r => r.score >= cut).slice(0, 6);
+      detail.push({ x, xScore: (rows.find(r => r.x === x) || {}).score, splits: best, all: sp.length });
+      for (const r of best) pairs.push([r.a, r.b]);
+    }
+    const seen = new Set(), uniq = [];
+    for (const p of pairs) { const k = p[0] + "," + p[1]; if (!seen.has(k)) { seen.add(k); uniq.push(p); } }
+    return { ok: true, surnameStrokes: sSt, zodiac: zn, rows, xs, pairs: uniq, detail, scanKeys: SCAN_KEYS, skipped: SCAN_SKIPPED };
+  }
+
+  global.NAME_EVAL = { score, zodiacOf, FS, FORTUNE_SCORE: FS, recommend, SCAN_KEYS, SCAN_SKIPPED,
+    scan24, splitOfX, plumAB, recommend2 };
 })(typeof window !== "undefined" ? window : global);

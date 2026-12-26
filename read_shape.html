@@ -16,16 +16,16 @@ td.c{text-align:center}.mini{color:#8b95a6;font-size:12px}
 a{color:#2b6cf6;text-decoration:none}code{background:#f1f3f7;border-radius:4px;padding:1px 4px;font-size:12px}
 </style></head><body><div class="wrap">
 <h1>读音与字形：选了会怎样</h1>
-<div class="sub">引擎 2.23.3 · 由 <code>work/p102/mkpage.js</code> 现算 · 32 盘 / 736 个候选</div>
+<div class="sub">引擎 2.23.3 · 由 <code>work/p102/mkpage.js</code> 现算 · 32 盘 / 713 个候选</div>
 
 <div class="card"><b>一句话：</b>读音（顺口度）是九条规则加减出来的，字形（五格三才）是两套笔画口径算出来的——
 两者都不是感觉，也都能把「换个口径会怎样」算给你看。这一页把两件事的规则和实测后果摆出来。</div>
 
 <h2>一、顺口度：九条规则，条条有系数</h2>
 <div class="card">基准 <b>0.60</b>，上下限 0—1。系数与 <code>naming/euphony.py</code>、<code>web/app.js</code> 的 <code>euphN</code> 逐条同值（有测试钉住）。
-<div class="mini" style="margin:6px 0">本批实测：736 个候选，平均 <b>0.83</b>，最低 0.67、最高 0.90。</div>
+<div class="mini" style="margin:6px 0">本批实测：713 个候选，平均 <b>0.83</b>，最低 0.67、最高 0.90。</div>
 <table><thead><tr><th>规则</th><th class="c">系数</th><th class="c">本批触发</th><th class="c">占比</th><th>说明</th></tr></thead>
-<tbody><tr><td>平仄·三音节全交替</td><td class="c"><b>+0.16</b></td><td class="c">626</td><td class="c">85.1%</td><td class="mini">平仄全交替</td></tr><tr><td>平仄·三音节一处相同</td><td class="c"><b>+0.06</b></td><td class="c">65</td><td class="c">8.8%</td><td class="mini">平仄一处相同</td></tr><tr><td>平仄·三音节全同</td><td class="c"><b>−0.20</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">全名同平或同仄</td></tr><tr><td>平仄·两音节（复姓）</td><td class="c"><b>+0.04／−0.10</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">两音节相间 +0.04／相同 −0.10</td></tr><tr><td>同调·三字同调</td><td class="c"><b>−0.08</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">三字同调</td></tr><tr><td>同调·相邻同调</td><td class="c"><b>−0.07/处</b></td><td class="c">3</td><td class="c">0.4%</td><td class="mini">相邻同调</td></tr><tr><td>同调·上声连读</td><td class="c"><b>−0.06/处</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">上声连读要变调</td></tr><tr><td>收尾·去声干脆</td><td class="c"><b>+0.06</b></td><td class="c">207</td><td class="c">28.1%</td><td class="mini">去声收尾，喊起来干脆</td></tr><tr><td>收尾·上声被吞</td><td class="c"><b>−0.05</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">上声收尾，尾音容易被吞</td></tr><tr><td>声韵·同音节重复</td><td class="c"><b>−0.25/处</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">同音节重复</td></tr><tr><td>声韵·双声</td><td class="c"><b>−0.09/处</b></td><td class="c">10</td><td class="c">1.4%</td><td class="mini">双声</td></tr><tr><td>声韵·叠韵</td><td class="c"><b>−0.09/处</b></td><td class="c">18</td><td class="c">2.4%</td><td class="mini">叠韵</td></tr><tr><td>开口度·开口收尾</td><td class="c"><b>+0.08</b></td><td class="c">637</td><td class="c">86.5%</td><td class="mini">开口收尾</td></tr><tr><td>开口度·鼻音收尾</td><td class="c"><b>+0.01</b></td><td class="c">52</td><td class="c">7.1%</td><td class="mini">鼻音收尾</td></tr><tr><td>开口度·细音收尾</td><td class="c"><b>−0.03</b></td><td class="c">47</td><td class="c">6.4%</td><td class="mini">细音收尾</td></tr><tr><td>鼻音·全名鼻音连缀</td><td class="c"><b>−0.05</b></td><td class="c">8</td><td class="c">1.1%</td><td class="mini">全名鼻音连缀</td></tr><tr><td>五音·同五音叠加（euphN 之外，scoreOne 里）</td><td class="c"><b>−0.05</b></td><td class="c">4</td><td class="c">0.5%</td><td class="mini">五音同值</td></tr></tbody></table>
+<tbody><tr><td>平仄·三音节全交替</td><td class="c"><b>+0.16</b></td><td class="c">610</td><td class="c">85.6%</td><td class="mini">平仄全交替</td></tr><tr><td>平仄·三音节一处相同</td><td class="c"><b>+0.06</b></td><td class="c">59</td><td class="c">8.3%</td><td class="mini">平仄一处相同</td></tr><tr><td>平仄·三音节全同</td><td class="c"><b>−0.20</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">全名同平或同仄</td></tr><tr><td>平仄·两音节（复姓）</td><td class="c"><b>+0.04／−0.10</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">两音节相间 +0.04／相同 −0.10</td></tr><tr><td>同调·三字同调</td><td class="c"><b>−0.08</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">三字同调</td></tr><tr><td>同调·相邻同调</td><td class="c"><b>−0.07/处</b></td><td class="c">4</td><td class="c">0.6%</td><td class="mini">相邻同调</td></tr><tr><td>同调·上声连读</td><td class="c"><b>−0.06/处</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">上声连读要变调</td></tr><tr><td>收尾·去声干脆</td><td class="c"><b>+0.06</b></td><td class="c">197</td><td class="c">27.6%</td><td class="mini">去声收尾，喊起来干脆</td></tr><tr><td>收尾·上声被吞</td><td class="c"><b>−0.05</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">上声收尾，尾音容易被吞</td></tr><tr><td>声韵·同音节重复</td><td class="c"><b>−0.25/处</b></td><td class="c">0 <span class="mini">本批 0 次</span></td><td class="c">0.0%</td><td class="mini">同音节重复</td></tr><tr><td>声韵·双声</td><td class="c"><b>−0.09/处</b></td><td class="c">11</td><td class="c">1.5%</td><td class="mini">双声</td></tr><tr><td>声韵·叠韵</td><td class="c"><b>−0.09/处</b></td><td class="c">17</td><td class="c">2.4%</td><td class="mini">叠韵</td></tr><tr><td>开口度·开口收尾</td><td class="c"><b>+0.08</b></td><td class="c">617</td><td class="c">86.5%</td><td class="mini">开口收尾</td></tr><tr><td>开口度·鼻音收尾</td><td class="c"><b>+0.01</b></td><td class="c">51</td><td class="c">7.2%</td><td class="mini">鼻音收尾</td></tr><tr><td>开口度·细音收尾</td><td class="c"><b>−0.03</b></td><td class="c">45</td><td class="c">6.3%</td><td class="mini">细音收尾</td></tr><tr><td>鼻音·全名鼻音连缀</td><td class="c"><b>−0.05</b></td><td class="c">8</td><td class="c">1.1%</td><td class="mini">全名鼻音连缀</td></tr><tr><td>五音·同五音叠加（euphN 之外，scoreOne 里）</td><td class="c"><b>−0.05</b></td><td class="c">4</td><td class="c">0.6%</td><td class="mini">五音同值</td></tr></tbody></table>
 <div class="mini" style="margin-top:8px">「触发次数」是<b>名字个数</b>，不是处数：一个名字里有两处双声也只算一次。所以占比可以超过 100% 之和——同一个名字会同时踩好几条。
 <br><b>注意最后一条</b>：五音同值 −0.05 不在 <code>euphN</code> 里，在 <code>scoreOne</code> 里，所以它不会出现在候选卡的「顺口度」明细行里——这是已知的呈现缺口，不是没算。</div></div>
 
@@ -47,12 +47,12 @@ a{color:#2b6cf6;text-decoration:none}code{background:#f1f3f7;border-radius:4px;p
 <tr><td>前 10 名重叠（平均）</td><td class="c"><b>10.00/10</b></td><td class="mini">最差的一盘只剩 10 个重合——也就是换口径真会换掉一半榜单</td></tr>
 <tr><td>单个名字名次最大变动</td><td class="c"><b>0</b> 位</td><td class="mini">平均 0.0 位；变动来自「三才生克」和「人格落喜用」两处</td></tr>
 <tr><td>总分差：为 0 的占</td><td class="c"><b>100.0%</b></td><td class="mini">中位 0.000、最大 0.000——多数名字换口径后<b>分数一模一样</b></td></tr>
-<tr><td>前 10 名里同分并列（平均 / 最多）</td><td class="c"><b>3.2</b> 处 / 7 处</td><td class="mini">前 10 名的总分跨度中位只有 <b>0.045</b>——榜单本身就挤</td></tr>
-<tr><td>三才组合变化</td><td class="c"><b>60.5%</b></td><td class="mini">736 对同名校验里，三才（天人地）变了这么多次</td></tr>
-<tr><td>人格数理五行变化</td><td class="c"><b>39.3%</b></td><td class="mini">人格是五格里唯一带「落喜用 +0.15」的位置，它一变，分就变</td></tr>
+<tr><td>前 10 名里同分并列（平均 / 最多）</td><td class="c"><b>2.8</b> 处 / 5 处</td><td class="mini">前 10 名的总分跨度中位只有 <b>0.042</b>——榜单本身就挤</td></tr>
+<tr><td>三才组合变化</td><td class="c"><b>61.0%</b></td><td class="mini">713 对同名校验里，三才（天人地）变了这么多次</td></tr>
+<tr><td>人格数理五行变化</td><td class="c"><b>39.8%</b></td><td class="mini">人格是五格里唯一带「落喜用 +0.15」的位置，它一变，分就变</td></tr>
 </tbody></table>
 <div class="mini" style="margin-top:8px"><b>两个数字看着矛盾，读法要说清：</b>100.0% 的名字换口径后总分<b>一分不差</b>，可单个名字的名次仍能挪 0 位——
-因为前 10 名里有 3.2 处同分并列（最多 7 处），整张榜的总分跨度中位只有 0.045。
+因为前 10 名里有 2.8 处同分并列（最多 5 处），整张榜的总分跨度中位只有 0.042。
 <b>在这么挤的榜上，名次是相对的、不稳的</b>；分差才是可比的量。
 所以别把「0 位」读成「换口径把好名字判错了」，它读作「这个名字本来就和上下几位分不出高下」。
 换口径不是修正错误，是换一套约定；要紧的是<b>知道自己在用哪套</b>——报告和定稿卡上都写明当前口径。</div></div>
@@ -61,7 +61,7 @@ a{color:#2b6cf6;text-decoration:none}code{background:#f1f3f7;border-radius:4px;p
 ① 两套笔画各有出处，但都没有「唯一正解」的地位；同一份地方志里两种写法并存是常态。
 ② 五格三才是日本传进来的姓名学（熊崎式），中国命理传统里没有这一套——它在这里只占 7%，且 81 数理权重为 0。
 ③ 顺口度是规则，不是语音学测量：它不管轻声、儿化、方言腔调，也不管连读变调（只在上声连读时扣一处）。
-④ 本页所有数字都是本批 736 个候选的实测，换命盘、换姓氏池会变。</div>
+④ 本页所有数字都是本批 713 个候选的实测，换命盘、换姓氏池会变。</div>
 
 <div class="mini" style="margin-top:22px"><a href="./">← 回生成页</a>　·　<a href="wx_basis.html">一个字的五行凭什么</a>　·　<a href="caliber.html">口径与边界</a>　·　<a href="pits.html">已知坑</a>　·　<a href="changelog.html">版本对照</a></div>
 </div></body></html>
