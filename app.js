@@ -199,6 +199,49 @@
   DATA.chars.forEach(c => { MAP[c.c] = Object.assign({}, MAP[c.c] || {}, c); });
 
 
+  /* P142b：带内试算——用当前这张盘、当前门槛（五行硬门槛＋姓氏连读谐音＋方言忌讳）
+     在「笔画带里那几张笔画和」上跑一遍，把 20,008 组一层层拦到几个。
+     口径与 generate 逐条同源：池＝tier12 名单、五行门槛＝rawWOf 均值、谐音＝homophone(姓氏+名)、
+     忌讳＝字表里带的方言扣分（_dpen>0 且方言权重>0 时才算）。与 Python naming/bandfunnel.py 同一份逻辑。 */
+  function bandFunnel(surname, prof, opt, band) {
+    opt = opt || {};
+    const mode = opt.mode === "cn" ? "cn" : "kx";
+    const sex = opt.sex || "";
+    const wmap = normWeights(prof);
+    const G = (opt.gate === "off") ? -1 : ELEMENT_GATE;
+    const wd = opt.dialect === undefined ? W_DEFAULT_DIALECT : Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect));
+    const t12 = String(DATA.tier12 || "").split("|");
+    const allow = new Set((t12[0] || "") + (t12[1] || ""));
+    const fem = new Set(DATA.fem), masc = new Set(DATA.masc);
+    const want = new Set(band || []);
+    const stCh = c => (MAP[c] && MAP[c][mode === "cn" ? "_cn" : "_kx"]) || 0;
+    let pool = DATA.chars.filter(c => allow.has(c.c));
+    const nPool = pool.length;
+    pool = pool.filter(c => !(sex === "male" && fem.has(c.c)) && !(sex === "female" && masc.has(c.c)));
+    if (opt.avoid) pool = pool.filter(c => !opt.avoid.includes(c.c));
+    const nSex = pool.length;
+    const sBase = surnameBase(surname);
+    /* 返回结构故意与 Python naming/bandfunnel.py 一模一样（六个键、同序），
+       冒烟脚本和人工核对都直接对字符串，多一个键就会显得「两端不同口径」。 */
+    const out = { pool: nPool, sexed: nSex, gated: 0, elem: 0, homo: 0, tab: 0 };
+    for (let i = 0; i < pool.length; i++) {
+      const a = pool[i], sa = stCh(a.c);
+      for (let j = i + 1; j < pool.length; j++) {
+        const b = pool[j];
+        if (!want.has(sa + stCh(b.c))) continue;         // 只看带里的笔画和
+        out.gated++;                                      // 带内总组数
+        const el = (rawWOf(a, wmap) + rawWOf(b, wmap)) / 2;
+        if (el < G) continue;
+        out.elem++;
+        if (homophone(sBase + a._b + b._b)) continue;      // 姓氏连读撞谐音
+        out.homo++;
+        if (wd > 0 && (a._dpen > 0 || b._dpen > 0)) continue;   // 方言忌讳（权重 0 时不算）
+        out.tab++;
+      }
+    }
+    return out;
+  }
+
   /* P142：笔画带可达性——池子里每个「名＋字笔画和」到底有多少组。
      纯组合学：T1/T2 层全部字两两配（字序不重复），不含五行/谐音/性别任何门槛。
      五十多万次加法一次算完存起来，之后每次生成直接查表。与 Python naming/bandreach.py 同口径。 */
@@ -1882,6 +1925,6 @@
     dupRisk, soundRisk, dupPen, dupLevel, fmtDup, provMult, famOf, euphN, tieIndex, tieNote, tieCompare, tieRows, tieSay, tieCode, tieParse, tieNo, tieSrc, ivOfName, _tieDays, _tieToday, TIE_KEYS, TIE_STALE_DAYS, TIE_BAND, anchorOf, soundAgeOf, ivOf, dupPenIv, soundRiskIv,
     singleIv, Q_BAND, Q_LO, Q_HI, Q_DEFAULT, setSingleQ, getSingleQ, qNoteText,
     dialectHit, tabooReach, tabooDetail, dialEff, dialNoteText, DSENS, W_MAX_DIALECT, SURCANT, surCantNote, dialBlind, blindText,
-    knownPit, pitCount, spanOf, bandPoints,
+    knownPit, pitCount, spanOf, bandPoints, bandFunnel,
     get Q_SINGLE() { return Q_SINGLE; } };
 })(typeof window !== "undefined" ? window : globalThis);

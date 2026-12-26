@@ -622,7 +622,30 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     try { sp = APP.bandPoints((bandInfoOf(ctx) || {}).x, (ctx && ctx.mode) || "kx"); } catch (e) { return ""; }
     if (!sp || !sp.points || !sp.points.length) return "";
     const one = sp.points.map(p => `x＝${p.x} 有 <b>${p.n.toLocaleString("en-US")}</b> 组（${p.pct >= 0.01 ? p.pct + "%" : "＜0.01%"}）${p.thin ? "——几乎出不了名字" : ""}`).join("　·　");
-    return `<div class="mini" style="color:#8b95a6">池子有多宽（名感层 T1/T2 可用字 ${sp.n} 个，两字组合 ${sp.total.toLocaleString("en-US")} 组）：${one}。纯组合数，不含五行／谐音／性别门槛——「只看带内」常常只剩一个笔画数，是池子就长这样。</div>`;
+    return `<div class="mini" style="color:#8b95a6">池子有多宽（名感层 T1/T2 可用字 ${sp.n} 个，两字组合 ${sp.total.toLocaleString("en-US")} 组）：${one}。纯组合数，不含五行／谐音／性别门槛——「只看带内」常常只剩一个笔画数，是池子就长这样。</div>`
+      + funnelTxt(ctx);
+  }
+  /* P142b：带内试算。生成页那颗按钮的结果，原样跟着报告走一遍——
+     只读页没有生成页的缓存，但这几步都是现算的（十六万组两两相加，本地几十毫秒）。 */
+  function funnelTxt(ctx) {
+    if (!(typeof APP !== "undefined" && APP.bandFunnel)) return "";
+    const bi = bandInfoOf(ctx) || {};
+    if (!bi.x || !ctx || !ctx.prof) return "";
+    /* 老分享码没带五行权重（P142b 之前的码），中性权重会把五行门槛算成「一个都过不了」，
+       那不是真实数据，宁可少说一层，也不印一个假 0。 */
+    const hasW = !!(ctx.prof.weights && ctx.prof.weights["木"] !== undefined);
+    let f = null;
+    try {
+      f = APP.bandFunnel(ctx.surname || "", ctx.prof, {
+        sex: ctx.sex || "", mode: ctx.mode || "kx",
+        dialect: (ctx.dialect != null ? ctx.dialect : 0.05),
+        gate: hasW ? (ctx.gate || "auto") : "off"
+      }, bi.x);
+    } catch (e) { return ""; }
+    if (!f) return "";
+    const n = v => Number(v).toLocaleString("en-US");
+    const hit = bi.hitPicked == null ? null : bi.hitPicked;
+    return `<div class="mini" style="color:#8b95a6">带内试算（${bi.x.join("、")} 这${bi.x.length > 1 ? "几" : ""}个笔画和，一组两字、字序不计）：可用字 ${n(f.pool)} 个 → 按性别／避讳 ${n(f.sexed)} 个 → 带内组合 <b>${n(f.gated)}</b> 组 → ${hasW ? "过五行硬门槛 <b>" + n(f.elem) + "</b> 组" : "<span title=\"这条链接是 P142b 之前的分享码，没带五行权重\">五行门槛未随链接携带，这一层跳过</span>"} → 过姓氏连读谐音 <b>${n(f.homo)}</b> 组 → 过方言忌讳 <b>${n(f.tab)}</b> 组${hit == null ? "" : ` → 再按多样性配额取，本次进榜 <b>${hit}</b> 个`}。配额那一步是贪心排序的结果，不是再筛一遍，所以「组数」和「个数」不能直接相减。</div>`;
   }
   /* P139：字形（五格·梅花）退出固定配额，变成与方言并列的可调档。
      一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
@@ -1400,7 +1423,10 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       gx: ctx.gen ? [ctx.gen, ctx.genPos || 0] : null,
       pr: [pr.bazi, pr.version || "", pr.dayGan || "", pr.dayWx || "", pr.tag || "", pr.geju || "",
         pr.favored || [], ((pr.caution || []).concat(pr.disliked || [])), pr.tiaohou || [],
-        pr.confidence || 0, pr.status || ""],
+        pr.confidence || 0, pr.status || "",
+        /* P142b：五行权重随码走。不带上，分享页只能按「全 0.3」的中性权重重算，
+           带内试算的「过五行硬门槛」会一个都不剩（实测 16,181 → 0），那是假数。 */
+        pr.weights || null],
       bl: [ctx.list.blockedCount || 0, (ctx.list.blockedSample || []).map(x => [x.name, x.word])],
       cp: [ctx.list.capped ? 1 : 0, ctx.list.topAsked || 0],
       // P81：口径快照随链接走（数字而已，约 +60 字节）。老链接没有这一项，unpack 后 cred=null，回落当前 data.js
@@ -1413,7 +1439,8 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     const pr = p.pr;
     const prof = {
       bazi: pr[0], version: pr[1], dayGan: pr[2], dayWx: pr[3], tag: pr[4], geju: pr[5],
-      favored: pr[6], caution: pr[7], disliked: [], tiaohou: pr[8], confidence: pr[9], status: pr[10]
+      favored: pr[6], caution: pr[7], disliked: [], tiaohou: pr[8], confidence: pr[9], status: pr[10],
+      weights: pr[11] || null
     };
     const MAP = {};
     Object.keys(p.ch).forEach(c => {
