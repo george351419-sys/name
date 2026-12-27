@@ -271,6 +271,7 @@ table td.ax{cursor:pointer;text-decoration:underline dotted #cfd8e6;text-underli
 table td.ax:hover{background:#f4f8ff}
 table th.thax:hover{color:#2f6fed}
 .sumbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:2px 0 10px}
+.sumbar>*{flex:0 0 auto}   /* P161：胶囊不许被 flex 压窄——“地格大凶 4 个 · 小凶 2 ｜ 拦掉 ▸”被挤成两行，栏里那条竖线就断了 */
 .sumchip{font:inherit;font-size:12px;line-height:1.5;padding:3px 10px;border-radius:999px;border:1px solid #dbe4f2;background:#fff;color:#41506a;cursor:pointer;min-width:0;width:auto;white-space:nowrap}
 .sumchip b{font-weight:700;color:#1a2b45;margin:0 2px}
 .sumchip:hover{border-color:#b9caf3;background:#f4f8ff;color:#1a4fa0}
@@ -491,9 +492,13 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <div class="mini" id="bandcalcOut"></div></div>
           <div class="wide"><div class="wxrow" style="margin-top:2px">
             <span class="wxlbl">地格硬筛</span>
-            <label style="cursor:pointer"><input type="checkbox" id="dibad"> 地格大凶不要</label>
+            <label><select id="dibad" style="width:auto;min-width:190px">
+              <option value="">不筛（默认）</option>
+              <option value="bad">只拦大凶</option>
+              <option value="badwarn">大凶＋小凶一起拦</option>
+            </select></label>
           </div>
-            <div class="mini" id="dibadnote">勾上后，<b>地格大凶的名字在挑选时就被跳过</b>——不是降权，是它们不占那 10 个名额（也不占同字≤2／同部首／同义类的配额），位置让给后面地格不凶的。地格＝名末字笔画，与此前那张五格·梅花表里的地格是同一个格（拿它和人格比五档，<b>不含刑冲合害</b>）。勾上后表下会常显一行「不筛的话会有几个、原本第几名被拦」，被拦掉的是哪几个在摘要条上点一下能看。单字名没有地格，这条对它不生效。</div></div>
+            <div class="mini" id="dibadnote">开了之后，<b>地格不吉的名字在挑选时就被跳过</b>——不是降权，是它们不占那 10 个名额（也不占同字≤2／同部首／同义类的配额），位置让给后面地格不凶的。两档：<b>只拦大凶</b>／<b>大凶＋小凶一起拦</b>（后者更干净，但可能凑不满——这一盘 10 个里 6 个不吉，全拦只剩 4 个，所以点「拦掉」时会先把两档各自的代价算给你看）。地格＝名末字笔画，与此前那张五格·梅花表里的地格是同一个格（拿它和人格比五档，<b>不含刑冲合害</b>）。勾上后表下会常显一行「不筛的话会有几个、原本第几名被拦」，被拦掉的是哪几个在摘要条上点一下能看。单字名没有地格，这条对它不生效。</div></div>
           <div><label>音韵路并表</label><select id="dual">
             <option value="1">开（中古五音旁证）</option><option value="0">关</option></select></div>
           <div><label>爆款降权 <b id="dpw">0.03</b></label>
@@ -730,7 +735,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>147. 表头能点了：X 分／地格／梅花／分 四把尺子随便换，表下自己写一句「换个标准就换人」。</b><span class="mini" style="color:#8b95a6">起因很实在：<b>总分第一未必是你要的那个</b>——有人只要地格大吉，有人不接受梅花落四大难卦，可之前只能按总分看，得自己在 10 行里数。现在点表头就能按 <b>X 分／地格／梅花</b> 排，点「分」回总分。<b>只重排显示的节点，不动底层名单</b>：每行还挂在原来那个候选对象上，所以点行看详情、勾选对比、A5 对比卡全不受影响，<b>分数一个都没变</b>；非总分视图下 # 列写成「视图名次」、下面小字是「总分第N」，回到「分」时连并列按钮一起还原。表下那块会自动写四句：四把尺子各自的前三＋「总分第一 X 在地格这一列只排第 5」——实测这一盘总分第一是李瑶菡、地格第一是李莹馥（总分第 2）、梅花第一是李初燕（总分第 8），<b>四把尺子确实不指同一个人</b>。X 分与梅花经常指同一个名字（都吃那 12 个点），真正常跟总分分歧的是<b>地格</b>。</span><br>
 <b>148. 那九段解释收成一条「补充说明」，只留「候选 N 个 ＋ 换一批」。</b><span class="mini" style="color:#8b95a6">原来结果表上方横着九段：两字同补档位、方言查了多少字、撞忌讳音、第 1 与第 2 的分差、为什么只凑出这几个、配额试算、权重、口径总表、字库与同名口径。<b>写得都对，但堆在一起像免责声明</b>——第一次来的人会以为要先读懂这些才能用，反而不敢点生成。现在收成一条折叠：标题写明「补充说明（点开看：…）」，里面有什么一眼可见，想看的人点一下。<b>三条例外强制展开</b>：这一档「凑不够」「门槛放宽」「补不满」——异常藏在折叠里等于骗人，所以只要出现就自动摊开。展开状态记进浏览器（<code>name_more_open</code>），换一批、重新生成都保持你上次的选择。手机窄屏上折叠条只显示「补充说明（点开看）」，不挤成两行。顺手修的：手机端卡片式表格里 <code>td</code> 是 flex＋space-between，笔画／地格／梅花／三小分四格的内容会被拆成两头顶开（「29」在最左、「（15+14）」在最右），现在包成整块右对齐。</span><br>
 <b>149. 「候选 N 个」下面多一条摘要条：四个数，在点开任何东西之前就知道这批值不值得看。</b><span class="mini" style="color:#8b95a6">上一版把九段解释收进折叠之后，第一屏只剩一张表——<b>干净是干净了，但不再「一眼有信息」</b>，用户仍要一行行读到第 10 行才知道这批好不好。这一条把四个结论顶到最上面：<b>最高分 · 平均分</b>／<b>地格大凶几个（带小凶）</b>／<b>梅花难卦几个</b>／<b>同名偏多几个</b>。前三个能点，点下去直接切到那一列的排序视图，不用再回表头找（这也是 P157 排序键的第二个入口）。颜色只用两档：异常红、正常绿，不做四色刻度——刻度会让人以为 0.93 和 0.94 有质的不同。实测这一盘：<b>最高分 0.941 · 平均 0.895</b>；<b>地格大凶 4 个 · 小凶 2</b>——10 个里 6 个地格不吉，这个事实以前要用户自己数 10 行；<b>梅花无难卦</b>；<b>同名都正常</b>。</span><br>
-<b>150. 「地格大凶 4 个」变成能勾的硬筛：不是降权，是不占名额。</b><span class="mini" style="color:#8b95a6">上一版这个数只能点一下换个顺序看，用户还得自己从那 10 个里挑出这 4 个。勾上后地格大凶在<b>挑选时</b>被跳过，也不占同字≤2／同部首／同义类的配额，位置让给后面地格不凶的名字——所以是「名额让出来」，不是「扣分」。三条硬规矩：<b>①</b>「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，只有这样「原本第 2 名被拦了」才是真的第 2 名，不是「在我的名单里排第几」；<b>②</b>表下<b>常显</b>一行：不筛的话这 N 个里会有 M 个地格大凶（某某 原本第 2…），已拦掉、名额让给后面——拦掉什么必须说出来，否则用户会以为池子里本来就没有好名字；<b>③</b>筛完还差几个也要说，并提醒把勾去掉能把名字拿回来。摘要条地格胶囊变三态：有凶未筛＝红＋「拦掉 ▸」、筛了＝绿「已清 M 个」、本来就无凶＝绿。被拦掉的完整名单点一下能看，勾选状态记进本地存储，单字名则明说「这条对它不生效」。实测这一盘：不筛 10 个里 4 个地格大凶（第 2、第 3 名就是），筛完仍凑满 10 个。顺带修一处被这条筛照出来的旧毛病：<b>地格的排序键原来只按数值大小</b>，于是「按地格排」的第一名常常是 18·大凶、把 14·大吉压在后面——现在改成<b>先吉凶、再数值</b>，表下那句也从「地格第一」改成「地格最好的是」。</span><br>
+<b>150. 「地格大凶 4 个」变成能勾的硬筛：不是降权，是不占名额。</b><span class="mini" style="color:#8b95a6">上一版这个数只能点一下换个顺序看，用户还得自己从那 10 个里挑出这 4 个。勾上后地格大凶在<b>挑选时</b>被跳过，也不占同字≤2／同部首／同义类的配额，位置让给后面地格不凶的名字——所以是「名额让出来」，不是「扣分」。三条硬规矩：<b>①</b>「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，只有这样「原本第 2 名被拦了」才是真的第 2 名，不是「在我的名单里排第几」；<b>②</b>表下<b>常显</b>一行：不筛的话这 N 个里会有 M 个地格大凶（某某 原本第 2…），已拦掉、名额让给后面——拦掉什么必须说出来，否则用户会以为池子里本来就没有好名字；<b>③</b>筛完还差几个也要说，并提醒把勾去掉能把名字拿回来。摘要条地格胶囊变三态：有凶未筛＝红＋「拦掉 ▸」、筛了＝绿「已清 M 个」、本来就无凶＝绿。被拦掉的完整名单点一下能看，勾选状态记进本地存储，单字名则明说「这条对它不生效」。实测这一盘：不筛 10 个里 4 个地格大凶（第 2、第 3 名就是），筛完仍凑满 10 个。顺带修一处被这条筛照出来的旧毛病：<b>地格的排序键原来只按数值大小</b>，于是「按地格排」的第一名常常是 18·大凶、把 14·大吉压在后面——现在改成<b>先吉凶、再数值</b>，表下那句也从「地格第一」改成「地格最好的是」。</span><br><b>151. 「地格硬筛」加第二档，并且开筛之前先把两档的代价算给你看。</b><span class="mini" style="color:#8b95a6">上一版只能拦「大凶」，可这一盘的 10 个里有 2 个是「小凶」——用户看到表里还剩小凶，会以为这个开关没生效。于是把开关从一颗勾换成三档：<b>不筛／只拦大凶／大凶＋小凶一起拦</b>。但档位一多就有个新风险：<b>用户点完「大凶＋小凶」可能发现只剩 4 个名字</b>（这一盘正好是 10 个里 6 个不吉），那一刻才知道代价，白跑一趟。所以摘要条上的「拦掉 ▸」不再直接开筛，而是先弹一块「先看代价」：用<b>这一盘同一套条件</b>把两档各预演一遍（只跑挑选循环、不重算分数，约 1—2 秒），摆出「只拦大凶：10 个里 4 个不吉 → 拦完仍是 10 个」「大凶＋小凶：6 个 → 只剩 4 个（凑不满 10）」两行，每行一颗「用这一档」，点哪档才真跑。已筛时表下那行说明会写明当前是<b>哪一档</b>，并给「只拦大凶／大凶＋小凶一起拦」的换档按钮——拦多了当场退回一档，不用回高级设置找。行里的「大凶」一律改成「不吉」，「看被拦名单」里每个名字后面标它是大凶还是小凶。另：本地存储原来存 "1"/"0"，做了兼容映射，老用户打开还是原来那档。</span><br>
     </div>
     </details>
   </div>
@@ -763,7 +768,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-55/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-56/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -960,13 +965,18 @@ function syncSingle() {
 if ($("namelen")) $("namelen").addEventListener("change", () => { syncSingle(); advSum(); });
 syncSingle();
 
-/* P160：地格硬筛的勾选状态要记住（换一批、重新打开页面都保持）。
-   勾/取消时若已经生成过一次，就照新设定立刻重跑——不然用户勾了看不到任何变化，会以为坏了。 */
+/* P160/P161：地格硬筛的档位要记住（换一批、重新打开页面都保持）。三档："" 不筛 / "bad" 只拦大凶 / "badwarn" 大凶＋小凶。
+   旧版本存的是 "1"/"0"，这里做一次兼容映射。换档时若已经生成过一次，就照新档立刻重跑。 */
 (function () {
   const cb = document.getElementById("dibad"); if (!cb) return;
-  try { cb.checked = localStorage.getItem("name_dibad") === "1"; } catch (e) {}
+  try {
+    let v = localStorage.getItem("name_dibad");
+    if (v === "1") v = "bad"; else if (v === "0" || v == null) v = "";
+    if (["", "bad", "badwarn"].indexOf(v) < 0) v = "";
+    cb.value = v;
+  } catch (e) {}
   cb.onchange = () => {
-    try { localStorage.setItem("name_dibad", cb.checked ? "1" : "0"); } catch (e) {}
+    try { localStorage.setItem("name_dibad", cb.value || ""); } catch (e) {}
     if (typeof CURRENT !== "undefined" && CURRENT) { const g = document.getElementById("go"); if (g) g.click(); }
   };
 })();
@@ -1293,8 +1303,8 @@ $("go").onclick = () => {
   const gen = ($("gen") && $("gen").value || "").trim();
   const genPos = parseInt(($("genpos") && $("genpos").value) || "0", 10);
   const dupW = parseInt(($("dupw") && $("dupw").value) || "0", 10) / 100;
-  /* P160：地格大凶硬筛（勾上＝在挑选时跳过地格大凶的候选，名额让给后面） */
-  const diFilter = ($("dibad") && $("dibad").checked) ? "bad" : "";
+  /* P160/P161：地格硬筛两档（"" 不筛／"bad" 只拦大凶／"badwarn" 大凶＋小凶） */
+  const diFilter = ($("dibad") && $("dibad").value) || "";
   /* P147：父母姓（可选）——只取 1—2 个汉字，空串＝不算关系点 */
   ["fsurname", "msurname"].forEach(k => { if ($(k)) $(k).style.borderColor = ""; });
   const fatherS = (($("fsurname") || {}).value || "").trim().slice(0, 2);
@@ -1337,13 +1347,15 @@ $("go").onclick = () => {
     const wxPick = sel => Array.from(document.querySelectorAll(sel)).filter(x => x.checked).map(x => x.value);
     _wx1 = wxPick(".wx1"); _wx2 = wxPick(".wx2");                 // P144：按位定向五行（写在函数外层，CURRENT 要读）
     const bandMode = ($("band") || {}).value || "off";          // P140：笔画带三态
-    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS,
-                                         len: Number((($("namelen") || {}).value) || 2),
-                                         exclude: (window.__SEEN && window.__SEEN.size) ? Array.from(window.__SEEN) : null,
-                                         radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
-                                         semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
-                                         nat: _nt == null ? 1 : Number(_nt),
-                                         diFilter: diFilter });
+    /* P161：把这一次的完整参数留一份——「先算代价再确认」要拿同一套参数去预演两档 */
+    window.__LASTOPT = { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS,
+                         len: Number((($("namelen") || {}).value) || 2),
+                         exclude: (window.__SEEN && window.__SEEN.size) ? Array.from(window.__SEEN) : null,
+                         radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
+                         semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
+                         nat: _nt == null ? 1 : Number(_nt),
+                         diFilter: diFilter };
+    list = APP.generate(surname, prof, window.__LASTOPT);
   } catch (e) {
     $("bazi").style.display = "block";
     $("bazi").innerHTML = `<div class="warn err">${e.message}</div>`;
@@ -1537,7 +1549,7 @@ $("go").onclick = () => {
             /* P160：地格胶囊三态——没筛且有凶＝红但多一个「拦掉 ▸」；筛了＝绿「已清 N 个」；本来就无凶＝绿 */
             const _df = (list.diFilter && list.diFilter.on) ? list.diFilter : null;
             if (_df) return `<button class="sumchip ok" id="diChip" title="点这里看被拦掉的是哪几个、它们原本排第几">地格已清 <b>${_df.blocked}</b> 个<span style="opacity:.7">（已拦）</span></button>`;
-            if (diBad) return `<button class="sumchip bad" data-sort-go="di" title="点这里按地格排；地格是全表唯一随怎么拆而变的格">地格大凶 <b>${diBad}</b> 个${diXiao ? `<span style="opacity:.7"> · 小凶 <b>${diXiao}</b></span>` : ""}<span class="di-go" data-di-on="1" title="拦掉这 ${diBad} 个地格大凶：它们不占名额，位置让给后面地格不凶的名字"> 拦掉 ▸</span></button>`;
+            if (diBad) return `<button class="sumchip bad" data-sort-go="di" title="点这里按地格排；地格是全表唯一随怎么拆而变的格">地格大凶 <b>${diBad}</b> 个${diXiao ? `<span style="opacity:.7"> · 小凶 <b>${diXiao}</b></span>` : ""}<span class="di-go" data-di-on="1" title="不是直接开：先把「只拦大凶」和「大凶＋小凶」两档各自的代价算给你看，再决定"> 拦掉 ▸</span></button>`;
             return `<button class="sumchip ok" data-sort-go="di" title="点这里按地格排">地格无大凶</button>`;
           })()}
           <button class="sumchip ${plBad ? "bad" : "ok"}" data-sort-go="pl" title="点这里按梅花排；难卦＝四大难卦（坎/困/蹇/屯一类）">${plBad ? `梅花难卦 <b>${plBad}</b> 个` : `梅花无难卦`}</button>
@@ -1556,10 +1568,12 @@ $("go").onclick = () => {
       if (!_df) return "";
       if (!_df.on) return `<div class="warn" style="margin:6px 0;background:#f6f7fb;border-color:#e2e6f0;color:#4a5568">地格硬筛已勾，但这一批<b>不生效</b>：${_df.why || "这套算法的地格要求「名＋字」两字，单字名没有地格"}。名单没有因此变短。</div>`;
       if (!_df.blocked) return `<div class="warn" style="margin:6px 0;background:#f2f9f2;border-color:#cfe6cf;color:#14532d">地格硬筛已开：这一批<b>本来就没有地格大凶</b>，所以名单跟不筛时一样。真正卡住的是别的项（地格小凶／梅花／同名），那些不在这一条里。</div>`;
+      const _md = _df.mode || "bad";
+      const _lab = _md === "badwarn" ? "大凶＋小凶" : "大凶";
       return `<div class="warn" id="diWarn" style="margin:6px 0;background:#f2f9f2;border-color:#cfe6cf;color:#14532d">
-        <b>地格硬筛已开</b>：不筛的话这 ${_df.baseN} 个里会有 <b>${_df.blocked}</b> 个地格大凶（${_df.sample.map(x => `${x.given} 原本第 ${x.rank}`).join("、")}${_df.blocked > _df.sample.length ? "…" : ""}），已把它们拦掉、名额让给后面地格不凶的名字。
-        ${_df.short ? `<br><b>筛完还差 ${_df.short} 个</b>：池子里地格不凶的就这些了——想凑满请把「名额松紧」调松或换「字库范围」。` : ""}
-        <span class="dibtn"><button id="diListBtn">看被拦名单</button><button id="diOffBtn">关掉这一条</button></span>
+        <b>地格硬筛已开（${_lab}）</b>：不筛的话这 ${_df.baseN} 个里会有 <b>${_df.blocked}</b> 个地格不吉（${_df.sample.map(x => `${x.given} 原本第 ${x.rank}`).join("、")}${_df.blocked > _df.sample.length ? "…" : ""}），已把它们拦掉、名额让给后面地格不凶的名字。
+        ${_df.short ? `<br><b>筛完还差 ${_df.short} 个</b>：池子里地格不凶的就这些了——想凑满请把「名额松紧」调松、换「字库范围」，或改成只拦大凶。` : ""}
+        <span class="dibtn"><button id="diListBtn">看被拦名单</button><button id="diOnlyBad" data-to="${_md === "badwarn" ? "bad" : "badwarn"}">${_md === "badwarn" ? "只拦大凶" : "大凶＋小凶一起拦"}</button><button id="diOffBtn">关掉这一条</button></span>
         <div id="diBox" class="mini" style="margin:6px 0 0;color:#2f4f36"></div></div>`;
     })()}
     <details id="moreDetail" class="morebox">
@@ -1702,14 +1716,62 @@ $("go").onclick = () => {
     });
     draw(window.__SORT || "total");
   })();
-  /* P160：地格硬筛的三个入口——摘要条里的「拦掉 ▸」、说明行里的「看被拦名单 / 关掉这一条」。
-     勾选状态落 localStorage，换一批、重新生成都保持（与 P158 折叠态同一个思路）。 */
+  /* P160/P161：地格硬筛的入口——摘要条里的「拦掉 ▸」（先算两档代价再确认）、说明行里的「看被拦名单 / 换档 / 关掉这一条」。
+     档位落 localStorage，换一批、重新生成都保持（与 P158 折叠态同一个思路）。 */
   (function wireDi() {
-    const setDi = v => { const cb = $("dibad"); if (cb) cb.checked = v;
-      try { localStorage.setItem("name_dibad", v ? "1" : "0"); } catch (e) {} };
+    const setDi = v => { const cb = $("dibad"); if (cb) cb.value = v || "";
+      try { localStorage.setItem("name_dibad", v || ""); } catch (e) {} };
+    /* P161：先算代价再确认。用「这一盘刚跑的那套参数」把两档各预演一遍——
+       只跑挑选循环、不重算分数，约 1—2 秒；不这么做，用户点完「大凶＋小凶」才发现只剩 4 个。 */
+    const preview = mode => {
+      try {
+        if (!(typeof CURRENT !== "undefined") || !CURRENT) return null;
+        const o = Object.assign({}, window.__LASTOPT || {}, { diFilter: mode });
+        const L = APP.generate(CURRENT.surname, CURRENT.prof, o);
+        return { n: L.length, d: L.diFilter || null };
+      } catch (e) { return null; }
+    };
+    const openAsk = () => {
+      if (!(typeof CURRENT !== "undefined") || !CURRENT) return;
+      const old = document.getElementById("diAsk");
+      if (old) { old.remove(); return; }               // 再点一次就收起
+      const box = document.createElement("div");
+      box.id = "diAsk"; box.className = "warn";
+      box.style.cssText = "margin:6px 0;background:#fff8ec;border-color:#f0dcae;color:#7a4b00";
+      box.innerHTML = `<b>先看代价</b><span class="mini" style="color:#9a6a12">（两档都用这一盘的同一套条件实跑一遍，约 1—2 秒；只影响「谁进来」，不改打分口径）</span>
+        <div id="diAskRows" style="margin-top:5px">正在算…</div>
+        <span class="dibtn"><button id="diAskX">算了，不筛</button></span>`;
+      const sb = document.getElementById("sumBar");
+      if (sb && sb.parentNode) sb.parentNode.insertBefore(box, sb.nextSibling); else return;
+      const x = box.querySelector("#diAskX");
+      if (x) x.onclick = ev => { ev.stopPropagation(); box.remove(); };
+      const rows = box.querySelector("#diAskRows");
+      const want = (window.__LASTOPT && window.__LASTOPT.top) || 10;
+      const out = [];
+      ["bad", "badwarn"].forEach(m => {
+        const r = preview(m);
+        const lab = m === "bad" ? "只拦大凶" : "大凶＋小凶";
+        const bt = `<button data-di-mode="${m}" style="font:inherit;font-size:12px;line-height:1.6;padding:1px 9px;margin-left:6px;width:auto;min-width:0;height:auto;border:1px solid #d9a441;background:#fff;color:#7a4b00;border-radius:6px;cursor:pointer">用这一档</button>`;
+        if (!r || !r.d || !r.d.blocked) {
+          out.push(`<div style="margin:3px 0">· <b>${lab}</b>：这一批<b>本来一个都没有</b>，拦与不拦名单一样${bt}</div>`);
+          return;
+        }
+        const sh = r.d.short ? `拦完只剩 <b>${r.n}</b> 个（凑不满 ${want}）` : `拦完仍是 <b>${r.n}</b> 个`;
+        out.push(`<div style="margin:3px 0">· <b>${lab}</b>：这一批 ${r.d.baseN || want} 个里 <b>${r.d.blocked}</b> 个不吉 → ${sh}${bt}</div>`);
+      });
+      if (rows) {
+        rows.innerHTML = out.join("");
+        rows.querySelectorAll("[data-di-mode]").forEach(b2 => {
+          b2.onclick = ev => { ev.stopPropagation(); setDi(b2.dataset.diMode); $("go").click(); };
+        });
+      }
+    };
     document.querySelectorAll("#sumBar [data-di-on]").forEach(el => {
-      el.onclick = ev => { ev.stopPropagation(); ev.preventDefault(); setDi(true); $("go").click(); };
+      el.onclick = ev => { ev.stopPropagation(); ev.preventDefault(); openAsk(); };
     });
+    /* 说明行里的「只拦大凶 / 大凶＋小凶一起拦」——换档立刻重跑 */
+    const ob = document.getElementById("diOnlyBad");
+    if (ob) ob.onclick = ev => { ev.stopPropagation(); setDi(ob.dataset.to || ""); $("go").click(); };
     const chip = document.getElementById("diChip");
     if (chip) chip.onclick = ev => { ev.stopPropagation(); const b2 = document.getElementById("diListBtn"); if (b2) b2.click(); };
     const lb = document.getElementById("diListBtn");
@@ -1719,12 +1781,12 @@ $("go").onclick = () => {
       if (box.dataset.on === "1") { box.innerHTML = ""; box.dataset.on = "0"; lb.textContent = "看被拦名单"; return; }
       const all = (list.diFilter && list.diFilter.all) || [];
       box.innerHTML = `<b>被拦掉 ${all.length} 个</b>（括号里是「不筛时它排第几」）：` +
-        all.map(x => `${x.given}（第 ${x.rank}，分 ${(x.score || 0).toFixed(3)}）`).join("、") +
-        `<div style="margin-top:4px;opacity:.85">这些名字本身没毛病，只是地格这一格是「大凶」——地格管晚年运势，是全表唯一随「名和字怎么拆」而变的格。不想拦就把上面那颗勾去掉。</div>`;
+        all.map(x => `${x.given}（第 ${x.rank}，分 ${(x.score || 0).toFixed(3)}${x.f ? "，" + x.f : ""}）`).join("、") +
+        `<div style="margin-top:4px;opacity:.85">这些名字本身没毛病，只是地格这一格是「大凶」或「小凶」——地格管晚年运势，是全表唯一随「名和字怎么拆」而变的格。嫌拦多了就把档位改成「只拦大凶」或「不筛」。</div>`;
       box.dataset.on = "1"; lb.textContent = "收起名单";
     };
     const off = document.getElementById("diOffBtn");
-    if (off) off.onclick = ev => { ev.stopPropagation(); setDi(false); $("go").click(); };
+    if (off) off.onclick = ev => { ev.stopPropagation(); setDi(""); $("go").click(); };
   })();
   /* P154：勾选两个以上 → 表下出一张「10 项」对比表（地格/财格/灵格/总格/配偶/财帛宫/事业宫/机缘宫/梅花/总分） */
   const _cmpDraw = () => {

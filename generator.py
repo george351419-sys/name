@@ -247,17 +247,24 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
         ranked = sorted(vals, key=lambda x: (-x.score, x.given))
     # P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）。
     # 旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。
-    # P160：地格大凶硬筛。用户勾了「地格大凶不要」，就把地格大凶的候选在**挑选时**跳过——
-    # 跳过不等于降权：被跳过的候选不占配额（同字 ≤2、同部首、同义类），名额自动让给后面地格吉的名字。
+    # P160/P161：地格硬筛，两档（di_filter）：
+    #   "bad"     —— 只拦「大凶」；
+    #   "badwarn" —— 大凶＋小凶一起拦。
+    # 在**挑选时**跳过，不是降权：被跳过的候选不占配额（同字 ≤2、同部首、同义类），
+    # 名额自动让给后面地格不凶的名字。
+    _di_mode = di_filter if di_filter in ("bad", "badwarn") else ""
     _di_bad = (lambda r: False)
-    if di_filter == "bad":
+    if _di_mode:
         from . import nameeval as _nem
         from .strokes import strokes as _stf
+        _stop = ("大凶",) if _di_mode == "bad" else ("大凶", "小凶")
 
         def _di_bad(r):        # type: ignore[misc]
             try:
+                # r.chars 就是「名＋字」两字（不含姓），与 nameeval.score 的 g_st 口径一致：
+                #   di_fortune(name_strokes=名+字, second_char_strokes=末字) —— 别再往前减一个姓。
                 _ns = sum(_stf(c.ch, stroke_mode) for c in r.chars)
-                return _nem.di_fortune(_ns, _stf(r.chars[-1].ch, stroke_mode)) == "大凶"
+                return _nem.di_fortune(_ns, _stf(r.chars[-1].ch, stroke_mode)) in _stop
             except Exception:
                 return False       # 算不出来就不拦（宁可放进来，不可因为一个缺笔画把整批清空）
 
@@ -293,22 +300,22 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
                 break
         return picked
 
-    if di_filter == "bad" and length == 2:
+    if _di_mode and length == 2:
         # 「不筛会怎样」必须用同一条配额序列再跑一遍才算得准——只有这样「原本第 2 名被拦了」
         # 才是真的第 2 名，而不是"在我的名单里排第几"。
         _base = _pick(False)
         _bad_on = [(i + 1, r) for i, r in enumerate(_base) if _di_bad(r)]
         picked = _pick(True)
-        info = {"on": True, "blocked": len(_bad_on), "want": top, "refilled": len(picked),
+        info = {"on": True, "mode": _di_mode, "blocked": len(_bad_on), "want": top, "refilled": len(picked),
                 "short": max(0, top - len(picked)),
                 "sample": [{"name": r.given, "rank": i, "score": r.score} for i, r in _bad_on[:3]]}
         p.di_filter = info
         if _bad_on:
-            p.notes.append("地格硬筛：不筛的话这 %d 个里会有 %d 个地格大凶（%s），已拦掉、名额让给后面地格不凶的名字"
-                           % (len(_base), len(_bad_on),
+            p.notes.append("地格硬筛（%s）：不筛的话这 %d 个里会有 %d 个地格不吉（%s），已拦掉、名额让给后面地格不凶的名字"
+                           % ("只拦大凶" if _di_mode == "bad" else "大凶＋小凶", len(_base), len(_bad_on),
                               "、".join("第%d名%s" % (i, r.given) for i, r in _bad_on[:3])))
         return picked
-    if di_filter == "bad":
+    if _di_mode:
         # 单字名的地格在这套算法里不成立（五格·梅花要求「名＋字」两字），不拦，但要说清楚没拦
         picked = _pick(False)
         p.di_filter = {"on": False, "why": "单字名没有地格（五格·梅花要求名＋字），这条筛不生效",
