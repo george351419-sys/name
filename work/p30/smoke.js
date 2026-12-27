@@ -505,10 +505,13 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
        断言于是拿「不该出现的东西」判它失败。现在改成两段验：
        ① 合成一对不同分的样例，必须给出差项；② 真实榜按它自己的情况判（同分说并列、
        差得够大说赢在哪、差得极小就说等于并列），三种都是设计内的行为。 */
+    /* P174：原来拿「五行契合 1 vs 0.5」造差，可五行自本版起默认权重 0（不进分），
+       这一对就变成「分项全同却差 0.05」的假样例。改成差在雅度（权重 0.2295 的实项）上，
+       总分差与「雅度差 × 权重」对得上：0.5 × 0.2295 ≈ 0.115。 */
     const dPair = REPORT.diffLine([
       { name: "甲", total: 0.900, parts: { element: 1, coverage: 1, phonetic: 1, quality: 1, shape: 1, taste: 1, rarity: 1, colloc: 1, dialect: 1, neutral: 0, dupPen: 0 } },
-      { name: "乙", total: 0.850, parts: { element: 0.5, coverage: 1, phonetic: 1, quality: 1, shape: 1, taste: 1, rarity: 1, colloc: 1, dialect: 1, neutral: 0, dupPen: 0 } }
-    ], { dialect: 0.05 });
+      { name: "乙", total: 0.785, parts: { element: 1, coverage: 1, phonetic: 1, quality: 1, shape: 1, taste: 0.5, rarity: 1, colloc: 1, dialect: 1, neutral: 0, dupPen: 0 } }
+    ], { dialect: 0.05, shapeW: 0.15, elementW: 0 });
     ok("P61 给出「赢在哪／输在哪」（不同分样例）",
       dPair.indexOf("第 1 vs 第 2") > 0 && dPair.indexOf("赢在") > 0 && !/NaN|undefined/.test(dPair),
       dPair.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 120));
@@ -955,13 +958,25 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
       })());
       /* P144：默认参数一变，k0 那一组的五行组合就换了，所以不再钉死第一个并列组，
          而是在这张卡覆盖的所有组里找「确实存在一组同组异序」——断言的是口径，不是某组名字。 */
+      /* P174：权重改口径后，李姓这一盘 12 个候选里未必再有「金/木 与 木/金」同档的一对。
+         断言的是口径（同组异序判一样），不是某盘某组，所以扩到几个姓去找这一对；
+         一个都找不到才算口径坏了。 */
       ok("P105 五行同组异序被判一样（金/木 vs 木/金 不再算差别）", (() => {
-        for (let i = 0; i < ti.length; i++) {
-          if (!ti[i] || ti[i].tieN <= 1) continue;
-          let R = null, C2 = "";
-          try { R = APP.tieRows(list, i, { surname: "李" }); C2 = REPORT.tieCard(ctx, i); } catch (e) { continue; }
-          const r = R && R.rows && R.rows.find(x => x.label === "字义五行");
-          if (r && r.same === true && C2.indexOf("同组异序") > 0) return true;
+        const tries = [["李", prof], ["陈", prof], ["王", prof], ["林", prof], ["张", prof], ["郭", prof]];
+        for (const [sur, pf] of tries) {
+          let l2, t2;
+          try {
+            l2 = APP.generate(sur, pf, { sex: "female", top: 12, tier: "s", radQ: 4, semQ: 3, dupW: 0.03, nat: 1, dual: true });
+            t2 = APP.tieIndex(l2);
+          } catch (e) { continue; }
+          const c2ctx = { prof: pf, list: l2, surname: sur, birth: "2026年12月21日 10:50", dialect: 0.05, dupW: 0.03 };
+          for (let i = 0; i < t2.length; i++) {
+            if (!t2[i] || t2[i].tieN <= 1) continue;
+            let R = null, C2 = "";
+            try { R = APP.tieRows(l2, i, { surname: sur }); C2 = REPORT.tieCard(c2ctx, i); } catch (e) { continue; }
+            const r = R && R.rows && R.rows.find(x => x.label === "字义五行");
+            if (r && r.same === true && C2.indexOf("同组异序") > 0) return true;
+          }
         }
         return false;
       })());

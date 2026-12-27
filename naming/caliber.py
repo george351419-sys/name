@@ -66,8 +66,11 @@ def _n(v: int) -> str:
 # 其余五项按原比例 30/27/16/6/8（＝87）压到 70：24/22/13/5/6。
 # 为什么把大头给覆盖而不是契合：契合在候选集里只剩 0.93/0.95 两个点（方差≈0），
 # 给再多权重也只是把同一批名字整体平移；覆盖是 0／0.4／0.6／1.0 四档，才有区分力。
-PROP_PCT = {"element": 10, "coverage": 20, "taste": 24, "phonetic": 22,
-            "quality": 13, "rarity": 5, "colloc": 6}
+# P174：五行契合从固定配额里退出，改成和字形、方言一样的「用户可调档」：
+# 默认 0（不进分），最高 0.05。原来那 10 个百分点按原比例摊还给其余六项
+# （20/24/22/13/5/6 共 90 → 22/27/24/14/6/7 共 100），谁的相对份额都没变。
+PROP_PCT = {"element": 0, "coverage": 22, "taste": 27, "phonetic": 24,
+            "quality": 14, "rarity": 6, "colloc": 7}
 PROP_SUM = 100
 # P156：方言权重默认 0——用户要求「粤语方言权重默认是 0%」。它保留可调（0—0.20），
 # 但默认不进分：粤语区自己拖上来，其余地区不该被一条没有外部出处的规则分走 5% 预算。
@@ -75,8 +78,11 @@ W_DEFAULT_DIALECT = 0.00
 W_MAX_DIALECT = 0.20
 # P139：字形路（五格·梅花）退出固定配额，改成与方言同样的「用户可调档」，
 # 默认 0（不进分），最高 0.05。理由见 caliber ROWS 里 shape 那一行。
-W_DEFAULT_SHAPE = 0.05   # P144：用户要求默认 5%（原 0.0）
-W_MAX_SHAPE = 0.05
+W_DEFAULT_SHAPE = 0.15   # P174：用户要求默认 15%（P144 时是 5%）
+W_MAX_SHAPE = 0.20       # 上限放到 20，留一点「再往上拖」的余地，但不许它吃掉半壁
+# P174：五行契合也变成可调档，默认 0（不进分），最高 5%。
+W_DEFAULT_ELEMENT = 0.00
+W_MAX_ELEMENT = 0.05
 
 
 def _dial_sens() -> dict:
@@ -100,14 +106,20 @@ DIAL_CAND = DIAL_SENS.get("candAll") or 0
 DIAL_HIT = DIAL_SENS.get("candWithHit") or 0
 
 
-def weights(wd: float = W_DEFAULT_DIALECT, ws: float = W_DEFAULT_SHAPE) -> dict:
-    """有效权重：七项按 100 归一后 ×(1−方言−字形)，方言与字形各占自己那一份，合计恒为 1。
+def weights(wd: float = W_DEFAULT_DIALECT, ws: float = W_DEFAULT_SHAPE,
+            we: float = W_DEFAULT_ELEMENT) -> dict:
+    """有效权重：六项固定比例 ×(1−方言−字形−五行)，三个可调档各占自己那一份，合计恒为 1。
 
-    方言是「减法」（撞忌讳音只扣分）、字形是「加分」（吉格加分），两者都是用户可调档，
-    默认分别是 0.05 与 0.00；调大它们，其余七项等比让出来。
+    三个档都是「用户可调」：方言（减法，撞忌讳音只扣分）、字形（五格·梅花，加分）、
+    五行契合（命理项的强度）。默认分别是 0.00／0.15／0.00——五行默认不进分，
+    但它仍然通过「喜用覆盖」与走忌门槛起作用；调大任何一档，其余六项等比让出来。
     """
-    rest = 1.0 - wd - ws
+    wd = max(0.0, min(W_MAX_DIALECT, float(wd)))
+    ws = max(0.0, min(W_MAX_SHAPE, float(ws)))
+    we = max(0.0, min(W_MAX_ELEMENT, float(we)))
+    rest = 1.0 - wd - ws - we
     out = {k: v / PROP_SUM * rest for k, v in PROP_PCT.items()}
+    out["element"] = we
     out["dialect"] = wd
     out["shape"] = ws
     return out
@@ -124,10 +136,10 @@ ROWS = [
      "note": "从格／化气／格局／调候／三派仲裁全走 Python 结果；置信 <0.6 时界面标 heuristic"},
     {"key": "element", "name": "五行契合", "unit": "0—1", "ruler": "命理 × 字义五行",
      "lo": "无定向字按 0.15 中性值参与", "hi": "两个字等权平均，不分首末（旧文案写「末字≥首字」是错的，代码从来没实现过）",
-     "use": _w("element"),
-     "note": "唯一由八字直接决定的打分项。占比 38→15→5→10：这一项在候选集里只剩两个相邻的取值点"
-             "（P138 实测跨度 0.07），给再高权重也只是整体平移，所以只回到 10；"
-             "真正吃方差的是「喜用覆盖」那 %d" % PROP_PCT["coverage"]},
+     "use": "打分 0—%.2f（五行档·用户可调，默认 %.2f，默认不进分）" % (W_MAX_ELEMENT, W_DEFAULT_ELEMENT),
+     "note": "唯一由八字直接决定的打分项。占比 38→15→5→10→**0**：这一项在候选集里只剩两个相邻的取值点"
+             "（P138 实测跨度 0.07），给再高权重也只是整体平移，P174 起默认 0、最高 0.05，"
+             "要不要它进分由用户自己拧；真正吃方差的是「喜用覆盖」那 %d 个百分点" % PROP_PCT["coverage"]},
     {"key": "coverage", "name": "喜用覆盖", "unit": "0—1", "ruler": "命理",
      "lo": "首用字缺席即 0（0.6 权重）", "hi": "首用 + 次用全覆盖即 1（0.4 权重）", "use": _w("coverage"),
      "note": "只判「用神有没有落到名字上」，不看用了几次、也不要求落在第一个字还是第二个字"
@@ -153,8 +165,8 @@ ROWS = [
              "熊崎氏那一套只在 strokes.compare() 留作对照，不进分。"
              "父母姓相关的 17 个点（父亲/母亲/配偶/财帛宫/事业宫…）本引擎没有父母数据，一律跳过不参与平均——"
              "是「不算」，不是「算成吉」。吉凶→分数的换算（大吉1.0/吉0.8/小吉0.6/小凶0.3/大凶0）是我们自己定的，"
-             "源码只给吉凶档、没给分。默认 0 是因为这套算法没有任何大样本验证，"
-             "它该不该占分、占多少，由用户自己拧"},
+             "源码只给吉凶档、没给分。P174 起默认 15%（用户要求）、上限 20%；"
+             "这套算法没有大样本验证，所以仍是可调档，不写进固定配额。"},
     {"key": "rarity", "name": "稀缺舒适", "unit": "0—1", "ruler": "《通用规范汉字表》三级 + Unihan kFrequency",
      "lo": "表外字 / 三级字扣分", "hi": "一级 kf1 满分", "use": _w("rarity"),
      "note": "只判「别人认不认得、打不打得出」，不对「太常见」扣分"},
@@ -275,6 +287,7 @@ FREE_NUM = {
     "1.0": "吉凶→分数换算：大吉 1.0（本仓库补的，原仓库只给吉凶档）",
     "0.8": "吉凶→分数换算：吉 0.8（同上）",
     "138": "轮次号（不是数）",
+    "174": "轮次号（不是数）",
 }
 
 _NUM = re.compile(r"[-−+]?\d[\d,]*(?:\.\d+)?%?")
@@ -368,7 +381,8 @@ def check() -> list:
         derived.add(str(pct))
         derived.add("%.2f" % (pct / PROP_SUM))
     derived.update({str(PROP_SUM), "%.2f" % W_DEFAULT_DIALECT, "%.2f" % W_MAX_DIALECT,
-                    "%.2f" % W_DEFAULT_SHAPE, "%.2f" % W_MAX_SHAPE})
+                    "%.2f" % W_DEFAULT_SHAPE, "%.2f" % W_MAX_SHAPE,
+                    "%.2f" % W_DEFAULT_ELEMENT, "%.2f" % W_MAX_ELEMENT})
     derived.update({str(DIAL_CAND), str(DIAL_HIT)})
     for v in _ST.values():
         derived.add(str(v))              # 1223

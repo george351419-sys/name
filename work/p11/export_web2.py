@@ -259,6 +259,11 @@ data = {"meta": {"ver": "v" + ENGINE_VER, "engine": ENGINE_VER, "pool": len(char
         "prop": __import__("naming.caliber", fromlist=["PROP_PCT"]).PROP_PCT,
         "propSum": __import__("naming.caliber", fromlist=["PROP_SUM"]).PROP_SUM,
         "dialectW": __import__("naming.caliber", fromlist=["W_DEFAULT_DIALECT"]).W_DEFAULT_DIALECT,
+        # P174：字形与五行契合两档的默认值/上限（前端滑杆与报告权重都读这里，不许前端手写 0.05/0.15）
+        "shapeW": __import__("naming.caliber", fromlist=["W_DEFAULT_SHAPE"]).W_DEFAULT_SHAPE,
+        "shapeMaxW": __import__("naming.caliber", fromlist=["W_MAX_SHAPE"]).W_MAX_SHAPE,
+        "elementW": __import__("naming.caliber", fromlist=["W_DEFAULT_ELEMENT"]).W_DEFAULT_ELEMENT,
+        "elementMaxW": __import__("naming.caliber", fromlist=["W_MAX_ELEMENT"]).W_MAX_ELEMENT,
         # P92：方言权重的「后果表」——滑杆拖到哪一档，撞忌讳音的名字大约掉几名。
         # 数字来自 work/p91/dial_sens.js 的实测（32 盘 757 候选），这里只做瘦身导出，不重算。
         # P93：姓氏在粤语里自带的雷（只提示、不扣分）。方言项只查名里的字，查不出「吴广德＝唔讲得」这一层。

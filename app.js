@@ -88,13 +88,19 @@
     pen = Math.max(-0.15, Math.min(1, pen));
     return { score: Math.max(0, Math.min(1, 1 - pen)), hits };
   }
-  /* P139：字形（五格·梅花）与方言一样变成用户可调档，默认 0（不进分），最高 0.05。
-     rest = 1 − 方言 − 字形，其余七项等比让出来，合计恒为 1。 */
-  const W_DEFAULT_SHAPE = 0.05;   // P144：用户要求默认 5%（原为 0）
-  const W_MAX_SHAPE = 0.05;
-  function weightsOf(wd, ws, dropCov) {
-    const shp = (ws == null ? W_DEFAULT_SHAPE : Number(ws)) || 0;
-    const rest = 1 - wd - shp, out = {};
+  /* P139：字形（五格·梅花）与方言一样是用户可调档；P174 起五行契合也变成可调档
+     （默认 0＝不进分，最高 0.05），字形默认从 5% 提到 15%（上限 20%）。
+     rest = 1 − 方言 − 字形 − 五行，其余六项等比让出来，合计恒为 1。
+     三个默认值/上限都从 DATA 读（export 导出的唯一事实源），前端不再手写常数。 */
+  const W_DEFAULT_SHAPE = (typeof DATA !== "undefined" && DATA && DATA.shapeW != null) ? DATA.shapeW : 0.15;
+  const W_MAX_SHAPE = (typeof DATA !== "undefined" && DATA && DATA.shapeMaxW != null) ? DATA.shapeMaxW : 0.20;
+  const W_DEFAULT_ELEMENT = (typeof DATA !== "undefined" && DATA && DATA.elementW != null) ? DATA.elementW : 0.0;
+  const W_MAX_ELEMENT = (typeof DATA !== "undefined" && DATA && DATA.elementMaxW != null) ? DATA.elementMaxW : 0.05;
+  function weightsOf(wd, ws, dropCov, we) {
+    const wdv = Math.max(0, Math.min(0.20, Number(wd) || 0));
+    const shp = Math.max(0, Math.min(W_MAX_SHAPE, (ws == null ? W_DEFAULT_SHAPE : Number(ws)) || 0));
+    const el = Math.max(0, Math.min(W_MAX_ELEMENT, (we == null ? W_DEFAULT_ELEMENT : Number(we)) || 0));
+    const rest = 1 - wdv - shp - el, out = {};
     for (const k in PROP) out[k] = PROP[k] / PROP_SUM * rest;
     if (dropCov) {
       /* P144：用户按位指定了五行 → 「喜用覆盖」这一项不再计（它评的是「系统挑的五行对不对」，
@@ -105,8 +111,9 @@
       others.forEach(k => { out[k] = out[k] + share * (out[k] / base); });
       out.coverage = 0;
     }
-    out.dialect = wd;
-    out.shape = Math.max(0, Math.min(W_MAX_SHAPE, shp));
+    out.element = el;
+    out.dialect = wdv;
+    out.shape = shp;
     out.neutral = -0.10;      // P45：引擎的「中立惩罚」——无定向字占比每 10% 扣 0.01，不占权重预算
     return out;
   }
@@ -196,6 +203,9 @@
   }
   function shuli(n) { return ["水", "木", "木", "火", "火", "土", "土", "金", "金", "水"][n % 10]; }
   function r2(x) { return Math.round(x * 100) / 100; }
+  /* P174：分项改存三位小数——两位时「得分×权重」逐项相加会差到 0.0034（>对账容差），
+     而权重抬到 15%/22% 之后这点取整误差被放大；存三位后单名对账差 ≤0.001。 */
+  function r3(x) { return Math.round(x * 1000) / 1000; }
 
   /* ---------- 预计算（1,223 字，一次） ---------- */
   const MAP = {};
@@ -1397,13 +1407,14 @@
       opt: opt, mode: opt.mode || "kx", wmap: normWeights(prof), favored: prof.favored || [],
       wd: Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect)),
       ws: Math.max(0, Math.min(W_MAX_SHAPE, opt.shapeW === undefined ? W_DEFAULT_SHAPE : opt.shapeW)),
+      we: Math.max(0, Math.min(W_MAX_ELEMENT, opt.elementW === undefined ? W_DEFAULT_ELEMENT : opt.elementW)),
       dupMode: opt.dupMode === "sound" ? "sound" : "char", useDual: opt.dual !== false,
     };
     /* P139：生肖从四柱年柱取（立春已由 bazi_core 分界），五格·梅花的灵格/总格/机缘宫/动爻都要它。 */
     ctx.zodiac = (global.NAME_EVAL && prof && prof.bazi)
       ? global.NAME_EVAL.zodiacOf(String(prof.bazi).split(/\s+/)[0]) : null;
     ctx.dropCov = !!((opt.wx1 && opt.wx1.length) || (opt.wx2 && opt.wx2.length));   // P144：定向了就关掉「喜用覆盖」
-    ctx.Wt = weightsOf(ctx.wd, ctx.ws, ctx.dropCov);
+    ctx.Wt = weightsOf(ctx.wd, ctx.ws, ctx.dropCov, ctx.we);
     ctx.need = ctx.favored.reduce((a, w) => a + Math.max(0.01, ctx.wmap[w] || 0), 0) || 1;
     const sBase = surnameBase(surname);
     ctx.gate = GATE;                                   // P46：门槛值随 ctx 走，scoreOne 用它判「整名走忌」
@@ -1490,7 +1501,7 @@
       elementRaw: r2(elementRaw),
       mismatch: gated ? "整名走忌（平均权重 " + r2(elementRaw) + " < " + ELEMENT_GATE + "），不推荐" : "",
       clash: (ctx.opt.zuo === 0 ? { level: "", items: [] } : clash(surname, a, b)),
-      parts: { element: r2(element), elementRaw: r2(elementRaw), coverage: r2(coverage), phonetic: r2(ph), quality: r2(quality), shape: r2(shapeFin), taste: r2(taste), rarity: r2(comfort), dialect: r2(dial2), dual: r2(dualR2), dupPen: dPen, neutral: r2(neutralShare), colloc: r2(col.score), collocHits: col.hits },
+      parts: { element: r3(element), elementRaw: r3(elementRaw), coverage: r3(coverage), phonetic: r3(ph), quality: r3(quality), shape: r3(shapeFin), taste: r3(taste), rarity: r3(comfort), dialect: r3(dial2), dual: r3(dualR2), dupPen: dPen, neutral: r3(neutralShare), colloc: r3(col.score), collocHits: col.hits },
       shapeNE: nevPack(sh.ne, sh),
       pens: pens,
       wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx, tones: [a._tone, b._tone], tiers: a.l + b.l,
@@ -1556,9 +1567,9 @@
       elementRaw: r2(elementRaw),
       mismatch: belowGate ? "整名走忌（权重 " + r2(elementRaw) + " < " + ELEMENT_GATE + "），不推荐" : "",
       clash: { level: "", items: [], why: "单字名只有姓与名一次相接，连读判断放在顺口那一路里" },
-      parts: { element: r2(element), elementRaw: r2(elementRaw), coverage: r2(coverage), phonetic: r2(ph),
-        quality: r2(quality), shape: r2(shapeFin), taste: r2(taste), rarity: r2(comfort), dialect: r2(dial),
-        dual: r2(dualR), dupPen: dPen, neutral: r2(neutralShare), colloc: null,
+      parts: { element: r3(element), elementRaw: r3(elementRaw), coverage: r3(coverage), phonetic: r3(ph),
+        quality: r3(quality), shape: r3(shapeFin), taste: r3(taste), rarity: r3(comfort), dialect: r3(dial),
+        dual: r3(dualR), dupPen: dPen, neutral: r3(neutralShare), colloc: null,
         collocHits: [], collocWhy: "单字名没有两字连读，这一路不适用（权重已按比例退给其它路）" },
       shapeNE: { ok: false, why: "这套算法要求「名＋字」两字，单字名不适用" },
       wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx, tones: [a._tone], tiers: a.l, glen: 1,

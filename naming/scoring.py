@@ -77,7 +77,8 @@ def score(given: str, chars: List[Char], p: BaziProfile,
           dup_w: float = 0.0, dup_prov: str | None = None,
           dup_mode: str = "char",
           zodiac: int | None = None, shape_w: float | None = None,
-          drop_cov: bool = False, dialect_w: float | None = None) -> Scored | None:
+          drop_cov: bool = False, dialect_w: float | None = None,
+          element_w: float | None = None) -> Scored | None:
     ws = [_char_weight(c, p) for c in chars]
     element = sum(ws) / len(ws)
     if element < min_element:                     # 硬门槛：名不可整体走忌
@@ -137,9 +138,11 @@ def score(given: str, chars: List[Char], p: BaziProfile,
     # 五行由用户定死之后这句话没有意义）。份额不蒸发，按比例补给其余六项固定项，总和仍为 1.00。
     _wd = DEFAULT_DIALECT_W if dialect_w is None else max(0.0, min(0.20, float(dialect_w)))
     _ws = (W["shape"] if shape_w is None else float(shape_w))
+    # P174：五行契合也成了可调档（默认 0、最高 0.05）；不传就取 caliber 的默认值
+    _we = (W.get("element", 0.0) if element_w is None else float(element_w))
     # P156：权重一律向 caliber.weights(方言, 字形) 要——它已经把 (1−方言−字形) 摊给七项，
     # 合计恒为 1.00。这里绝不能再乘一次 (1−方言−字形)，那会整体缩水 5%（实测总分少 0.077）。
-    _w = _caliber_weights(_wd, _ws)
+    _w = _caliber_weights(_wd, _ws, _we)
     _w["style"] = _w["taste"]          # 口径表里叫 taste（雅度），引擎历史上叫 style
     if drop_cov:
         _share = _w.get("coverage", 0.0)
@@ -166,6 +169,7 @@ def score(given: str, chars: List[Char], p: BaziProfile,
                           "style_fit": round(st, 2),
                           "shape": round(shp_score, 3),
                           "shape_w": round(W["shape"] if shape_w is None else float(shape_w), 4),
+                          "element_w": round(W.get("element", 0.0) if element_w is None else float(element_w), 4),
                           "drop_cov": bool(drop_cov),
                           "shape_detail": nev,
                           "shape_mode": "nameeval",

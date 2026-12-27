@@ -91,7 +91,14 @@ def build():
         [r"W_MAX_SHAPE = (0?\.\d+)", r"打分 0—(0?\.\d+)（字形档"],
         lambda v: "%.2f" % v)
     add("shapeDefault", "字形默认权重", _CAL.W_DEFAULT_SHAPE,
-        [r"W_DEFAULT_SHAPE = (0?\.\d+)", r"默认 (0?\.\d+)＝不进分"],
+        [r"W_DEFAULT_SHAPE = (0?\.\d+)", r'字形（五格·梅花）权重 <b id="swv">(0?\.\d+)</b>'],
+        lambda v: "%.2f" % v)
+    # P174：五行契合也成了可调档，同样要有户口（上界/默认）。
+    add("elemMax", "五行权重上界", _CAL.W_MAX_ELEMENT,
+        [r"W_MAX_ELEMENT = (0?\.\d+)", r"打分 0—(0?\.\d+)（五行档"],
+        lambda v: "%.2f" % v)
+    add("elemDefault", "五行默认权重", _CAL.W_DEFAULT_ELEMENT,
+        [r"W_DEFAULT_ELEMENT = (0?\.\d+)", r'五行契合权重 <b id="ewv">(0?\.\d+)</b>'],
         lambda v: "%.2f" % v)
     add("dialCand", "方言实测候选数", _ds.get("candAll") or 0,
         [r"([\d,]+) 个候选里只有", r'"candAll":([\d,]+)'], None)

@@ -796,15 +796,20 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   }
   /* P139：字形（五格·梅花）退出固定配额，变成与方言并列的可调档。
      一句话记法：七项固定项 × (1 − 方言 − 字形)，方言、字形各占自己那一份。 */
-  function wEff(k, wd, ws) { return (_WP[k] || 0) / _WS * (1 - wd - (ws || 0)); }
-  function wLine(wd, dupW, dual, qz, ws, wx) {
+  /* P174：五行契合也成了可调档（默认 0、最高 0.05），和字形、方言并排单列；
+     其余六项 × (1 − 方言 − 字形 − 五行)。 */
+  function wEff(k, wd, ws, we) {
+    if (k === "element") return (we == null ? 0 : Number(we)) || 0;
+    return (_WP[k] || 0) / _WS * (1 - (wd || 0) - (ws || 0) - ((we == null ? 0 : Number(we)) || 0));
+  }
+  function wLine(wd, dupW, dual, qz, ws, wx, we) {
     /* P144：家长按位指定五行时，「喜用覆盖」不计分，它那份按比例补给其余六项——
        权重行必须跟着变，否则页面上写着「喜用覆盖 0.07」，跟「不计分」那句话自相矛盾。 */
     var dropCov = !!(wx && ((wx[0] && wx[0].length) || (wx[1] && wx[1].length)));
     var _covShare = (_WP.coverage || 0) / _WS;
     var q = function (k) {
       if (dropCov && k === "coverage") return "0.00";
-      var base = wEff(k, wd, ws);
+      var base = wEff(k, wd, ws, we);
       return (dropCov ? base / (1 - _covShare) : base).toFixed(2);
     };
     var sw = ws == null ? null : Number(ws);
@@ -813,6 +818,8 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + "／稀缺 " + q("rarity") + "／搭配 " + q("colloc") + "／粤语方言 " + wd.toFixed(2)
       /* 字形单独写：它是「用户可调档」，与七项固定比例不是一类东西。 */
       + "／字形（五格·梅花）" + (sw == null ? "<b>未记录</b>" : sw.toFixed(2) + (sw > 0 ? "" : "（不进分）"))
+      + "／五行契合 " + ((we == null ? 0 : Number(we)) || 0).toFixed(2)
+      + (((we == null ? 0 : Number(we)) || 0) > 0 ? "" : "（默认不进分）")
       /* P139：九项各自按两位小数显示，四舍五入后相加可能比 1.00 差 0.01—0.02（精确值恒为 1）。 */
       + "<span style=\"color:#8b95a6\">（各项两位小数，逐个四舍五入后合计可能与 1.00 差 0.01—0.02；精确值恒为 1.00）</span>"
       + (dual ? "　·　音韵路 V2.2 并表已开（旁证）" : "　·　音韵路并表已关")
@@ -872,18 +879,19 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     neutral: "无定向字（罚）", dupPen: "爆款降权（罚）"
   };
   // 每一项在总分里的「实际得分额」＝权重×得分项。加起来必须等于总分，否则说明有一项没被拆开。
-  function contribs(s, wd, ws) {
+  function contribs(s, wd, ws, we) {
     var p = (s && s.parts) || {}, out = [];
     var w = Math.max(0, Math.min(0.2, wd == null ? 0.05 : wd));
     /* P144：字形默认 5% 进分后，「逐项相加回到总分」必须把字形那份也让出去，
        否则八项各乘 (1−方言) 的和会比总分多出 0.05×字形分，差一条就说不圆。 */
-    var sw = Math.max(0, Math.min(0.05, ws == null ? 0.05 : ws));
+    var sw = Math.max(0, Math.min(0.2, ws == null ? 0.15 : ws));
+    var ew = Math.max(0, Math.min(0.05, we == null ? 0 : we));
     ["element", "coverage", "phonetic", "quality", "shape", "taste", "rarity", "colloc"].forEach(function (k) {
       var t = (k === "colloc") ? (p.colloc == null ? 1 : p.colloc) : p[k];
       if (t == null) return;
       /* 字形不在这七项的 100 里（DATA.prop 只有 element/coverage/taste/phonetic/quality/rarity/colloc），
          它的权重就是用户那个滑杆本身，不能过 wEff，否则会被算成 0。 */
-      out.push({ k: k, c: (k === "shape" ? sw : wEff(k, w, sw)) * t });
+      out.push({ k: k, c: (k === "shape" ? sw : (k === "element" ? ew : wEff(k, w, sw, ew))) * t });
     });
     if (p.dialect != null) out.push({ k: "dialect", c: w * p.dialect });
     if (p.neutral != null) out.push({ k: "neutral", c: -0.10 * p.neutral });   // 引擎的中立惩罚，不进权重预算
@@ -899,7 +907,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     if (!list || list.length < 2) return null;
     var a = list[0], b = list[1];
     var wd = (ctx && ctx.dialect != null) ? ctx.dialect : 0.05;
-    var ca = contribs(a, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.05), cb = contribs(b, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.05), mb = {};
+    var _ew = (ctx && ctx.elementW != null) ? ctx.elementW : 0;
+    var ca = contribs(a, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.15, _ew),
+        cb = contribs(b, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.15, _ew), mb = {};
     cb.forEach(function (x) { mb[x.k] = x.c; });
     var ds = ca.map(function (x) { return { k: x.k, d: x.c - (mb[x.k] == null ? x.c : mb[x.k]) }; })
       .filter(function (x) { return Math.abs(x.d) >= 0.0005; });
@@ -965,7 +975,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + (seg.length ? seg.join("；") + "。" : "两项差别都不到千分之一。")
       + '<details style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:#133c9a">这些差是怎么加起来的（不是新算法）</summary>'
       + '<div style="margin-top:4px">每一项的实际得分额＝权重×得分项；两名的每一项相减，加起来就是 <b>' + dt.toFixed(3)
-      + '</b>（分项只留两位小数，末位可能差 0.001—0.002）——所以这只是在<b>拆同一个总分</b>给你看，没有引入任何新规则。'
+      + '</b>（分项留三位小数，末位可能差 0.001）——所以这只是在<b>拆同一个总分</b>给你看，没有引入任何新规则。'
       + (note.length ? note.join("") : "")
       + '差别在 0.003 这个量级时，本身就在同名区间（±2—3 倍）与降权口径的误差里：<b>名次只在同一版口径内成立</b>，别把它当精确排序。</div></details></div>';
   }
@@ -1363,7 +1373,79 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const nm = list.map(s => "<th>" + esc(s.name) + '<br><span class="sc">' + s.total.toFixed(3) + "</span></th>").join("");
     const row = (label, fn) => "<tr><th style='width:92px'>" + label + "</th>" + list.map(s => "<td>" + fn(s) + "</td>").join("") + "</tr>";
     const ext = s => cmpExt(s, ctx);
-    return "<div class='tw'><table class='cmp'><thead><tr><th style='width:92px'>对比项</th>" + nm + "</tr></thead><tbody>"
+    /* P174：勾选对比的第一段不再直接上「地格/财格…」，先给每个名字的<b>分数拆解</b>——
+       得分 × 权重 ＝ 贡献，一行一项，最后一行小计对账。原来的对比项整段挪到下面（标题写明「原来的对比项」）。
+       权重取数与总分同一个函数（APP.weightsOf），所以「逐项相加」必然回到总分附近的取整误差内。 */
+    const W = (function () {
+      try {
+        if (typeof APP !== "undefined" && APP && APP.weightsOf) {
+          const dropCov = !!(ctx && ((ctx.wx1 && ctx.wx1.length) || (ctx.wx2 && ctx.wx2.length)));
+          return APP.weightsOf(ctx && ctx.dialect || 0,
+            ctx && ctx.shapeW != null ? ctx.shapeW : 0.15,
+            dropCov,
+            ctx && ctx.elementW != null ? ctx.elementW : 0);
+        }
+      } catch (e) { }
+      const wd = (ctx && ctx.dialect) || 0, ws = (ctx && ctx.shapeW != null ? ctx.shapeW : 0.15),
+            we = (ctx && ctx.elementW != null ? ctx.elementW : 0);
+      return { element: we, coverage: wEff("coverage", wd, ws, we), taste: wEff("taste", wd, ws, we),
+        phonetic: wEff("phonetic", wd, ws, we), quality: wEff("quality", wd, ws, we),
+        rarity: wEff("rarity", wd, ws, we), colloc: wEff("colloc", wd, ws, we),
+        shape: ws, dialect: wd, neutral: -0.10 };
+    })();
+    const pc = w => (w == null ? "0%" : (w * 100).toFixed(1) + "%");
+    const t3 = v => (v == null || !isFinite(v)) ? "—" : (Math.round(v * 1000) / 1000).toFixed(3);
+    const sgn = v => (v >= 0 ? "" : "−") + t3(Math.abs(v));
+    const prow = (label, key, get, opt) => {
+      const w = (opt && opt.w != null) ? opt.w : W[key];
+      return "<tr><th style='width:92px'>" + label + "</th>" + list.map(s => {
+        const v = get(s);
+        if (v == null) return "<td class='mini' style='color:#8b95a6'>—</td>";
+        if (w == null || w === 0) return "<td class='mini'>" + t3(v) + " × 0% ＝ 0.000<br><span style='color:#8b95a6'>默认不进分</span></td>";
+        return "<td class='sc'>" + t3(v) + " × " + pc(w) + " ＝ <b>" + sgn(v * w) + "</b></td>";
+      }).join("") + "</tr>";
+    };
+    const getp = (s, k) => (s.parts && s.parts[k] != null) ? s.parts[k] : null;
+    const subtotal = s => {
+      let t = 0;
+      ["element", "coverage", "phonetic", "quality", "shape", "taste", "rarity", "colloc"].forEach(k => {
+        const v = getp(s, k); if (v != null && W[k]) t += v * W[k];
+      });
+      if (s.parts && s.parts.dialect != null) t += s.parts.dialect * (W.dialect || 0);
+      if (s.parts && s.parts.neutral != null) t += s.parts.neutral * W.neutral;
+      t -= (s.parts && s.parts.dupPen) || 0;
+      return t;
+    };
+    const sec = (txt, note) => "<tr><th colspan='" + (list.length + 1) + "' style='text-align:left;background:#f4f7fb;color:#1a4fa0'>"
+      + txt + (note ? "<span class='mini' style='color:#6b7688;font-weight:400'>　" + note + "</span>" : "") + "</th></tr>";
+    return "<div class='tw'><table class='cmp'><thead><tr><th style='width:92px'>分数拆解</th>" + nm + "</tr></thead><tbody>"
+      + sec("① 总分是怎么算出来的：得分 × 权重 ＝ 贡献", "权重与单名详情、报告权重行同一个函数")
+      + prow("五行契合", "element", s => getp(s, "element"))
+      + prow("喜用覆盖", "coverage", s => (W.coverage ? getp(s, "coverage") : null))
+      + prow("顺口", "phonetic", s => getp(s, "phonetic"))
+      + prow("字质", "quality", s => getp(s, "quality"))
+      + prow("字形", "shape", s => getp(s, "shape"))
+      + prow("雅度", "taste", s => getp(s, "taste"))
+      + prow("稀缺舒适", "rarity", s => getp(s, "rarity"))
+      + prow("搭配", "colloc", s => (W.colloc ? (getp(s, "colloc") == null ? 1 : getp(s, "colloc")) : null))
+      + (W.dialect ? prow("粤语方言", "dialect", s => getp(s, "dialect")) : "")
+      + "<tr><th>无定向字（罚）</th>" + list.map(s => {
+        const v = getp(s, "neutral");
+        return v == null ? "<td class='mini' style='color:#8b95a6'>—</td>"
+          : "<td class='mini' style='color:#a2402f'>" + t3(v) + " × −10% ＝ " + sgn(-v * 0.10) + "<br><span style='color:#8b95a6'>不占权重预算</span></td>";
+      }).join("") + "</tr>"
+      + "<tr><th>爆款降权（罚）</th>" + list.map(s => {
+        const v = (s.parts && s.parts.dupPen) || 0;
+        return v >= 0.0005 ? "<td class='mini' style='color:#a2402f'>−" + t3(v) + "<br><span style='color:#8b95a6'>直接从总分减</span></td>"
+          : "<td class='mini' style='color:#8b95a6'>0</td>";
+      }).join("") + "</tr>"
+      + "<tr><th>小计</th>" + list.map(s => {
+        const t = subtotal(s), d = s.total - t;
+        return "<td class='sc'><b>" + t3(t) + "</b><br><span class='mini' style='color:" + (Math.abs(d) <= 0.0021 ? "#14532d" : "#a2402f") + "'>"
+          + (Math.abs(d) <= 0.0021 ? "对得上（差 " + sgn(d) + "）" : "对不上（差 " + sgn(d) + "）") + "</span></td>";
+      }).join("") + "</tr>"
+      + row("总分", s => '<span class="sc"><b>' + s.total.toFixed(3) + "</b></span>")
+      + sec("② 原来的对比项：五格逐格与梅花三卦", "这几项先合成「字形」那一个分，不单独占权重")
       + row("地格", s => cmpCell(cmpPoint(s, "地格")))
       + row("财格", s => cmpCell(cmpPoint(s, "财格")))
       + row("灵格", s => cmpCell(cmpPoint(s, "灵格")))
@@ -1373,9 +1455,10 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + row("事业宫", s => { const e = ext(s); return e ? cmpCell(e.career) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
       + row("机缘宫", s => cmpCell(cmpPoint(s, "机缘宫")))
       + row("梅花（本/互/变）", cmpPlum)
-      + row("总分", s => '<span class="sc">' + s.total.toFixed(3) + "</span>")
       + "</tbody></table></div>"
-      + "<div class='mini' style='margin:4px 0 0;color:#6b7688'>每一格是「数·吉凶（与人格的地支关系）」；梅花那行是早年/中年/晚年三卦（本卦/互卦/变卦）的卦名与卦象档。"
+      + "<div class='mini' style='margin:4px 0 0;color:#6b7688'>① 那一段每格是「得分 × 权重 ＝ 贡献」，权重按两位小数显示，乘积用未取整的权重算，所以个别乘积末位会差 0.001；"
+      + "「小计」把各项贡献相加，与「总分」的差在 ±0.002 内即视为对得上（页面总分取三位小数）。"
+      + "② 那一段每一格是「数·吉凶（与人格的地支关系）」；梅花那行是早年/中年/晚年三卦（本卦/互卦/变卦）的卦名与卦象档。"
       + "配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就留「—」，不拿别的数顶替。</div>";
   }
 
@@ -1581,7 +1664,7 @@ ${row("忌音", s => (s.cantHit || []).length ? `<span style="color:#a2540a">${e
     h += `<h2>${ctx.compare && list.length > 1 ? "三" : "二"}、候选（按综合分排序）</h2>
 ${prevLine(ctx, list)}
 ${diffLine(list, { dialect: dialect })}
-<div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW, [ctx.wx1 || [], ctx.wx2 || []])}</div>
+<div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW, [ctx.wx1 || [], ctx.wx2 || []], ctx.elementW)}</div>
 <div class="mini" style="margin:-2px 0 8px;color:#8b95a6">数字后面的 core／stat／est／calc 是来源标记（谁算的），逐条解释在下面「每个数字是谁说的」。</div>
 <div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th></tr></thead><tbody>`;
     /* P139：主表的「五格」换成 NameEvaluation 口径（天／人／地／总），旧熊崎氏五格（含外格）挪到详情。
@@ -1781,6 +1864,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       dl: ctx.dialect, dw: ctx.dupW || 0, du: ctx.dual ? 1 : 0, cq: ctx.compare ? 1 : 0, pv: ctx.prov || "", dm: ctx.dupMode || "char",
       gt: ctx.gate || "auto",
       sw: ctx.shapeW == null ? null : Math.round(ctx.shapeW * 100) / 100,   // P139：字形（五格·梅花）权重随码走
+      we: ctx.elementW == null ? null : Math.round(ctx.elementW * 100) / 100,  // P174：五行契合权重随码走（老码没有 → null → 按 0 算）
       q1: ctx.singleQ == null ? null : Math.round(ctx.singleQ * 1000) / 1000,   // P88：q 随码走，否则分享页会按默认 0.06 重算
       rq: ctx.quota ? ctx.quota.radQ : null, sq: ctx.quota ? ctx.quota.semQ : null,   // P51：名额约束随码走
       b2: (ctx.quota && ctx.quota.both) || (ctx.both || null),   // P138：两字同补三态随码走（老码没有 → null → 报告写「未记录」）
@@ -1853,6 +1937,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     return { surname: p.s, birth: p.b, sex: p.x, mode: p.m, tier: p.t, dialect: p.dl, dual: !!p.du, prov: p.pv || "", dupMode: p.dm || "char", dupW: p.dw || 0,
              cred: cred,
              shapeW: p.sw == null ? null : p.sw,
+             elementW: p.we == null ? 0 : p.we,
              gen: p.gx ? p.gx[0] : "", genPos: p.gx ? p.gx[1] : 0,
              compare: !!p.cq, gate: p.gt || "auto",
              singleQ: p.q1 == null ? null : p.q1,

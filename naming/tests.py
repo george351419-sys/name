@@ -1313,7 +1313,9 @@ def t_band_modes():
     assert bps(ps["prefer"][1])[0] in pairs, bps(ps["prefer"][1])
     assert ps["only"][0].band["mode"] == "only", ps["only"][0].band["mode"]   # P144 修：mode 不再永远写 off
     # P144：默认放开「双主用」后不带筛选的基准榜首位换成了宥泽（原为沐高），这一条只钉「off＝不受带影响」
-    assert ps["off"][1][0].given == "宥泽", ps["off"][1][0].given
+    # P174：字形默认 5%→15%、五行默认 10%→0 之后，同一盘的首位换成墨泽——这条只用来钉「off 态不受带影响」，
+    # 榜首是谁会随权重口径变，不是它的判据。
+    assert ps["off"][1][0].given == "墨泽", ps["off"][1][0].given
     assert ps["prefer"][1][0].score <= ps["off"][1][0].score          # 带内优先会让最高分下降
 
 
