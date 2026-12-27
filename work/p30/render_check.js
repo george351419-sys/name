@@ -130,7 +130,48 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const v = first ? parseFloat(first.score) : NaN;
       ok(c.label + " 首行有分数且在 0—1 之间", isFinite(v) && v > 0 && v <= 1, first ? (first.score || "空") : "取不到");
       ok(c.label + " 首行有姓名", !!first && first.name.length >= 2, first ? first.name : "");
-      if (c.w <= 640) ok(c.label + " 卡片被压成紧凑卡（≤320px 一行）", !!first && first.rowH <= 320, first ? first.rowH + "px" : "");
+      if (c.w <= 640) {
+        ok(c.label + " 卡片被压成紧凑卡（≤320px 一行）", !!first && first.rowH <= 320, first ? first.rowH + "px" : "");
+
+        /* P172：手机上「勾一个名字」是最常用的动作，也最容易坏——勾选框只有十几像素，
+           手指点不准、或被旁边的分数盖住。这里量尺寸、查有没有被遮挡、再用真鼠标点一次。 */
+        const sz = await safeEval(() => {
+          const ck = document.querySelector("#mainTb tr.row input.ckn");
+          if (!ck) return null;
+          ck.scrollIntoView({ block: "center" });
+          const r = ck.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { w: Math.round(r.width), h: Math.round(r.height), hitOk: hit === ck };
+        }, null);
+        ok("手机 390 勾选框够大（≥20px）且中心没被别的元素盖住",
+          !!sz && sz.w >= 20 && sz.h >= 20 && sz.hitOk,
+          sz ? sz.w + "×" + sz.h + (sz.hitOk ? "" : "｜中心点被别的东西挡着") : "找不到勾选框");
+
+        let oneOk = false, oneTxt = "";
+        try {
+          await page.click("#mainTb tr.row input.ckn");
+          const st = await safeEval(() => ({
+            checked: !!document.querySelector("#mainTb tr.row input.ckn").checked,
+            txt: (document.getElementById("cmpBox") || {}).textContent || "",
+          }), null);
+          oneOk = !!st && st.checked && /已勾/.test(st.txt) && /再勾一个/.test(st.txt);
+          oneTxt = st ? st.txt.replace(/\s+/g, " ").trim().slice(0, 42) : "";
+        } catch (e) { oneTxt = "点不到：" + e.message.slice(0, 70); }
+        ok("手机 390 只勾一个：真勾上了，并提示「再勾一个就出对比表」", oneOk, oneTxt);
+
+        let twoOk = false, twoTxt = "";
+        try {
+          const cks = await page.$$("#mainTb tr.row input.ckn");
+          if (cks[1]) await cks[1].click();
+          const st2 = await safeEval(() => ({
+            trs: document.querySelectorAll("#cmpBox table tr").length,
+            txt: (document.getElementById("cmpBox") || {}).textContent || "",
+          }), null);
+          twoOk = !!st2 && /对比这\s*2\s*个/.test(st2.txt) && st2.trs >= 10;
+          twoTxt = st2 && /对比这/.test(st2.txt) ? st2.trs + " 行表格" : "没出对比表：" + (st2 ? st2.txt.replace(/\s+/g, " ").slice(0, 36) : "");
+        } catch (e) { twoTxt = e.message.slice(0, 70); }
+        ok("手机 390 勾第二个：真出了 10 项对比表", twoOk, twoTxt);
+      }
     } else {
       skip(c.label + " 首行分数/姓名/卡高");
     }
