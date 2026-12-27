@@ -80,6 +80,10 @@
     .detail table tr{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:6px 0}
     .kv{gap:4px 14px}
     input,select{font-size:13px;padding:8px}
+    /* P165：卡片式表格里勾选框被 input{font-size/padding} 撑成一个大方块（60×60），像是表格坏了。
+       复选框不吃表单的 padding，并把它贴到行首左侧，跟「选」这个标签同一行。 */
+    input[type=checkbox]{padding:0;margin:0;width:15px;height:15px;flex:0 0 auto}
+    table td[data-l="选"]{justify-content:flex-start;gap:8px}
     .lead .pill{font-size:11px;margin-bottom:4px}
   }
   @media print{
@@ -442,12 +446,12 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
       <div><label>母姓 <span style="color:#cc3f2f">*</span></label><input id="msurname" maxlength="2" placeholder="如 王"></div>
       <div><label>父生肖 <span class="mini">（可不填）</span></label><select id="fzod">
         <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
-        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div><div class="mini">填了就进算式：<b>父格 = 父姓笔画 + 生肖序数</b>（鼠1 牛2 … 猪12）；不填＝序数 0，与旧版同口径。</div>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
       <div><label>母生肖 <span class="mini">（可不填）</span></label><select id="mzod">
         <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
-        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div><div class="mini">同上：<b>母格 = 母姓笔画 + 生肖序数</b>。父格／母格喂给「长辈／异性缘／情人／配偶／财帛宫／事业宫」这 6 个关系点（各 0.5 份）。</div>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
     </div>
-    <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都要填：长辈／配偶／财帛宫／事业宫这几项要父母姓笔画才算得出来，缺一个就只能留「—」。<br><b>父母生肖可不填</b>：填了会在结果里多一段「父母生肖 × 你的喜用」（地支五行是硬事实、喜用来自 bazi_core，两边直接比），<b>不进分、不改名单</b>——这套算法里那 6 个关系点用的是父母<b>姓笔画</b>，不是生肖，所以别指望它能让分数变。</div>
+    <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都要填：长辈／配偶／财帛宫／事业宫这几项要父母姓笔画才算得出来，缺一个就只能留「—」。<br><b>父母生肖可不填，但填了就进分</b>：<b>父格＝父姓笔画＋父生肖序数</b>（鼠1 牛2 虎3 兔4 龙5 蛇6 马7 羊8 猴9 鸡10 狗11 猪12），母格同理；这两个数就是「长辈／异性缘／情人／配偶／财帛宫／事业宫」6 个关系点的输入（各 0.5 份）。<b>不填＝序数 0</b>，等于退回纯姓笔画，与旧版分数完全一致——所以想对比新旧，把生肖留空就行。</div>
     <button id="go" disabled>内核加载中…</button>
 
     <details class="adv" id="advbox">
@@ -778,7 +782,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>154. 交付前又补了三个洞：姓不判喜用、雅名库也要过门槛、雅名库对「只看带内」豁免——三条都不是加功能，是原来那条在骗人。</b><span class="mini" style="color:#8b95a6">这三处是拿这一盘（陶／陈／王／2026-12-21）逐格对出来的，任何一个不修，你在页面上看到的都是假象。<b>①姓不判喜用。</b>五行列原来给姓也标 ✓／✗，于是「陶：土 ✗慎」摆在那里——姓氏是给定的，标它一个 ✗ 只会让人以为这个姓不行、得换个姓。现在姓照实显示五行（土），<b>不出任何标记</b>，悬停写「姓氏固定，不参与喜用取舍」；复姓两个字都按姓处理。②<b>雅名库原来有免检通道。</b>成品名是绕过枚举直接塞进候选池的，而枚举那条路上每一条都要过「整名走忌」门槛——雅名没判。结果「依依」两个字都是无定向（整名走忌），0.309 分，居然还排进了前 40。现在雅名同样过门槛，过不了就不进。<b>③雅名库对「只看带内」豁免。</b>修完②之后这条库一条都进不来了：库内 55 条，字都在名池的 23 条，五行过门槛的 15 条，<b>这 15 条笔画全落在推荐带外</b>——「只看带内」一刀全切。这不是库没用，是笔画带被当成硬规矩用错了地方：它是<b>推荐值</b>，而雅名库是人先挑过一遍的成品名。现在带内带外都进池，但排序上带内的仍排在带外之前，块里明写这一句，省得你以为一条带外的名字能替掉第 1 名。修完这一盘：进池 <b>15</b> 条，最好的是「佩玉」<b>0.852</b>（卫风·竹竿，整池第 59 名），另有采薇 0.824、柔嘉 0.758、维祺 0.742 跟着——<b>都还进不了前 40</b>，因为带内那一批在 0.86 以上。这句也写在块里，不粉饰。<b>④雅名库这条不再「没用上就整块消失」。</b>原来 added＝0 就不渲染，用户看不到任何解释。现在是漏斗：库内 55 → 字在名池 23 → 连读撞谐音剔掉几条 → 五行过门槛 15（其余卡「整名走忌」）→ 进名单 15，每一档都写明，并给出「要让它真起作用只能靠放宽字库或改带内优先，五行对不上加多少条也进不了前排」。</span><br>
   <b>155. 结果表有两列错位（「X 分」下摆着地格、「地格」下摆着五行）；地格格子里不再后缀「（半三合木）」；雅名库从 55 条扩到 251 条——一半是从抖音起名号的公开文案里逐条抄的。</b><span class="mini" style="color:#8b95a6"><b>①列错位。</b>上一版加「五行·喜用」这一列时，表头插在「X 分」前面，单元格却还排在「地格」后面，于是你看到的「X 分」那格填的是 <b>17·大吉</b>（那是地格）、「地格」那格填的是 <b>土·火·水</b>（那是五行）。两列都各自没错，错的是顺序。现已按 <b>笔画 X → 五行·喜用 → X 分 → 地格 → 梅花</b> 对齐，表头与单元格同一顺序。<b>②地格去括号。</b>「16·小凶（半三合木）」这一格会被撑到两行、把表挤歪，而合冲关系属于「点开才看」的细节——现在格子里只留 <b>数·吉凶</b>，关系放进悬停与点开的弹层。<b>③雅名库 55 → 251 条。</b>用抖音 search 抓了 6 条起名号的公开文案（「2026 宝宝名字大全」1.7 万赞那条、「九十岁都不过时的好听名字」等），把里面用顿号／换行分开的成品名<b>逐条抄下来</b>，共 347 条；去掉「以墨铭宸枳轩景明」这种四字一串的（切不出两字名，硬切就是编），剩下 347 条里 <b>251 条的两个字都在 1,223 字池里</b>，落库。这一盘（陶／陈／王／女）实测：库内 251 → 字都在本次名池 <b>74</b> → 五行过门槛 <b>38</b> → 进前 40 <b>5</b> 条，其中「<b>芷瑶</b>」0.933 直接排到第 1、「瑾萱」0.927 第 3。上一版是一条都进不来。<b>④</b>顺手补上一个传参漏洞：雅名库漏斗的四个数字（库内／字在池／撞谐音／过门槛）有一半没传到页面上，会显示 0——现在都对得上。<b>⑤笔画口径那栏的话说清楚</b>：默认是<b>康熙</b>（起名行算五格、81 数理都用康熙），不是简体；切成简体这一批的地格与总格吉凶会跟着变一遍，那不是一个显示开关。要按简体算，高级设置里能切。<b>边界</b>：抖音那批名字里的高频字有一批根本不在字池——<b>文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜</b> 这 63 个字一个都没有（连 A 档都没进）。所以「好听的名字还是少」有一半不是库的问题，是<b>字池只有 1,223 字、精挑 S 只有 400 字</b>；扩字池要给每个新字定五行、雅度、部首、义类、笔画，这轮没擅自加，清单落在 <code>work/p164/池外字.csv</code>。</span><br>
   <b>156. sync_site.sh 的同步清单漏了 ya_names.js——上一版起线上雅名库一直是空的，本地有、上线没有。</b><span class="mini" style="color:#8b95a6">这个洞比它看起来严重：`check_site_tag --strict` 只比 `data.js`／`report.js`／`app.js` 的 sha，`ya_names.js` 不在比对范围里，所以上一轮我报「线上一致」是真的，但那句话只覆盖了它比过的那几个文件。<b>后果</b>：线上 `window.YA_NAMES` 是 undefined，雅名库整块逻辑进不去，表里一个「雅」标都不会出现——你翻线上看不到，本地却能拍到图。<b>现在</b>：`sync_site.sh` 的 cp 清单、站点白名单（那条「预期外文件」守卫会把新文件直接当垃圾拦下）、同步完成提示三处都补上 `ya_names.js`，并加一条 <code>[ -s naming-report-site/ya_names.js ] || exit 1</code>——以后再漏，构建直接失败，不会再静默少同步一个 js。线上复验：`YA_NAMES.names.length = 251`，前三名为陶芷瑶（雅）、陶玉莲、陶瑾萱（雅）。</span><br>
-<b>157. 雅名库升级成期刊表、父母生肖真的进算式、翻页条挪到表下、雅名可勾选。</b><span class="mini" style="color:#8b95a6">四条一起说，第四条最重要。<b>①雅名库以前只答「有几个进了前 40」，答不了「为什么没进」</b>——现在每条补上字义五行、康熙笔画和、简体笔画和、声调型（`ya_names.csv` 加四列，`ya_names.js` 每条带 `w/kx/cn/t`），并做成可滚动期刊表：五行、康熙和、简体和、声调型、在带内还是带外、分、主表名次、与第 40 名差多少，一行看全。摘要也从「13 条」改成漏斗「库内 251 → 过门槛 38 → 进主表 N」，并直接写出「第 40 名是谁、多少分」。<b>②父母生肖以前只是表上一段展示，没进任何算式</b>——现在是「父格＝父姓笔画＋生肖序数（鼠1…猪12）」，母格同理，喂给长辈／异性缘／情人／配偶／财帛宫／事业宫这 6 个关系点（各 0.5 份）。不填生肖＝序数 0，分数与旧版一模一样，历史结果不会漂。实盘（陶／陈／王／虎／牛）：父格 19（陈康熙 16＋3）、母格 6（王 4＋2），第 1 名从芷瑶 0.933 换成璐梅 0.941。<b>③上一页／下一页挪到列表下方</b>，表格上方只留「第 N/M 页 · 共 X 名」，「重排一批」与翻页分成两组，手机上两按钮等分铺满。<b>④雅名库每行加了勾选框</b>，勾中直接进下方对比表，不用先记住名字再去主表里找。</span><br>
+<b>157. 雅名库升级成期刊表、父母生肖真的进算式、翻页条挪到表下、雅名可勾选。</b><span class="mini" style="color:#8b95a6">四条一起说，第四条最重要。<b>①雅名库以前只答「有几个进了前 40」，答不了「为什么没进」</b>——现在每条补上字义五行、康熙笔画和、简体笔画和、声调型（`ya_names.csv` 加四列，`ya_names.js` 每条带 `w/kx/cn/t`），并做成可滚动期刊表：五行、康熙和、简体和、声调型、在带内还是带外、分、主表名次、与第 40 名差多少，一行看全。摘要也从「13 条」改成漏斗「库内 251 → 过门槛 38 → 进主表 N」，并直接写出「第 40 名是谁、多少分」。<b>②父母生肖以前只是表上一段展示，没进任何算式</b>——现在是「父格＝父姓笔画＋生肖序数（鼠1…猪12）」，母格同理，喂给长辈／异性缘／情人／配偶／财帛宫／事业宫这 6 个关系点（各 0.5 份）。不填生肖＝序数 0，分数与旧版一模一样，历史结果不会漂。实盘（陶／陈／王／虎／牛）：父格 19（陈康熙 16＋3）、母格 6（王 4＋2），第 1 名从芷瑶 0.933 换成璐梅 0.941。<b>③上一页／下一页挪到列表下方</b>，表格上方只留「第 N/M 页 · 共 X 名」，「重排一批」与翻页分成两组，手机上两按钮等分铺满。<b>④雅名库每行加了勾选框</b>，勾中直接进下方对比表，不用先记住名字再去主表里找。<b>顺手纠了一句假话</b>：原来写「没进主表的不是被筛掉，是分不够」——实测芷琳 0.913 比第 50 名还高却没进，真正原因是多样性配额（同义类「美玉」满 3 个）。现在每行「主表」列直接写被哪一条挡住、最后一列写「够线·被挡」，摘要也说清两种原因各多少条。另修手机卡片里勾选框被表单样式撑成 60×60 大方块。</span><br>
 
     </div>
     </details>
@@ -998,7 +1002,7 @@ function advSum() {
     el.style.borderColor = "";
     const a = $("fsurname"), b = $("msurname");
     if (a && b && a.value.trim() && b.value.trim() && $("fsreq"))
-      $("fsreq").innerHTML = "父姓、母姓都会填上：长辈／配偶／财帛宫／事业宫这几项才算得出来。";
+      $("fsreq").innerHTML = "父姓、母姓都会填上：长辈／配偶／财帛宫／事业宫这几项才算得出来。<br><b>生肖填了就进算式</b>：父格＝父姓笔画＋父生肖序数、母格＝母姓笔画＋母生肖序数（鼠1 牛2 虎3 兔4 龙5 蛇6 马7 羊8 猴9 鸡10 狗11 猪12），喂给长辈／异性缘／情人／配偶／财帛宫／事业宫 6 个关系点（各 0.5 份）；留空＝序数 0，分数与旧版一致。";
   }); });
 ["surname", "mode", "tier", "quota", "gate", "band", "dialect", "shapew", "namelen", "fsurname", "msurname", "both", "dual", "top"]
   .forEach(id => { const el = $(id); if (el) { el.addEventListener("input", advSum); el.addEventListener("change", advSum); } });
@@ -1639,10 +1643,12 @@ $("go").onclick = () => {
         + (st.homo ? `，去掉连读撞谐音的 <b>${st.homo}</b> 条` : "")
         + `；五行过门槛 <b>${st.ok || 0}</b> 条`
         + (st.gate ? `（<b>${st.gate}</b> 条卡在「整名走忌」门槛）` : "")
-        + `；<b>分数够进主表的 ${inMain} 条</b>。雅名库<b>不额外加分</b>，进不进前 ${list.length} 名由它自己的五行／笔画／顺口决定；<b>没进主表的不是被筛掉，是分不够</b>——它们仍在下面这张表里，能勾、能比。</div>`;
+        + `；<b>实际进了主表 ${inMain} 条</b>。雅名库<b>不额外加分</b>，进不进前 ${list.length} 名先比分数，再比多样性配额。所以「没进主表」有两种，表里逐条写清：<b>分不够</b>（最后一列给出差多少），或<b>分够但被配额挡住</b>（同字≤2／同部首≤4／同义类≤3 —— 雅名再多，一个「芷」也只能带两个字）。它们仍在下面这张表里，能勾、能比。</div>`;
+      const _blkOk = all.filter(a => a.blk && a.s >= cut).length;
+      const _outBand = all.filter(a => !a.band).length;
       const gapLine = yi.added
-        ? `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘第 ${cutIdx + 1} 名是「${cutName}」<b>${cut.toFixed(3)}</b> 分；库里最高的是「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}${yi.best != null && yi.best < cut ? `，<b>差 ${(cut - yi.best).toFixed(3)}</b>` : "，<b>已经够到</b>"}。差在哪：这些名字<b>笔画和大多不在推荐带（X=…）里</b>，X 分这一项就低；五行再对也补不回这一项。</div>`
-        : `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘<b>一条都没进来</b>：不是门槛卡住（${st.ok || 0} 条已经过了门槛），是<b>分数不够</b>——它们在候选池里排在 ${all.length ? Math.min(...all.map(a => a.r)) : "—"} 名开外，而前 ${list.length} 名的分都在 ${cut.toFixed(3)} 以上。</div>`;
+        ? `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘主表第 ${cutIdx + 1} 名是「${cutName}」<b>${cut.toFixed(3)}</b> 分。库里最高的是「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}${yi.best != null && yi.best < cut ? `，<b>差 ${(cut - yi.best).toFixed(3)} 分</b>，差在「X 分」那一项（笔画和不在推荐带）` : `，<b>已经够到</b>，现排第 ${(() => { const k = list.findIndex(q => q.given === yi.bestName); return k < 0 ? "（被配额挡住）" : (k + 1); })()} 名`}。另有 <b>${_blkOk}</b> 条分数也够、但被多样性配额挡在主表外（下面「主表」列写了是被哪一条挡的）；库内还有 <b>${_outBand}</b> 条笔画和在推荐带外——带外不扣分、只在同分时排后面。</div>`
+        : `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘<b>一条都没进来</b>：不是门槛卡住（${st.ok || 0} 条已经过了门槛），是<b>分数不够</b>——而前 ${list.length} 名的分都在 ${cut.toFixed(3)} 以上。</div>`;
       const rows = all.map(a => `<tr>
         <td style="width:26px"><input type="checkbox" class="cky" data-n="${a.n}" style="margin:0;cursor:pointer"></td>
         <td><b>${a.n}</b></td>
@@ -1652,13 +1658,17 @@ $("go").onclick = () => {
         <td class="mini">${a.t || "—"}</td>
         <td class="mini">${a.band ? '<span style="color:#14532d">带内</span>' : '<span style="color:#9aa4b4">带外</span>'}</td>
         <td class="sc">${a.s.toFixed(3)}</td>
-        <td class="mini">${(() => { const k = list.findIndex(q => q.given === a.n); return k < 0 ? '<span style="color:#9aa4b4">未进主表</span>' : "<b>" + (k + 1) + "</b>"; })()}</td>
-        <td class="mini">${a.s >= cut ? '<span style="color:#14532d">已够线</span>' : "−" + (cut - a.s).toFixed(3)}</td>
+        <td class="mini">${(() => { const k = list.findIndex(q => q.given === a.n); return k < 0
+          ? `<span style="color:#9aa4b4">未进</span>${a.blk ? `<span class="mini" style="color:#a2540a">（${a.blk}）</span>` : ""}`
+          : "<b>" + (k + 1) + "</b>"; })()}</td>
+        <td class="mini">${a.s >= cut
+          ? (a.blk ? '<span style="color:#a2540a">够线·被挡</span>' : '<span style="color:#14532d">已够线</span>')
+          : "−" + (cut - a.s).toFixed(3)}</td>
       </tr>`).join("");
       return `<details class="cal" style="margin:8px 0"><summary>雅名库：库内 <b>${yi.lib || all.length}</b> 条 → 这一盘<b>过五行门槛 ${all.length}</b> 条 → <b>进了主表 ${inMain}</b> 条${yi.best != null ? `（最高「${yi.bestName}」${yi.best.toFixed(3)}）` : ""} · 点开看每条卡在哪、可直接勾进对比</summary>`
         + why + gapLine
-        + `<div class="mini" style="margin:2px 0 4px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；「带内／带外」＝它的康熙笔画和是否落在你这盘的推荐带 X；最后一列是「离第 ${list.length} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div>`
-        + `<div style="max-height:420px;overflow:auto"><table class="tbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th>声调型</th><th>笔画带</th><th>分</th><th>主表名次</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        + `<div class="mini" style="margin:2px 0 4px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；「带内／带外」＝它的康熙笔画和是否落在你这盘的推荐带 X；最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div>`
+        + `<div style="max-height:420px;overflow:auto"><table class="tbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th>声调型</th><th>笔画带</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
         + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：① 高级设置把「字库范围」放宽（库里不少字不在精挑 S 档）；②「带内优先」换掉「只看带内」；③ 让笔画带再宽一点——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
         + `</details>`;
     })()}
@@ -1993,7 +2003,7 @@ $("go").onclick = () => {
     };
 
     /* P162：父母生肖（可空）——地支五行是硬事实，喜用来自 bazi_core，两边直接比。
-       说清楚：这套算法的 6 个关系点用的是父母姓笔画，不是生肖，所以这一段不进分、不改名单。 */
+       P165：生肖从「只看不用」改成「真进分」——父格／母格＝姓笔画＋生肖序数，喂给 6 个关系点。 */
     const old = document.getElementById("pzNote"); if (old) old.remove();
     if (CURRENT && (CURRENT.fatherZod || CURRENT.motherZod)) {
       const Z = { 鼠: ["子", "水"], 牛: ["丑", "土"], 虎: ["寅", "木"], 兔: ["卯", "木"], 龙: ["辰", "土"], 蛇: ["巳", "火"],
@@ -2023,9 +2033,19 @@ $("go").onclick = () => {
       box.id = "pzNote";
       box.className = "mini";
       box.style.cssText = "margin:0 0 9px;padding:8px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.8;color:#41506a";
-      box.innerHTML = `<b>父母生肖 × 你的喜用</b><span style="color:#8b95a6">（不参与打分，不进名单）</span>`
+      const _bI = (CURRENT && CURRENT.bandInfo) || {};
+      const _fs0 = _bI.fs, _ms0 = _bI.ms;   // 已经是「姓笔画＋生肖序数」的合值
+      const _ZN = { 鼠:1, 牛:2, 虎:3, 兔:4, 龙:5, 蛇:6, 马:7, 羊:8, 猴:9, 鸡:10, 狗:11, 猪:12 };
+      const _split = (tot, zod, sur) => {
+        const z = _ZN[zod] || 0;
+        if (!tot) return "";
+        return `＝ ${sur || "姓"}笔画 ${tot - z} ＋ ${zod || "—"} ${z}`;
+      };
+      box.innerHTML = `<b>父母生肖 × 你的喜用</b><span style="color:#8b95a6">（生肖已进分：决定父格／母格）</span>`
+        + (CURRENT.fatherZod ? `<div style="margin:2px 0">· 父格 <b>${_fs0 || "—"}</b> ${_split(_fs0, CURRENT.fatherZod, CURRENT.fatherS)}</div>` : "")
+        + (CURRENT.motherZod ? `<div style="margin:2px 0">· 母格 <b>${_ms0 || "—"}</b> ${_split(_ms0, CURRENT.motherZod, CURRENT.motherS)}</div>` : "")
         + one("父", CURRENT.fatherZod) + one("母", CURRENT.motherZod)
-        + `<div style="margin-top:3px;color:#8b95a6">孩子生肖 ${kidBranch || "—"}（按年柱）｜喜用 ${fav.join("、") || "—"}。这一段的依据只有两条：地支五行（固定表）、生肖合冲害（传统表）；<b>这套算法里那 6 个关系点用的是父母姓笔画，不是生肖</b>——所以别指望它能让分数变。</div>`;
+        + `<div style="margin-top:3px;color:#8b95a6">孩子生肖 ${kidBranch || "—"}（按年柱）｜喜用 ${fav.join("、") || "—"}。上面父格／母格喂给「长辈／异性缘／情人／配偶／财帛宫／事业宫」这 6 个关系点（各 0.5 份，合计 3 份占 X 层 0.8 的 30%），所以<b>改生肖会改分数、也会改排名</b>。下面这两条只是附注，不进分：地支五行（固定表）、生肖合冲害（传统表）。</div>`;
       const tbl = document.getElementById("mainTbl");
       if (tbl && tbl.parentNode) tbl.parentNode.insertBefore(box, tbl);
     }
