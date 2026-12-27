@@ -1353,6 +1353,45 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const rel = (p.rel && p.rel !== "无") ? '<span class="mini">（' + esc(p.rel) + '）</span>' : "";
     return "<b>" + p.v + "</b>·" + esc(p.f || "—") + rel;
   }
+  /* P175：字形逐项对比用。每格给「数·吉凶（地支关系）＋得分／份数」，小计行给分与算式。 */
+  const FS_SCORE = { "大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.3, "凶": 0.3, "大凶": 0.0 };
+  function cmpPt(s, k) {
+    const p = cmpPoint(s, k);
+    if (!p || p.v == null) return '<span class="mini" style="color:#8b95a6">—' + (SH_EXT_KEYS.indexOf(k) >= 0 ? "（要父母姓＋生肖）" : "") + "</span>";
+    const rel = (p.rel && p.rel !== "无") ? '<span class="mini">（' + esc(p.rel) + '）</span>' : "";
+    const sc = (FS_SCORE[p.f] == null ? "—" : FS_SCORE[p.f].toFixed(3));
+    const w = (p.w == null ? "" : '<span class="mini">／' + p.w + " 份</span>");
+    return "<b>" + p.v + "</b>·" + esc(p.f || "—") + rel + "<br><span class='mini'>得分 " + sc + w + "</span>";
+  }
+  const SH_EXT_KEYS = ["长辈", "异性缘", "情人", "配偶", "财帛宫", "事业宫"];
+  function cmpShSum(s, kind, ctx) {
+    const ne = s && s.shapeNE;
+    if (!ne || ne.ok === false) return '<span class="mini" style="color:#8b95a6">—</span>';
+    const t3f = v => (v == null || !isFinite(v)) ? "—" : v.toFixed(3);
+    if (kind === "energy") {
+      const pts = ne.pts || [], den = pts.reduce((a, p) => a + (p.w || 0), 0);
+      const num = pts.reduce((a, p) => a + (p.w || 0) * (FS_SCORE[p.f] || 0), 0);
+      const nC = pts.filter(p => (p.w || 0) === 2).length, nX = pts.length - nC;
+      return "<b>" + t3f(ne.energy) + "</b><br><span class='mini'>Σ(得分×份数)÷" + den.toFixed(1) + " 份＝"
+        + num.toFixed(3) + "÷" + den.toFixed(1) + "<br>核心 " + nC + " 格＋关系 " + nX + " 点</span>";
+    }
+    if (kind === "plum") {
+      return "<b>" + t3f(ne.plum) + "</b><br><span class='mini'>三卦平均</span>";
+    }
+    const ws = (ctx && ctx.shapeW != null ? ctx.shapeW : 0.15);
+    /* 贡献用未取整的字形分算，与第①段「0.710 × 15.0% ＝ 0.107」同源；拿三位小数的 0.710 去乘会差 0.001 */
+    const shv = (s.parts && s.parts.shape != null) ? s.parts.shape : ne.score;
+    return "<b>" + t3f(ne.score) + "</b><br><span class='mini'>（" + t3f(ne.energy) + "＋" + t3f(ne.plum) + "）÷2"
+      + "<br>× 权重 " + (ws * 100).toFixed(1) + "% ＝ " + (Math.round(shv * ws * 1000) / 1000).toFixed(3) + "</span>";
+  }
+  function cmpStage(s, i) {
+    const ne = s && s.shapeNE;
+    if (!ne || ne.ok === false || !ne.stages || !ne.stages[i]) return '<span class="mini" style="color:#8b95a6">—</span>';
+    const g = ne.stages[i];
+    return "<b>" + esc(g.hex || "—") + "</b>·" + esc(g.f || "—")
+      + "<br><span class='mini'>" + esc(g.body || "—") + (g.bw || "") + "→" + esc(g.use || "—") + (g.uw || "")
+      + "　" + esc(g.rel || "—") + "　<b>" + (g.sc == null ? "—" : g.sc.toFixed(3)) + "</b></span>";
+  }
   function cmpExt(s, ctx) {
     const bi = (ctx && ctx.bandInfo) || {};
     const NE = global.NAME_EVAL;
@@ -1445,21 +1484,37 @@ th{color:var(--sub);font-weight:600;font-size:12px}
           + (Math.abs(d) <= 0.0021 ? "对得上（差 " + sgn(d) + "）" : "对不上（差 " + sgn(d) + "）") + "</span></td>";
       }).join("") + "</tr>"
       + row("总分", s => '<span class="sc"><b>' + s.total.toFixed(3) + "</b></span>")
-      + sec("② 原来的对比项：五格逐格与梅花三卦", "这几项先合成「字形」那一个分，不单独占权重")
-      + row("地格", s => cmpCell(cmpPoint(s, "地格")))
-      + row("财格", s => cmpCell(cmpPoint(s, "财格")))
-      + row("灵格", s => cmpCell(cmpPoint(s, "灵格")))
-      + row("总格", s => cmpCell(cmpPoint(s, "总格")))
-      + row("配偶", s => { const e = ext(s); return e ? cmpCell(e.spouse) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
-      + row("财帛宫", s => { const e = ext(s); return e ? cmpCell(e.wealth) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
-      + row("事业宫", s => { const e = ext(s); return e ? cmpCell(e.career) : '<span class="mini" style="color:#8b95a6">—（填父母姓才算）</span>'; })
-      + row("机缘宫", s => cmpCell(cmpPoint(s, "机缘宫")))
-      + row("梅花（本/互/变）", cmpPlum)
+      + sec("② 字形那一分是怎么来的：逐格摊开对比（含份数）",
+              "核心 7 格各 2 份、父母姓算出的 6 个关系点各 0.5 份；这些先合成「字形」一个分，不单独占权重")
+      + row("天格", s => cmpPt(s, "天格"))
+      + row("人格", s => cmpPt(s, "人格"))
+      + row("地格", s => cmpPt(s, "地格"))
+      + row("财格", s => cmpPt(s, "财格"))
+      + row("灵格", s => cmpPt(s, "灵格"))
+      + row("总格", s => cmpPt(s, "总格"))
+      + row("机缘宫", s => cmpPt(s, "机缘宫"))
+      + sec("补 6 个关系点（要父母姓＋父母生肖，各 0.5 份）", "没填就不进分母——不是按 0 分算")
+      + row("长辈", s => cmpPt(s, "长辈"))
+      + row("异性缘", s => cmpPt(s, "异性缘"))
+      + row("情人", s => cmpPt(s, "情人"))
+      + row("配偶", s => cmpPt(s, "配偶"))
+      + row("财帛宫", s => cmpPt(s, "财帛宫"))
+      + row("事业宫", s => cmpPt(s, "事业宫"))
+      + row("能量（加权）", s => cmpShSum(s, "energy", ctx))
+      + sec("梅花三卦（体用生克 0.7 ＋ 卦象档 0.3，各占三分之一）", "动爻＝生肖数 % 6")
+      + row("本卦·早年", s => cmpStage(s, 0))
+      + row("互卦·中年", s => cmpStage(s, 1))
+      + row("变卦·晚年", s => cmpStage(s, 2))
+      + row("梅花（三卦平均）", s => cmpShSum(s, "plum", ctx))
+      + row("字形分 ＝（能量＋梅花）÷2", s => cmpShSum(s, "score", ctx))
       + "</tbody></table></div>"
       + "<div class='mini' style='margin:4px 0 0;color:#6b7688'>① 那一段每格是「得分 × 权重 ＝ 贡献」，权重按两位小数显示，乘积用未取整的权重算，所以个别乘积末位会差 0.001；"
       + "「小计」把各项贡献相加，与「总分」的差在 ±0.002 内即视为对得上（页面总分取三位小数）。"
-      + "② 那一段每一格是「数·吉凶（与人格的地支关系）」；梅花那行是早年/中年/晚年三卦（本卦/互卦/变卦）的卦名与卦象档。"
-      + "配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就留「—」，不拿别的数顶替。</div>";
+      + "② 那一段把「字形」这一分整个摊开：上 7 行是核心格（各 <b>2 份</b>），中间 6 行是填了父母姓与父母生肖才算得出的关系点（各 <b>0.5 份</b>），"
+      + "每格写「数·吉凶（与人格的地支关系）＋这一格的得分／份数」；「能量（加权）」＝Σ(得分×份数)÷总份数，也就是这 13 个格加权后的平均。"
+      + "梅花三行是早年/中年/晚年三卦（7 成体用生克＋3 成卦象档，四大难卦封顶），「梅花」＝三卦平均；"
+      + "最后一行「字形分」＝（能量＋梅花）÷2，再乘权重才是进总分的贡献。"
+      + "关系点没填父母姓就留「—」，<b>它是不进分母，不是按 0 分算</b>——按 0 分会把没填数据的名字冤枉低一截。</div>";
   }
 
 

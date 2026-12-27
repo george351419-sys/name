@@ -35,8 +35,17 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         dual: str = "allow", shape_w: float | None = None, dialect_w: float = 0.0,
         element_w: float | None = None, band: str = "auto",
         shape_gate: bool = True, wx_pos=None, fs: str = "", ms: str = "", exclude=None,
-        di_filter: str = ""):
+        di_filter: str = "", fz: str = "", mz: str = ""):
     p = bazi_adapter.analyze(birth=birth, sex=sex, lon=lon, truesun=truesun, chart=chart)
+    # P175：父母姓＋父母生肖 → 能量里的 6 个关系点（长辈/异性缘/情人/配偶/财帛宫/事业宫）。
+    # 挂在 profile 上给 scoring 用；缺一项就不进分母（不是按 0 算）。
+    if fs or ms:
+        from .strokes import strokes as _stk
+        from .nameeval import ZODIAC_BY_ZHI as _zbz
+        _norm = lambda z: (_zbz.get((z or "").strip()[:1]) or (z or "").strip()) or None
+        p.parent = {"fs_st": sum(_stk(c, stroke_mode) for c in (fs or "")) if fs else 0,
+                    "ms_st": sum(_stk(c, stroke_mode) for c in (ms or "")) if ms else 0,
+                    "fz": _norm(fz), "mz": _norm(mz)}
     lib = get_lib()
     # 姓氏笔画缺失（生僻姓/异体姓）：字形路降级并明示，不静默按 0 画算
     if use_shape:

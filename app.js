@@ -950,7 +950,10 @@
     if (!ne || !ne.ok) return { ok: false, why: (ne && ne.why) || "未计算" };
     return {
       ok: true, score: ne.score, energy: ne.energy.score, plum: ne.plum.score,
-      pts: ne.energy.points.map(p => ({ k: p.key, v: p.value, f: p.fortune, rel: p.relation, star: p.star })),
+      pts: ne.energy.points.map(p => ({ k: p.key, v: p.value, f: p.fortune, rel: p.relation,
+        star: p.star, w: p.w, mean: p.meaning })),
+      wCore: ne.energy.wCore, wExt: ne.energy.wExt, hasParent: ne.energy.hasParent,
+      fsN: ne.energy.fsN, msN: ne.energy.msN,
       upper: ne.plum.upper, lower: ne.plum.lower, moving: ne.plum.moving,
       /* NAME_EVAL 的字段名是 stage/type/hexagram/fortune，这里统一成报告要的 name/kind/hex/f（一处改名，别在两处猜） */
       stages: ne.plum.stages.map(g => ({ name: g.stage, kind: g.type, hex: g.hexagram, f: g.fortune,
@@ -961,7 +964,7 @@
   /* P139：字形路换成 NameEvaluation 那套（天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格／机缘宫
      ＋梅花本互变三卦）。score 只认这套；旧熊崎氏五格仍算出来放在 w/sancai 里，供报告「换口径会不会变结论」用。
      这套算法要求「一个名一个字」＋生肖，单字名或缺生辰时返回 score 0 并写明 why。 */
-  function shapeOf(surname, a, b, mode, favored, zodiac) {
+  function shapeOf(surname, a, b, mode, favored, zodiac, ctx) {
     const key = mode === "kx" ? "_kx" : "_cn";
     const comp = surname.length === 2;
     const st = ch => (MAP[ch] ? (MAP[ch][key] || 10) : 10);
@@ -981,8 +984,11 @@
     let nev = { ok: false, why: "未启用" };
     try {
       if (global.NAME_EVAL && b) {
+        /* P175：父格／母格（姓笔画＋亲生肖序数）一起带进去 → 能量里多 6 个 0.5 份的关系点。
+           没填父母姓时 ctx.fsN/msN 为空，分数与旧版一字不差。 */
+        const par = (ctx && ctx.fsN && ctx.msN) ? { fsN: ctx.fsN, msN: ctx.msN } : null;
         nev = global.NAME_EVAL.score(surname, a.c + b.c, zodiac,
-          (ch, m) => { const r = MAP[ch]; return r ? (r[m === "kx" ? "_kx" : "_cn"] || 0) : 0; }, mode);
+          (ch, m) => { const r = MAP[ch]; return r ? (r[m === "kx" ? "_kx" : "_cn"] || 0) : 0; }, mode, par);
       } else if (!b) {
         nev = { ok: false, why: "这套算法要求「名＋字」两字，单字名不适用" };
       }
@@ -1447,7 +1453,7 @@
     const element = Math.max(0, Math.min(1, (elementRaw + 1) / 2));
     const belowGate = elementRaw < ELEMENT_GATE;      // P49：这一名本身是否低于标准门槛（放宽后照样标，别把降级藏起来）
     const gated = belowGate;
-    const sh = shapeOf(surname, a, b, ctx.mode, ctx.favored, ctx.zodiac);
+    const sh = shapeOf(surname, a, b, ctx.mode, ctx.favored, ctx.zodiac, ctx);
     const o2 = ctx.nSyl - 2;
     ctx.ET[o2] = a._tone; ctx.EI[o2] = a._ini; ctx.EF[o2] = a._fin;
     ctx.ET[o2 + 1] = b._tone; ctx.EI[o2 + 1] = b._ini; ctx.EF[o2 + 1] = b._fin;
@@ -1532,7 +1538,7 @@
     const elementRaw = rawWOf(a, ctx.wmap);
     const element = Math.max(0, Math.min(1, (elementRaw + 1) / 2));
     const belowGate = elementRaw < ELEMENT_GATE;
-    const sh = shapeOf(surname, a, null, ctx.mode, ctx.favored, ctx.zodiac);
+    const sh = shapeOf(surname, a, null, ctx.mode, ctx.favored, ctx.zodiac, ctx);
     const o = ctx.nSyl - 1;
     ctx.ET[o] = a._tone; ctx.EI[o] = a._ini; ctx.EF[o] = a._fin;
     const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true, ctx.ssyl ? ctx.ssyl.length : 1);
@@ -1848,6 +1854,8 @@
     const out = [];
     /* 一对字 → 一个完整候选：热循环只做粗算，精确分走 scoreOne（P44 抽出，便于对账） */
     const ctx = mkCtx(surname, prof, opt);
+    /* P175：父格／母格给计分用（上面算笔画带时已经算好，缺一个就是 0） */
+    ctx.fsN = preFs; ctx.msN = preMs;
     const mk = (a, b) => scoreOne(surname, a, b, ctx);
 
     /* 家族辈分字（P19）：位置固定，只做 1×N；五行门槛只算自由字 */

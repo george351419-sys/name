@@ -116,7 +116,14 @@ def score(given: str, chars: List[Char], p: BaziProfile,
     from .rarity import name_rarity
     dual = dual_check(chars, lambda c: c.wx if c.wx != NO_DIR else None)
     zw = zodiac if zodiac is not None else p.zodiac_num()
-    nev = _ne.score(surname, given, zw, stroke_mode) if use_shape else {"ok": False, "why": "未启用"}
+    # P175：父姓／母姓（可选）算出来的 6 个关系点也进能量平均（各 0.5 份）。
+    # 由 service 把「父姓笔画/母姓笔画/父生肖/母生肖」挂在 profile 上，这里不另开参数，
+    # 免得 8 个计分调用点各抄一遍。没挂就是 0 → 只有核心 7 点，分数与旧版一字不差。
+    _pp = getattr(p, "parent", None) or {}
+    nev = (_ne.score(surname, given, zw, stroke_mode,
+                     fs_st=_pp.get("fs_st"), ms_st=_pp.get("ms_st"),
+                     fz=_pp.get("fz"), mz=_pp.get("mz")) if use_shape
+           else {"ok": False, "why": "未启用"})
     shp_score = float(nev.get("score", 0.0)) if nev.get("ok") else 0.0
     shp = {"mode": stroke_mode, "ne": nev}
     from .collocation import score as colloc_score
