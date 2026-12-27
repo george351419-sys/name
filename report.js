@@ -1287,6 +1287,22 @@ th{color:var(--sub);font-weight:600;font-size:12px}
         + arch.map(function (g, gi) { return groupHtml(g, live.length + gi, true); }).join("")
         + "<div class='mini' style='color:#666'>这里只留最近 5 组，再早的会被真的删掉（每组都带一份名单快照信息，留太多会吃内存）。</div></details>";
     }
+    /* P163：用户问「这个配额是什么意思？好像也没地方可以调」——原来确实只有高级设置里一个
+       「名额松紧」下拉，而这一块表头只写「义类 ≤3／部首 ≤4」，看不懂也够不着。
+       这里就地给一句白话定义 + 一个四档下拉，改完直接按新配额重算。 */
+    var _rq = (cur && cur.quota && cur.quota.radQ != null) ? cur.quota.radQ : 4;
+    var _sq = (cur && cur.quota && cur.quota.semQ != null) ? cur.quota.semQ : 3;
+    var _qVal = (_sq === 2 && _rq === 3) ? "strict" : (_sq === 0 && _rq === 0) ? "off"
+      : (_sq === 4 && _rq === 5) ? "loose" : "std";
+    var quotaPick = opt.page ? ("<div class='mini' style='margin:8px 0 2px;padding:8px 10px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:8px;line-height:1.8'>"
+      + "<b>「配额」是什么</b>：挑这 " + (cur && cur.quota && cur.topAsked ? cur.topAsked : 10) + " 个名额时，<b>同一个部首最多能出现几个字</b>（部首 ≤" + _rq + "）、<b>同一个义类最多几个字</b>（义类 ≤" + _sq + "）。"
+      + "它<b>不是分数</b>，不进总分——作用是「别让一批名字全是氵，看着像一串亲戚」。所以它调松会多出名字，但同质化也更重。"
+      + "<br>现在就调：<select id='histQuota' style='font:inherit;font-size:12.5px;padding:2px 6px;margin-left:2px'>"
+      + "<option value='strict'" + (_qVal === "strict" ? " selected" : "") + ">严格（义类 ≤2／部首 ≤3）</option>"
+      + "<option value='std'" + (_qVal === "std" ? " selected" : "") + ">默认（义类 ≤3／部首 ≤4）</option>"
+      + "<option value='loose'" + (_qVal === "loose" ? " selected" : "") + ">宽松（义类 ≤4／部首 ≤5）</option>"
+      + "<option value='off'" + (_qVal === "off" ? " selected" : "") + ">不限（只看同字 ≤2）</option>"
+      + "</select><span class='mini'>　改完会按新配额<b>重算一遍</b>（名单会换，已勾的对比会被清掉）</span></div>") : "";
     var foot = opt.page
       ? "「基线」是你这次会话第一次生成的那一档。<b>改了方言／降权／门槛／并表／同名口径就算换了一组参数</b>，会另起一组、不再互相覆盖；同一组里换配额才是同一行表格内的若干档。活跃组最多留 5 组、每组 5 档，更早的组折叠进「更早」而不是删除。换姓名／命盘／字库或刷新页面都会清空。"
       : "「基线」是这次会话第一次生成用的那一档；报告是当时的快照，不带按钮。";
@@ -1297,7 +1313,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + (all.length > 1 ? "，分 " + all.length + " 组参数" : "") + "）· 点开看每档出了几个</summary>"
       + "<div class='mini' style='margin:4px 0 2px'>这一块只回答一件事：<b>把「同部首最多几个／同义类最多几个」调松或收紧，会多出几个名字、谁排到前面</b>。它不影响你眼前这份名单，也不进分数——不想看可以一直收着。</div>"
       + (crossN ? "<div class='mini' style='color:#a33;margin:6px 0'>⚠ 跨命盘对照：下面有 <b>" + crossN + "</b> 档来自别的姓氏／命盘／字库／省份（悬停行首可看来源），分数不能横比——只能看各自「出几名／谁在前」与「为什么是这么多」；<b>最高分只作记录，别拿来比大小</b>。</div>" : "")
-      + body + "<div class='mini' style='margin-top:6px'>" + foot
+      + quotaPick + body + "<div class='mini' style='margin-top:6px'>" + foot
       + (opt.clear ? " <button id='histClear' style='margin-left:8px;font-size:12px;padding:1px 8px;width:auto;min-width:0'>清空清单</button>" : "")
       + "</div></details>";
   }

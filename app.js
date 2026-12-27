@@ -1860,6 +1860,36 @@
         out.push(mk(P[i], P[j]));
       }
     }
+    /* P163 雅名库：把「别人已经起好的好名字」也放进候选池。
+       条件只有两个——两个字都在这次的名池里、整名连读不撞谐音。其余照 scoreOne 同一把尺算分，
+       不额外加分、不额外占配额，所以它能不能进前十仍由五行／笔画／顺口决定。 */
+    if (!opt.gen && global.YA_NAMES && global.YA_NAMES.names && global.YA_NAMES.names.length) {
+      const inPool = new Set(P.map(c => c.c));
+      const have = new Set(out.map(x => x.given));
+      /* P163：把「卡在哪一步」也记下来——用户提这条的期待是「库里的好名字能直接用上」，
+         如果一条都没用上，页面必须说清是字不在池、撞谐音、还是五行不过门槛，而不是整块消失。 */
+      const st = { lib: global.YA_NAMES.names.length, outPool: 0, homo: 0, gate: 0, ok: 0 };
+      let yaAdd = 0;
+      for (const y of global.YA_NAMES.names) {
+        if (!y.n || y.n.length !== 2 || have.has(y.n)) continue;
+        const a = CH[y.n[0]], b = CH[y.n[1]];
+        if (!a || !b || !inPool.has(a.c) || !inPool.has(b.c)) { st.outPool++; continue; }
+        if (homophone(sBase + a._b + b._b)) { st.homo++; continue; }
+        /* 门槛也得过——雅名库不是「免检通道」。原来这一处漏了判，于是「依依」（两字都是无定向、
+           整名走忌）照样进了候选，0.309 还能排进前 40；枚举出来的名字是被这道门槛拦住的，
+           成品名更不该例外，否则「人挑过的名字」就变成了「绕开规则的捷径」。 */
+        const rawYa = c => c.w === "无定向" ? UNDIRECT_W : Math.max(-0.4, Math.min(1, 0.3 + 0.7 * (wmap[c.w] || 0)));
+        if ((rawYa(a) + rawYa(b)) / 2 < GATE) { st.gate++; continue; }
+        const s2 = mk(a, b);
+        if (!s2) { st.gate++; continue; }
+        s2.fromYa = { k: y.k || "", c: y.c || "" };
+        have.add(y.n);
+        out.push(s2);
+        yaAdd++; st.ok++;
+      }
+      out.yaAdded = yaAdd;
+      out.yaStat = st;
+    }
     /* P154「换一批」：把已经给过的那批名字排掉再排序。剩不到 3 个就不排（宁可重复，不给空名单）。 */
     if (opt.exclude && opt.exclude.length) {
       const _ex = new Set(opt.exclude);
@@ -1892,13 +1922,30 @@
     };
     const inBand = s => (pairSet ? pairSet.has(bpOf(s.given)) : (bandSet ? bandSet.has(xOf(s.given)) : false));
     if ((bandSet || pairSet) && bandMode === "only") {
-      const kept = out.filter(inBand);
+      /* P163：雅名库对「只看带内」豁免。笔画带是「推荐值」，不是规矩；雅名库是人先挑过一遍的成品名，
+         一刀切掉等于让这条功能永远不生效（实测 55 条里 15 条五行通、笔画全在带外，一条都进不来）。
+         豁免只影响「进不进池」，不影响排序：带内的仍排在带外之前（下面 bandFirst）。 */
+      const kept = out.filter(s => inBand(s) || s.fromYa);
       if (kept.length) out.splice(0, out.length, ...kept);
       else if (bandInfo) { bandInfo.fellBack = true; bandInfo.mode = "prefer"; }   // 带内一个都不剩 → 退回优先
     }
     const bandFirst = (bandInfo && bandInfo.mode === "prefer")
       ? (s => (inBand(s) ? 0 : 1)) : (() => 0);
     out.sort((x, y) => bandFirst(x) - bandFirst(y) || y.total - x.total || x.given.localeCompare(y.given));
+    /* P163：雅名库这一批到底「有没有用上」——不猜，把它的最好成绩与整池名次当场记下来。
+       雅名不额外加分，所以它完全可能一个都进不了前 N；那就照实说「进了池、没进榜」。 */
+    if (out.yaStat) {
+      const _ya = out.filter(x => x.fromYa).slice().sort((a, b) => b.total - a.total);
+      out.yaInfo = {
+        added: _ya.length,
+        stat: out.yaStat,
+        best: _ya.length ? _ya[0].total : null,
+        bestRank: _ya.length ? (out.indexOf(_ya[0]) + 1) : null,
+        bestName: _ya.length ? _ya[0].given : "",
+        top: _ya.slice(0, 8).map(x => ({ n: x.given, s: x.total, r: out.indexOf(x) + 1,
+          w: [...x.given].map(c => (MAP[c] || {}).w || "").join("·"), c: x.fromYa.c || "" })),
+      };
+    }
     /* P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）；辈分字豁免。
        旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。 */
     const genC = out.genChar ? out.genChar.ch : "";
@@ -1970,7 +2017,11 @@
     picked = _pr.list; quotaBlocked = _pr.qb;
     // P49：放宽按「配额筛完还差几个」判（这是真闸），并把严格那一遍的数字留全
     const topAsked0 = opt.top || 10;
-    if (gateMode === "auto" && GATE > 0 && picked.length < topAsked0 && !opt.__relaxed) {
+    /* P163：一次要 30 个以上时不再自动放宽门槛。理由：放宽只为一件事——把名单凑满，
+       而三四十个名额本来就凑不满；放宽会把「整名走忌」的低分名字塞进前 50 名（实测一例
+       「依依 0.309」排到整池第 1184 名仍被收进来），名单看着长了、其实全是不该推荐的。
+       所以大名单就照实短——界面会说「要了 N 个，这一档只凑出 M 个」。 */
+    if (gateMode === "auto" && GATE > 0 && picked.length < topAsked0 && !opt.__relaxed && (topAsked0 <= 20 || opt.relaxAlways)) {
       const keep = GATE;
       let alt = null;
       try {
@@ -2008,6 +2059,8 @@
       bandInfo.dist = dist;                       // 最终名单的 x 分布（不是全池）
       picked.band = bandInfo;
     }
+    picked.yaAdded = out.yaAdded || 0;                           // P163：这一批里有几个来自雅名库
+    picked.yaInfo = out.yaInfo || null;                          // P163：雅名库这批里最好的是谁、整池第几
     picked.both = both;                                          // P138：双补三态（报告与分享码要看得出这一版是哪种）
     picked.dualBlocked = dualBlocked;
     picked.poolSize = P.length;

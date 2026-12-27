@@ -344,8 +344,10 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
             buckets[k] = [c for c in buckets[k] if c.ch not in av]
     groups = {}
     for a, b in combinations_with_replacement(list(buckets), 2):
-        if primary not in (a, b):
-            continue
+        # P163：取消「首用必须落在名里」这条结构约束。原来 `if primary not in (a, b): continue`
+        # 把「次用＋次用」「次用＋中立」整类组合排除在外，剩下的高价组合只能是
+        # 「首用＋某一次用」——这正是用户看到的「总是第一喜用＋第三喜用」。
+        # 现在所有组合都进，首用在不在名里交给 coverage 那一项去说（命中 0.6、再命中其余喜用 0.4）。
         key = a + b
         cand = []
         for x in buckets[a]:
