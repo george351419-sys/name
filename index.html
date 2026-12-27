@@ -181,12 +181,19 @@
     #result td .tiebtn{display:block;width:max-content;height:auto;min-height:0;
       margin:3px 0 0;padding:1px 6px;font-size:10.5px;line-height:1.4;
       border-radius:5px;box-shadow:none}
-    .btnbar{flex-wrap:wrap;gap:9px;margin:0 0 14px}
-    .btnbar button{margin:0;width:auto;height:38px;padding:0 14px;font-size:13px;font-weight:600;
-      background:#fff;color:var(--brand);border:1px solid #d3ddf5;border-radius:10px;
-      box-shadow:0 1px 2px rgba(16,24,40,.05)}
-    .btnbar button:hover{background:#f4f8ff;border-color:#b9caf3;
-      box-shadow:0 4px 12px -5px rgba(26,75,216,.4)}
+    /* P167：交付按钮分主次——两个真正常用的做实心蓝，其余降成浅底小按钮。
+       6 个同权重的白按钮并排，读者第一眼不知道该点哪个。 */
+    .btnbar{flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+    .btnbar button{margin:0;width:auto;height:36px;padding:0 13px;font-size:12.5px;font-weight:600;
+      background:#fff;color:#41506a;border:1px solid #e2e8f3;border-radius:9px;
+      box-shadow:none;display:inline-flex;align-items:center;gap:6px}
+    .btnbar button .bsub{font-weight:400;color:#8b95a6;font-size:11.5px}
+    .btnbar button:hover{background:#f7faff;border-color:#b9caf3;color:#1a4fa0}
+    .btnbar button.primary{height:40px;padding:0 18px;font-size:13.5px;background:var(--brand);color:#fff;
+      border-color:var(--brand);box-shadow:0 4px 14px -6px rgba(26,75,216,.55)}
+    .btnbar button.primary .bsub{color:rgba(255,255,255,.75)}
+    .btnbar button.primary:hover{background:#1a4fa0;border-color:#1a4fa0;color:#fff}
+    @media(max-width:560px){.btnbar button.primary{flex:1 1 100%;justify-content:center}}
     .warn{border-radius:12px;border:1px solid #ffe0a3;
       background:linear-gradient(180deg,#fffbf2,#fff6e5)}
     .err{background:linear-gradient(180deg,#fdf1f1,#fdecec);border-color:#f5c2c2}
@@ -405,8 +412,19 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 .wxrow label:has(input:checked){border-color:#b9d4ff;background:#eef5ff;color:#1c5fd0}
 .wxrow input{width:14px;height:14px;margin:0;padding:0}
 #result table{width:100%;border-collapse:collapse}
+/* P167：结果表读起来更清楚——行高更松、名字更重、分数单独成右对齐强调列、表头吸顶。 */
 #result tr.row:hover td{background:#f7faff}
-#result th{font-size:12px;color:var(--ink3);font-weight:640;border-bottom:1px solid var(--line)}
+#result th{font-size:12px;color:var(--ink3);font-weight:640;border-bottom:1px solid var(--line);background:#fbfcfe}
+#mainTbl{margin-top:2px}
+#mainTbl thead th{position:sticky;top:0;z-index:2;padding:10px 8px;white-space:nowrap;box-shadow:inset 0 -1px 0 var(--line)}
+#mainTbl tbody td{padding:13px 8px;border-bottom:1px solid #eef2f8;vertical-align:middle}
+#mainTbl tbody tr:nth-child(even) td{background:#fcfdff}
+#mainTbl td[data-l="姓名"]{font-size:15.5px;letter-spacing:.5px}
+#mainTbl td[data-l="姓名"] b{font-weight:700;color:#16233a}
+#mainTbl td.sc{font-size:15px;font-weight:750;color:#1a4fa0;text-align:right;font-variant-numeric:tabular-nums}
+#mainTbl th.sortable[data-sort="total"]{text-align:right}
+#mainTbl td.mini{color:#41506a}
+#mainTbl tbody tr.row:hover td{background:#f4f8ff}
 .qscale{display:flex;justify-content:space-between;margin-top:2px}
 .qscale span{font-size:11px;color:var(--ink3)}
 .qscale b{display:block;font-size:10px;font-weight:500;color:#a7b1c2}
@@ -451,7 +469,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
         <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
         <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
     </div>
-    <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都要填：长辈／配偶／财帛宫／事业宫这几项要父母姓笔画才算得出来，缺一个就只能留「—」。<br><b>父母生肖可不填，但填了就进分</b>：<b>父格＝父姓笔画＋父生肖序数</b>（鼠1 牛2 虎3 兔4 龙5 蛇6 马7 羊8 猴9 鸡10 狗11 猪12），母格同理；这两个数就是「长辈／异性缘／情人／配偶／财帛宫／事业宫」6 个关系点的输入（各 0.5 份）。<b>不填＝序数 0</b>，等于退回纯姓笔画，与旧版分数完全一致——所以想对比新旧，把生肖留空就行。</div>
+    <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都填上才算得全（配偶／财帛宫／事业宫这几项要父母姓笔画）。父母生肖可不填；<b>填了就进分</b>——父格＝父姓笔画＋生肖序号（鼠1…猪12），母格同理；不填＝只按姓笔画算。</div>
     <button id="go" disabled>内核加载中…</button>
 
     <details class="adv" id="advbox">
@@ -783,8 +801,9 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>155. 结果表有两列错位（「X 分」下摆着地格、「地格」下摆着五行）；地格格子里不再后缀「（半三合木）」；雅名库从 55 条扩到 251 条——一半是从抖音起名号的公开文案里逐条抄的。</b><span class="mini" style="color:#8b95a6"><b>①列错位。</b>上一版加「五行·喜用」这一列时，表头插在「X 分」前面，单元格却还排在「地格」后面，于是你看到的「X 分」那格填的是 <b>17·大吉</b>（那是地格）、「地格」那格填的是 <b>土·火·水</b>（那是五行）。两列都各自没错，错的是顺序。现已按 <b>笔画 X → 五行·喜用 → X 分 → 地格 → 梅花</b> 对齐，表头与单元格同一顺序。<b>②地格去括号。</b>「16·小凶（半三合木）」这一格会被撑到两行、把表挤歪，而合冲关系属于「点开才看」的细节——现在格子里只留 <b>数·吉凶</b>，关系放进悬停与点开的弹层。<b>③雅名库 55 → 251 条。</b>用抖音 search 抓了 6 条起名号的公开文案（「2026 宝宝名字大全」1.7 万赞那条、「九十岁都不过时的好听名字」等），把里面用顿号／换行分开的成品名<b>逐条抄下来</b>，共 347 条；去掉「以墨铭宸枳轩景明」这种四字一串的（切不出两字名，硬切就是编），剩下 347 条里 <b>251 条的两个字都在 1,223 字池里</b>，落库。这一盘（陶／陈／王／女）实测：库内 251 → 字都在本次名池 <b>74</b> → 五行过门槛 <b>38</b> → 进前 40 <b>5</b> 条，其中「<b>芷瑶</b>」0.933 直接排到第 1、「瑾萱」0.927 第 3。上一版是一条都进不来。<b>④</b>顺手补上一个传参漏洞：雅名库漏斗的四个数字（库内／字在池／撞谐音／过门槛）有一半没传到页面上，会显示 0——现在都对得上。<b>⑤笔画口径那栏的话说清楚</b>：默认是<b>康熙</b>（起名行算五格、81 数理都用康熙），不是简体；切成简体这一批的地格与总格吉凶会跟着变一遍，那不是一个显示开关。要按简体算，高级设置里能切。<b>边界</b>：抖音那批名字里的高频字有一批根本不在字池——<b>文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜</b> 这 63 个字一个都没有（连 A 档都没进）。所以「好听的名字还是少」有一半不是库的问题，是<b>字池只有 1,223 字、精挑 S 只有 400 字</b>；扩字池要给每个新字定五行、雅度、部首、义类、笔画，这轮没擅自加，清单落在 <code>work/p164/池外字.csv</code>。</span><br>
   <b>156. sync_site.sh 的同步清单漏了 ya_names.js——上一版起线上雅名库一直是空的，本地有、上线没有。</b><span class="mini" style="color:#8b95a6">这个洞比它看起来严重：`check_site_tag --strict` 只比 `data.js`／`report.js`／`app.js` 的 sha，`ya_names.js` 不在比对范围里，所以上一轮我报「线上一致」是真的，但那句话只覆盖了它比过的那几个文件。<b>后果</b>：线上 `window.YA_NAMES` 是 undefined，雅名库整块逻辑进不去，表里一个「雅」标都不会出现——你翻线上看不到，本地却能拍到图。<b>现在</b>：`sync_site.sh` 的 cp 清单、站点白名单（那条「预期外文件」守卫会把新文件直接当垃圾拦下）、同步完成提示三处都补上 `ya_names.js`，并加一条 <code>[ -s naming-report-site/ya_names.js ] || exit 1</code>——以后再漏，构建直接失败，不会再静默少同步一个 js。线上复验：`YA_NAMES.names.length = 251`，前三名为陶芷瑶（雅）、陶玉莲、陶瑾萱（雅）。</span><br>
 <b>157. 雅名库升级成期刊表、父母生肖真的进算式、翻页条挪到表下、雅名可勾选。</b><span class="mini" style="color:#8b95a6">四条一起说，第四条最重要。<b>①雅名库以前只答「有几个进了前 40」，答不了「为什么没进」</b>——现在每条补上字义五行、康熙笔画和、简体笔画和、声调型（`ya_names.csv` 加四列，`ya_names.js` 每条带 `w/kx/cn/t`），并做成可滚动期刊表：五行、康熙和、简体和、声调型、在带内还是带外、分、主表名次、与第 40 名差多少，一行看全。摘要也从「13 条」改成漏斗「库内 251 → 过门槛 38 → 进主表 N」，并直接写出「第 40 名是谁、多少分」。<b>②父母生肖以前只是表上一段展示，没进任何算式</b>——现在是「父格＝父姓笔画＋生肖序数（鼠1…猪12）」，母格同理，喂给长辈／异性缘／情人／配偶／财帛宫／事业宫这 6 个关系点（各 0.5 份）。不填生肖＝序数 0，分数与旧版一模一样，历史结果不会漂。实盘（陶／陈／王／虎／牛）：父格 19（陈康熙 16＋3）、母格 6（王 4＋2），第 1 名从芷瑶 0.933 换成璐梅 0.941。<b>③上一页／下一页挪到列表下方</b>，表格上方只留「第 N/M 页 · 共 X 名」，「重排一批」与翻页分成两组，手机上两按钮等分铺满。<b>④雅名库每行加了勾选框</b>，勾中直接进下方对比表，不用先记住名字再去主表里找。<b>顺手纠了一句假话</b>：原来写「没进主表的不是被筛掉，是分不够」——实测芷琳 0.913 比第 50 名还高却没进，真正原因是多样性配额（同义类「美玉」满 3 个）。现在每行「主表」列直接写被哪一条挡住、最后一列写「够线·被挡」，摘要也说清两种原因各多少条。另修手机卡片里勾选框被表单样式撑成 60×60 大方块。</span><br>
-  <b>158. 字库扩到 1,286 字：把抖音起名文案里那 63 个高频字逐个定五行、雅度、部首、义类、笔画补进 1,286 字名池，S 精挑 408 字（上一版 374）。</b><span class="mini" style="color:#8b95a6">上一版已经把话说到底了——「好听的名字还是少」有一半不在雅名库，在字池：文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜这 63 个字连 A 档都没进。这一版把它们补上，四件事。<b>① 逐字判定，标准写在文件里。</b>五行先看<b>同部首现有字的众数</b>（水部 104/112 属水、艹 71/76 木、金 27/28 金、日 31/37 火、糸 35/44 木、辶 10/14 无定向、讠 16/20 无定向），字义另有指向的按字义并写下引文；义类只从现有 238 类里选、不新造；雅度 1—5 参照抖音频次与字面雅感。结果落 <code>work/p166/mkpool.py</code> 与 <code>naming/data/字义路补标_批9_29字.csv</code>，每字带依据。<b>② 有一件事我做错了，回滚了。</b>第一版我用部首众数<b>覆写了 3603 主表已判过的字</b>（文、梦、奕、希、晚、甜这些原判「无定向」的，被我改成了具体五行，17 个字）。这是拿形态学推翻字义学——部首说明不了字义，改完看着更"完整"，其实是把最该承认「判不出来」的那批字硬凑上了。已经从备份恢复，改成<b>主表有的一律沿用主表</b>，只有主表没有的 29 字用本轮判定：主表沿用 34 字、新判 29 字。<b>③ 名感层必须跟着并，否则两端会分叉。</b>引擎的 <code>WHITELIST</code> 只认 T1/T2/T3，不并的话这些字<b>进不了引擎的 S 池，而前端只按 data.js 里的层筛选、照样会把它们排进榜</b>——一个页面在演、引擎不算。按雅度并入：5 → T1（汐 栀 柠 雯 茉 槿 樾 澈 茜）、4 → T2（25 字）、≤3 → T3（29 字）；S 池 374 → 408，字质 13% 权重对好字不再一律按 0.05 打压。<b>④ 顺手补齐三处口径。</b>粤拼缺 29 字（Unihan 源不在本地），改抓汉典「广东话」栏逐字补上，名池覆盖率回到 <b>1,286／1,286（100%）</b>，多音字取首音并把整串记在「方言来源」列；「图」的康熙笔画在主表里一直被误记成简体 8（应为 14），已在 strokes 覆写；池子刻度随之整体上移——可达性从 1,007 字／506,521 组／x＝17 有 20,008 组，变成 <b>1,041 字／541,320 组／21,523 组</b>，引擎与前端两处测试同步改，不是我改测试迁就代码，是这两个数本来就该跟着池子走。<b>边界</b>：34 个沿用主表的字仍是「无定向」，在名里只按 0.15 中性计、<b>不贡献喜用覆盖</b>——「文梦奕」这类字要真能涨分，得给它们补一轮《说文》本义级的字义五行判定，那是下一轮的事，这轮不硬凑。</span><br>
 
+  <b>158. 字库扩到 1,286 字：把抖音起名文案里那 63 个高频字逐个定五行、雅度、部首、义类、笔画补进 1,286 字名池，S 精挑 408 字（上一版 374）。</b><span class="mini" style="color:#8b95a6">上一版已经把话说到底了——「好听的名字还是少」有一半不在雅名库，在字池：文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜这 63 个字连 A 档都没进。这一版把它们补上，四件事。<b>① 逐字判定，标准写在文件里。</b>五行先看<b>同部首现有字的众数</b>（水部 104/112 属水、艹 71/76 木、金 27/28 金、日 31/37 火、糸 35/44 木、辶 10/14 无定向、讠 16/20 无定向），字义另有指向的按字义并写下引文；义类只从现有 238 类里选、不新造；雅度 1—5 参照抖音频次与字面雅感。结果落 <code>work/p166/mkpool.py</code> 与 <code>naming/data/字义路补标_批9_29字.csv</code>，每字带依据。<b>② 有一件事我做错了，回滚了。</b>第一版我用部首众数<b>覆写了 3603 主表已判过的字</b>（文、梦、奕、希、晚、甜这些原判「无定向」的，被我改成了具体五行，17 个字）。这是拿形态学推翻字义学——部首说明不了字义，改完看着更"完整"，其实是把最该承认「判不出来」的那批字硬凑上了。已经从备份恢复，改成<b>主表有的一律沿用主表</b>，只有主表没有的 29 字用本轮判定：主表沿用 34 字、新判 29 字。<b>③ 名感层必须跟着并，否则两端会分叉。</b>引擎的 <code>WHITELIST</code> 只认 T1/T2/T3，不并的话这些字<b>进不了引擎的 S 池，而前端只按 data.js 里的层筛选、照样会把它们排进榜</b>——一个页面在演、引擎不算。按雅度并入：5 → T1（汐 栀 柠 雯 茉 槿 樾 澈 茜）、4 → T2（25 字）、≤3 → T3（29 字）；S 池 374 → 408，字质 13% 权重对好字不再一律按 0.05 打压。<b>④ 顺手补齐三处口径。</b>粤拼缺 29 字（Unihan 源不在本地），改抓汉典「广东话」栏逐字补上，名池覆盖率回到 <b>1,286／1,286（100%）</b>，多音字取首音并把整串记在「方言来源」列；「图」的康熙笔画在主表里一直被误记成简体 8（应为 14），已在 strokes 覆写；池子刻度随之整体上移——可达性从 1,007 字／506,521 组／x＝17 有 20,008 组，变成 <b>1,041 字／541,320 组／21,523 组</b>，引擎与前端两处测试同步改，不是我改测试迁就代码，是这两个数本来就该跟着池子走。<b>边界</b>：34 个沿用主表的字仍是「无定向」，在名里只按 0.15 中性计、<b>不贡献喜用覆盖</b>——「文梦奕」这类字要真能涨分，得给它们补一轮《说文》本义级的字义五行判定，那是下一轮的事，这轮不硬凑。</span><br>
+  <b>159. 界面按"普通用户第一眼"重做：看不懂的词全换成白话，「换一批」挪到底部，六颗同权重的按钮分出主次。</b><span class="mini" style="color:#8b95a6">这一条没有一个新算法，全是"读起来累"的地方。<b>①「笔画带／带外」这个词退场。</b>你问"带外是什么意思"——它指的是「这个名字的总笔画没落在按你的姓算出来的推荐笔画和里」。术语是我自己发明的，用户不该被迫学会它。现在列头叫<b>笔画吉数</b>，落进去写 <b style="color:#14532d">✓ 吉数</b>，没落进去写<b>不占</b>（悬停解释"，不扣分，只在同分时排后面"），表下一句白话定义。<b>②结果区那块「父母生肖 × 你的喜用」整块删掉。</b>它只做附注（地支五行、生肖合冲），不进分；真正让生肖进分的是生成时算的父格＝父姓笔画＋生肖序号、母格同理，与那块展示毫无关系。摆在名字上方，只会让人在看名字之前先读一串五行术语。算式留在高级设置里两行，想看的人能看到。<b>③「换一批」搬到翻页条里。</b>它和上一页／下一页本来就是同一件事的两面（一个换页、一个换名字），分开放两头，是要用户记住两个位置。现在同一条：‹ 上一页 ｜ 第 1–10 名 / 共 47 名 ｜ 下一页 › ｜ 换一批 ↻，下面一行小字说清"翻页勾选不丢，换一批才重挑"。<b>④六颗同权重白按钮分出主次。</b>「导出报告」「分享链接」是九成场景要点的，做实心蓝；定稿卡／一页纸／投票／打印降成浅底小按钮，字号小一档，副标题（A4 一页、无分数…）用灰字跟在后面。<b>⑤主表读起来更松</b>：姓名 15.5px 加重、分数右对齐放大到 15px 加粗、行距 13px、表头吸顶、斑马纹更淡。<b>边界</b>：换的是说法与排布，分数、排名、筛选一个字没动——同一盘（陶／陈／王／虎／牛，2026-12-21 10:00 女）改前改后前 10 名与分数逐个相同（璐梅 0.941、芷瑶 0.933、瑾茜 0.929…），页脚第 159 条与 status.csv 同源。</span><br>
     </div>
     </details>
   </div>
@@ -817,7 +836,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-61/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-62/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1576,30 +1595,23 @@ $("go").onclick = () => {
     (list.blockedSample || []).map(b => `${b.name}→「${b.word}」`).join("、")}…</div>` : "";
   $("result").innerHTML = `
     <div class="btnbar">
-      <button id="expHtml">导出报告（HTML，可发家人）</button>
-      <button id="expShare">复制分享链接（手机直接看）</button>
-      <button id="expCard">定稿卡（A4 一页，送家人）</button>
-      <button id="expFamily">一页纸·给家人（无分数，勾三条取舍）</button>
-      <button id="expVote">发投票链接（全家选一个）</button>
-      <button id="expPdf">打印 / 存为 PDF</button>
+      <button id="expHtml" class="primary">导出报告 <span class="bsub">HTML · 可发家人</span></button>
+      <button id="expShare" class="primary">分享链接 <span class="bsub">手机直接看</span></button>
+      <button id="expCard">定稿卡 <span class="bsub">A4 一页</span></button>
+      <button id="expFamily">一页纸 <span class="bsub">无分数</span></button>
+      <button id="expVote">投票链接 <span class="bsub">全家选一个</span></button>
+      <button id="expPdf">打印 / PDF</button>
     </div>
     <div id="shareOut" style="display:none;margin:0 0 12px"></div>
     <div id="voteOut" style="display:none;margin:0 0 12px"></div>
     ${histVoidHtml()}
     ${cmpPrevLine()}
     ${histTableHtml()}
-    <div style="margin-bottom:8px"><b>候选 ${list.length} 个</b>
-      <span class="mini" id="pageNavTop" style="margin-left:8px"></span>
-      <button id="btnShuffle" style="margin-left:6px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">重排一批</button>
-      <span class="mini" id="pickNote" style="margin-left:6px"></span>
-      <span class="mini" id="shuffleNote" style="margin-left:6px;display:block;margin-top:3px">「下一页」只是往后翻同一份名单——<b>勾过的名字会一直留在下面的对比表里</b>，翻页不会丢。「重排一批」才是换一批新的（把已经给过的名字排掉再排）。</span>
-      <style>
-      .pagebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:9px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:10px}
-      .pagebar .pbtn{margin:0;font-size:12.5px;padding:6px 14px;width:auto;min-width:0;border-radius:9px}
-      .pagebar .pbtn:disabled{opacity:.42;cursor:not-allowed}
-      .pagebar .pnote{margin-left:auto;color:#8b95a6}
-      @media(max-width:560px){.pagebar{gap:8px}.pagebar .pbtn{flex:1 1 auto;padding:8px 10px}.pagebar .pnote{display:none}}
-    </style>
+    <div class="listhead">
+      <span class="lh-n"><b>候选 ${list.length} 个</b></span>
+      <span class="mini" id="pageNavTop"></span>
+      <span class="mini" id="pickNote"></span>
+    </div>
     <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div>
       ${(() => {
         /* P159：一屏看懂这一批的质量——四个数，在点开任何东西之前就能判断"这批值不值得看"。
@@ -1648,7 +1660,7 @@ $("go").onclick = () => {
       const _blkOk = all.filter(a => a.blk && a.s >= cut).length;
       const _outBand = all.filter(a => !a.band).length;
       const gapLine = yi.added
-        ? `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘主表第 ${cutIdx + 1} 名是「${cutName}」<b>${cut.toFixed(3)}</b> 分。库里最高的是「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}${yi.best != null && yi.best < cut ? `，<b>差 ${(cut - yi.best).toFixed(3)} 分</b>，差在「X 分」那一项（笔画和不在推荐带）` : `，<b>已经够到</b>，现排第 ${(() => { const k = list.findIndex(q => q.given === yi.bestName); return k < 0 ? "（被配额挡住）" : (k + 1); })()} 名`}。另有 <b>${_blkOk}</b> 条分数也够、但被多样性配额挡在主表外（下面「主表」列写了是被哪一条挡的）；库内还有 <b>${_outBand}</b> 条笔画和在推荐带外——带外不扣分、只在同分时排后面。</div>`
+        ? `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘主表第 ${cutIdx + 1} 名是「${cutName}」<b>${cut.toFixed(3)}</b> 分。库里最高的是「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}${yi.best != null && yi.best < cut ? `，<b>差 ${(cut - yi.best).toFixed(3)} 分</b>，差在「X 分」那一项（总笔画没落在你这盘的吉数里）` : `，<b>已经够到</b>，现排第 ${(() => { const k = list.findIndex(q => q.given === yi.bestName); return k < 0 ? "（被配额挡住）" : (k + 1); })()} 名`}。另有 <b>${_blkOk}</b> 条分数也够、但被多样性配额挡在主表外（下面「主表」列写了是被哪一条挡的）；库内还有 <b>${_outBand}</b> 条总笔画不在吉数里——不扣分、只在同分时排后面。</div>`
         : `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘<b>一条都没进来</b>：不是门槛卡住（${st.ok || 0} 条已经过了门槛），是<b>分数不够</b>——而前 ${list.length} 名的分都在 ${cut.toFixed(3)} 以上。</div>`;
       const rows = all.map(a => `<tr>
         <td style="width:26px"><input type="checkbox" class="cky" data-n="${a.n}" style="margin:0;cursor:pointer"></td>
@@ -1657,7 +1669,7 @@ $("go").onclick = () => {
         <td class="mini">${a.kx || "—"}</td>
         <td class="mini">${a.cn || "—"}</td>
         <td class="mini">${a.t || "—"}</td>
-        <td class="mini">${a.band ? '<span style="color:#14532d">带内</span>' : '<span style="color:#9aa4b4">带外</span>'}</td>
+        <td class="mini">${a.band ? '<span style="color:#14532d;font-weight:600">✓ 吉数</span>' : '<span style="color:#9aa4b4" title="总笔画没落在推荐笔画和里：不扣分，只在同分时排在后面">不占</span>'}</td>
         <td class="sc">${a.s.toFixed(3)}</td>
         <td class="mini">${(() => { const k = list.findIndex(q => q.given === a.n); return k < 0
           ? `<span style="color:#9aa4b4">未进</span>${a.blk ? `<span class="mini" style="color:#a2540a">（${a.blk}）</span>` : ""}`
@@ -1668,9 +1680,9 @@ $("go").onclick = () => {
       </tr>`).join("");
       return `<details class="cal" style="margin:8px 0"><summary>雅名库：库内 <b>${yi.lib || all.length}</b> 条 → 这一盘<b>过五行门槛 ${all.length}</b> 条 → <b>进了主表 ${inMain}</b> 条${yi.best != null ? `（最高「${yi.bestName}」${yi.best.toFixed(3)}）` : ""} · 点开看每条卡在哪、可直接勾进对比</summary>`
         + why + gapLine
-        + `<div class="mini" style="margin:2px 0 4px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；「带内／带外」＝它的康熙笔画和是否落在你这盘的推荐带 X；最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div>`
-        + `<div style="max-height:420px;overflow:auto"><table class="tbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th>声调型</th><th>笔画带</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
-        + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：① 高级设置把「字库范围」放宽（库里不少字不在精挑 S 档）；②「带内优先」换掉「只看带内」；③ 让笔画带再宽一点——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
+        + `<div class="mini" style="margin:2px 0 4px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；<b>「吉数」是什么</b>：按你的姓与生辰，五格数理能推出几个"更顺"的总笔画和（这一盘叫推荐笔画带），名字总笔画正好落进去写 <b style="color:#14532d">✓ 吉数</b>，落在外写「不占」——<b>不扣分</b>，只在同分时排后面。最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div>`
+        + `<div style="max-height:420px;overflow:auto"><table class="tbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th title="这个名的总笔画（康熙）落没落在按你的姓算出来的推荐笔画和里">笔画吉数</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：① 高级设置把「字库范围」放宽（库里不少字不在精挑 S 档）；②「字形筛选」从「只看带内」换成「带内优先」；③ 换一张"吉数"更宽的盘（换个姓或生辰）——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
         + `</details>`;
     })()}
 
@@ -1807,7 +1819,32 @@ $("go").onclick = () => {
         </tr>`).join(""); })()}
       </tbody>
     </table>
-    <div class="pagebar" id="pageBar"><button id="btnPrevPage" class="pbtn">‹ 上一页</button><span class="mini" id="pageNav"></span><button id="btnNextPage" class="pbtn">下一页 ›</button><span class="mini pnote">每页 10 名 · 勾选跨页保留</span></div>
+    <div class="pagebar" id="pageBar">
+      <div class="pbgrp">
+        <button id="btnPrevPage" class="pbtn">‹ 上一页</button>
+        <span class="mini" id="pageNav"></span>
+        <button id="btnNextPage" class="pbtn main">下一页 ›</button>
+      </div>
+      <button id="btnShuffle" class="pbtn shuf" title="把已经给过的名字排掉，换一批新的">换一批 ↻</button>
+      <span class="mini pnote" id="shuffleNote">「下一页」只翻同一份名单，<b>勾选跨页不丢</b>；「换一批」才重新挑名字</span>
+    </div>
+    <style>
+    .listhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+    .listhead .lh-n{font-size:15px;color:#1a2b45}
+    .listhead .lh-n b{font-weight:700}
+    .pagebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px;background:linear-gradient(180deg,#fbfcff,#f4f7fe);border:1px solid #e3eaf6;border-radius:12px}
+    .pagebar .pbgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pagebar .pbtn{margin:0;font-size:13px;height:36px;padding:0 16px;width:auto;min-width:0;border-radius:9px;line-height:1;border:1px solid #d6e0f1;background:#fff;color:#1a2b45;font-weight:600}
+    .pagebar .pbtn:hover:not(:disabled){border-color:#a9bff0;background:#f7faff;color:#1a4fa0}
+    .pagebar .pbtn:disabled{opacity:.4;cursor:not-allowed}
+    .pagebar .pbtn.main{background:var(--brand);border-color:var(--brand);color:#fff}
+    .pagebar .pbtn.main:hover:not(:disabled){background:#1a4fa0;border-color:#1a4fa0;color:#fff}
+    .pagebar .pbtn.main:disabled{background:#c9d6ef;border-color:#c9d6ef;color:#fff}
+    .pagebar .pbtn.shuf{margin-left:auto;background:#fff;border-style:dashed;color:#41506a}
+    .pagebar .pnote{flex-basis:100%;margin:2px 0 0;color:#8b95a6}
+    @media(max-width:560px){.pagebar{gap:8px;padding:9px}.pagebar .pbgrp{flex:1 1 100%;justify-content:space-between}.pagebar .pbtn.shuf{flex:1 1 100%;margin-left:0}}
+    </style>
+
     <div id="sortLine" class="mini" style="margin:9px 0 0;padding:9px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.75"></div>
     <div class="mini" style="margin:6px 0 0;color:#6b7688">${APP.tieNote(list, APP.tieIndex(list))}</div>
     <div id="cmpBox" style="margin-top:10px"></div>
@@ -2003,53 +2040,10 @@ $("go").onclick = () => {
         <div class="moq" style="margin-top:7px">边界：① 颜色只有 6 档，但数值本身是连续估出来的，看着像的两行可能差一倍；② 老名字（上一代常用字）同龄口径会明显低估，另有一把「全龄尺」单位是「人」不是「人/年」，<b>两把尺不相加、不拼成一个区间</b>；③ 填了省份时按该省姓氏集中度调整，所以同一个名换省会变。</div>`);
     };
 
-    /* P162：父母生肖（可空）——地支五行是硬事实，喜用来自 bazi_core，两边直接比。
-       P165：生肖从「只看不用」改成「真进分」——父格／母格＝姓笔画＋生肖序数，喂给 6 个关系点。 */
-    const old = document.getElementById("pzNote"); if (old) old.remove();
-    if (CURRENT && (CURRENT.fatherZod || CURRENT.motherZod)) {
-      const Z = { 鼠: ["子", "水"], 牛: ["丑", "土"], 虎: ["寅", "木"], 兔: ["卯", "木"], 龙: ["辰", "土"], 蛇: ["巳", "火"],
-                  马: ["午", "火"], 羊: ["未", "土"], 猴: ["申", "金"], 鸡: ["酉", "金"], 狗: ["戌", "土"], 猪: ["亥", "水"] };
-      const HE = { 子丑: 1, 寅亥: 1, 卯戌: 1, 辰酉: 1, 巳申: 1, 午未: 1 };
-      const CHONG = { 子午: 1, 丑未: 1, 寅申: 1, 卯酉: 1, 辰戌: 1, 巳亥: 1 };
-      const HAI = { 子未: 1, 丑午: 1, 寅巳: 1, 卯辰: 1, 申亥: 1, 酉戌: 1 };
-      const SAN = ["寅午戌", "申子辰", "亥卯未", "巳酉丑"];
-      const kidBranch = String(((CURRENT.prof || {}).bazi || "").split(/\s+/)[0] || "").slice(1, 2);
-      const fav = (CURRENT.prof && CURRENT.prof.favored) || [];
-      const rel = b => {
-        if (!b || !kidBranch) return "";
-        if (b === kidBranch) return "与孩子<b>同支</b>";
-        const k = b + kidBranch;
-        if (HE[k] || HE[kidBranch + b]) return `与孩子<b>六合</b>（${b}${kidBranch}）`;
-        if (CHONG[k] || CHONG[kidBranch + b]) return `与孩子<b>六冲</b>（${b}${kidBranch}）`;
-        if (HAI[k] || HAI[kidBranch + b]) return `与孩子<b>六害</b>（${b}${kidBranch}）`;
-        for (const g of SAN) if (g.indexOf(b) >= 0 && g.indexOf(kidBranch) >= 0) return `与孩子<b>三合</b>（${g}）`;
-        return "与孩子无合冲";
-      };
-      const one = (lab, zn) => {
-        const z = Z[zn]; if (!z) return "";
-        const inFav = fav.indexOf(z[1]) >= 0;
-        return `<div style="margin:2px 0">· <b>${lab}</b>：${zn} → <b>${z[0]}·${z[1]}</b>　｜　${rel(z[0])}　｜　${z[1]} ${inFav ? "<b style='color:#227a48'>在你的喜用里</b>" : "不在你的喜用里（" + (fav.join("、") || "—") + "）"}</div>`;
-      };
-      const box = document.createElement("div");
-      box.id = "pzNote";
-      box.className = "mini";
-      box.style.cssText = "margin:0 0 9px;padding:8px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.8;color:#41506a";
-      const _bI = (CURRENT && CURRENT.bandInfo) || {};
-      const _fs0 = _bI.fs, _ms0 = _bI.ms;   // 已经是「姓笔画＋生肖序数」的合值
-      const _ZN = { 鼠:1, 牛:2, 虎:3, 兔:4, 龙:5, 蛇:6, 马:7, 羊:8, 猴:9, 鸡:10, 狗:11, 猪:12 };
-      const _split = (tot, zod, sur) => {
-        const z = _ZN[zod] || 0;
-        if (!tot) return "";
-        return `＝ ${sur || "姓"}笔画 ${tot - z} ＋ ${zod || "—"} ${z}`;
-      };
-      box.innerHTML = `<b>父母生肖 × 你的喜用</b><span style="color:#8b95a6">（生肖已进分：决定父格／母格）</span>`
-        + (CURRENT.fatherZod ? `<div style="margin:2px 0">· 父格 <b>${_fs0 || "—"}</b> ${_split(_fs0, CURRENT.fatherZod, CURRENT.fatherS)}</div>` : "")
-        + (CURRENT.motherZod ? `<div style="margin:2px 0">· 母格 <b>${_ms0 || "—"}</b> ${_split(_ms0, CURRENT.motherZod, CURRENT.motherS)}</div>` : "")
-        + one("父", CURRENT.fatherZod) + one("母", CURRENT.motherZod)
-        + `<div style="margin-top:3px;color:#8b95a6">孩子生肖 ${kidBranch || "—"}（按年柱）｜喜用 ${fav.join("、") || "—"}。上面父格／母格喂给「长辈／异性缘／情人／配偶／财帛宫／事业宫」这 6 个关系点（各 0.5 份，合计 3 份占 X 层 0.8 的 30%），所以<b>改生肖会改分数、也会改排名</b>。下面这两条只是附注，不进分：地支五行（固定表）、生肖合冲害（传统表）。</div>`;
-      const tbl = document.getElementById("mainTbl");
-      if (tbl && tbl.parentNode) tbl.parentNode.insertBefore(box, tbl);
-    }
+    /* P167：结果区那段「父母生肖 × 你的喜用」整块删掉了。它只做附注（地支五行、生肖合冲），
+       真正的生肖进分发生在生成时的父格／母格（姓笔画＋生肖序数），与这条展示无关；
+       摆在结果上方只会让人在「看名字」之前先读五行术语。想看算式去高级设置，那里留着两行。 */
+    { const old = document.getElementById("pzNote"); if (old) old.remove(); }
   })();
 
   /* P154：勾选两个以上 → 表下出一张「10 项」对比表（地格/财格/灵格/总格/配偶/财帛宫/事业宫/机缘宫/梅花/总分） */
