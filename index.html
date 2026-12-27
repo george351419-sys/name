@@ -271,6 +271,28 @@ table td.ax{cursor:pointer;text-decoration:underline dotted #cfd8e6;text-underli
 table td.ax:hover{background:#f4f8ff}
 table th.thax:hover{color:#2f6fed}
 .sumbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:2px 0 10px}
+.sumbar>*{flex:0 0 auto}
+/* P162：通用弹窗（梅花三卦 / 同名口径）—— 结果表里只留一个数，细节点开再看，不再往页面上堆块 */
+.momask{position:fixed;inset:0;background:rgba(18,26,40,.42);display:flex;align-items:flex-start;justify-content:center;padding:54px 16px;z-index:90;overflow:auto}
+.momask[hidden]{display:none}
+.mobox{background:#fff;border-radius:14px;box-shadow:0 18px 48px rgba(20,30,50,.22);width:min(780px,100%);max-height:calc(100vh - 108px);display:flex;flex-direction:column}
+.mohead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #edf0f6}
+.mohead b{font-size:14.5px;color:#1a2b45}
+.mohead button{font:inherit;font-size:12px;line-height:1.6;padding:2px 10px;width:auto;min-width:0;height:auto;border:1px solid #dbe4f2;background:#fff;color:#41506a;border-radius:7px;cursor:pointer}
+.mohead button:hover{background:#f4f8ff;border-color:#b9caf3;color:#1a4fa0}
+.mobody{padding:13px 16px 18px;overflow:auto;font-size:13px;line-height:1.75;color:#33405a}
+.mobody table{width:100%;border-collapse:collapse;margin:4px 0 6px}
+.mobody th{background:#f7f9fd;font-weight:700;color:#41506a;font-size:12px}
+.mobody th,.mobody td{border-bottom:1px solid #eef1f6;padding:6px 7px;text-align:left;font-size:12.5px;vertical-align:top}
+.mobody tr:last-child td{border-bottom:0}
+.mobody .moq{color:#8b95a6;font-size:12px}
+.plnum{cursor:pointer;border-bottom:1px dashed #b9caf3}
+.plnum:hover{color:#1a4fa0}
+.thstar{display:inline-block;margin-left:4px;font:inherit;font-size:10.5px;line-height:1.5;padding:0 4px;width:auto;min-width:0;height:auto;border:1px solid #d7e0f0;border-radius:5px;background:#f6f9ff;color:#1a4fa0;cursor:pointer;vertical-align:1px}
+.thstar:hover{background:#eaf2ff;border-color:#b9caf3}
+.wxcell{white-space:nowrap}
+.wxcell i{font-style:normal;color:#8b95a6;margin:0 1px}
+@media (max-width:560px){.momask{padding:20px 8px}.mobox{max-height:calc(100vh - 40px)}.mohead,.mobody{padding-left:12px;padding-right:12px}}   /* P161：胶囊不许被 flex 压窄——“地格大凶 4 个 · 小凶 2 ｜ 拦掉 ▸”被挤成两行，栏里那条竖线就断了 */
 .sumchip{font:inherit;font-size:12px;line-height:1.5;padding:3px 10px;border-radius:999px;border:1px solid #dbe4f2;background:#fff;color:#41506a;cursor:pointer;min-width:0;width:auto;white-space:nowrap}
 .sumchip b{font-weight:700;color:#1a2b45;margin:0 2px}
 .sumchip:hover{border-color:#b9caf3;background:#f4f8ff;color:#1a4fa0}
@@ -409,8 +431,14 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
       <div><label>出生时间</label><input id="time" type="time" value="10:00"></div>
       <div><label>父姓 <span style="color:#cc3f2f">*</span></label><input id="fsurname" maxlength="2" placeholder="如 陈"></div>
       <div><label>母姓 <span style="color:#cc3f2f">*</span></label><input id="msurname" maxlength="2" placeholder="如 王"></div>
+      <div><label>父生肖 <span class="mini">（可不填）</span></label><select id="fzod">
+        <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
+      <div><label>母生肖 <span class="mini">（可不填）</span></label><select id="mzod">
+        <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
     </div>
-    <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都要填：长辈／配偶／财帛宫／事业宫这几项要父母姓笔画才算得出来，缺一个就只能留「—」。</div>
+    <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都要填：长辈／配偶／财帛宫／事业宫这几项要父母姓笔画才算得出来，缺一个就只能留「—」。<br><b>父母生肖可不填</b>：填了会在结果里多一段「父母生肖 × 你的喜用」（地支五行是硬事实、喜用来自 bazi_core，两边直接比），<b>不进分、不改名单</b>——这套算法里那 6 个关系点用的是父母<b>姓笔画</b>，不是生肖，所以别指望它能让分数变。</div>
     <button id="go" disabled>内核加载中…</button>
 
     <details class="adv" id="advbox">
@@ -734,7 +762,9 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>147. 表头能点了：X 分／地格／梅花／分 四把尺子随便换，表下自己写一句「换个标准就换人」。</b><span class="mini" style="color:#8b95a6">起因很实在：<b>总分第一未必是你要的那个</b>——有人只要地格大吉，有人不接受梅花落四大难卦，可之前只能按总分看，得自己在 10 行里数。现在点表头就能按 <b>X 分／地格／梅花</b> 排，点「分」回总分。<b>只重排显示的节点，不动底层名单</b>：每行还挂在原来那个候选对象上，所以点行看详情、勾选对比、A5 对比卡全不受影响，<b>分数一个都没变</b>；非总分视图下 # 列写成「视图名次」、下面小字是「总分第N」，回到「分」时连并列按钮一起还原。表下那块会自动写四句：四把尺子各自的前三＋「总分第一 X 在地格这一列只排第 5」——实测这一盘总分第一是李瑶菡、地格第一是李莹馥（总分第 2）、梅花第一是李初燕（总分第 8），<b>四把尺子确实不指同一个人</b>。X 分与梅花经常指同一个名字（都吃那 12 个点），真正常跟总分分歧的是<b>地格</b>。</span><br>
 <b>148. 那九段解释收成一条「补充说明」，只留「候选 N 个 ＋ 换一批」。</b><span class="mini" style="color:#8b95a6">原来结果表上方横着九段：两字同补档位、方言查了多少字、撞忌讳音、第 1 与第 2 的分差、为什么只凑出这几个、配额试算、权重、口径总表、字库与同名口径。<b>写得都对，但堆在一起像免责声明</b>——第一次来的人会以为要先读懂这些才能用，反而不敢点生成。现在收成一条折叠：标题写明「补充说明（点开看：…）」，里面有什么一眼可见，想看的人点一下。<b>三条例外强制展开</b>：这一档「凑不够」「门槛放宽」「补不满」——异常藏在折叠里等于骗人，所以只要出现就自动摊开。展开状态记进浏览器（<code>name_more_open</code>），换一批、重新生成都保持你上次的选择。手机窄屏上折叠条只显示「补充说明（点开看）」，不挤成两行。顺手修的：手机端卡片式表格里 <code>td</code> 是 flex＋space-between，笔画／地格／梅花／三小分四格的内容会被拆成两头顶开（「29」在最左、「（15+14）」在最右），现在包成整块右对齐。</span><br>
 <b>149. 「候选 N 个」下面多一条摘要条：四个数，在点开任何东西之前就知道这批值不值得看。</b><span class="mini" style="color:#8b95a6">上一版把九段解释收进折叠之后，第一屏只剩一张表——<b>干净是干净了，但不再「一眼有信息」</b>，用户仍要一行行读到第 10 行才知道这批好不好。这一条把四个结论顶到最上面：<b>最高分 · 平均分</b>／<b>地格大凶几个（带小凶）</b>／<b>梅花难卦几个</b>／<b>同名偏多几个</b>。前三个能点，点下去直接切到那一列的排序视图，不用再回表头找（这也是 P157 排序键的第二个入口）。颜色只用两档：异常红、正常绿，不做四色刻度——刻度会让人以为 0.93 和 0.94 有质的不同。实测这一盘：<b>最高分 0.941 · 平均 0.895</b>；<b>地格大凶 4 个 · 小凶 2</b>——10 个里 6 个地格不吉，这个事实以前要用户自己数 10 行；<b>梅花无难卦</b>；<b>同名都正常</b>。</span><br>
-<b>150. 「地格大凶 4 个」变成能勾的硬筛：不是降权，是不占名额。</b><span class="mini" style="color:#8b95a6">上一版这个数只能点一下换个顺序看，用户还得自己从那 10 个里挑出这 4 个。勾上后地格大凶在<b>挑选时</b>被跳过，也不占同字≤2／同部首／同义类的配额，位置让给后面地格不凶的名字——所以是「名额让出来」，不是「扣分」。三条硬规矩：<b>①</b>「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，只有这样「原本第 2 名被拦了」才是真的第 2 名，不是「在我的名单里排第几」；<b>②</b>表下<b>常显</b>一行：不筛的话这 N 个里会有 M 个地格大凶（某某 原本第 2…），已拦掉、名额让给后面——拦掉什么必须说出来，否则用户会以为池子里本来就没有好名字；<b>③</b>筛完还差几个也要说，并提醒把勾去掉能把名字拿回来。摘要条地格胶囊变三态：有凶未筛＝红＋「拦掉 ▸」、筛了＝绿「已清 M 个」、本来就无凶＝绿。被拦掉的完整名单点一下能看，勾选状态记进本地存储，单字名则明说「这条对它不生效」。实测这一盘：不筛 10 个里 4 个地格大凶（第 2、第 3 名就是），筛完仍凑满 10 个。顺带修一处被这条筛照出来的旧毛病：<b>地格的排序键原来只按数值大小</b>，于是「按地格排」的第一名常常是 18·大凶、把 14·大吉压在后面——现在改成<b>先吉凶、再数值</b>，表下那句也从「地格第一」改成「地格最好的是」。</span><br><b>151. 「地格硬筛」加第二档，并且开筛之前先把两档的代价算给你看。</b><span class="mini" style="color:#8b95a6">上一版只能拦「大凶」，可这一盘的 10 个里有 2 个是「小凶」——用户看到表里还剩小凶，会以为这个开关没生效。于是把开关从一颗勾换成三档：<b>不筛／只拦大凶／大凶＋小凶一起拦</b>。但档位一多就有个新风险：<b>用户点完「大凶＋小凶」可能发现只剩 4 个名字</b>（这一盘正好是 10 个里 6 个不吉），那一刻才知道代价，白跑一趟。所以摘要条上的「拦掉 ▸」不再直接开筛，而是先弹一块「先看代价」：用<b>这一盘同一套条件</b>把两档各预演一遍（只跑挑选循环、不重算分数，约 1—2 秒），摆出「只拦大凶：10 个里 4 个不吉 → 拦完仍是 10 个」「大凶＋小凶：6 个 → 只剩 4 个（凑不满 10）」两行，每行一颗「用这一档」，点哪档才真跑。已筛时表下那行说明会写明当前是<b>哪一档</b>，并给「只拦大凶／大凶＋小凶一起拦」的换档按钮——拦多了当场退回一档，不用回高级设置找。行里的「大凶」一律改成「不吉」，「看被拦名单」里每个名字后面标它是大凶还是小凶。另：本地存储原来存 "1"/"0"，做了兼容映射，老用户打开还是原来那档。</span><br>
+<b>150. 「地格大凶 4 个」变成能勾的硬筛：不是降权，是不占名额。</b><span class="mini" style="color:#8b95a6">上一版这个数只能点一下换个顺序看，用户还得自己从那 10 个里挑出这 4 个。勾上后地格大凶在<b>挑选时</b>被跳过，也不占同字≤2／同部首／同义类的配额，位置让给后面地格不凶的名字——所以是「名额让出来」，不是「扣分」。三条硬规矩：<b>①</b>「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，只有这样「原本第 2 名被拦了」才是真的第 2 名，不是「在我的名单里排第几」；<b>②</b>表下<b>常显</b>一行：不筛的话这 N 个里会有 M 个地格大凶（某某 原本第 2…），已拦掉、名额让给后面——拦掉什么必须说出来，否则用户会以为池子里本来就没有好名字；<b>③</b>筛完还差几个也要说，并提醒把勾去掉能把名字拿回来。摘要条地格胶囊变三态：有凶未筛＝红＋「拦掉 ▸」、筛了＝绿「已清 M 个」、本来就无凶＝绿。被拦掉的完整名单点一下能看，勾选状态记进本地存储，单字名则明说「这条对它不生效」。实测这一盘：不筛 10 个里 4 个地格大凶（第 2、第 3 名就是），筛完仍凑满 10 个。顺带修一处被这条筛照出来的旧毛病：<b>地格的排序键原来只按数值大小</b>，于是「按地格排」的第一名常常是 18·大凶、把 14·大吉压在后面——现在改成<b>先吉凶、再数值</b>，表下那句也从「地格第一」改成「地格最好的是」。</span><br>
+  <b>151. 「地格硬筛」加第二档，并且开筛之前先把两档的代价算给你看。</b><span class="mini" style="color:#8b95a6">上一版只能拦「大凶」，可这一盘的 10 个里有 2 个是「小凶」——用户看到表里还剩小凶，会以为这个开关没生效。于是把开关从一颗勾换成三档：<b>不筛／只拦大凶／大凶＋小凶一起拦</b>。但档位一多就有个新风险：<b>用户点完「大凶＋小凶」可能发现只剩 4 个名字</b>（这一盘正好是 10 个里 6 个不吉），那一刻才知道代价，白跑一趟。所以摘要条上的「拦掉 ▸」不再直接开筛，而是先弹一块「先看代价」：用<b>这一盘同一套条件</b>把两档各预演一遍（只跑挑选循环、不重算分数，约 1—2 秒），摆出「只拦大凶：10 个里 4 个不吉 → 拦完仍是 10 个」「大凶＋小凶：6 个 → 只剩 4 个（凑不满 10）」两行，每行一颗「用这一档」，点哪档才真跑。已筛时表下那行说明会写明当前是<b>哪一档</b>，并给「只拦大凶／大凶＋小凶一起拦」的换档按钮——拦多了当场退回一档，不用回高级设置找。行里的「大凶」一律改成「不吉」，「看被拦名单」里每个名字后面标它是大凶还是小凶。另：本地存储原来存 "1"/"0"，做了兼容映射，老用户打开还是原来那档。</span><br>
+  <b>152. 结果表一口气改四处：梅花只留一个数（点开看三卦）、同名/年加星标、新增「五行（含姓）」列、父母生肖可填。</b><span class="mini" style="color:#8b95a6">四处都是同一个毛病：<b>该在一个数里说完的，被摊成了小字</b>。①梅花那格原来写「0.49（兑为→泽火→天风）」，两个卦名把格子撑到两行、把表挤歪，而真正要读的「哪一卦凶、凶在哪一阶段、体用怎么克」反而读不出来——现在格里只留分数（撞四大难卦时后面跟一个红「难卦」），点分数弹窗给出本卦／互卦／变卦三行：阶段、卦名与卦象档、体用五行、体用生克、吉凶、分，再附每一卦一句解读和算法边界。②「同名/年（区间）」原来靠表下一行长小字解释，现在表头右上角一个星标，点开是一张卡：这个数是什么（人／年，不是累计）、为什么给区间（模型段 ±2—3 倍）、六档怎么读（极少＜0.5／少见 0.5—3／正常 3—15／偏多 15—50／多 50—200／爆款≥200）、它为什么不进分、以及两把尺不相加那条边界。③新增「五行」列：姓＋名每个字在本系统里的五行（名池字取字义五行那一路，姓不在名池时按康熙笔画数理兜底，鼠标停在字上会说明按哪一路取的）——原来想知道「这个名是木火水还是土金木」得点开报告。④输入区加「父生肖／母生肖」两个可空的框：填了会在表上方多一段「父母生肖 × 你的喜用」，算的是三件硬事——生肖→地支→五行（固定表）、父母与孩子生肖的六合／六冲／六害／三合（传统表）、父母生肖五行是否落在孩子喜用里。<b>这一段不进分、不改名单</b>，因为这套算法里那 6 个关系点（长辈／配偶／财帛宫／事业宫…）用的是父母<b>姓笔画</b>不是生肖——所以界面上直接写明「别指望它能让分数变」，不拿一个不影响结果的输入冒充新维度。顺带修：星标按钮被全局 button 样式拉成整行，把表头撑高了两倍；「五行」取值一开始读了 <code>wx</code> 字段（字表里其实叫 <code>w</code>），是全落成数理兜底的假结果，靠「莲」应属木却显示金才发现。</span><br>
     </div>
     </details>
   </div>
@@ -767,7 +797,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-56/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-57/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -793,6 +823,11 @@ window.addEventListener("load", function () {
   }
 })();
 </script>
+<div id="moMask" class="momask" hidden><div class="mobox" role="dialog" aria-modal="true">
+  <div class="mohead"><b id="moTitle"></b><button id="moX">关闭</button></div>
+  <div id="moBody" class="mobody"></div>
+</div></div>
+
 <script>
 const D = window.DATA;
 /* P39 权重唯一事实源：页面不再手写 0.40／0.13，全部从 DATA.prop 算（与 naming/caliber.py 同源） */
@@ -1335,6 +1370,9 @@ $("go").onclick = () => {
   }
   const tPy = Math.round(performance.now() - t0);
   let list, _wx1 = [], _wx2 = [];
+  /* P162：父母生肖（可空）——必须写在 try 外面：CURRENT 在 try/catch 之后才赋值，块内的 const 它看不见 */
+  const fZod = (($("fzod") || {}).value) || "";
+  const mZod = (($("mzod") || {}).value) || "";
   try {
     // 调试用：?radq=0 可关掉部首配额做 A/B（家长侧无开关，默认 3）
     const _qs = new URLSearchParams(location.search);
@@ -1375,6 +1413,7 @@ $("go").onclick = () => {
     wx1: _wx1, wx2: _wx2,                                           // P144：按位定向五行（进报告/分享码）
     bandInfo: list.band || null,                                    // P140：这次算出的推荐带与命中数
     fatherS: fatherS, motherS: motherS,
+    fatherZod: fZod, motherZod: mZod,              // P162：父母生肖（可空；只进展示，不进分）
     diFilter: diFilter,                       // P160：地格大凶硬筛（进报告与分享码）
     birth: `${y}年${m}月${d}日 ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
     stat: list.stat || null, strictStat: list.strictStat || null,   // P48：为什么只凑出这么几个
@@ -1606,11 +1645,12 @@ $("go").onclick = () => {
     <table id="mainTbl">
       <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th>
         <th class="thax" data-tip="名＋字总笔画，拆分层的入口数（P156 起单独一列）">笔画 X</th>
+        <th class="thax" data-tip="姓＋名的每个字在本系统里的五行（字的字义五行；姓不在名池时按康熙笔画数理）">五行</th>
         <th class="thax sortable" data-sort="xs" title="点这里按 X 分排（6 个核心点各 2 份＋6 个关系点各 0.5 份＋九星轴 0.2）">X 分<span class="caret"></span></th>
         <th class="thax sortable" data-sort="di" title="点这里按地格排（地格＝名末字笔画，与人格比合冲；全表唯一随怎么拆而变的格）">地格<span class="caret"></span></th>
         <th class="thax sortable" data-sort="pl" title="点这里按梅花排（本卦→互卦→变卦，7 成体用生克＋3 成卦象）">梅花<span class="caret"></span></th>
         <th class="thax" data-tip="喜用契合（五行）／雅度（字义）／顺口（音韵）——这三项是真正能拉开差距的">喜用·雅·顺</th>
-        <th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th class="sortable" data-sort="total" title="点这里回到按总分排">分<span class="caret"></span></th></tr></thead>
+        <th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}<button class="thstar" id="dupStar" title="这个数怎么来的、多大算多——点开看">✱</button></th><th class="sortable" data-sort="total" title="点这里回到按总分排">分<span class="caret"></span></th></tr></thead>
       <tbody id="mainTb">${(() => {
         /* P156：主表把「同一批里必然相同的 6 个格」换成能分辨的三列（X／X 分／地格／梅花／三小分）。
            以前那列「天/人/地/总」在 X 相同的名字上四位数里三个是常数，等于占了一列却什么也没说。 */
@@ -1625,9 +1665,22 @@ $("go").onclick = () => {
         const _axDi = s => { const p = _ne(s, "地格"); if (!p) return '<span style="color:#a2540a">—</span>';
           const _r = (p.rel && p.rel !== "无") ? String(p.rel).replace(/[（）]/g, "·").replace(/·+$/, "") : "";
           return `<span class="axw"><b>${p.v}</b>·${p.f}${_r ? `<span class="mini" style="color:#9aa4b4">（${_r}）</span>` : ""}</span>`; };
-        const _axPl = s => { const ne = s.shapeNE; if (!ne || !ne.stages) return "—";
-          const g = ne.stages.map(x => x.hex.slice(0, 2)).join("→");
-          return `<span class="axw"><b>${ne.plum.toFixed(2)}</b><span class="mini" style="color:#9aa4b4">（${g}）</span></span>`; };
+        /* P162：梅花列只留一个数——三卦名会把这个格撑到两行、把表挤歪，而真正要读的是「哪一卦凶、
+           凶在哪一阶段、体用怎么克」，那必须点开看。点分数 → 弹窗（本卦／互卦／变卦 + 吉凶 + 解读）。 */
+        const _axPl = (s, i) => { const ne = s.shapeNE; if (!ne || !ne.stages) return "—";
+          const hard = ne.stages.some(x => x.hard);
+          return `<span class="axw"><b class="plnum" data-pl="${i}" title="点开看本卦/互卦/变卦：卦名、体用生克、吉凶与解读">${ne.plum.toFixed(2)}</b>`
+            + (hard ? `<span class="mini" style="color:#a2402f;margin-left:2px">难卦</span>` : "") + `</span>`; };
+        /* P162：五行（含姓）——姓＋名每个字在本系统里的五行。名池字取字义五行（说文／部首那一路，
+           与 wx_basis 页同一份口径）；姓若不在名池（如「李」），按康熙笔画数理兜底，并在 title 里说明。 */
+        const _wxOne = ch => { const m = APP.MAP[ch] || {};
+          if (m.w) return { w: m.w, src: "字义五行" };       // 字表里的主五行字段叫 w（不是 wx，别按 wx 取——取不到会全落成数理）
+          const n = m._kx || m.kx || 0;
+          if (n) return { w: APP.shuli(n), src: `按康熙 ${n} 画数理` };
+          return { w: "", src: "缺数据" }; };
+        const _axWx = s => { const cs = [...s.name];
+          return `<span class="axw wxcell">` + cs.map(ch => { const o = _wxOne(ch);
+            return `<span title="${ch}：${o.w || "—"}（${o.src}）">${o.w || "—"}</span>`; }).join("<i>·</i>") + `</span>`; };
         const _axPa = s => `<span class="axw" title="喜用契合／雅度（1—5 星）／顺口">`
           + `<span title="喜用契合">${s.parts.element.toFixed(2)}</span>／`
           + `<span title="雅度（1—5 星）">${(s.parts.taste * 4 + 1).toFixed(1)}★</span>／`
@@ -1646,7 +1699,8 @@ $("go").onclick = () => {
           <td class="mini ax" data-l="笔画" data-axis="x" data-i="${i}" title="点开看这 12 个点各自的值、吉凶与九星">${_axX(s)}</td>
           <td class="mini ax" data-l="X 分" data-axis="x" data-i="${i}" title="点开看这个分怎么来的">${_axXS(s)}</td>
           <td class="mini ax" data-l="地格" data-axis="di" data-i="${i}" title="点开看地格与人格的合冲、为什么是这个吉凶">${_axDi(s)}</td>
-          <td class="mini ax" data-l="梅花" data-axis="pl" data-i="${i}" title="点开看本卦/互卦/变卦与体用生克">${_axPl(s)}</td>
+          <td class="mini ax" data-l="五行" title="每字的五行；点字看它按哪一路取的">${_axWx(s)}</td>
+          <td class="mini ax" data-l="梅花" data-axis="pl" data-i="${i}" title="点分数看本卦/互卦/变卦与体用生克">${_axPl(s, i)}</td>
           <td class="mini ax" data-l="三小分" data-axis="pa" data-i="${i}" title="喜用契合／雅度／顺口">${_axPa(s)}</td>
           <td class="mini dup lv${{"极少":0,"少见":1,"正常":2,"偏多":3,"多":4,"爆款":5}[APP.dupLevel(s.dup)]}" data-l="${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}">${dupMode === "sound" ? (s.sIv ? APP.fmtDup(s.sIv.lo) + "—" + APP.fmtDup(s.sIv.hi) : APP.fmtDup(s.dup)) : (s.iv ? APP.fmtDup(s.iv.year[0]) + "—" + APP.fmtDup(s.iv.year[1]) : APP.fmtDup(s.dup))}</td>
           <td class="sc" data-l="分">${s.total.toFixed(3)}</td>
@@ -1787,6 +1841,106 @@ $("go").onclick = () => {
     const off = document.getElementById("diOffBtn");
     if (off) off.onclick = ev => { ev.stopPropagation(); setDi(""); $("go").click(); };
   })();
+  /* P162：通用弹窗初始化（梅花三卦、同名口径共用一张卡，不再往页面里堆展开块） */
+  (function moInit() {
+    const mask = document.getElementById("moMask"); if (!mask) return;
+    const close = () => { mask.hidden = true; };
+    const x = document.getElementById("moX"); if (x) x.onclick = close;
+    mask.addEventListener("click", ev => { if (ev.target === mask) close(); });
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !mask.hidden) close(); });
+    window.__openMo = (title, html) => {
+      document.getElementById("moTitle").textContent = title;
+      document.getElementById("moBody").innerHTML = html;
+      mask.hidden = false; mask.scrollTop = 0;
+    };
+  })();
+
+  /* P162：梅花只留一个数，点开看三卦。为什么值得点开：三卦分早年/中年/晚年，
+     真正要读的是「哪一卦凶、凶在哪一阶段、体用怎么克」——这些塞进表格格子里会把表挤歪。 */
+  (function wireMo() {
+    const FT = f => f === "大吉" ? "#227a48" : f === "吉" ? "#2f6b45" : (f === "小凶" || f === "凶" || f === "大凶") ? "#c0392b" : "#a2540a";
+    document.querySelectorAll("#mainTb [data-pl]").forEach(b => {
+      b.onclick = ev => {
+        ev.stopPropagation(); ev.preventDefault();
+        const s = list[Number(b.dataset.pl)]; if (!s) return;
+        const ne = s.shapeNE; if (!ne || !ne.stages) return;
+        const rows = ne.stages.map(g => `<tr>
+          <td><b>${g.name}</b><br><span class="moq">${g.kind}</span></td>
+          <td><b>${g.hex}</b><br><span class="moq">卦象档 ${g.hexa}${g.hard ? " · <b style=\"color:#a2402f\">四大难卦</b>" : ""}</span></td>
+          <td>体 ${g.body}（${g.bw}）<br>用 ${g.use}（${g.uw}）</td>
+          <td>${g.rel}</td>
+          <td><b style="color:${FT(g.f)}">${g.f}</b></td>
+          <td>${g.sc.toFixed(3)}</td></tr>`).join("");
+        const interp = ne.stages.map(g => `<div style="margin:3px 0"><b>${g.name}·${g.kind}</b>　<b style="color:${FT(g.f)}">${g.hex}·${g.f}</b>：${g.interp}</div>`).join("");
+        window.__openMo(`${s.name} · 梅花 ${ne.plum.toFixed(2)}`, `
+          <div class="moq" style="margin-bottom:6px">上卦 <b>${ne.upper}</b> · 下卦 <b>${ne.lower}</b> · 动爻第 <b>${ne.moving}</b> 爻（${ne.moving >= 4 ? "在上卦" : "在下卦"}）｜本卦＝早年、互卦＝中年、变卦＝晚年</div>
+          <table><thead><tr><th style="width:74px">阶段</th><th style="width:150px">卦</th><th style="width:132px">体／用</th><th style="width:96px">体用生克</th><th style="width:56px">吉凶</th><th style="width:56px">分</th></tr></thead><tbody>${rows}</tbody></table>
+          <div style="margin:8px 0 4px"><b>每一卦说的是什么</b></div>${interp}
+          <div class="moq" style="margin-top:9px;line-height:1.7">算法：梅花分＝三卦各算一遍再平均；每一卦＝<b>7 成体用生克</b>（体用比和／用生体／体生用／体克用／用克体五档）＋<b>3 成卦象档</b>（同上／中正／偏／反四档）；撞上四大难卦（坎、困、蹇、屯一类）那一档封顶。这一项只进「字形（五格·梅花）」那条可调权重（默认 5%），不直接进总分。</div>
+          <div class="moq" style="margin-top:6px">边界：卦象是好是坏按<em>卦名档</em>判，不是按卦辞逐句解；同一名字换个笔画口径，上下卦与动爻都会变——所以三卦只对「这一次的笔画拆分」负责。</div>`);
+      };
+    });
+
+    /* P162：表头星标——「同名/年（区间）」这个数到底怎么读。以前这段藏在表下一行小字里。 */
+    const st = document.getElementById("dupStar");
+    if (st) st.onclick = ev => {
+      ev.stopPropagation(); ev.preventDefault();
+      const isSound = CURRENT && CURRENT.dupMode === "sound";
+      const unit = isSound ? "同音（同音节、不分声调）" : "同名";
+      window.__openMo(`${isSound ? "同音" : "同名"}/年（区间）怎么读`, `
+        <div><b>这个数是什么</b>：按 2020 年公安部姓名报告的字用热度，估算的<b>同龄${unit}人数</b>——和你家孩子同一年出生的人里，大概有多少个叫这个名（${isSound ? "读音相同、字可以不同" : "字完全相同"}）。单位是「人／年」，不是「累计人数」。</div>
+        <div style="margin-top:7px"><b>为什么给区间</b>：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差。所以看到 <code>0.6—3.9</code> 读作「大概每年几个人」，不是精确值。</div>
+        <table style="margin-top:8px"><thead><tr><th style="width:90px">档</th><th style="width:120px">数值</th><th>怎么理解</th></tr></thead><tbody>
+          <tr><td><span class="dup lv0">极少</span></td><td>&lt; 0.5</td><td>几年才碰到一个，冷门但也不算怪</td></tr>
+          <tr><td><span class="dup lv1">少见</span></td><td>0.5—3</td><td>一个年级里未必有一个</td></tr>
+          <tr><td><span class="dup lv2">正常</span></td><td>3—15</td><td>常见但不撞车，多数家庭的目标区间</td></tr>
+          <tr><td><span class="dup lv3">偏多</span></td><td>15—50</td><td>一个学校同名同年级好几个，可能得叫「小李 X」</td></tr>
+          <tr><td><span class="dup lv4">多</span></td><td>50—200</td><td>典型爆款名的量级</td></tr>
+          <tr><td><span class="dup lv5">爆款</span></td><td>≥ 200</td><td>「子轩/梓涵」那一档</td></tr>
+        </tbody></table>
+        <div style="margin-top:8px"><b>它不进分</b>：这一项只作提醒，权重 0——同名多不多跟名字好不好是两件事，你喜欢就留着。</div>
+        <div class="moq" style="margin-top:7px">边界：① 颜色只有 6 档，但数值本身是连续估出来的，看着像的两行可能差一倍；② 老名字（上一代常用字）同龄口径会明显低估，另有一把「全龄尺」单位是「人」不是「人/年」，<b>两把尺不相加、不拼成一个区间</b>；③ 填了省份时按该省姓氏集中度调整，所以同一个名换省会变。</div>`);
+    };
+
+    /* P162：父母生肖（可空）——地支五行是硬事实，喜用来自 bazi_core，两边直接比。
+       说清楚：这套算法的 6 个关系点用的是父母姓笔画，不是生肖，所以这一段不进分、不改名单。 */
+    const old = document.getElementById("pzNote"); if (old) old.remove();
+    if (CURRENT && (CURRENT.fatherZod || CURRENT.motherZod)) {
+      const Z = { 鼠: ["子", "水"], 牛: ["丑", "土"], 虎: ["寅", "木"], 兔: ["卯", "木"], 龙: ["辰", "土"], 蛇: ["巳", "火"],
+                  马: ["午", "火"], 羊: ["未", "土"], 猴: ["申", "金"], 鸡: ["酉", "金"], 狗: ["戌", "土"], 猪: ["亥", "水"] };
+      const HE = { 子丑: 1, 寅亥: 1, 卯戌: 1, 辰酉: 1, 巳申: 1, 午未: 1 };
+      const CHONG = { 子午: 1, 丑未: 1, 寅申: 1, 卯酉: 1, 辰戌: 1, 巳亥: 1 };
+      const HAI = { 子未: 1, 丑午: 1, 寅巳: 1, 卯辰: 1, 申亥: 1, 酉戌: 1 };
+      const SAN = ["寅午戌", "申子辰", "亥卯未", "巳酉丑"];
+      const kidBranch = String(((CURRENT.prof || {}).bazi || "").split(/\s+/)[0] || "").slice(1, 2);
+      const fav = (CURRENT.prof && CURRENT.prof.favored) || [];
+      const rel = b => {
+        if (!b || !kidBranch) return "";
+        if (b === kidBranch) return "与孩子<b>同支</b>";
+        const k = b + kidBranch;
+        if (HE[k] || HE[kidBranch + b]) return `与孩子<b>六合</b>（${b}${kidBranch}）`;
+        if (CHONG[k] || CHONG[kidBranch + b]) return `与孩子<b>六冲</b>（${b}${kidBranch}）`;
+        if (HAI[k] || HAI[kidBranch + b]) return `与孩子<b>六害</b>（${b}${kidBranch}）`;
+        for (const g of SAN) if (g.indexOf(b) >= 0 && g.indexOf(kidBranch) >= 0) return `与孩子<b>三合</b>（${g}）`;
+        return "与孩子无合冲";
+      };
+      const one = (lab, zn) => {
+        const z = Z[zn]; if (!z) return "";
+        const inFav = fav.indexOf(z[1]) >= 0;
+        return `<div style="margin:2px 0">· <b>${lab}</b>：${zn} → <b>${z[0]}·${z[1]}</b>　｜　${rel(z[0])}　｜　${z[1]} ${inFav ? "<b style='color:#227a48'>在你的喜用里</b>" : "不在你的喜用里（" + (fav.join("、") || "—") + "）"}</div>`;
+      };
+      const box = document.createElement("div");
+      box.id = "pzNote";
+      box.className = "mini";
+      box.style.cssText = "margin:0 0 9px;padding:8px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.8;color:#41506a";
+      box.innerHTML = `<b>父母生肖 × 你的喜用</b><span style="color:#8b95a6">（不参与打分，不进名单）</span>`
+        + one("父", CURRENT.fatherZod) + one("母", CURRENT.motherZod)
+        + `<div style="margin-top:3px;color:#8b95a6">孩子生肖 ${kidBranch || "—"}（按年柱）｜喜用 ${fav.join("、") || "—"}。这一段的依据只有两条：地支五行（固定表）、生肖合冲害（传统表）；<b>这套算法里那 6 个关系点用的是父母姓笔画，不是生肖</b>——所以别指望它能让分数变。</div>`;
+      const tbl = document.getElementById("mainTbl");
+      if (tbl && tbl.parentNode) tbl.parentNode.insertBefore(box, tbl);
+    }
+  })();
+
   /* P154：勾选两个以上 → 表下出一张「10 项」对比表（地格/财格/灵格/总格/配偶/财帛宫/事业宫/机缘宫/梅花/总分） */
   const _cmpDraw = () => {
     const box = $("cmpBox"); if (!box) return;
