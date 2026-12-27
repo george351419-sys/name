@@ -1882,7 +1882,7 @@
         if ((rawYa(a) + rawYa(b)) / 2 < GATE) { st.gate++; continue; }
         const s2 = mk(a, b);
         if (!s2) { st.gate++; continue; }
-        s2.fromYa = { k: y.k || "", c: y.c || "" };
+        s2.fromYa = { k: y.k || "", c: y.c === "douyin" ? "抖音·起名号公开文案" : (y.c || "") };
         have.add(y.n);
         out.push(s2);
         yaAdd++; st.ok++;
@@ -2060,6 +2060,7 @@
       picked.band = bandInfo;
     }
     picked.yaAdded = out.yaAdded || 0;                           // P163：这一批里有几个来自雅名库
+    picked.yaStat = out.yaStat || null;                          // P164：漏斗各档（库内／字在池／谐音／过门槛）
     picked.yaInfo = out.yaInfo || null;                          // P163：雅名库这批里最好的是谁、整池第几
     picked.both = both;                                          // P138：双补三态（报告与分享码要看得出这一版是哪种）
     picked.dualBlocked = dualBlocked;
