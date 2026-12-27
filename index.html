@@ -70,21 +70,51 @@
     .grid .wide{grid-column:1 / -1}
     .btnbar{flex-direction:column}
     .btnbar button{width:100%}
-    table thead{display:none}
-    table tr{display:block;position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
-    td[data-l="#"]{display:none}
-    td[data-l="姓名"] .rk{display:inline-block;margin-right:8px;font-size:12px;color:var(--sub);font-weight:400}
-    table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;font-size:13px;text-align:right}
-    table td::before{content:attr(data-l);color:var(--sub);font-size:12px;text-align:left;flex:0 0 auto}
-    table td:empty{display:none}
-    .detail table tr{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:6px 0}
-    .kv{gap:4px 14px}
-    input,select{font-size:13px;padding:8px}
-    /* P165：卡片式表格里勾选框被 input{font-size/padding} 撑成一个大方块（60×60），像是表格坏了。
-       复选框不吃表单的 padding，并把它贴到行首左侧，跟「选」这个标签同一行。 */
-    input[type=checkbox]{padding:0;margin:0;width:15px;height:15px;flex:0 0 auto}
-    table td[data-l="选"]{justify-content:flex-start;gap:8px}
-    .lead .pill{font-size:11px;margin-bottom:4px}
+    /* P168：手机上的结果表不再"一格一行"——那样一张卡能占半屏，一屏只看得到一个名字。
+       现在一张卡四层：姓名＋总分 / 笔画·地格·梅花 / 五行·X分·三小分 / 同名。
+       选择器统一带 tbody，否则会被桌面那条「#mainTbl tbody td{padding:13px 8px}」压住。 */
+    #mainTbl thead{display:none}
+    #mainTbl{width:100%;table-layout:fixed}
+    #mainTbl tbody tr.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+      gap:8px 10px;padding:12px 13px 11px;border:1px solid var(--line);border-radius:14px;
+      margin:0 0 10px;background:#fff;box-shadow:0 1px 2px rgba(20,30,60,.04);width:auto}
+    #mainTbl tbody tr.row:nth-child(even){background:#fcfdff}
+    #mainTbl tbody tr.row td{border:0;padding:0;text-align:left;font-size:13px;min-width:0;overflow:hidden;
+      text-decoration:none!important;background:transparent!important}
+    #mainTbl tbody td[data-l="选"]{position:absolute;right:11px;top:10px;padding:0;overflow:visible}
+    #mainTbl tbody td[data-l="选"]::before{display:none!important}
+    #mainTbl tbody td[data-l="#"]{display:none}
+    #mainTbl tbody td[data-l="姓名"]{grid-column:1 / span 2;grid-row:1;padding-right:26px;white-space:nowrap;overflow:visible}
+    #mainTbl tbody td[data-l="姓名"]::before{display:none!important}
+    #mainTbl tbody td[data-l="姓名"] .rk{display:inline-block;margin-right:7px;font-size:12px;color:var(--sub);font-weight:400}
+    #mainTbl tbody td.sc{grid-column:3;grid-row:1;font-size:19px;text-align:right;align-self:center;padding-right:26px}
+    #mainTbl tbody td.sc::before{display:none!important}
+    #mainTbl tbody td[data-l="笔画"]{grid-column:1;grid-row:2}
+    #mainTbl tbody td[data-l="地格"]{grid-column:2;grid-row:2}
+    #mainTbl tbody td[data-l="梅花"]{grid-column:3;grid-row:2;text-align:right}
+    #mainTbl tbody td[data-l="五行"]{grid-column:1;grid-row:3}
+    #mainTbl tbody td[data-l="三小分"]{grid-column:2 / span 2;grid-row:3;text-align:right;white-space:nowrap}
+    #mainTbl tbody td[data-l="X 分"]{grid-column:1;grid-row:4}
+    #mainTbl tbody td.dup{grid-column:2 / span 2;grid-row:4;font-size:11.5px;color:#8b95a6;text-align:right}
+    #mainTbl tbody td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;color:#9aa4b4;
+      letter-spacing:.3px;margin-bottom:2px;text-align:inherit}
+    #mainTbl tbody td.dup::before{content:"同名/年";display:inline;margin-right:4px;font-size:10.5px}
+    #mainTbl tbody td[data-l="三小分"]::before{content:"喜用·雅·顺"}
+    /* 横向宽表（雅名库、对比、弹层）保留真表格 + 横向滑动，比拆成一列列更好读 */
+    .yatbl,.detail table,.mobody table{display:table;width:100%}
+    /* P168：雅名库十列，390 宽下会被压成"一字一列"，必须给最小宽度让它横向滑 */
+    .yatbl{min-width:520px}
+    /* 手机上先藏两列次要数（简体和、声调型），让「分／主表／差多少」留在视野里 */
+    .yatbl th:nth-child(5),.yatbl td:nth-child(5),.yatbl th:nth-child(6),.yatbl td:nth-child(6){display:none}
+    .yatbl thead,.detail thead,.mobody thead{display:table-header-group}
+    .yatbl tr,.detail tr,.mobody tr{display:table-row;border:0;border-radius:0;margin:0;padding:0;background:transparent;box-shadow:none}
+    .yatbl td,.yatbl th,.detail td,.detail th,.mobody td,.mobody th{display:table-cell;text-align:left;padding:7px 8px}
+    .yatbl td::before,.detail td::before,.mobody td::before{content:none}
+    .detail table tr{border-bottom:1px solid var(--line)}
+    /* P168：明细表与口径总表在 390 宽的屏上会各撑出 15—30px，把整页顶出横向滚动条。
+       给它们的容器横向滑动，正文不跟着晃。 */
+    #detail,.morebody,.mobody,details.cal>div{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+    #result .detail table{min-width:0}
   }
   @media print{
     #boot,.btnbar,.foot,.card.form{display:none!important}
@@ -804,6 +834,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <b>158. 字库扩到 1,286 字：把抖音起名文案里那 63 个高频字逐个定五行、雅度、部首、义类、笔画补进 1,286 字名池，S 精挑 408 字（上一版 374）。</b><span class="mini" style="color:#8b95a6">上一版已经把话说到底了——「好听的名字还是少」有一半不在雅名库，在字池：文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜这 63 个字连 A 档都没进。这一版把它们补上，四件事。<b>① 逐字判定，标准写在文件里。</b>五行先看<b>同部首现有字的众数</b>（水部 104/112 属水、艹 71/76 木、金 27/28 金、日 31/37 火、糸 35/44 木、辶 10/14 无定向、讠 16/20 无定向），字义另有指向的按字义并写下引文；义类只从现有 238 类里选、不新造；雅度 1—5 参照抖音频次与字面雅感。结果落 <code>work/p166/mkpool.py</code> 与 <code>naming/data/字义路补标_批9_29字.csv</code>，每字带依据。<b>② 有一件事我做错了，回滚了。</b>第一版我用部首众数<b>覆写了 3603 主表已判过的字</b>（文、梦、奕、希、晚、甜这些原判「无定向」的，被我改成了具体五行，17 个字）。这是拿形态学推翻字义学——部首说明不了字义，改完看着更"完整"，其实是把最该承认「判不出来」的那批字硬凑上了。已经从备份恢复，改成<b>主表有的一律沿用主表</b>，只有主表没有的 29 字用本轮判定：主表沿用 34 字、新判 29 字。<b>③ 名感层必须跟着并，否则两端会分叉。</b>引擎的 <code>WHITELIST</code> 只认 T1/T2/T3，不并的话这些字<b>进不了引擎的 S 池，而前端只按 data.js 里的层筛选、照样会把它们排进榜</b>——一个页面在演、引擎不算。按雅度并入：5 → T1（汐 栀 柠 雯 茉 槿 樾 澈 茜）、4 → T2（25 字）、≤3 → T3（29 字）；S 池 374 → 408，字质 13% 权重对好字不再一律按 0.05 打压。<b>④ 顺手补齐三处口径。</b>粤拼缺 29 字（Unihan 源不在本地），改抓汉典「广东话」栏逐字补上，名池覆盖率回到 <b>1,286／1,286（100%）</b>，多音字取首音并把整串记在「方言来源」列；「图」的康熙笔画在主表里一直被误记成简体 8（应为 14），已在 strokes 覆写；池子刻度随之整体上移——可达性从 1,007 字／506,521 组／x＝17 有 20,008 组，变成 <b>1,041 字／541,320 组／21,523 组</b>，引擎与前端两处测试同步改，不是我改测试迁就代码，是这两个数本来就该跟着池子走。<b>边界</b>：34 个沿用主表的字仍是「无定向」，在名里只按 0.15 中性计、<b>不贡献喜用覆盖</b>——「文梦奕」这类字要真能涨分，得给它们补一轮《说文》本义级的字义五行判定，那是下一轮的事，这轮不硬凑。</span><br>
   <b>159. 界面按"普通用户第一眼"重做：看不懂的词全换成白话，「换一批」挪到底部，六颗同权重的按钮分出主次。</b><span class="mini" style="color:#8b95a6">这一条没有一个新算法，全是"读起来累"的地方。<b>①「笔画带／带外」这个词退场。</b>你问"带外是什么意思"——它指的是「这个名字的总笔画没落在按你的姓算出来的推荐笔画和里」。术语是我自己发明的，用户不该被迫学会它。现在列头叫<b>笔画吉数</b>，落进去写 <b style="color:#14532d">✓ 吉数</b>，没落进去写<b>不占</b>（悬停解释"，不扣分，只在同分时排后面"），表下一句白话定义。<b>②结果区那块「父母生肖 × 你的喜用」整块删掉。</b>它只做附注（地支五行、生肖合冲），不进分；真正让生肖进分的是生成时算的父格＝父姓笔画＋生肖序号、母格同理，与那块展示毫无关系。摆在名字上方，只会让人在看名字之前先读一串五行术语。算式留在高级设置里两行，想看的人能看到。<b>③「换一批」搬到翻页条里。</b>它和上一页／下一页本来就是同一件事的两面（一个换页、一个换名字），分开放两头，是要用户记住两个位置。现在同一条：‹ 上一页 ｜ 第 1–10 名 / 共 47 名 ｜ 下一页 › ｜ 换一批 ↻，下面一行小字说清"翻页勾选不丢，换一批才重挑"。<b>④六颗同权重白按钮分出主次。</b>「导出报告」「分享链接」是九成场景要点的，做实心蓝；定稿卡／一页纸／投票／打印降成浅底小按钮，字号小一档，副标题（A4 一页、无分数…）用灰字跟在后面。<b>⑤主表读起来更松</b>：姓名 15.5px 加重、分数右对齐放大到 15px 加粗、行距 13px、表头吸顶、斑马纹更淡。<b>边界</b>：换的是说法与排布，分数、排名、筛选一个字没动——同一盘（陶／陈／王／虎／牛，2026-12-21 10:00 女）改前改后前 10 名与分数逐个相同（璐梅 0.941、芷瑶 0.933、瑾茜 0.929…），页脚第 159 条与 status.csv 同源。</span><br>
+  <b>160. 手机上重新排了一遍：一格一行的卡片改成四层，一屏从「看得到 1 个名字」变成「看得到 2 个半」。</b><span class="mini" style="color:#8b95a6">上一版把说法改白话了，但手机上的卡片还是「每个字段占一整行」——九行一块，滑三屏才看完 10 个名字。<b>① 卡片重排成四层</b>：第一层「序号·姓名」＋右侧总分（19px），第二层「笔画／地格／梅花」三列，第三层「五行／喜用·雅·顺」，第四层「X 分／同名」。单卡从 <b>约 800px 压到 216px</b>，390 宽的屏一屏能看 2 个半，滑两下到底。<b>② 修了一个真事故</b>：雅名库那张十列的表在手机上被压成「一字一列」（每格只剩一个汉字宽，整张表像竖排的），原因是父容器给了 100% 宽、表格又没最小宽度。现在给它最小宽度 + 横向滑动，并先在手机上藏掉「简体和／声调型」两列，让「分／主表／差第 40 名」留在眼前。<b>③ 雅名库那段十行长说明折成一条</b>「吉数列怎么读 · 为什么有的名字没进主表（点开看）」。<b>④ 修横向溢出</b>：明细表与口径总表在 390 宽下各撑出 15—30px，把整页顶出横向滚动条（页面能左右晃），现在它们的容器自己滑，正文不动。<b>⑤ 我自己踩的坑写在明处</b>：改手机 CSS 时漏了一个右大括号，导致整段手机样式把后面的桌面样式一起吞进去——表头的「✱」被放大成一块深蓝按钮，是截图才看出来的。<b>边界</b>：这一版只动窄屏（≤640px）的排布与两处折叠，桌面 1420 宽下与上一版逐像素无关的数值一个没变；分数、排名、筛选同样没动。</span><br>
     </div>
     </details>
   </div>
@@ -836,7 +867,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-62/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-63/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1680,8 +1711,8 @@ $("go").onclick = () => {
       </tr>`).join("");
       return `<details class="cal" style="margin:8px 0"><summary>雅名库：库内 <b>${yi.lib || all.length}</b> 条 → 这一盘<b>过五行门槛 ${all.length}</b> 条 → <b>进了主表 ${inMain}</b> 条${yi.best != null ? `（最高「${yi.bestName}」${yi.best.toFixed(3)}）` : ""} · 点开看每条卡在哪、可直接勾进对比</summary>`
         + why + gapLine
-        + `<div class="mini" style="margin:2px 0 4px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；<b>「吉数」是什么</b>：按你的姓与生辰，五格数理能推出几个"更顺"的总笔画和（这一盘叫推荐笔画带），名字总笔画正好落进去写 <b style="color:#14532d">✓ 吉数</b>，落在外写「不占」——<b>不扣分</b>，只在同分时排后面。最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div>`
-        + `<div style="max-height:420px;overflow:auto"><table class="tbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th title="这个名的总笔画（康熙）落没落在按你的姓算出来的推荐笔画和里">笔画吉数</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        + `<details class="yagloss" style="margin:2px 0 4px"><summary class="mini" style="color:#41506a;cursor:pointer">吉数列怎么读 · 为什么有的名字没进主表（点开看）</summary><div class="mini" style="margin:6px 0 2px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；<b>「吉数」是什么</b>：按你的姓与生辰，五格数理能推出几个"更顺"的总笔画和（这一盘叫推荐笔画带），名字总笔画正好落进去写 <b style="color:#14532d">✓ 吉数</b>，落在外写「不占」——<b>不扣分</b>，只在同分时排后面。最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div></details>`
+        + `<div style="max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch"><table class="tbl yatbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th title="这个名的总笔画（康熙）落没落在按你的姓算出来的推荐笔画和里">笔画吉数</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
         + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：① 高级设置把「字库范围」放宽（库里不少字不在精挑 S 档）；②「字形筛选」从「只看带内」换成「带内优先」；③ 换一张"吉数"更宽的盘（换个姓或生辰）——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
         + `</details>`;
     })()}
@@ -1842,7 +1873,13 @@ $("go").onclick = () => {
     .pagebar .pbtn.main:disabled{background:#c9d6ef;border-color:#c9d6ef;color:#fff}
     .pagebar .pbtn.shuf{margin-left:auto;background:#fff;border-style:dashed;color:#41506a}
     .pagebar .pnote{flex-basis:100%;margin:2px 0 0;color:#8b95a6}
-    @media(max-width:560px){.pagebar{gap:8px;padding:9px}.pagebar .pbgrp{flex:1 1 100%;justify-content:space-between}.pagebar .pbtn.shuf{flex:1 1 100%;margin-left:0}}
+    @media(max-width:560px){
+      .pagebar{gap:8px;padding:9px}
+      .pagebar .pbgrp{flex:1 1 100%;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+      .pagebar .pbgrp .pbtn{width:100%}
+      .pagebar .pbgrp .pbtn.main{grid-column:3}
+      .pagebar .pbtn.shuf{flex:1 1 100%;margin-left:0}
+    }
     </style>
 
     <div id="sortLine" class="mini" style="margin:9px 0 0;padding:9px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.75"></div>
