@@ -19,7 +19,7 @@ from .strokes import strokes as _strokes
 
 
 def band_funnel(prof, lib, surname: str = "", sex: str = "", mode: str = "kx",
-                avoid: str = "", dialect_w: float = 0.05, gate: float = 0.5,
+                avoid: str = "", dialect_w: float = 0.0, gate: float = 0.5,
                 band=None) -> Dict[str, int]:
     """返回 {pool, sexed, gated, elem, homo, tab} —— 每一级还剩多少组。"""
     want = set(band or [])

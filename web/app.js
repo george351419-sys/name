@@ -27,7 +27,7 @@
   /* P139：八项固定比例里已没有 shape（字形改成用户可调档），回落值跟着改。 */
   const PROP = (DATA && DATA.prop) || { element: 5, coverage: 8, taste: 30, phonetic: 27, quality: 16, rarity: 6, colloc: 8 };
   const PROP_SUM = (DATA && DATA.propSum) || 100;
-  const W_DEFAULT_DIALECT = 0.05;
+  const W_DEFAULT_DIALECT = 0;   // P156：方言默认不进分（引擎 scoring.DEFAULT_DIALECT_W 同值）
   /* P91：方言权重上界。0.20 不是「超过就不对」，而是再往上撞音名会被压到底、
      越过「名字好坏」这件事本身；界面滑杆 max=20（百分位）必须与这里同源。 */
   const W_MAX_DIALECT = 0.20;
@@ -328,6 +328,10 @@
   DATA.chars.forEach(c => { if (MAP[c.c]) Object.assign(MAP[c.c], c); });
   const CH = {};
   DATA.chars.forEach(c => { CH[c.c] = c; });   // 生成用的原始对象（MAP 里的是精简副本，没有预计算字段）
+
+  /* P165：生肖 → 地支序数（子鼠 1 … 亥猪 12）。父格／母格 = 姓笔画 + 这个序数。
+     放在模块级，generate() 与报告两条路都用同一份，别再各写一遍。 */
+  const ZOD_N = { 鼠: 1, 牛: 2, 虎: 3, 兔: 4, 龙: 5, 蛇: 6, 马: 7, 羊: 8, 猴: 9, 鸡: 10, 狗: 11, 猪: 12 };
 
   /* ---------- 辈分字备用表（P19）：名池外 23 个经典辈分字 ---------- */
   const GENX = {};
@@ -939,7 +943,9 @@
       pts: ne.energy.points.map(p => ({ k: p.key, v: p.value, f: p.fortune, rel: p.relation, star: p.star })),
       upper: ne.plum.upper, lower: ne.plum.lower, moving: ne.plum.moving,
       /* NAME_EVAL 的字段名是 stage/type/hexagram/fortune，这里统一成报告要的 name/kind/hex/f（一处改名，别在两处猜） */
-      stages: ne.plum.stages.map(g => ({ name: g.stage, kind: g.type, hex: g.hexagram, f: g.fortune }))
+      stages: ne.plum.stages.map(g => ({ name: g.stage, kind: g.type, hex: g.hexagram, f: g.fortune,
+        body: g.body, use: g.use, bw: g.bodyWx, uw: g.useWx, rel: g.relation, interp: g.interp,
+        hexa: g.hexaGrade, hard: g.hexaHard, ke: g.keScore, gx: g.gxScore, sc: g.stageScore }))
     };
   }
   /* P139：字形路换成 NameEvaluation 那套（天格=姓／人格=名+字／地格=字／财格／灵格=生肖／总格／机缘宫
@@ -1453,6 +1459,11 @@
     const dualR2 = ctx.useDual && a._dual >= 0 && b._dual >= 0
       ? Math.round((a._dual + b._dual) / 2 * 100) / 100 : 0;   // 与引擎同一步四舍五入
     const shapeFin = Math.min(1, sh.score);   // P139：新算法自带吉凶，不再叠 0.10×双路一致率
+    /* P156：主表要显示「这名落在哪个笔画 X（名＋字）」——X 是拆分层的入口数，
+       同一批里 X 相同的名字在财格/灵格/总格/机缘宫上必然是同一个数，所以它值得单独一列。 */
+    const _pen = ch => { const r = MAP[ch]; return r ? (r[ctx.mode === "kx" ? "_kx" : "_cn"] || 0) : 0; };
+    const pens = { a: _pen(a.c), b: _pen(b.c) };
+    pens.x = pens.a + pens.b;
     const dial2 = dialScore(surname, a, b);   // P137：姓氏字也进粤语扫描
     const anc = anchorOf(surname, a.c, b.c, ctx.opt.prov);
     const dupModel = dupRisk(surname, a.c, b.c, ctx.opt.prov);
@@ -1481,6 +1492,7 @@
       clash: (ctx.opt.zuo === 0 ? { level: "", items: [] } : clash(surname, a, b)),
       parts: { element: r2(element), elementRaw: r2(elementRaw), coverage: r2(coverage), phonetic: r2(ph), quality: r2(quality), shape: r2(shapeFin), taste: r2(taste), rarity: r2(comfort), dialect: r2(dial2), dual: r2(dualR2), dupPen: dPen, neutral: r2(neutralShare), colloc: r2(col.score), collocHits: col.hits },
       shapeNE: nevPack(sh.ne, sh),
+      pens: pens,
       wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx, tones: [a._tone, b._tone], tiers: a.l + b.l,
       cant: [a._cs, b._cs], cantHit: [a._dhit, b._dhit].filter(Boolean).map(h => h.kind + h.word),
       dualHit: [a, b].map(c => c._dual === 1 ? "同" : (c._dual === 0 ? "异" : "—")),
@@ -1632,6 +1644,11 @@
     picked.gateRelaxed = (gateMode === "auto" && GATE < ELEMENT_GATE);
     picked.relaxedIn = picked.filter(x => x.belowGate).length;
     picked.quota = { radQ: radQ, semQ: semQ };
+    /* P160：单字名没有地格（五格·梅花要求「名＋字」两字），硬筛对它不生效——但要明说没生效，
+       否则用户会以为勾了却没反应，或者更糟：以为这一个字的名字地格是吉的。 */
+    if (opt.diFilter === "bad" || opt.diFilter === "badwarn") picked.diFilter = { on: false, blocked: 0, want: want, refilled: picked.length,
+      short: 0, baseN: picked.length, sample: [], all: [],
+      why: "单字名的地格在这套算法里不存在（它要一个「名」一个「字」），所以这条筛不生效" };
     picked.poolSize = P.length;
     picked.scanned = P.length;
     picked.stat = { all: DATA.chars.length, tier: DATA.chars.filter(c => tier === "s" ? c.l === "S" : true).length,
@@ -1669,8 +1686,15 @@
         preSSt = Array.from(surname).reduce((a, ch) => a + stCh(ch), 0);
         /* P147：父母姓（可选）——填了就把「长辈／异性缘／情人／配偶／财帛宫／事业宫」这 6 个关系点
            按 0.5 份加进 X 层；没填就不进分母（不是按 0 算）。 */
+        /* P165：父格／母格 = 姓笔画 + 该亲生肖的地支序数（子鼠1 … 亥猪12）。
+           原来只用姓笔画，生肖只是表上一段展示——用户要的是它真的进算式。
+           没填生肖时序数为 0，口径与旧版完全一致，历史分数不动。 */
+        const _fzN = ZOD_N[String(opt.fz || "").trim()] || 0;
+        const _mzN = ZOD_N[String(opt.mz || "").trim()] || 0;
         preFs = Array.from(String(opt.fs || "")).reduce((a, ch) => a + stCh(ch), 0);
         preMs = Array.from(String(opt.ms || "")).reduce((a, ch) => a + stCh(ch), 0);
+        if (preFs) preFs += _fzN;
+        if (preMs) preMs += _mzN;
         if (!preFs || !preMs) { preFs = 0; preMs = 0; }
         preR2 = global.NAME_EVAL.recommend3(preSSt, preZn, 3, 10, preFs || undefined, preMs || undefined);
         preRec = global.NAME_EVAL.recommend(preSSt, preZn);
@@ -1847,6 +1871,36 @@
         out.push(mk(P[i], P[j]));
       }
     }
+    /* P163 雅名库：把「别人已经起好的好名字」也放进候选池。
+       条件只有两个——两个字都在这次的名池里、整名连读不撞谐音。其余照 scoreOne 同一把尺算分，
+       不额外加分、不额外占配额，所以它能不能进前十仍由五行／笔画／顺口决定。 */
+    if (!opt.gen && global.YA_NAMES && global.YA_NAMES.names && global.YA_NAMES.names.length) {
+      const inPool = new Set(P.map(c => c.c));
+      const have = new Set(out.map(x => x.given));
+      /* P163：把「卡在哪一步」也记下来——用户提这条的期待是「库里的好名字能直接用上」，
+         如果一条都没用上，页面必须说清是字不在池、撞谐音、还是五行不过门槛，而不是整块消失。 */
+      const st = { lib: global.YA_NAMES.names.length, outPool: 0, homo: 0, gate: 0, ok: 0 };
+      let yaAdd = 0;
+      for (const y of global.YA_NAMES.names) {
+        if (!y.n || y.n.length !== 2 || have.has(y.n)) continue;
+        const a = CH[y.n[0]], b = CH[y.n[1]];
+        if (!a || !b || !inPool.has(a.c) || !inPool.has(b.c)) { st.outPool++; continue; }
+        if (homophone(sBase + a._b + b._b)) { st.homo++; continue; }
+        /* 门槛也得过——雅名库不是「免检通道」。原来这一处漏了判，于是「依依」（两字都是无定向、
+           整名走忌）照样进了候选，0.309 还能排进前 40；枚举出来的名字是被这道门槛拦住的，
+           成品名更不该例外，否则「人挑过的名字」就变成了「绕开规则的捷径」。 */
+        const rawYa = c => c.w === "无定向" ? UNDIRECT_W : Math.max(-0.4, Math.min(1, 0.3 + 0.7 * (wmap[c.w] || 0)));
+        if ((rawYa(a) + rawYa(b)) / 2 < GATE) { st.gate++; continue; }
+        const s2 = mk(a, b);
+        if (!s2) { st.gate++; continue; }
+        s2.fromYa = { k: y.k || "", c: y.c === "douyin" ? "抖音·起名号公开文案" : (y.c || "") };
+        have.add(y.n);
+        out.push(s2);
+        yaAdd++; st.ok++;
+      }
+      out.yaAdded = yaAdd;
+      out.yaStat = st;
+    }
     /* P154「换一批」：把已经给过的那批名字排掉再排序。剩不到 3 个就不排（宁可重复，不给空名单）。 */
     if (opt.exclude && opt.exclude.length) {
       const _ex = new Set(opt.exclude);
@@ -1879,23 +1933,77 @@
     };
     const inBand = s => (pairSet ? pairSet.has(bpOf(s.given)) : (bandSet ? bandSet.has(xOf(s.given)) : false));
     if ((bandSet || pairSet) && bandMode === "only") {
-      const kept = out.filter(inBand);
+      /* P163：雅名库对「只看带内」豁免。笔画带是「推荐值」，不是规矩；雅名库是人先挑过一遍的成品名，
+         一刀切掉等于让这条功能永远不生效（实测 55 条里 15 条五行通、笔画全在带外，一条都进不来）。
+         豁免只影响「进不进池」，不影响排序：带内的仍排在带外之前（下面 bandFirst）。 */
+      const kept = out.filter(s => inBand(s) || s.fromYa);
       if (kept.length) out.splice(0, out.length, ...kept);
       else if (bandInfo) { bandInfo.fellBack = true; bandInfo.mode = "prefer"; }   // 带内一个都不剩 → 退回优先
     }
+    /* P165：雅名库对笔画带的豁免是**完整**的——既豁免筛选，也豁免排序。
+       试过「只豁免筛选、排序仍带内优先」，结果是 0.933 的「芷瑶」排在 0.869 的带内名后面、
+       显示「够线却未进主表」，这比不豁免更难解释。理由也站得住：笔画带是推荐值，
+       雅名库是人挑过的成品名；它要进前排，就得跟枚举出来的名字按同一把尺比分数，别的都别特殊。 */
     const bandFirst = (bandInfo && bandInfo.mode === "prefer")
       ? (s => (inBand(s) ? 0 : 1)) : (() => 0);
     out.sort((x, y) => bandFirst(x) - bandFirst(y) || y.total - x.total || x.given.localeCompare(y.given));
+    /* P163：雅名库这一批到底「有没有用上」——不猜，把它的最好成绩与整池名次当场记下来。
+       雅名不额外加分，所以它完全可能一个都进不了前 N；那就照实说「进了池、没进榜」。 */
+    if (out.yaStat) {
+      const _ya = out.filter(x => x.fromYa).slice().sort((a, b) => b.total - a.total);
+      out.yaInfo = {
+        added: _ya.length,
+        stat: out.yaStat,
+        best: _ya.length ? _ya[0].total : null,
+        bestRank: _ya.length ? (out.indexOf(_ya[0]) + 1) : null,
+        bestName: _ya.length ? _ya[0].given : "",
+        top: _ya.slice(0, 8).map(x => ({ n: x.given, s: x.total, r: out.indexOf(x) + 1,
+          w: [...x.given].map(c => (MAP[c] || {}).w || "").join("·"), c: x.fromYa.c || "" })),
+        /* P165：雅名库「期刊表」——每条的五行、康熙/简体笔画和、声调型，以及它到底在不在推荐带内。
+           有了这几列，用户问「为什么这条进不来」可以直接读：不是五行错，是笔画和对不上带。 */
+        all: _ya.slice(0, 60).map(x => {
+          const y = (global.YA_NAMES.names || []).find(q => q.n === x.given) || {};
+          /* 带内判定按「名两字合」比推荐带，不按笔画对——笔画对是主表筛选用，雅名豁免了那一层，
+             用笔画对会把它全标成「带外」，反而看不出「它其实合在带上、只是拆法不同」。 */
+          const _xs = [...x.given].reduce((a, ch) => a + stCh(ch), 0);
+          const _inB = bandSet ? bandSet.has(_xs) : true;
+          return { n: x.given, s: x.total, r: out.indexOf(x) + 1, band: _inB,
+            w: y.w || "", kx: y.kx || 0, cn: y.cn || 0, t: y.t || "", c: x.fromYa.c || "" };
+        }),
+        lib: (global.YA_NAMES.names || []).length,
+      };
+      /* 勾选表要用完整对象（对比表要读 shapeNE 等），只挂 window，不进 CURRENT（免得导出报告变大） */
+      global.__YA_S = global.__YA_S || {};
+      _ya.forEach(x => { global.__YA_S[x.given] = x; });
+    }
     /* P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）；辈分字豁免。
        旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。 */
-    const picked = [], seen = {}, seenRad = {};
     const genC = out.genChar ? out.genChar.ch : "";
     /* P138：only 专榜整批都是同一个部首（都是氵），按 rad_q=4 限部首等于只给 4 个名额，
        所以只在这一态把它关掉（与引擎 generator 里 dual=="only" → rad_q=0 同一条理由）。 */
     const radQ = (both === "only") ? 0 : (opt.radQ == null ? 4 : opt.radQ);      // P22：同部首候选配额（0＝不限）
     const semQ = (both === "only") ? 0 : (opt.semQ == null ? 3 : opt.semQ);      // P23：同义类候选配额（0＝不限）
-    const seenSem = {};
-    for (const s of out) {
+    /* P160/P161：地格硬筛，两档。skipMode＝""（不筛）／"bad"（只拦大凶）／"badwarn"（大凶＋小凶）。
+       勾上之后在**挑选时**跳过不吉的候选——跳过不是降权：被跳过的不占配额（同字≤2／同部首／同义类），
+       名额自动让给后面地格不凶的名字。
+       「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，否则「原本第 2 名被拦了」就是假的。 */
+    const diPtOf = s0 => {
+      const ne = s0.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
+      const q = ne.pts.find(x => x.k === "地格");
+      return q ? { f: q.f, v: q.v } : null;
+    };
+    const diBlockOf = (s0, mode) => {
+      if (!mode) return null;
+      const q = diPtOf(s0); if (!q) return null;
+      if (mode === "bad") return q.f === "大凶" ? q : null;
+      if (mode === "badwarn") return (q.f === "大凶" || q.f === "小凶") ? q : null;
+      return null;
+    };
+    const pickOnce = skipDi => {
+      const list2 = [], seen = {}, seenRad = {}, seenSem = {};
+      let qb = 0;
+      for (const s of out) {
+        if (skipDi && diBlockOf(s, skipDi)) { if (s.fromYa) (out.yaBlk = out.yaBlk || {})[s.given] = `地格${diBlockOf(s, skipDi).f === "大凶" ? "大凶" : "小凶"}被这一档拦住`; continue; }
       const cnt = {}, rads = {}, sems = {};
       for (const ch of s.given) {
         if (ch === genC) continue;
@@ -1906,20 +2014,44 @@
         const yk = (m && m.y) || ("_" + ch);
         sems[yk] = (sems[yk] || 0) + 1;
       }
-      let ok = true;
-      for (const ch in cnt) if ((seen[ch] || 0) + cnt[ch] > 2) { ok = false; break; }
-      if (ok && radQ) for (const k in rads) if ((seenRad[k] || 0) + rads[k] > radQ) { ok = false; break; }
-      if (ok && semQ) for (const k in sems) if ((seenSem[k] || 0) + sems[k] > semQ) { ok = false; break; }
-      if (!ok) { quotaBlocked++; continue; }
+      let ok = true, why = "";
+      for (const ch in cnt) if ((seen[ch] || 0) + cnt[ch] > 2) { ok = false; why = `「${ch}」已用满 2 次`; break; }
+      if (ok && radQ) for (const k in rads) if ((seenRad[k] || 0) + rads[k] > radQ) { ok = false; why = `同部首满 ${radQ} 个`; break; }
+      if (ok && semQ) for (const k in sems) if ((seenSem[k] || 0) + sems[k] > semQ) { ok = false; why = `同义类${(k === "**" || k[0] === "_") ? "" : "（" + k + "）"}满 ${semQ} 个`; break; }
+      if (!ok) { qb++; if (s.fromYa) (out.yaBlk = out.yaBlk || {})[s.given] = why; continue; }
       for (const ch in cnt) seen[ch] = (seen[ch] || 0) + cnt[ch];
       if (radQ) for (const k in rads) seenRad[k] = (seenRad[k] || 0) + rads[k];
       if (semQ) for (const k in sems) seenSem[k] = (seenSem[k] || 0) + sems[k];
-      picked.push(s);
-      if (picked.length >= (opt.top || 10)) break;
+      list2.push(s);
+      if (list2.length >= (opt.top || 10)) break;
+      }
+      return { list: list2, qb: qb };
+    };
+    let picked, _pr, diInfo = null;
+    const _want = opt.top || 10;
+    const _dmode = (opt.diFilter === "bad" || opt.diFilter === "badwarn") ? opt.diFilter : "";
+    if (_dmode) {
+      const _base = pickOnce("");
+      const _on = [];
+      _base.list.forEach((s2, i2) => { const q = diBlockOf(s2, _dmode);
+        if (q) _on.push({ given: s2.given, rank: i2 + 1, score: s2.total, v: q.v, f: q.f }); });
+      _pr = pickOnce(_dmode);
+      diInfo = { on: true, mode: _dmode, blocked: _on.length, want: _want, refilled: _pr.list.length,
+                 short: Math.max(0, _want - _pr.list.length), sample: _on.slice(0, 3), all: _on,
+                 baseN: _base.list.length,
+                 nBad: _on.filter(x => x.f === "大凶").length,
+                 nWarn: _on.filter(x => x.f === "小凶").length };
+    } else {
+      _pr = pickOnce("");
     }
+    picked = _pr.list; quotaBlocked = _pr.qb;
     // P49：放宽按「配额筛完还差几个」判（这是真闸），并把严格那一遍的数字留全
     const topAsked0 = opt.top || 10;
-    if (gateMode === "auto" && GATE > 0 && picked.length < topAsked0 && !opt.__relaxed) {
+    /* P163：一次要 30 个以上时不再自动放宽门槛。理由：放宽只为一件事——把名单凑满，
+       而三四十个名额本来就凑不满；放宽会把「整名走忌」的低分名字塞进前 50 名（实测一例
+       「依依 0.309」排到整池第 1184 名仍被收进来），名单看着长了、其实全是不该推荐的。
+       所以大名单就照实短——界面会说「要了 N 个，这一档只凑出 M 个」。 */
+    if (gateMode === "auto" && GATE > 0 && picked.length < topAsked0 && !opt.__relaxed && (topAsked0 <= 20 || opt.relaxAlways)) {
       const keep = GATE;
       let alt = null;
       try {
@@ -1949,12 +2081,23 @@
     picked.gateMode = gateMode;
     picked.relaxedIn = picked.filter(x => x.belowGate).length;   // 其中低于标准门槛的（放宽才进来的）
     picked.quota = { radQ: radQ, semQ: semQ, both: both };       // P51：这次实际用的名额约束（P138 加两字同补三态）
+    picked.diFilter = diInfo;                                    // P160：地格硬筛拦掉了谁（null＝没开）
     if (bandInfo) {                                              // P140：这一版有没有被笔画带动过
       const dist = {};
       for (const s of picked) { const k = xOf(s.given); dist[k] = (dist[k] || 0) + 1; }
       bandInfo.hitPicked = picked.filter(inBand).length;
       bandInfo.dist = dist;                       // 最终名单的 x 分布（不是全池）
       picked.band = bandInfo;
+    }
+    picked.yaAdded = out.yaAdded || 0;                           // P163：这一批里有几个来自雅名库
+    picked.yaStat = out.yaStat || null;                          // P164：漏斗各档（库内／字在池／谐音／过门槛）
+    picked.yaInfo = out.yaInfo || null;                          // P163：雅名库这批里最好的是谁、整池第几
+    /* P165：雅名「明明够线却没进主表」必须说清是被谁挡的——多样性配额（同字≤2／同部首≤4／同义类≤3）
+       才是真正的原因，原来页面笼统写「分不够」，那是假的。 */
+    if (picked.yaInfo && out.yaBlk) {
+      const blk = out.yaBlk;
+      (picked.yaInfo.all || []).forEach(a => { if (!list2Has(a.n)) a.blk = blk[a.n] || null; });
+      function list2Has(n) { return picked.some(q => q.given === n); }
     }
     picked.both = both;                                          // P138：双补三态（报告与分享码要看得出这一版是哪种）
     picked.dualBlocked = dualBlocked;

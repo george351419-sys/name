@@ -135,6 +135,99 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       skip(c.label + " 首行分数/姓名/卡高");
     }
 
+    /* P170：三条交互链真点一遍。它们以前只有文本断言（「函数存在」「代码里有这个名字」），
+       而「按钮在、点了没反应」「弹窗出来是空的」正是最难靠读代码发现的那一类。
+       只在桌面视口跑一遍（手机视口留着力气验排布）。 */
+    if (c.w > 640 && rows > 0 && !crashed) {
+      const clean = s => (s || "").replace(/^[\d.、\s]+/, "").trim();
+
+      /* ① 勾两行 → 表下必须出那张 10 项对比表 */
+      const pick = await safeEval(() => {
+        const cks = [...document.querySelectorAll("#mainTb input.ckn")].slice(0, 2);
+        if (cks.length < 2) return { ok: false, why: "主表里勾选框少于 2 个" };
+        const names = cks.map(c => {
+          const td = c.closest("tr").querySelector('td[data-l="姓名"]');
+          return td ? td.textContent : "";
+        });
+        cks.forEach(c => { c.checked = true; if (c.onchange) c.onchange(); });
+        const box = document.getElementById("cmpBox");
+        const txt = box ? box.textContent : "";
+        return {
+          ok: true, names,
+          said2: /对比这\s*2\s*个/.test(txt),
+          trs: box ? box.querySelectorAll("table tr").length : 0,
+          hasCard: !!document.getElementById("cmpCardBtn"),
+        };
+      }, null);
+      ok("勾两行后出「对比这 2 个」+ 10 项对比表",
+        !!pick && pick.ok && pick.said2 && pick.trs >= 10,
+        pick && pick.ok ? (pick.said2 ? pick.trs + " 行表格" + (pick.hasCard ? "、有对比卡按钮" : "") : "文字不对：" + (pick.why || ""))
+          : "拿不到勾选框");
+
+      /* ② 点「导出报告」→ 真落一个 HTML 文件，且里面真有这份名单 */
+      const dlDir = "/tmp/dl170";
+      try { fs.rmSync(dlDir, { recursive: true, force: true }); } catch (e) { }
+      fs.mkdirSync(dlDir, { recursive: true });
+      let dlOk = false, dlWhy = "没等到文件（点了没反应？）";
+      let topName = "";
+      try {
+        let cli = null;
+        try { cli = await page.createCDPSession(); } catch (e) { cli = await page.target().createCDPSession(); }
+        await cli.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dlDir });
+        const nm = await safeEval(() => {
+          const td = document.querySelector('#mainTb tr.row td[data-l="姓名"]');
+          return td ? td.textContent.replace(/^[\d.、\s]+/, "").trim() : "";
+        }, "");
+        topName = nm;
+        await page.click("#expHtml");
+        for (let i = 0; i < 80; i++) {
+          const fs2 = fs.readdirSync(dlDir).filter(x => /\.html$/i.test(x));
+          if (fs2.length) {
+            const t = fs.readFileSync(path.join(dlDir, fs2[0]), "utf8");
+            const kb = Math.round(t.length / 1024);
+            if (t.length > 20000 && t.indexOf("起名报告") >= 0 && (!nm || t.indexOf(nm) >= 0)) {
+              dlOk = true; dlWhy = fs2[0] + " · " + kb + "KB · 里面真有" + (nm || "名字");
+            } else {
+              dlWhy = fs2[0] + " 只有 " + kb + "KB 或没含姓名/标题（导出内容可疑）";
+            }
+            break;
+          }
+          await sleep(500);
+        }
+      } catch (e) { dlWhy = "下载没接住：" + e.message; }
+      ok("点「导出报告」真的落下一个能用的 HTML", dlOk, dlWhy);
+
+      /* ③ 点「换一批」→ 新一批与上一批零重叠、且说明行承认「已排掉 N 个」 */
+      const before = await safeEval(() => [...document.querySelectorAll('#mainTb tr.row td[data-l="姓名"]')]
+        .map(td => td.textContent.replace(/^[\d.、\s]+/, "").trim()), []);
+      await safeEval(() => { const b = document.getElementById("btnShuffle"); if (b) b.click(); });
+      let shuffOk = false, overlap = -1, seenN = 0, shNote = "";
+      const tSh = Date.now();
+      while (Date.now() - tSh < ROW_WAIT) {
+        if (crashed) break;
+        const cur = await safeEval(() => ({
+          names: [...document.querySelectorAll('#mainTb tr.row td[data-l="姓名"]')]
+            .map(td => td.textContent.replace(/^[\d.、\s]+/, "").trim()),
+          seen: (window.__SEEN && window.__SEEN.size) || 0,
+          note: (document.getElementById("shuffleNote") || {}).textContent || "",
+        }), null);
+        if (cur && cur.names.length && cur.seen > 0) {
+          const bs = new Set(before);
+          const ov = cur.names.filter(n => bs.has(n)).length;
+          if (ov === 0 && cur.seen > 0) {
+            shuffOk = true; overlap = ov; seenN = cur.seen; shNote = cur.note.trim(); break;
+          }
+          overlap = ov; seenN = cur.seen; shNote = cur.note.trim();
+        }
+        await sleep(500);
+      }
+      ok("点「换一批」真的换了新名单（与上一批零重叠）",
+        shuffOk && overlap === 0,
+        shuffOk ? "排掉 " + seenN + " 个｜" + shNote.slice(0, 26) : "旧名单重叠 " + overlap + " 个、__SEEN=" + seenN + "｜" + shNote.slice(0, 26));
+    } else if (c.w > 640 && rows > 0 && crashed) {
+      skip("勾选对比 / 导出报告 / 换一批");
+    }
+
     const dim = await safeEval(() => ({
       sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
     }), null);

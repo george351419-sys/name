@@ -32,8 +32,9 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
         dup_w: float = 0.03, dup_mode: str = "char", dup_prov: str | None = None,
         rad_q: int = 4, sem_q: int = 3,
         stroke_mode: str = "kx", use_shape: bool = True, pool_mode: str = "s",
-        dual: str = "allow", shape_w: float = 0.05, band: str = "auto",
-        shape_gate: bool = True, wx_pos=None, fs: str = "", ms: str = "", exclude=None):
+        dual: str = "allow", shape_w: float = 0.05, dialect_w: float = 0.0, band: str = "auto",
+        shape_gate: bool = True, wx_pos=None, fs: str = "", ms: str = "", exclude=None,
+        di_filter: str = ""):
     p = bazi_adapter.analyze(birth=birth, sex=sex, lon=lon, truesun=truesun, chart=chart)
     lib = get_lib()
     # 姓氏笔画缺失（生僻姓/异体姓）：字形路降级并明示，不静默按 0 画算
@@ -89,8 +90,8 @@ def run(surname: str, birth: str = None, sex: str = "female", lon: float = None,
                      gen=gen, gen_pos=gen_pos,
                      dup_w=dup_w, dup_mode=dup_mode, dup_prov=dup_prov, rad_q=rad_q, sem_q=sem_q,
                      stroke_mode=stroke_mode, use_shape=use_shape, pool_mode=pool_mode,
-                     dual=dual, shape_w=shape_w, band=band, band_x=band_x,
-                     wx_pos=wx_pos, band_pairs=band_pairs, exclude=exclude)
+                     dual=dual, shape_w=shape_w, dialect_w=dialect_w, band=band, band_x=band_x,
+                     wx_pos=wx_pos, band_pairs=band_pairs, exclude=exclude, di_filter=di_filter)
     # P142：顺手把「池子有多宽」算出来——带里每个 x 有多少组、哪个 x 一组都没有
     try:
         from .bandreach import pool_span, band_points

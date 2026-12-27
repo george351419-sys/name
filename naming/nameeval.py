@@ -225,6 +225,18 @@ def _compare_wx(point_wx: str, ref_wx: str) -> str:
     return "吉"
 
 
+def di_fortune(name_strokes: int, second_char_strokes: int) -> Optional[str]:
+    """地格吉凶——与 energy_points() 里那个「地格」同一条算式（P160）。
+
+    地格＝第二字笔画，跟人格（名+字）的支五行比五档。这里单独抽出来，是因为生成侧要在
+    挑选候选时判它（地格大凶硬筛），不可能为了一个格把 7 个能量点全算一遍。
+    两处必须同源：改这里就得改 energy_points，否则「筛的时候说不凶、卡上写大凶」。
+    """
+    if not name_strokes or name_strokes <= 0 or not second_char_strokes or second_char_strokes <= 0:
+        return None
+    return _compare_wx(DI_ZHI_WX[_dizhi(second_char_strokes)], DI_ZHI_WX[_dizhi(name_strokes)])
+
+
 def _nine_star(point_bagua: int, ren_bagua: int):
     code = "%d%d" % (BAGUA_TO_POSITION[point_bagua], BAGUA_TO_POSITION[ren_bagua])
     return _NINE_STAR.get(code)
@@ -397,6 +409,20 @@ def _nine_of(v: int, ren_bagua: int, ren_star_wx: str) -> Optional[str]:
     if not st:
         return None
     return _compare_wx(st[1], ren_star_wx)
+
+
+# P165：亲生肖 → 地支序数（子鼠 1 … 亥猪 12）。父格＝父姓笔画＋父生肖序数，母格同理。
+# 前端 web/app.js 里有同名常量与同一条算式（模块级 ZOD_N），两边必须一致；
+# 不填生肖时序数取 0，父格／母格就退回「纯姓笔画」，与旧版分数完全一致。
+ZOD_NUM = {"鼠": 1, "牛": 2, "虎": 3, "兔": 4, "龙": 5, "蛇": 6,
+           "马": 7, "羊": 8, "猴": 9, "鸡": 10, "狗": 11, "猪": 12}
+
+
+def parent_num(strokes: int, zod: Optional[str]) -> int:
+    """父格／母格：姓笔画 + 生肖序数（填了才算序数，没填＝0）。"""
+    if not strokes:
+        return 0
+    return int(strokes) + ZOD_NUM.get((zod or "").strip(), 0)
 
 
 def _scan_row(x: int, s_st: int, zn: int,

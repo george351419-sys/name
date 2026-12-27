@@ -20,9 +20,10 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
              pool_mode: str = "s", gen: str = "", gen_pos: int = 0,
              dup_w: float = 0.03, dup_mode: str = "char",
              dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3,
-             dual: str = "off", shape_w: float = 0.0,
+             dual: str = "off", shape_w: float = 0.0, dialect_w: float = 0.0,
              band: str = "off", band_x=None,
-             wx_pos=None, band_pairs=None, exclude=None) -> List[Scored]:
+             wx_pos=None, band_pairs=None, exclude=None,
+             di_filter: str = "") -> List[Scored]:
     """生成候选名。
 
     规则：
@@ -136,7 +137,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
                 continue
             r = score(a.ch, [a], p, surname, min_element, lib, style=style,
                                      stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
             if r: out.append(r)
     elif g:
@@ -155,7 +156,7 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
             for x, y in pairs:
                 r = score(x.ch + y.ch, [x, y], p, surname, -9.0, lib, style=style,
                           stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r:
                     out.append(r)
@@ -170,19 +171,19 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
                     continue          # 必然过不了五行硬门槛，直接跳过
                 r = score(a.ch + b.ch, [a, b], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r: out.append(r)
                 r2 = score(b.ch + a.ch, [b, a], p, surname, min_element, lib, style=style,
                                   stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r2: out.append(r2)
     if len(req) == 2:                      # 双必含字：直接补齐这一对（两种顺序）
         for x, y in ((req[0], req[1]), (req[1], req[0])):
             r = score(x.ch + y.ch, [x, y], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
             if r:
                 out.append(r)
@@ -246,34 +247,82 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
         ranked = sorted(vals, key=lambda x: (-x.score, x.given))
     # P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）。
     # 旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。
-    picked, used, used_rad, used_sem = [], {}, {}, {}
-    for r in ranked:
-        cnt, rads, sems = {}, {}, {}
-        for c in r.chars:
-            if g is not None and c.ch == g.ch:
-                continue                      # 辈分字定死，不受限流
-            cnt[c.ch] = cnt.get(c.ch, 0) + 1
-            key = c.rad or ("_" + c.ch)       # 部首缺失时按单字独立，不并桶
-            rads[key] = rads.get(key, 0) + 1
-            sems[c.y or ("_" + c.ch)] = sems.get(c.y or ("_" + c.ch), 0) + 1
-        if any(used.get(ch, 0) + n > 2 for ch, n in cnt.items()):
-            continue
-        if rad_q and any(used_rad.get(k, 0) + n > rad_q for k, n in rads.items()):
-            continue
-        if sem_q and any(used_sem.get(k, 0) + n > sem_q for k, n in sems.items()):
-            continue
-        for ch, n in cnt.items():
-            used[ch] = used.get(ch, 0) + n
-        if rad_q:
-            for k, n in rads.items():
-                used_rad[k] = used_rad.get(k, 0) + n
-        if sem_q:
-            for k, n in sems.items():
-                used_sem[k] = used_sem.get(k, 0) + n
-        picked.append(r)
-        if len(picked) >= top:
-            break
-    return picked
+    # P160/P161：地格硬筛，两档（di_filter）：
+    #   "bad"     —— 只拦「大凶」；
+    #   "badwarn" —— 大凶＋小凶一起拦。
+    # 在**挑选时**跳过，不是降权：被跳过的候选不占配额（同字 ≤2、同部首、同义类），
+    # 名额自动让给后面地格不凶的名字。
+    _di_mode = di_filter if di_filter in ("bad", "badwarn") else ""
+    _di_bad = (lambda r: False)
+    if _di_mode:
+        from . import nameeval as _nem
+        from .strokes import strokes as _stf
+        _stop = ("大凶",) if _di_mode == "bad" else ("大凶", "小凶")
+
+        def _di_bad(r):        # type: ignore[misc]
+            try:
+                # r.chars 就是「名＋字」两字（不含姓），与 nameeval.score 的 g_st 口径一致：
+                #   di_fortune(name_strokes=名+字, second_char_strokes=末字) —— 别再往前减一个姓。
+                _ns = sum(_stf(c.ch, stroke_mode) for c in r.chars)
+                return _nem.di_fortune(_ns, _stf(r.chars[-1].ch, stroke_mode)) in _stop
+            except Exception:
+                return False       # 算不出来就不拦（宁可放进来，不可因为一个缺笔画把整批清空）
+
+    def _pick(skip_di: bool):
+        picked, used, used_rad, used_sem = [], {}, {}, {}
+        for r in ranked:
+            if skip_di and _di_bad(r):
+                continue
+            cnt, rads, sems = {}, {}, {}
+            for c in r.chars:
+                if g is not None and c.ch == g.ch:
+                    continue                      # 辈分字定死，不受限流
+                cnt[c.ch] = cnt.get(c.ch, 0) + 1
+                key = c.rad or ("_" + c.ch)       # 部首缺失时按单字独立，不并桶
+                rads[key] = rads.get(key, 0) + 1
+                sems[c.y or ("_" + c.ch)] = sems.get(c.y or ("_" + c.ch), 0) + 1
+            if any(used.get(ch, 0) + n > 2 for ch, n in cnt.items()):
+                continue
+            if rad_q and any(used_rad.get(k, 0) + n > rad_q for k, n in rads.items()):
+                continue
+            if sem_q and any(used_sem.get(k, 0) + n > sem_q for k, n in sems.items()):
+                continue
+            for ch, n in cnt.items():
+                used[ch] = used.get(ch, 0) + n
+            if rad_q:
+                for k, n in rads.items():
+                    used_rad[k] = used_rad.get(k, 0) + n
+            if sem_q:
+                for k, n in sems.items():
+                    used_sem[k] = used_sem.get(k, 0) + n
+            picked.append(r)
+            if len(picked) >= top:
+                break
+        return picked
+
+    if _di_mode and length == 2:
+        # 「不筛会怎样」必须用同一条配额序列再跑一遍才算得准——只有这样「原本第 2 名被拦了」
+        # 才是真的第 2 名，而不是"在我的名单里排第几"。
+        _base = _pick(False)
+        _bad_on = [(i + 1, r) for i, r in enumerate(_base) if _di_bad(r)]
+        picked = _pick(True)
+        info = {"on": True, "mode": _di_mode, "blocked": len(_bad_on), "want": top, "refilled": len(picked),
+                "short": max(0, top - len(picked)),
+                "sample": [{"name": r.given, "rank": i, "score": r.score} for i, r in _bad_on[:3]]}
+        p.di_filter = info
+        if _bad_on:
+            p.notes.append("地格硬筛（%s）：不筛的话这 %d 个里会有 %d 个地格不吉（%s），已拦掉、名额让给后面地格不凶的名字"
+                           % ("只拦大凶" if _di_mode == "bad" else "大凶＋小凶", len(_base), len(_bad_on),
+                              "、".join("第%d名%s" % (i, r.given) for i, r in _bad_on[:3])))
+        return picked
+    if _di_mode:
+        # 单字名的地格在这套算法里不成立（五格·梅花要求「名＋字」两字），不拦，但要说清楚没拦
+        picked = _pick(False)
+        p.di_filter = {"on": False, "why": "单字名没有地格（五格·梅花要求名＋字），这条筛不生效",
+                       "blocked": 0, "want": top, "refilled": len(picked), "short": 0, "sample": []}
+        p.notes.append("地格硬筛对单字名不生效：这套算法的地格要把名拆成一个名一个字才算得出来")
+        return picked
+    return _pick(False)
 
 
 def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
@@ -281,7 +330,7 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
                      min_element: float = 0.5, style: str | None = None,
                      avoid: str = "", require: str = "",
                      stroke_mode: str = "kx", use_shape: bool = True,
-                     shape_w: float = 0.0, band: str = "off", band_x=None,
+                     shape_w: float = 0.0, dialect_w: float = 0.0, band: str = "off", band_x=None,
                      wx_pos=None):
     """按「五行组合」分组输出，保证木+金、木+火、木+中立 等组合都能看到候选。"""
     from itertools import combinations_with_replacement
@@ -295,8 +344,10 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
             buckets[k] = [c for c in buckets[k] if c.ch not in av]
     groups = {}
     for a, b in combinations_with_replacement(list(buckets), 2):
-        if primary not in (a, b):
-            continue
+        # P163：取消「首用必须落在名里」这条结构约束。原来 `if primary not in (a, b): continue`
+        # 把「次用＋次用」「次用＋中立」整类组合排除在外，剩下的高价组合只能是
+        # 「首用＋某一次用」——这正是用户看到的「总是第一喜用＋第三喜用」。
+        # 现在所有组合都进，首用在不在名里交给 coverage 那一项去说（命中 0.6、再命中其余喜用 0.4）。
         key = a + b
         cand = []
         for x in buckets[a]:
@@ -305,14 +356,14 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
                     continue
                 r = score(x.ch + y.ch, [x, y], p, surname, min_element, lib, style=style,
                                  stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                 if r:
                     cand.append(r)
                 if a != b:
                     r2 = score(y.ch + x.ch, [y, x], p, surname, min_element, lib, style=style,
                                      stroke_mode=stroke_mode, use_shape=use_shape,
-                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w,
+                          dup_w=dup_w, dup_prov=dup_prov, dup_mode=dup_mode, shape_w=shape_w, dialect_w=dialect_w,
                           drop_cov=bool(wx_pos))
                     if r2:
                         cand.append(r2)

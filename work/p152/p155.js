@@ -21,14 +21,17 @@ const puppeteer = require('/home/user/pptools/node_modules/puppeteer-core');
     /* 挑「总笔画（人格）不同」的两个，才能真正看出差别 */
     const rows = Array.from(document.querySelectorAll('#result tr.row'));
     const info = rows.map((tr, i) => {
-      const t = tr.querySelector('td[data-l="五格·梅花"]').innerText.trim();
-      return { i, ren: parseInt((t.split('/')[1] || '0'), 10), name: tr.querySelector('td[data-l="姓名"]').innerText.trim() };
+      const t = tr.querySelector('td[data-l="笔画"]').innerText.trim();
+      return { i, ren: parseInt((t.match(/\d+/) || ['0'])[0], 10), name: tr.querySelector('td[data-l="姓名"]').innerText.trim() };
     });
     const a = info[0]; const b2 = info.find(x => x.ren && x.ren !== a.ren) || info[1];
     const ks = document.querySelectorAll('input.ckn'); ks[a.i].click(); ks[b2.i].click();
     return [a, b2];
   });
   console.log('挑的是', JSON.stringify(pick));
+  await p.evaluate(() => document.getElementById('cmpBox').scrollIntoView({ block: 'center' }));
+  await new Promise(r => setTimeout(r, 500));
+  await p.screenshot({ path: 'work/p155_cmp.png' });
   const [target] = await Promise.all([
     new Promise(res => b.once('targetcreated', res)),
     p.evaluate(() => document.getElementById('cmpCardBtn').click()),

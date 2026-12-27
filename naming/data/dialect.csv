@@ -18,7 +18,7 @@
 中,zung1,z,ung,1,unihan,0
 你,nei5,n,ei,5,unihan,0
 说,syut3,s,yut,3,unihan,0
-一,jat1,j,at,1,unihan,0
+一,jat1,j,at,1,unihan,1
 到,dou3,d,ou,3,unihan,0
 都,dou1,d,ou,1,unihan,0
 等,dang2,d,ang,2,unihan,0
@@ -34,7 +34,7 @@
 而,ji4,j,i,4,unihan,0
 之,zi1,z,i,1,unihan,1
 道,dou6,d,ou,6,unihan,1
-以,ji5,j,i,5,unihan,0
+以,ji5,j,i,5,unihan,1
 得,dak1,d,ak,1,unihan,0
 她,taa1,t,aa,1,unihan,0
 个,go3,g,o,3,unihan,0
@@ -53,10 +53,10 @@
 只,zi2,z,i,2,unihan,0
 多,do1,d,o,1,unihan,0
 过,gwo3,gw,o,3,unihan,0
-可,ho2,h,o,2,unihan,0
+可,ho2,h,o,2,unihan,1
 并,bing6,b,ing,6,unihan,0
 能,nang4,n,ang,4,unihan,0
-好,hou2,h,ou,2,unihan,0
+好,hou2,h,ou,2,unihan,1
 会,wui6,w,ui,6,unihan,0
 出,ceot1,c,eot,1,unihan,0
 或,waak6,w,aak,6,unihan,0
@@ -120,7 +120,7 @@
 外,ngoi6,ng,oi,6,unihan,0
 即,zik1,z,ik,1,unihan,0
 分,fan1,f,an,1,unihan,0
-问,man6,m,an,6,unihan,0
+问,man6,m,an,6,unihan,1
 话,waa6,w,aa,6,unihan,0
 打,daa2,d,aa,2,unihan,0
 老,lou5,l,ou,5,unihan,0
@@ -177,7 +177,7 @@
 总,zung2,z,ung,2,unihan,0
 回,wui4,w,ui,4,unihan,0
 山,saan1,s,aan,1,unihan,1
-请,cing2,c,ing,2,unihan,0
+请,cing2,c,ing,2,unihan,1
 者,ze2,z,e,2,unihan,0
 党,dong2,d,ong,2,unihan,0
 段,dyun6,d,yun,6,unihan,0
@@ -218,7 +218,7 @@
 难,naan4,n,aan,4,unihan,0
 西,sai1,s,ai,1,unihan,1
 东,dung1,d,ung,1,unihan,1
-少,siu2,s,iu,2,unihan,0
+少,siu2,s,iu,2,unihan,1
 次,ci3,c,i,3,unihan,0
 些,se1,s,e,1,unihan,0
 钱,cin4,c,in,4,unihan,0
@@ -310,7 +310,7 @@
 教,gaau3,g,aau,3,unihan,1
 哪,naa5,n,aa,5,unihan,0
 变,bin3,b,in,3,unihan,0
-图,tou4,t,ou,4,unihan,0
+图,tou4,t,ou,4,unihan,1
 平,ping4,p,ing,4,unihan,1
 府,fu2,f,u,2,unihan,1
 热,jit6,j,it,6,unihan,0
@@ -352,7 +352,7 @@
 且,ce2,c,e,2,unihan,1
 办,baan6,b,aan,6,unihan,0
 待,doi6,d,oi,6,unihan,0
-文,man4,m,an,4,unihan,0
+文,man4,m,an,4,unihan,1
 提,tai4,t,ai,4,unihan,0
 系,hai6,h,ai,6,unihan,0
 量,loeng4,l,oeng,4,unihan,0
@@ -376,7 +376,7 @@
 满,mun5,m,un,5,unihan,1
 呀,aa1,,aa,1,unihan,0
 李,lei5,l,ei,5,unihan,0
-令,ling6,l,ing,6,unihan,0
+令,ling6,l,ing,6,unihan,1
 飞,fei1,f,ei,1,unihan,1
 流,lau4,l,au,4,unihan,1
 德,dak1,d,ak,1,unihan,1
@@ -534,7 +534,7 @@
 诗,si1,s,i,1,unihan,1
 愿,jyun6,j,yun,6,unihan,1
 墓,mou6,m,ou,6,unihan,0
-世,sai3,s,ai,3,unihan,0
+世,sai3,s,ai,3,unihan,1
 举,geoi2,g,eoi,2,unihan,0
 殿,din6,d,in,6,unihan,1
 帮,bong1,b,ong,1,unihan,0
@@ -594,7 +594,7 @@
 善,sin6,s,in,6,unihan,0
 香,hoeng1,h,oeng,1,unihan,1
 单,daan1,d,aan,1,unihan,0
-晚,maan5,m,aan,5,unihan,0
+晚,maan5,m,aan,5,unihan,1
 吨,deon1,d,eon,1,unihan,0
 亚,aa3,,aa,3,unihan,0
 抢,coeng2,c,oeng,2,unihan,0
@@ -628,13 +628,13 @@
 引,jan5,j,an,5,unihan,1
 投,tau4,t,au,4,unihan,0
 目,muk6,m,uk,6,unihan,0
-树,syu6,s,yu,6,unihan,0
+树,syu6,s,yu,6,unihan,1
 寺,zi6,z,i,6,unihan,0
 岗,gong1,g,ong,1,unihan,1
 墙,coeng4,c,oeng,4,unihan,0
 颇,po2,p,o,2,unihan,0
 尚,soeng6,s,oeng,6,unihan,1
-凡,faan4,f,aan,4,unihan,0
+凡,faan4,f,aan,4,unihan,1
 邦,bong1,b,ong,1,unihan,1
 根,gan1,g,an,1,unihan,1
 末,mut6,m,ut,6,unihan,0
@@ -668,7 +668,7 @@
 照,ziu3,z,iu,3,unihan,1
 假,gaa2,g,aa,2,unihan,0
 板,baan2,b,aan,2,unihan,1
-御,jyu6,j,yu,6,unihan,0
+御,jyu6,j,yu,6,unihan,1
 易,ji6,j,i,6,unihan,0
 贼,caak6,c,aak,6,unihan,0
 妈,maa1,m,aa,1,unihan,0
@@ -701,7 +701,7 @@
 唐,tong4,t,ong,4,unihan,0
 春,ceon1,c,eon,1,unihan,1
 闻,man4,m,an,4,unihan,1
-奇,kei4,k,ei,4,unihan,0
+奇,kei4,k,ei,4,unihan,1
 略,loek6,l,oek,6,unihan,0
 甲,gaap3,g,aap,3,unihan,1
 楚,co2,c,o,2,unihan,1
@@ -795,7 +795,7 @@
 祭,zai3,z,ai,3,unihan,0
 诏,ziu3,z,iu,3,unihan,0
 僭,cim3,c,im,3,unihan,0
-斯,si1,s,i,1,unihan,0
+斯,si1,s,i,1,unihan,1
 吹,ceoi1,c,eoi,1,unihan,0
 虚,heoi1,h,eoi,1,unihan,0
 汤,tong1,t,ong,1,unihan,1
@@ -832,7 +832,7 @@
 僧,zang1,z,ang,1,unihan,0
 酸,syun1,s,yun,1,unihan,0
 烟,jin1,j,in,1,unihan,0
-超,ciu1,c,iu,1,unihan,0
+超,ciu1,c,iu,1,unihan,1
 苏,sou1,s,ou,1,unihan,1
 蛋,daan6,d,aan,6,unihan,0
 隔,gaak3,g,aak,3,unihan,0
@@ -865,7 +865,7 @@
 纸,zi2,z,i,2,unihan,1
 试,si3,s,i,3,unihan,0
 然,jin4,j,in,4,unihan,1
-梦,mung6,m,ung,6,unihan,0
+梦,mung6,m,ung,6,unihan,1
 松,cung4,c,ung,4,unihan,1
 辽,liu4,l,iu,4,unihan,0
 旗,kei4,k,ei,4,unihan,1
@@ -894,7 +894,7 @@
 咬,ngaau5,ng,aau,5,unihan,0
 糖,tong4,t,ong,4,unihan,0
 劝,hyun3,h,yun,3,unihan,0
-宜,ji4,j,i,4,unihan,0
+宜,ji4,j,i,4,unihan,1
 腰,jiu1,j,iu,1,unihan,0
 杩,maa5,m,aa,5,unihan,0
 灭,mit6,m,it,6,unihan,0
@@ -1066,7 +1066,7 @@
 注,zyu3,z,yu,3,unihan,0
 镑,bong6,b,ong,6,unihan,0
 尼,nei4,n,ei,4,unihan,0
-临,lam4,l,am,4,unihan,0
+临,lam4,l,am,4,unihan,1
 护,wu6,w,u,6,unihan,0
 丝,si1,s,i,1,unihan,1
 屼,ngat6,ng,at,6,unihan,0
@@ -1301,7 +1301,7 @@
 寒,hon4,h,on,4,unihan,1
 魏,ngai6,ng,ai,6,unihan,0
 驾,gaa3,g,aa,3,unihan,0
-甜,tim4,t,im,4,unihan,0
+甜,tim4,t,im,4,unihan,1
 采,coi2,c,oi,2,unihan,1
 刷,caat3,c,aat,3,unihan,0
 己,gei2,g,ei,2,unihan,0
@@ -1437,7 +1437,7 @@
 荷,ho4,h,o,4,unihan,1
 愣,ling6,l,ing,6,unihan,0
 灌,gun3,g,un,3,unihan,0
-盼,paan3,p,aan,3,unihan,0
+盼,paan3,p,aan,3,unihan,1
 润,jeon6,j,eon,6,unihan,1
 臂,bei3,b,ei,3,unihan,0
 捏,nip6,n,ip,6,unihan,0
@@ -1471,7 +1471,7 @@
 哨,saau3,s,aau,3,unihan,0
 鸭,aap3,,aap,3,unihan,0
 辟,pik1,p,ik,1,unihan,0
-洋,joeng4,j,oeng,4,unihan,0
+洋,joeng4,j,oeng,4,unihan,1
 辨,bin6,b,in,6,unihan,1
 隐,jan2,j,an,2,unihan,0
 唤,wun6,w,un,6,unihan,0
@@ -1541,7 +1541,7 @@
 璧,bik1,b,ik,1,unihan,1
 码,maa5,m,aa,5,unihan,0
 胖,bun6,b,un,6,unihan,0
-晋,zeon3,z,eon,3,unihan,0
+晋,zeon3,z,eon,3,unihan,1
 帖,tip3,t,ip,3,unihan,1
 磁,ci4,c,i,4,unihan,0
 晃,fong2,f,ong,2,unihan,0
@@ -1578,7 +1578,7 @@
 井,zeng2,z,eng,2,unihan,1
 禀,ban2,b,an,2,unihan,0
 胃,wai6,w,ai,6,unihan,1
-希,hei1,h,ei,1,unihan,0
+希,hei1,h,ei,1,unihan,1
 抖,dau2,d,au,2,unihan,0
 擒,kam4,k,am,4,unihan,0
 朵,do2,d,o,2,unihan,1
@@ -1789,11 +1789,11 @@
 竖,syu6,s,yu,6,unihan,0
 珍,zan1,z,an,1,unihan,1
 染,jim5,j,im,5,unihan,1
-豪,hou4,h,ou,4,unihan,0
+豪,hou4,h,ou,4,unihan,1
 摘,zaak6,z,aak,6,unihan,0
 棋,kei4,k,ei,4,unihan,1
 撰,zaan6,z,aan,6,unihan,0
-旋,syun4,s,yun,4,unihan,0
+旋,syun4,s,yun,4,unihan,1
 棍,gwan3,gw,an,3,unihan,0
 愁,sau4,s,au,4,unihan,0
 恭,gung1,g,ung,1,unihan,1
@@ -1970,7 +1970,7 @@
 恰,hap1,h,ap,1,unihan,0
 笛,dek6,d,ek,6,unihan,1
 扮,baan6,b,aan,6,unihan,0
-奕,jik6,j,ik,6,unihan,0
+奕,jik6,j,ik,6,unihan,1
 渝,jyu4,j,yu,4,unihan,1
 宴,jin3,j,in,3,unihan,0
 碱,gaan2,g,aan,2,unihan,0
@@ -2167,7 +2167,7 @@
 剁,doek3,d,oek,3,unihan,0
 噢,jyu2,j,yu,2,unihan,0
 娑,so1,s,o,1,unihan,1
-伽,gaa1,g,aa,1,unihan,0
+伽,gaa1,g,aa,1,unihan,1
 瑙,nou5,n,ou,5,unihan,1
 锜,kei4,k,ei,4,unihan,1
 衫,saam1,s,aam,1,unihan,1
@@ -2596,7 +2596,7 @@
 弧,wu4,w,u,4,unihan,1
 掀,hin1,h,in,1,unihan,0
 梭,so1,s,o,1,unihan,0
-勋,fan1,f,an,1,unihan,0
+勋,fan1,f,an,1,unihan,1
 拈,nim1,n,im,1,unihan,0
 韬,tou1,t,ou,1,unihan,1
 叮,ding1,d,ing,1,unihan,0
@@ -2871,7 +2871,7 @@
 肋,lak6,l,ak,6,unihan,0
 诱,jau5,j,au,5,unihan,0
 蹭,sang3,s,ang,3,unihan,0
-钓,diu3,d,iu,3,unihan,0
+钓,diu3,d,iu,3,unihan,1
 窍,kiu3,k,iu,3,unihan,0
 颐,ji4,j,i,4,unihan,1
 凳,dang3,d,ang,3,unihan,0
@@ -3351,7 +3351,7 @@
 晁,ciu4,c,iu,4,unihan,1
 炖,dan6,d,an,6,unihan,0
 箐,zing1,z,ing,1,unihan,1
-拓,tok3,t,ok,3,unihan,0
+拓,tok3,t,ok,3,unihan,1
 榭,ze6,z,e,6,unihan,1
 竭,kit3,k,it,3,unihan,0
 蝶,dip6,d,ip,6,unihan,1
@@ -3467,7 +3467,7 @@
 刹,caat3,c,aat,3,unihan,0
 娣,tai5,t,ai,5,unihan,0
 庋,gwai2,gw,ai,2,unihan,0
-旭,juk1,j,uk,1,unihan,0
+旭,juk1,j,uk,1,unihan,1
 毋,mou4,m,ou,4,unihan,0
 烃,ting1,t,ing,1,unihan,0
 虻,mong4,m,ong,4,unihan,0
@@ -3602,3 +3602,32 @@
 桐,tung4,t,ung,4,unihan,1
 潇,siu1,s,iu,1,unihan,1
 暐,wai5,w,ai,5,unihan,1
+汐,zik6,z,ik,6,汉典广东话,1
+柠,ning4,n,ing,4,汉典广东话,1
+栀,zi1,z,i,1,汉典广东话,1
+翰,hon6,h,on,6,汉典广东话,1
+沛,pui3,p,ui,3,汉典广东话,1
+雯,man4,m,an,4,汉典广东话,1
+歆,jam1,j,am,1,汉典广东话,1
+翊,jik6,j,ik,6,汉典广东话,1
+茜,sai1,s,ai,1,汉典广东话,1
+煜,juk1,j,uk,1,汉典广东话,1
+绎,jik6,j,ik,6,汉典广东话,1
+烨,jip6,j,ip,6,汉典广东话,1
+槿,gan2,g,an,2,汉典广东话,1
+荨,cam4,c,am,4,汉典广东话,1
+闵,man5,m,an,5,汉典广东话,1
+茉,mut6,m,ut,6,汉典广东话,1
+柚,jau2,j,au,2,汉典广东话,1
+瀚,hon6,h,on,6,汉典广东话,1
+邈,miu5,m,iu,5,汉典广东话,1
+茹,jyu4,j,yu,4,汉典广东话,1
+寅,jan4,j,an,4,汉典广东话,1
+钰,juk6,j,uk,6,汉典广东话,1
+鑫,jam1,j,am,1,汉典广东话,1
+竣,zeon3,z,eon,3,汉典广东话,1
+冉,jim5,j,im,5,汉典广东话,1
+萌,mang4,m,ang,4,汉典广东话,1
+楷,gaai1,g,aai,1,汉典广东话,1
+樾,jyut6,j,yut,6,汉典广东话,1
+澈,cit3,c,it,3,汉典广东话,1

@@ -17,7 +17,7 @@ const puppeteer = require('/home/user/pptools/node_modules/puppeteer-core');
     await p.evaluate(() => document.querySelectorAll('#result tr.row').length));
   const pick = await p.evaluate(() => {
     const rows = Array.from(document.querySelectorAll('#result tr.row'));
-    const info = rows.map((tr,i) => ({ i, ren: parseInt((tr.querySelector('td[data-l="五格·梅花"]').innerText.trim().split('/')[1]||'0'),10),
+    const info = rows.map((tr,i) => ({ i, ren: parseInt((tr.querySelector('td[data-l="笔画"]').innerText.trim().match(/\d+/)||['0'])[0],10),
       name: tr.querySelector('td[data-l="姓名"]').innerText.trim() }));
     const a = info[0], b2 = info.find(x => x.ren && x.ren !== a.ren) || info[1];
     const ks = document.querySelectorAll('input.ckn'); ks[a.i].click(); ks[b2.i].click();
@@ -26,6 +26,10 @@ const puppeteer = require('/home/user/pptools/node_modules/puppeteer-core');
   console.log('勾选', pick.join(' | '));
   await new Promise(r => setTimeout(r, 500));
   await p.screenshot({ path: 'work/p155_live.png', fullPage: false });
+  await p.evaluate(() => { const el = document.getElementById('cmpBox');
+    if (el) el.scrollIntoView({ block: 'center' }); });
+  await new Promise(r => setTimeout(r, 400));
+  await p.screenshot({ path: 'work/p155_live_cmp.png' });
   const [t] = await Promise.all([ new Promise(res => b.once('targetcreated', res)),
     p.evaluate(() => document.getElementById('cmpCardBtn').click()) ]);
   const card = await t.page(); await new Promise(r => setTimeout(r, 900));

@@ -65,6 +65,11 @@ def _phonetic(given: List[Char], surname_syls: List[dict]) -> dict:
     return euphony(syls, surname_n=len(surname_syls or []))
 
 
+# P156：粤语方言权重默认 0（用户要求：不进分是常态）。以前是固定吃 W["dialect"]=5%，
+# 前端滑杆默认却是 0.05 —— 两边一致但都不是用户想要的默认。现在默认 0，滑杆拖上去才进分。
+DEFAULT_DIALECT_W = 0.0
+
+
 def score(given: str, chars: List[Char], p: BaziProfile,
           surname: str = "", min_element: float = 0.5, lib=None,
           style: str | None = None, check_homophone: bool = True,
@@ -72,7 +77,7 @@ def score(given: str, chars: List[Char], p: BaziProfile,
           dup_w: float = 0.0, dup_prov: str | None = None,
           dup_mode: str = "char",
           zodiac: int | None = None, shape_w: float | None = None,
-          drop_cov: bool = False) -> Scored | None:
+          drop_cov: bool = False, dialect_w: float | None = None) -> Scored | None:
     ws = [_char_weight(c, p) for c in chars]
     element = sum(ws) / len(ws)
     if element < min_element:                     # 硬门槛：名不可整体走忌
@@ -130,12 +135,18 @@ def score(given: str, chars: List[Char], p: BaziProfile,
         dup_pen = penalty_for(given, surname, dup_prov, dup_mode, dup_w)
     # P144：用户按位指定了五行 → 喜用覆盖这一项不再计（它本来就是在评判「系统挑的五行对不对」，
     # 五行由用户定死之后这句话没有意义）。份额不蒸发，按比例补给其余六项固定项，总和仍为 1.00。
-    _wd = W["dialect"]
+    _wd = DEFAULT_DIALECT_W if dialect_w is None else max(0.0, min(0.20, float(dialect_w)))
     _ws = (W["shape"] if shape_w is None else float(shape_w))
-    _fixed = 1.0 - _wd - _ws
-    _scale = (_fixed / (_fixed - W["coverage"])) if drop_cov else 1.0
-    _w = {k: (v * _scale if k not in ("coverage", "dialect", "shape") else v) for k, v in W.items()}
+    # P156：权重一律向 caliber.weights(方言, 字形) 要——它已经把 (1−方言−字形) 摊给七项，
+    # 合计恒为 1.00。这里绝不能再乘一次 (1−方言−字形)，那会整体缩水 5%（实测总分少 0.077）。
+    _w = _caliber_weights(_wd, _ws)
+    _w["style"] = _w["taste"]          # 口径表里叫 taste（雅度），引擎历史上叫 style
     if drop_cov:
+        _share = _w.get("coverage", 0.0)
+        _others = ["element", "taste", "phonetic", "quality", "rarity", "colloc"]
+        _base = sum(_w[k] for k in _others) or 1.0
+        for k in _others:
+            _w[k] += _share * _w[k] / _base
         _w["coverage"] = 0.0
     total = (_w["element"] * (element + 1) / 2          # [-1,1] → [0,1]
              + _w["coverage"] * cov
