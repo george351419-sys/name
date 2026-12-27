@@ -197,7 +197,55 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       } catch (e) { dlWhy = "下载没接住：" + e.message; }
       ok("点「导出报告」真的落下一个能用的 HTML", dlOk, dlWhy);
 
-      /* ③ 点「换一批」→ 新一批与上一批零重叠、且说明行承认「已排掉 N 个」 */
+      /* ③ 点「复制分享链接」→ 真把链接打开，只读页必须解出同一个名字。
+         「链接能生成、打开是空白」是最阴的一类坏：生成端断言全绿，读的人什么也看不到。 */
+      await safeEval(() => { const b = document.getElementById("expShare"); if (b) b.click(); });
+      let linkUrl = "", linkWhy = "等了 180 秒没出链接";
+      const tL = Date.now();
+      while (Date.now() - tL < 180000) {
+        if (crashed) break;
+        const u = await safeEval(() => {
+          const inp = document.getElementById("shareUrl");
+          const err = document.querySelector("#shareOut .warn.err");
+          return { u: inp ? inp.value : "", err: err ? err.textContent.trim() : "" };
+        }, null);
+        if (u && u.err) { linkWhy = "生成失败：" + u.err.slice(0, 90); break; }
+        if (u && u.u && u.u.indexOf("#r=") > 0) { linkUrl = u.u; break; }
+        await sleep(1000);
+      }
+
+      if (!linkUrl) {
+        ok("点「复制分享链接」生成了带 #r= 的只读链接", false, linkWhy);
+        skip("打开这个链接解出同一个名字 / 只读页 JS 无报错");
+      } else {
+        const kLen = Math.round(linkUrl.length / 1024);
+        ok("点「复制分享链接」生成了带 #r= 的只读链接", true, kLen + "KB");
+        /* 链接里的 SHARE_BASE 指向线上站点；这里换成本地同一份 share.html（hash 不变），
+           验的是「这份代码能不能把数据解回来」，不依赖线上部署状态。 */
+        const shareLocal = URL.replace(/index\.html.*$/, "") + "share.html" + linkUrl.slice(linkUrl.indexOf("#"));
+        const p2 = await browser.newPage();
+        await p2.setCacheEnabled(false);
+        await p2.setViewport({ width: 1100, height: 900, deviceScaleFactor: 1 });
+        const e2 = [];
+        p2.on("pageerror", e => e2.push(String(e).split("\n")[0].slice(0, 160)));
+        try { await p2.goto(shareLocal, { waitUntil: "domcontentloaded", timeout: 60000 }); } catch (e) { }
+        let got = false, txt = "";
+        const t2 = Date.now();
+        while (Date.now() - t2 < 90000) {
+          if (e2.length) break;
+          try { txt = await p2.evaluate(() => (document.body ? document.body.textContent : "")); } catch (e) { }
+          if (txt && topName && txt.indexOf(topName) >= 0) { got = true; break; }
+          await sleep(500);
+        }
+        ok("打开这个链接，只读页解出了同一份名单（首个名字对得上）",
+          got,
+          got ? "页面上有「" + topName + "」" :
+            (e2.length ? "只读页报错：" + e2[0] : "页面上找不到「" + topName + "」（正文 " + txt.length + " 字）"));
+        ok("只读页自己没报错", e2.length === 0, e2.slice(0, 2).join(" | "));
+        try { await p2.close(); } catch (e) { }
+      }
+
+      /* ④ 点「换一批」→ 新一批与上一批零重叠、且说明行承认「已排掉 N 个」 */
       const before = await safeEval(() => [...document.querySelectorAll('#mainTb tr.row td[data-l="姓名"]')]
         .map(td => td.textContent.replace(/^[\d.、\s]+/, "").trim()), []);
       await safeEval(() => { const b = document.getElementById("btnShuffle"); if (b) b.click(); });
