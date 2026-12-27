@@ -1642,7 +1642,7 @@
     picked.quota = { radQ: radQ, semQ: semQ };
     /* P160：单字名没有地格（五格·梅花要求「名＋字」两字），硬筛对它不生效——但要明说没生效，
        否则用户会以为勾了却没反应，或者更糟：以为这一个字的名字地格是吉的。 */
-    if (opt.diFilter === "bad") picked.diFilter = { on: false, blocked: 0, want: want, refilled: picked.length,
+    if (opt.diFilter === "bad" || opt.diFilter === "badwarn") picked.diFilter = { on: false, blocked: 0, want: want, refilled: picked.length,
       short: 0, baseN: picked.length, sample: [], all: [],
       why: "单字名的地格在这套算法里不存在（它要一个「名」一个「字」），所以这条筛不生效" };
     picked.poolSize = P.length;
@@ -1906,19 +1906,27 @@
        所以只在这一态把它关掉（与引擎 generator 里 dual=="only" → rad_q=0 同一条理由）。 */
     const radQ = (both === "only") ? 0 : (opt.radQ == null ? 4 : opt.radQ);      // P22：同部首候选配额（0＝不限）
     const semQ = (both === "only") ? 0 : (opt.semQ == null ? 3 : opt.semQ);      // P23：同义类候选配额（0＝不限）
-    /* P160：地格大凶硬筛。勾上之后在**挑选时**跳过地格大凶的候选——跳过不是降权：
-       被跳过的不占配额（同字≤2／同部首／同义类），名额自动让给后面地格不凶的名字。
+    /* P160/P161：地格硬筛，两档。skipMode＝""（不筛）／"bad"（只拦大凶）／"badwarn"（大凶＋小凶）。
+       勾上之后在**挑选时**跳过不吉的候选——跳过不是降权：被跳过的不占配额（同字≤2／同部首／同义类），
+       名额自动让给后面地格不凶的名字。
        「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，否则「原本第 2 名被拦了」就是假的。 */
-    const diBadOf = s0 => {
+    const diPtOf = s0 => {
       const ne = s0.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
       const q = ne.pts.find(x => x.k === "地格");
-      return (q && q.f === "大凶") ? q : null;
+      return q ? { f: q.f, v: q.v } : null;
+    };
+    const diBlockOf = (s0, mode) => {
+      if (!mode) return null;
+      const q = diPtOf(s0); if (!q) return null;
+      if (mode === "bad") return q.f === "大凶" ? q : null;
+      if (mode === "badwarn") return (q.f === "大凶" || q.f === "小凶") ? q : null;
+      return null;
     };
     const pickOnce = skipDi => {
       const list2 = [], seen = {}, seenRad = {}, seenSem = {};
       let qb = 0;
       for (const s of out) {
-        if (skipDi && diBadOf(s)) continue;
+        if (skipDi && diBlockOf(s, skipDi)) continue;
       const cnt = {}, rads = {}, sems = {};
       for (const ch of s.given) {
         if (ch === genC) continue;
@@ -1944,16 +1952,20 @@
     };
     let picked, _pr, diInfo = null;
     const _want = opt.top || 10;
-    if (opt.diFilter === "bad") {
-      const _base = pickOnce(false);
-      const _badOn = [];
-      _base.list.forEach((s2, i2) => { const q = diBadOf(s2); if (q) _badOn.push({ given: s2.given, rank: i2 + 1, score: s2.total, v: q.v }); });
-      _pr = pickOnce(true);
-      diInfo = { on: true, blocked: _badOn.length, want: _want, refilled: _pr.list.length,
-                 short: Math.max(0, _want - _pr.list.length), sample: _badOn.slice(0, 3), all: _badOn,
-                 baseN: _base.list.length };
+    const _dmode = (opt.diFilter === "bad" || opt.diFilter === "badwarn") ? opt.diFilter : "";
+    if (_dmode) {
+      const _base = pickOnce("");
+      const _on = [];
+      _base.list.forEach((s2, i2) => { const q = diBlockOf(s2, _dmode);
+        if (q) _on.push({ given: s2.given, rank: i2 + 1, score: s2.total, v: q.v, f: q.f }); });
+      _pr = pickOnce(_dmode);
+      diInfo = { on: true, mode: _dmode, blocked: _on.length, want: _want, refilled: _pr.list.length,
+                 short: Math.max(0, _want - _pr.list.length), sample: _on.slice(0, 3), all: _on,
+                 baseN: _base.list.length,
+                 nBad: _on.filter(x => x.f === "大凶").length,
+                 nWarn: _on.filter(x => x.f === "小凶").length };
     } else {
-      _pr = pickOnce(false);
+      _pr = pickOnce("");
     }
     picked = _pr.list; quotaBlocked = _pr.qb;
     // P49：放宽按「配额筛完还差几个」判（这是真闸），并把严格那一遍的数字留全
