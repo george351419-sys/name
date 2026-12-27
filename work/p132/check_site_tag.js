@@ -83,12 +83,15 @@ async function fetchText(url) {
     for (const p of ["index.html", "share.html"]) {
       const local = fs.readFileSync("web/" + p, "utf8");
       let remoteTxt = null;
-      try {
-        remoteTxt = await fetchText("https://cdn.jsdelivr.net/gh/" + REPO + "@" + tag + "/web/" + p);
-      } catch (e) {
-        bad.push("web/" + p + " 取不回来：" + e.message);
-        continue;
+      /* 页面用 raw 取（jsDelivr 对 force 更新的 tag 有长缓存，会拿旧内容误报不一致）；
+         raw 取不到再退回 jsDelivr。 */
+      for (const u of [
+        "https://raw.githubusercontent.com/" + REPO + "/" + tag + "/web/" + p,
+        "https://cdn.jsdelivr.net/gh/" + REPO + "@" + tag + "/web/" + p,
+      ]) {
+        try { remoteTxt = await fetchText(u); break; } catch (e) { }
       }
+      if (remoteTxt == null) { bad.push("web/" + p + " 取不回来（raw 与 jsDelivr 都不通）"); continue; }
       const a = sha(local), b = sha(remoteTxt);
       if (a !== b) bad.push("web/" + p + " 与 " + tag + " 不一致：本地 " + a + " ／ tag " + b);
       else console.log(("web/" + p).padEnd(12) + " 与 " + tag + " 一致 ✓  " + a);
