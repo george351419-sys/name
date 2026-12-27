@@ -470,6 +470,22 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   h1{font-size:20px}
   #go{height:46px;font-size:15px}
 }
+@media (max-width:640px){
+  .sbtbl{min-width:0 !important;width:100%;font-size:12.5px}
+  .sbtbl thead{display:none}
+  .sbtbl tbody tr{display:grid;grid-template-columns:minmax(78px,auto) auto auto 1fr;
+    grid-template-areas:"k sc w c" "how how how how";gap:2px 8px;
+    border-bottom:1px solid #eef1f6;padding:8px 0;align-items:baseline}
+  .sbtbl tbody td{border:0;padding:0}
+  .sbtbl tbody td:nth-child(1){grid-area:k;font-weight:700}
+  .sbtbl tbody td:nth-child(2){grid-area:sc;font-weight:700;color:#1a4bd8;font-size:13px}
+  .sbtbl tbody td:nth-child(2)::before{content:"分 ";color:#8b95a6;font-weight:400;font-size:11px}
+  .sbtbl tbody td:nth-child(3){grid-area:w;color:#8b95a6;font-size:11.5px}
+  .sbtbl tbody td:nth-child(3)::before{content:"×"}
+  .sbtbl tbody td:nth-child(4){grid-area:c;text-align:right;font-weight:700;color:#1a4bd8}
+  .sbtbl tbody td:nth-child(4)::before{content:"= ";color:#8b95a6;font-weight:400;font-size:11px}
+  .sbtbl tbody td:nth-child(5){grid-area:how;color:#5a6678;font-size:12px;line-height:1.55;margin-top:3px}
+}
 </style>
 </head>
 <body>
@@ -843,6 +859,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>162. 冒烟不只打开页面了：它现在会勾两个名字、点导出、点换一批——按钮在但点了没反应，这一版开始能查出来。</b><span class="mini" style="color:#8b95a6">上一版只验「页面能跑、出了行、不溢出」。可用户点的是按钮：勾选、导出、换批，这三条以前只有文本断言（代码里找得到函数名就算过），而「按钮在、点了没反应」「导出的文件是空的」正是最难看出来的那种坏。<b>① 勾两行 → 表下必须出那张 10 项对比表</b>（现在实测 11 行表格 + 对比卡按钮都在）。<b>② 点「导出报告」→ 必须真的落下一个文件</b>，并检查它够大（本次 399KB）、标题是「起名报告」、里面确实有第一名的名字。<b>③ 点「换一批」→ 新名单必须与上一批零重叠</b>，并读说明行确认它承认「已排掉 47 个」。<b>④ 反向验证过</b>：故意把「换一批」的点击接线剪断（按钮还在页面上），它立刻报红——「旧名单重叠 -1 个、__SEEN=0」，说明这断言不是摆设。<b>边界</b>：这三条只在桌面视口跑（手机视口省时间验排布）；分享链接那条没进来，因为它要先算几十秒、且早已有独立的长度校验。</span><br>
   <b>163. 分享链接也真开一遍：生成的 9KB 链接，要真能打开、真能解出同一个名字；解不出来就算失败。</b><span class="mini" style="color:#8b95a6">前两版验的是「页面能跑、按钮真点」，可「复制分享链接」这条一直是盲区——生成端一切正常，正是收链接的人才看得出空白。<b>① 怎么验</b>：点「复制分享链接」→ 等带 <code>#r=</code> 的地址出现（本次 9KB）→ 换成本地同一份 share.html（hash 原样）另开一页打开 → 断言正文里真出现第一名的名字（「陶璐梅」），并且只读页自己没抛错。<b>② 反向验证</b>：故意把解密那行打断（<code>throw new Error("故意打断解码")</code>），生成端仍然成功、链接照样 9KB，但打开后立刻报红「页面上找不到陶璐梅（正文 6312 字）」——这一类坏，只有真打开才看得见。<b>边界</b>：验证时用的是本地的 share.html（不依赖线上部署状态），所以它只证明这份代码能解回数据；线上是否部署了同一份，仍由 tag 校验负责。</span><br>
   <b>164. 手机上那个勾选框原来只有 13 像素宽——手指点不准，现在给成 22 像素、触摸区 34 像素。</b><span class="mini" style="color:#8b95a6">手机是主用场景，勾两个名字出对比表是最常做的事，可它一直是个 13px 宽的小方框（高度还是被行高拉成 42px 的怪形状），旁边就是总分，指头稍偏就点在分数上。<b>① 改了什么</b>：卡片右上角给一块 34×34 的触摸区、里面放 22px 的方框，姓名与总分的右内边距让到 44／38px，勾选框不再和分数挤在一起；已勾上是实心蓝底白勾，一眼看得出。<b>② 加了三项真跑断言</b>（手机视口）：勾选框 ≥20px 且中心没被别的元素盖住；只勾一个时真勾上并弹出「已勾：XX　再勾一个就出对比表」；再勾第二个真出 10 项对比表（11 行）。<b>③ 反向验证</b>：把勾选框压回 12px，第一条立刻报红「12×12」——注意另外两条仍然绿，说明它能点、只是难点准，这种差别只有量尺寸才看得出来。<b>边界</b>：这三项只验尺寸与点击是否命中，不验手指的真实落点分布（没法在无头环境模拟抖手）。</span><br>
+  <b>165. 结果区不再用说明挡名字：黄框／绿框／补充说明各收成一条折叠（标题带数字）；单名详情多一张「这个分怎么算出来的」逐项表，到每一项的加减。</b><span class="mini" style="color:#8b95a6"><b>① 结果区为什么变干净了</b>：以前从上到下是「名额不足黄框 → 地格硬筛绿框 → 补充说明十条 → 才开始出名字」，第一屏全是说明，第一次来的人会以为要先读懂才能用。现在黄框、绿框合成一条「为什么只有这些·哪些被筛掉了」，补充说明另收一条并挪到<b>主表下面</b>；两条都默认收起，<b>但数字写进标题</b>（「要 50 个、只凑出 47 个」「地格硬筛拦掉 9 个」），点开才看原因——异常仍然一眼可见，不再顶开正文。<b>② 详情多了一张对账表</b>：八项「得分 × 权重 ＝ 贡献」逐行列出，依据写到每一项：五行契合给逐字（璐 属金·次用·字重 0.80／梅 属木·首用·字重 1.00 → 平均 0.900 → (raw+1)/2）、喜用覆盖给命中的字（主喜用「木」命中梅 0.6，其余喜用命中璐·金 再 0.4）、顺口给加减条目、字质给每字证据档与名感档、雅度给星级、稀缺给字频、字形给康熙/简体笔画、方言给粤拼、无定向给占比、爆款降权给扣减。<b>③ 末行是对账，不是总结</b>：现算「逐项相加 0.941 vs 页面总分 0.941，差 +0.000」，差超过 ±0.0021 就直接写「对不上＋差多少」；另写明五格／梅花三卦／81 数理／同名人数<b>不进总分</b>（只作展示或同分排序），所以换个笔画口径总分不会变。<b>④ 手机端重排</b>：这张表在 390 宽原本被挤成「依据只剩一个字宽」，现在改成网格卡片——第一行「分项 分 0.950 ×10% ＝ 0.090」，依据另起一行整宽，页面无横向溢出（scrollWidth 390 ＝ clientWidth 390）。<b>⑤ 一处口径冲突，按你这次的指示改</b>：页脚第 148 条曾定「凑不够／门槛放宽／补不满」三条例外<b>强制展开</b>，本版取消强制展开，改为把这三个数字写进折叠标题。<b>边界</b>：折叠只改顺序与显示，分数、排名、筛选一个字没动——实测同一盘（陶／陈／王／虎／牛，2026-12-21 10:00 女）前 3 名仍是璐梅 0.941、芷瑶 0.933、瑾茜 0.929；「对得上」是按当前权重现算的，按位指定五行（喜用覆盖权重被重分摊）时会显式报「对不上＋差值」，不粉饰。</span><br>
     </div>
     </details>
   </div>
@@ -875,7 +892,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-69/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-70/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1725,10 +1742,12 @@ $("go").onclick = () => {
         + `</details>`;
     })()}
 
-    ${list.capped ? `<div class="warn" style="margin-bottom:6px">要了 <b>${list.topAsked}</b> 个，这一档只凑出 <b>${list.length}</b> 个：不是出错，是池子到边界了——受「同字不超过 2 次」＋部首/义类配额＋五行门槛限制，当前字库范围最多就这么点。想更多：把「字库范围」放宽，或把配额调松。${(list.diFilter && list.diFilter.on && list.diFilter.blocked) ? `<br>其中<b>地格硬筛</b>已经拦掉 ${list.diFilter.blocked} 个（它们本来会占名额）：把那一颗勾去掉，至少能把这几个拿回来。` : ""}</div>` : ""}
-    ${list.gateRelaxed ? `<div class="warn" style="margin-bottom:6px">这一档<b>凑不够</b>，本次把「整名走忌」的门槛从 <b>0.5</b> 放宽到 <b>${list.gate.toFixed(2)}</b>：名单里带「整名偏忌」标记的名字，五行这一项本来就是低分，选它们等于认了这一点。想干净：换「字库范围」到 S＋A 或全库。</div>` : ""}
-    ${list.relaxFutile ? `<div class="warn" style="margin-bottom:6px">这一档<b>门槛放宽也补不满</b>：把「整名走忌」门槛从 <b>${list.relaxFutile.gate.toFixed(2)}</b> 放到不筛，仍只有 <b>${list.relaxFutile.relaxedPicked}</b> 名（严格口径 ${list.relaxFutile.strictPicked} 名）。真正卡名额的是<b>多样性配额</b>（同部首 ≤4、同义类 ≤3），不是门槛——要更多请把配额调松。</div>` : ""}
     ${(() => {
+      const _b = [];
+      if (list.capped) _b.push(`<div class="warn" style="margin-bottom:6px">要了 <b>${list.topAsked}</b> 个，这一档只凑出 <b>${list.length}</b> 个：不是出错，是池子到边界了——受「同字不超过 2 次」＋部首/义类配额＋五行门槛限制，当前字库范围最多就这么点。想更多：把「字库范围」放宽，或把配额调松。${(list.diFilter && list.diFilter.on && list.diFilter.blocked) ? `<br>其中<b>地格硬筛</b>已经拦掉 ${list.diFilter.blocked} 个（它们本来会占名额）：把那一颗勾去掉，至少能把这几个拿回来。` : ""}</div>`);
+      if (list.gateRelaxed) _b.push(`<div class="warn" style="margin-bottom:6px">这一档<b>凑不够</b>，本次把「整名走忌」的门槛从 <b>0.5</b> 放宽到 <b>${list.gate.toFixed(2)}</b>：名单里带「整名偏忌」标记的名字，五行这一项本来就是低分，选它们等于认了这一点。想干净：换「字库范围」到 S＋A 或全库。</div>`);
+      if (list.relaxFutile) _b.push(`<div class="warn" style="margin-bottom:6px">这一档<b>门槛放宽也补不满</b>：把「整名走忌」门槛从 <b>${list.relaxFutile.gate.toFixed(2)}</b> 放到不筛，仍只有 <b>${list.relaxFutile.relaxedPicked}</b> 名（严格口径 ${list.relaxFutile.strictPicked} 名）。真正卡名额的是<b>多样性配额</b>（同部首 ≤4、同义类 ≤3），不是门槛——要更多请把配额调松。</div>`);
+      const _di = (() => {
       /* P160：地格硬筛必须常显说明——拦掉了什么、原本第几名，绝不能藏进折叠里。
          用户看到的是「表里没有地格大凶」，但要能一句话读出「不筛会有几个、它们本来排第几」。 */
       const _df = list.diFilter;
@@ -1742,35 +1761,18 @@ $("go").onclick = () => {
         ${_df.short ? `<br><b>筛完还差 ${_df.short} 个</b>：池子里地格不凶的就这些了——想凑满请把「名额松紧」调松、换「字库范围」，或改成只拦大凶。` : ""}
         <span class="dibtn"><button id="diListBtn">看被拦名单</button><button id="diOnlyBad" data-to="${_md === "badwarn" ? "bad" : "badwarn"}">${_md === "badwarn" ? "只拦大凶" : "大凶＋小凶一起拦"}</button><button id="diOffBtn">关掉这一条</button></span>
         <div id="diBox" class="mini" style="margin:6px 0 0;color:#2f4f36"></div></div>`;
+      })();
+      if (_di) _b.push(_di);
+      if (!_b.length) return "";
+      const _t = [];
+      if (list.capped) _t.push(`要 ${list.topAsked} 个、只凑出 ${list.length} 个`);
+      if (list.gateRelaxed) _t.push(`走忌门槛放宽到 ${list.gate.toFixed(2)}`);
+      if (list.relaxFutile) _t.push(`放宽也补不满（${list.relaxFutile.relaxedPicked} 名）`);
+      if (list.diFilter && list.diFilter.on && list.diFilter.blocked) _t.push(`地格硬筛拦掉 ${list.diFilter.blocked} 个`);
+      return `<details class="morebox whybox" id="whyBox"><summary><b>为什么只有这些 · 哪些被筛掉了</b>`
+        + `<span class="mini" style="color:#8b95a6">（点开看原因：${_t.join("，")}）</span></summary>`
+        + `<div class="morebody">${_b.join("")}</div></details>`;
     })()}
-    <details id="moreDetail" class="morebox">
-      <summary><b>补充说明</b><span class="mini morehint" style="color:#8b95a6">（点开看：两字同补档位 · 方言查了多少字 · 撞忌讳音 · 第1vs第2的分差怎么来 · 为什么只凑出这几个 · 配额试算 · 权重 · 口径总表 · 字库 · 同名/年怎么算）</span><span class="mini moreshort" style="color:#8b95a6">（点开看）</span></summary>
-      <div class="morebody">
-    ${(list.both && list.both !== "off") ? `<div class="warn" style="margin-bottom:6px;background:#eef4ff;border-color:#c9d8f7;color:#1c3f8f">两字同补：<b>${list.both === "only" ? "专榜" : "允许"}</b>${list.both === "only"
-      ? "——两个字都落在主用五行（部首配额已自动关掉，否则整批同部首只会剩 4 个名额）。代价是<b>喜用覆盖这一项通常只算到主用那 0.6</b>（其余喜用五行没落到名字上），所以专榜的头名比通用榜低约 0.05 分；这不是它更差，是它没去凑「别的喜用也占一个字」。"
-      : "——两字可以同时是主用五行，但它和次用／中立一起竞争，通常会被部首配额挤掉：想真看到「双补水」，用「只看双补」那一档，或把「名额松紧」调松。"}</div>` : ""}
-    ${window.REPORT && REPORT.blindLine ? REPORT.blindLine(list, CURRENT) : ""}
-    ${window.REPORT && REPORT.tabooLine ? REPORT.tabooLine(list, CURRENT) : ""}
-    ${window.REPORT && REPORT.diffLine ? REPORT.diffLine(list, { dialect: CURRENT.dialect }) : ""}
-    ${window.REPORT && list.stat ? REPORT.whyBlock(list.stat, list.strictStat, list.relaxFutile) : ""}
-    <div style="margin:0 0 8px"><button id="btnProbe">算一下：配额放到多少能出几个（6 档，约 4 秒）</button>
-      <span class="mini" style="margin-left:6px">不点就不跑，不占你生成的时间</span></div>
-    <div id="probeOut"></div>
-    ${list.genChar ? `<div class="mini" style="margin-bottom:6px">已启用辈分字「<b>${list.genChar.ch}</b>」${list.genChar.pos === 1 ? "（第 1 字）" : list.genChar.pos === 2 ? "（第 2 字）" : "（不指定位置）"}${list.genChar.wx === "无定向" ? "，该字为无定向，按中性 0.15 计" : `，该字属${list.genChar.wx}`}${list.genChar.extra ? "；来自辈分备用表（名池外 23 字）" : ""}</div>` : ""}
-    <div class="mini" style="margin-bottom:8px">权重：${wTxt(CURRENT.dialect, CURRENT.shapeW)}${CURRENT.dupW ? `／爆款降权 <b>−${CURRENT.dupW.toFixed(2)}</b>（已计入总分）` : "／爆款降权 关"}／走忌门槛 <b>${({auto:"自动放宽",strict:"严格剔除",off:"完全不筛"})[CURRENT.gate || "auto"]}</b></div>
-    ${(DATA.caliber && DATA.caliber.length) ? `<details class="cal" style="margin:0 0 10px">
-      <summary style="cursor:pointer;font-size:13px;color:#133c9a">口径总表（${DATA.caliber.length} 行：每个数字属于哪把尺、上下界怎么来、用在哪）</summary>
-      <div class="mini" style="margin:6px 0 4px">凡写「只说明／不进分」的行，权重恒为 0——它们存在是为了让人看懂，不是为了算分。这一张表是<b>唯一事实源</b>：页面和报告都从它渲染，不另手写。</div>
-      <div style="overflow-x:auto"><table style="font-size:12px">
-        <thead><tr><th>数字</th><th>单位</th><th>属于哪把尺</th><th>下界怎么来</th><th>上界怎么来</th><th>用在哪</th></tr></thead>
-        <tbody>${DATA.caliber.map(r => `<tr><td><b>${r.name}</b></td><td class="mini">${r.unit}</td><td class="mini">${r.ruler}</td><td class="mini">${r.lo}</td><td class="mini">${r.hi}</td><td class="mini">${r.use}</td></tr>`).join("")}</tbody>
-      </table></div>
-    </details>` : ""}
-    <div class="mini" style="margin-bottom:8px">字库：${{s:"精挑 S",sa:"S＋A",all:"全库 S/A/B"}[CURRENT.tier]}｜无定向字按中性 ${0.15} 计，不占喜用额度</div>
-    ${blkTip}
-    <div class="mini" style="margin-bottom:8px">「${dupMode === "sound" ? "同音/年" : "同名/年"}」＝按 2020 年公安部姓名报告用字热度估算的<b>同龄${dupMode === "sound" ? "同音（同音节、不分声调）" : "同名"}人数</b>（量级，约 ±2—3 倍），只作提醒、不参与打分${prov ? `；当前按 <b>${prov}</b> 省姓氏集中度调整` : ""}：<span class="dup lv0">极少</span> &lt;0.5　<span class="dup lv2">正常</span> 3—15　<span class="dup lv4">多</span> 50—200　<span class="dup lv5">爆款</span> ≥200。本版按<b>区间</b>显示（下界—上界，P35）：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差，全龄段另有一把尺、单位是「人」不是「人/年」——两把尺不相加，见页脚第 27 条。</div>
-      </div>
-    </details>
     <table id="mainTbl">
       <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th>
         <th class="thax" data-tip="名＋字总笔画，拆分层的入口数（P156 起单独一列）">笔画 X</th>
@@ -1858,6 +1860,35 @@ $("go").onclick = () => {
         </tr>`).join(""); })()}
       </tbody>
     </table>
+
+    <details id="moreDetail" class="morebox">
+      <summary><b>补充说明</b><span class="mini morehint" style="color:#8b95a6">（点开看：权重与口径总表 · 方言查了多少字 · 撞忌讳音 · 第1vs第2差在哪 · 配额试算 · 字库与同名怎么算）</span><span class="mini moreshort" style="color:#8b95a6">（点开看）</span></summary>
+      <div class="morebody">
+    ${(list.both && list.both !== "off") ? `<div class="warn" style="margin-bottom:6px;background:#eef4ff;border-color:#c9d8f7;color:#1c3f8f">两字同补：<b>${list.both === "only" ? "专榜" : "允许"}</b>${list.both === "only"
+      ? "——两个字都落在主用五行（部首配额已自动关掉，否则整批同部首只会剩 4 个名额）。代价是<b>喜用覆盖这一项通常只算到主用那 0.6</b>（其余喜用五行没落到名字上），所以专榜的头名比通用榜低约 0.05 分；这不是它更差，是它没去凑「别的喜用也占一个字」。"
+      : "——两字可以同时是主用五行，但它和次用／中立一起竞争，通常会被部首配额挤掉：想真看到「双补水」，用「只看双补」那一档，或把「名额松紧」调松。"}</div>` : ""}
+    ${window.REPORT && REPORT.blindLine ? REPORT.blindLine(list, CURRENT) : ""}
+    ${window.REPORT && REPORT.tabooLine ? REPORT.tabooLine(list, CURRENT) : ""}
+    ${window.REPORT && REPORT.diffLine ? REPORT.diffLine(list, { dialect: CURRENT.dialect }) : ""}
+    ${window.REPORT && list.stat ? REPORT.whyBlock(list.stat, list.strictStat, list.relaxFutile) : ""}
+    <div style="margin:0 0 8px"><button id="btnProbe">算一下：配额放到多少能出几个（6 档，约 4 秒）</button>
+      <span class="mini" style="margin-left:6px">不点就不跑，不占你生成的时间</span></div>
+    <div id="probeOut"></div>
+    ${list.genChar ? `<div class="mini" style="margin-bottom:6px">已启用辈分字「<b>${list.genChar.ch}</b>」${list.genChar.pos === 1 ? "（第 1 字）" : list.genChar.pos === 2 ? "（第 2 字）" : "（不指定位置）"}${list.genChar.wx === "无定向" ? "，该字为无定向，按中性 0.15 计" : `，该字属${list.genChar.wx}`}${list.genChar.extra ? "；来自辈分备用表（名池外 23 字）" : ""}</div>` : ""}
+    <div class="mini" style="margin-bottom:8px">权重：${wTxt(CURRENT.dialect, CURRENT.shapeW)}${CURRENT.dupW ? `／爆款降权 <b>−${CURRENT.dupW.toFixed(2)}</b>（已计入总分）` : "／爆款降权 关"}／走忌门槛 <b>${({auto:"自动放宽",strict:"严格剔除",off:"完全不筛"})[CURRENT.gate || "auto"]}</b></div>
+    ${(DATA.caliber && DATA.caliber.length) ? `<details class="cal" style="margin:0 0 10px">
+      <summary style="cursor:pointer;font-size:13px;color:#133c9a">口径总表（${DATA.caliber.length} 行：每个数字属于哪把尺、上下界怎么来、用在哪）</summary>
+      <div class="mini" style="margin:6px 0 4px">凡写「只说明／不进分」的行，权重恒为 0——它们存在是为了让人看懂，不是为了算分。这一张表是<b>唯一事实源</b>：页面和报告都从它渲染，不另手写。</div>
+      <div style="overflow-x:auto"><table style="font-size:12px">
+        <thead><tr><th>数字</th><th>单位</th><th>属于哪把尺</th><th>下界怎么来</th><th>上界怎么来</th><th>用在哪</th></tr></thead>
+        <tbody>${DATA.caliber.map(r => `<tr><td><b>${r.name}</b></td><td class="mini">${r.unit}</td><td class="mini">${r.ruler}</td><td class="mini">${r.lo}</td><td class="mini">${r.hi}</td><td class="mini">${r.use}</td></tr>`).join("")}</tbody>
+      </table></div>
+    </details>` : ""}
+    <div class="mini" style="margin-bottom:8px">字库：${{s:"精挑 S",sa:"S＋A",all:"全库 S/A/B"}[CURRENT.tier]}｜无定向字按中性 ${0.15} 计，不占喜用额度</div>
+    ${blkTip}
+    <div class="mini" style="margin-bottom:8px">「${dupMode === "sound" ? "同音/年" : "同名/年"}」＝按 2020 年公安部姓名报告用字热度估算的<b>同龄${dupMode === "sound" ? "同音（同音节、不分声调）" : "同名"}人数</b>（量级，约 ±2—3 倍），只作提醒、不参与打分${prov ? `；当前按 <b>${prov}</b> 省姓氏集中度调整` : ""}：<span class="dup lv0">极少</span> &lt;0.5　<span class="dup lv2">正常</span> 3—15　<span class="dup lv4">多</span> 50—200　<span class="dup lv5">爆款</span> ≥200。本版按<b>区间</b>显示（下界—上界，P35）：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差，全龄段另有一把尺、单位是「人」不是「人/年」——两把尺不相加，见页脚第 27 条。</div>
+      </div>
+    </details>
     <div class="pagebar" id="pageBar">
       <div class="pbgrp">
         <button id="btnPrevPage" class="pbtn">‹ 上一页</button>
@@ -1908,14 +1939,21 @@ $("go").onclick = () => {
      但「凑不够／门槛放宽／补不满」这三种异常必须自动摊开——异常藏在折叠里等于骗人。 */
   (function moreBox() {
     const md = document.getElementById("moreDetail"); if (!md) return;
-    const forceOpen = !!(list.capped || list.gateRelaxed || list.relaxFutile);
     let st = null; try { st = localStorage.getItem("name_more_open"); } catch (e) {}
-    md.open = forceOpen || st === "1";
-    if (forceOpen) { const sm = md.querySelector("summary"); if (sm) sm.classList.add("forced"); }
+    md.open = st === "1";
     md.addEventListener("toggle", () => {
-      if (forceOpen) return;
       try { localStorage.setItem("name_more_open", md.open ? "1" : "0"); } catch (e) {}
     });
+    /* P173：异常（凑不够／门槛放宽／地格拦掉）不再把它强制摊开——那些数字已经写在
+       #whyBox 这一条的标题里，点开才看原因。两处都记用户的选择，下次进来还按你上次的。 */
+    const wb = document.getElementById("whyBox");
+    if (wb) {
+      let ws = null; try { ws = localStorage.getItem("name_why_open"); } catch (e) {}
+      wb.open = ws === "1";
+      wb.addEventListener("toggle", () => {
+        try { localStorage.setItem("name_why_open", wb.open ? "1" : "0"); } catch (e) {}
+      });
+    }
   })();
   /* P157：点表头换排序键。只重排 DOM 节点、不重排 list——
      data-i 仍指向同一个对象，所以点行看详情、勾选对比、A5 卡全部不受影响；分数一个都没变。 */
@@ -2500,6 +2538,126 @@ window.sortLine = function (L) {
     + `<div style="margin-top:4px;color:#8b95a6">点表头「X 分／地格／梅花／分」换排序——只改显示顺序：# 列写成「视图名次」、下面小字是原来的总分名次，分数一个都没变。</div>`;
 };
 
+/* P173：详情页要回答「这个 0.931 到底怎么算出来的」。
+   逐项列：得分 × 权重 ＝ 贡献，并写清这一项的分数由什么构成（逐字五行位置、命中字、
+   声调序列、每字证据档与字频、粤拼、无定向字、爆款降权区间）。
+   末尾给一行「逐项相加 vs 页面总分」的校验——对不上就明写对不上，不糊过去。 */
+function scoreBreakHTML(s) {
+  const p = s.parts || {};
+  const chars = [...s.given].map(c => APP.MAP[c] || {});
+  const wd = CURRENT.dialect || 0;
+  const ws = (CURRENT.shapeW == null ? 0.05 : CURRENT.shapeW);
+  const W = APP.weightsOf(wd, ws, !!CURRENT.dropCov);
+  const prof = CURRENT.prof || {};
+  const wmap = APP.normWeights(prof);
+  const fav = prof.favored || [];
+  const posOf = w => { const i = fav.indexOf(w); return i < 0 ? "不在喜用里" : (["首用", "次用", "第三"] [i] || "喜用"); };
+  const f3 = v => (v == null || !isFinite(v)) ? "—" : (Math.round(v * 1000) / 1000).toFixed(3);
+  const pct = v => (v == null ? 0 : v * 100).toFixed(0) + "%";
+  const R = (lbl, k, val, how, opt) => {
+    const w = (opt && opt.w != null) ? opt.w : W[k];
+    if (val == null || w == null) return "";
+    const c = val * w;
+    return `<tr${opt && opt.neg ? ' style="color:#a2402f"' : ""}><td><b>${lbl}</b></td><td class="sc">${f3(val)}</td>`
+      + `<td class="mini">${w < 0 ? "−" + pct(-w) : pct(w)}</td><td class="sc">${(c >= 0 ? "" : "−") + f3(Math.abs(c))}</td>`
+      + `<td class="mini" style="color:#5a6678">${how || ""}</td></tr>`;
+  };
+  let rows = "";
+
+  /* 五行契合：逐字位置权重（首用 1.0／次用 0.8／第三 0.7／中立 0.3／慎用 −0.4／无定向 0.15），
+     两字取平均得 raw，再折算 (raw+1)/2。 */
+  if (p.element != null) {
+    const raws = chars.map(c => APP.rawWOf(c, wmap));
+    const rawTxt = chars.map((c, i) => `${c.c || ""} 属${c.w || "—"}（${posOf(c.w)}，字权重 ${raws[i].toFixed(2)}）`).join("　");
+    rows += R("五行契合", "element", p.element,
+      `${rawTxt}　→　平均 ${f3(p.elementRaw != null ? p.elementRaw : (raws.reduce((a, b) => a + b, 0) / (raws.length || 1)))}，折算 (raw+1)/2`);
+  }
+  /* 喜用覆盖：主喜用命中 0.6，其余喜用再命中 0.4 */
+  if (p.coverage != null && W.coverage) {
+    const prim = fav[0];
+    const hitP = chars.filter(c => c.w === prim).map(c => c.c);
+    const hitO = chars.filter(c => c.w !== prim && fav.indexOf(c.w) > 0).map(c => c.c + "·" + c.w);
+    rows += R("喜用覆盖", "coverage", p.coverage,
+      `主喜用「${prim || "—"}」${hitP.length ? "命中 " + hitP.join("、") + " 记 0.6" : "没命中（0）"}${hitO.length ? `；其余喜用命中 ${hitO.join("、")} 再加 0.4` : ""}`);
+  }
+  if (p.phonetic != null && W.phonetic) {
+    let notes = (s.euph && s.euph.notes && s.euph.notes.length) ? s.euph.notes.join("、") : "无特别加减";
+    let pi = "";
+    try {
+      const toneChars = [...s.name].map(ch => { const m = APP.MAP[ch] || {}; return (m.p || ch); });
+      pi = (s.euph && s.euph.pattern) ? `（${s.euph.pattern}：${s.euph.pattern.length} 个音节）` : "";
+    } catch (e) { }
+    rows += R("顺口", "phonetic", p.phonetic, `逐条加减：${notes}${pi}`);
+  }
+  if (p.quality != null && W.quality) {
+    rows += R("字质", "quality", p.quality,
+      chars.map(c => `${c.c || ""}：证据${c.g || "—"}／${{ S: "S 精挑", A: "A 可用", B: "B 慎用", G: "辈分字" }[c.l] || c.l || "—"}`).join("　")
+      + "　（每字 0.6×证据置信 + 名感：T1 0.40／T2 0.20／其它 0.05，取两字平均）");
+  }
+  if (p.shape != null && W.shape) {
+    const ne = s.shapeNE || {};
+    rows += R("字形", "shape", p.shape,
+      `按康熙／简体笔画结构算（P139 起自带吉凶，不再叠双路一致率）；${chars.map(c => `${c.c} ${c.kx}/${c.cn} 画`).join("、")}${ne.v != null ? ` → 合计 ${ne.v}` : ""}`);
+  }
+  if (p.taste != null && W.taste) {
+    rows += R("雅度", "taste", p.taste,
+      chars.map(c => `${c.c || ""} ${"●".repeat(c.t || 3)}${"○".repeat(5 - (c.t || 3))}（${c.t || 3}/5）`).join("　") + "　→ 取两字平均");
+  }
+  if (p.rarity != null && W.rarity) {
+    rows += R("稀缺舒适", "rarity", p.rarity,
+      chars.map(c => `${c.c || ""} 字频 ${c.f || "—"}`).join("　") + "　（越常见越不「稀缺」，两头都会扣，中间最舒适）");
+  }
+  const colv = (p.colloc == null ? 1 : p.colloc);
+  if (W.colloc) {
+    rows += R("搭配", "colloc", colv,
+      ((p.collocHits && p.collocHits.length) ? "撞上：" + p.collocHits.join("；") : "没有撞上已知的谐音/搭配坑")
+      + ((s.clash && s.clash.items && s.clash.items.length) ? `；连读${s.clash.level === "warn" ? "黏连" : "略像"}：${s.clash.items.map(x => x.text).join("、")}` : ""));
+  }
+  if (wd > 0 && p.dialect != null) {
+    rows += R("粤语方言", "dialect", p.dialect,
+      `粤拼 ${chars.map((c, i) => c.c + " " + ((s.cant || [])[i] || "—")).join("｜")}${(s.cantHit && s.cantHit.length) ? "　<b>忌讳命中：" + s.cantHit.join("、") + "</b>" : "，连读无撞音"}`);
+  }
+  if (p.neutral != null && p.neutral > 0) {
+    rows += R("无定向字惩罚", "neutral", p.neutral,
+      `「无定向」字按中性 ${"0.15"} 计、不进喜用额度；这一名占 ${Math.round(p.neutral * 100)}%，按 −0.10 的比例扣`, { neg: true });
+  }
+  if (p.dupPen != null && p.dupPen >= 0.0005) {
+    rows += `<tr style="color:#a2402f"><td><b>爆款降权</b></td><td class="sc">−${f3(p.dupPen)}</td>`
+      + `<td class="mini">不占权重</td><td class="sc">−${f3(p.dupPen)}</td>`
+      + `<td class="mini" style="color:#5a6678">直接从总分里减掉：同名/同音偏多时按区间平均扣${s.dup ? `（这名约 ${APP.fmtDup(s.dup)} 人/年）` : ""}；把滑杆关掉就不扣</td></tr>`;
+  }
+
+  /* 逐项相加 vs 页面总分：不相等就写清楚差多少，不装作相等 */
+  const sum = (() => {
+    let t = 0;
+    [["element", p.element], ["coverage", W.coverage ? p.coverage : null], ["phonetic", p.phonetic],
+    ["quality", p.quality], ["taste", p.taste], ["rarity", p.rarity],
+    ["colloc", W.colloc ? (p.colloc == null ? 1 : p.colloc) : null]].forEach(([k, v]) => {
+      if (v != null && W[k]) t += v * W[k];
+    });
+    if (W.shape) t += p.shape * W.shape;
+    if (wd > 0) t += (p.dialect || 0) * W.dialect;
+    if (p.neutral != null) t += p.neutral * W.neutral;
+    t -= (p.dupPen || 0);
+    return t;
+  })();
+  const diff = s.total - sum;
+  const okLine = Math.abs(diff) <= 0.0021
+    ? `<b style="color:#14532d">对得上</b>（逐项相加 ${f3(sum)}，页面总分 ${f3(s.total)}，差 ${diff >= 0 ? "+" : "−"}${f3(Math.abs(diff)).replace(/^0/, "0")}）`
+    : `<b style="color:#a2402f">对不上</b>：逐项相加 ${f3(sum)}，页面总分 ${f3(s.total)}，差 ${(diff >= 0 ? "+" : "−") + f3(Math.abs(diff))}`;
+
+  return `<div style="font-size:12.5px;line-height:1.65">`
+    + `<div style="margin:2px 0 8px;padding:7px 10px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:8px">`
+    + `<b>总分 ＝ Σ（各项得分 × 权重）</b>：权重合计 ${pct(Object.values(W).filter(x => x > 0).reduce((a, b) => a + b, 0))}`
+    + `（字形 ${pct(W.shape)} 由滑杆决定；方言 ${pct(W.dialect)}；无定向惩罚 −10% 与爆款降权不占权重预算）。`
+    + `只要你没动滑杆，这就是默认口径。</div>`
+    + `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="sbtbl" style="font-size:12.5px;min-width:520px"><thead><tr><th style="width:96px">分项</th><th style="width:56px">得分</th>`
+    + `<th style="width:52px">权重</th><th style="width:60px">贡献</th><th>这个分数怎么来的</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    + `<div class="mini" style="margin-top:6px">${okLine}</div>`
+    + `<div class="mini" style="margin-top:4px;color:#8b95a6">五格（天/人/地/外/总）、梅花三卦、81 数理、同名人数这几项<b>不在这张表里</b>：它们要么只作展示，要么只用于同分排序，不进总分——所以名字换个笔画口径，总分不变。</div>`
+    + `</div>`;
+}
+
 function showDetail(i, axis) {
   CUR_I = i;
   const s = CURRENT.list[i];
@@ -2510,6 +2668,10 @@ function showDetail(i, axis) {
     <div class="detail">
       ${axis ? axBlock(s, axis) : ""}
       <div style="font-size:16px;margin-bottom:6px"><b>${s.name}</b> <span class="sc">${s.total.toFixed(3)}</span></div>
+      <details class="morebox scorebox" style="margin:0 0 10px">
+        <summary style="cursor:pointer;padding:7px 10px;font-size:13px">这个 <b>${s.total.toFixed(3)}</b> 是怎么算出来的<span class="mini" style="color:#8b95a6">（点开看：每项得分 × 权重 ＝ 贡献，逐项写明依据）</span></summary>
+        <div style="padding:2px 10px 10px">${scoreBreakHTML(s)}</div>
+      </details>
       <table>
         <thead><tr><th>字</th><th>拼音</th><th>五行</th><th>证据</th><th>库层</th><th>部首</th><th>义类</th><th>雅度</th><th>康熙/简体</th><th>字频</th><th>依据</th></tr></thead>
         <tbody>${chars.map(c => `
@@ -2523,44 +2685,35 @@ function showDetail(i, axis) {
             <td class="mini" data-l="依据">${c.b}</td></tr>`).join("")}
         </tbody>
       </table>
-      <div class="kv" style="margin-top:10px">
-        <span>五行契合 <b>${s.parts.element}</b></span>
-        <span>喜用覆盖 <b>${s.parts.coverage}</b></span>
-        <span>顺口 <b>${s.parts.phonetic}</b>（${s.euph ? s.euph.pattern : ""}）</span>
-        <span>字质 <b>${s.parts.quality}</b></span>
-        <span>字形 <b>${s.parts.shape}</b></span>
-        <span>雅度 <b>${(s.parts.taste * 4 + 1).toFixed(1)}/5</b></span>
-        <span>稀缺舒适 <b>${s.parts.rarity}</b></span>
-        ${(s.clash && s.clash.items.length) ? `<span>连读 <b>${s.clash.level === "warn" ? "黏连" : "略像"}</b>（${s.clash.items.map(i => i.text).join("；")}）</span>` : ""}
-        <span>搭配 <b>${s.parts.colloc == null ? "1.00" : s.parts.colloc.toFixed(2)}</b>${(s.parts.collocHits || []).length ? `（${s.parts.collocHits.join("；")}）` : ""}</span>
-        ${s.parts.dupPen ? `<span>爆款降权 <b>−${s.parts.dupPen < 0.001 ? "&lt;0.001" : s.parts.dupPen.toFixed(3)}</b>（同名 ${iv ? APP.fmtDup(iv.year[0]) + "—" + APP.fmtDup(iv.year[1]) : "≈" + Math.round(s.dup)}/年，按区间平均扣）</span>` : ""}
-        <span>粤语方言 <b>${s.parts.dialect}</b></span>
-        <span>音韵同值率 <b>${s.parts.dual}</b></span>
-      </div>
-      ${s.euph ? `<div class="mini">顺口度：${s.euph.notes.join("、") || "无特别加减"}　<span class="mini">（平仄全交替 +0.16／全同 −0.20；相邻同调 −0.07；上声连读 −0.06；双声叠韵 −0.09；同音节 −0.25；去声收尾 +0.06；开口收尾 +0.08；全鼻音 −0.05）</span></div>` : ""}
-      <div class="mini">粤拼：${chars.map((c, k) => `${c.c} ${s.cant[k] || c.j || "—"}`).join("｜")}${
-        s.cantHit.length ? `　<b style="color:#a2540a">忌讳命中：${s.cantHit.join("、")}</b>` : "　连读无撞音"}</div>
-      <div class="mini">音韵路：${chars.map((c, k) => `${c.c} 字义${c.w}·音韵${c.y || "—"}(${s.dualHit[k]})`).join("｜")}　<span class="mini">两路同值仅占全表 9.9%，故只作旁证加分，不覆盖字义取值</span></div>
-      <div class="mini">喜用来自 bazi_core：${prof.favored.join("、")}（首用权重 1.0／次用 0.8／第三 0.7／中性 0.3／慎用 −0.4）</div>
-      <div class="mini">五格（${CURRENT.mode === "kx" ? "康熙" : "简体"}）：天 ${s.wuge.天格}／人 ${s.wuge.人格}／地 ${s.wuge.地格}／外 ${s.wuge.外格}／总 ${s.wuge.总格}｜三才 ${s.sancai}｜人格数理 ${s.renWx}</div>
-      ${chars.some(c => (D.poly || []).includes(c.c))
-        ? `<div class="mini">多音字提示：${chars.filter(c => (D.poly || []).includes(c.c)).map(c => c.c).join("、")} 本表取 ${chars.filter(c => (D.poly || []).includes(c.c)).map(c => c.p).join("、")}，请家长确认读音。</div>` : ""}
-      <div class="mini">同名估算（${CURRENT.prov || "全国"}）：只算同字 <b>${APP.fmtDup(s.dupChar)}</b> 人/年，同音族 <b>${APP.fmtDup(s.dupSound)}</b> 人/年（×${(s.dupSound / Math.max(s.dupChar, 1e-6)).toFixed(1)}，如 子涵＝梓涵）；本表按「${CURRENT.dupMode === "sound" ? "同字＋同音" : "只算同字"}」取 <b>${APP.fmtDup(s.dup)}</b>，档位「${APP.dupLevel(s.dup)}」${CURRENT.prov && s.dupMult && Math.abs(s.dupMult - 1) > 0.02 ? `；已按${CURRENT.prov}姓氏集中度「${CURRENT.surname}」×${s.dupMult.toFixed(2)}` : ""}；同音按音节族算、不分声调。</div>
-      ${s.sIv ? `<div class="mini">同音区间（P37）：<b>${APP.fmtDup(s.sIv.lo)}—${APP.fmtDup(s.sIv.hi)} 人/年</b>（×${s.sIv.ratio.toFixed(2)}）。下界只算名池同音字，上界把池外同音字按「无证据字上界 0.08%」全补进来——${s.sIv.per.map(p => `${p.ch} 的 ${p.syl} 族池内 ${p.pool}/${p.all} 字`).join("、")}。上界是<b>规则允许的最大值</b>，池外字越多它就越宽（这是「缺字」的代价，不是估计出的真实人数）。</div>` : ""}
-      ${iv ? `<div class="mini">同名区间（P35）：同龄 <b>${APP.fmtDup(iv.year[0])}—${APP.fmtDup(iv.year[1])} 人/年</b>（${iv.year_basis}）；${
-        iv.all
-          ? `全国同名 <b>${iv.all[0] >= 10000 ? (iv.all[0] / 10000).toFixed(1) + "—" + (iv.all[1] / 10000).toFixed(1) + " 万人" : Math.round(iv.all[0]) + "—" + Math.round(iv.all[1]) + " 人"}</b>（${iv.all_basis}）`
-          : iv.kind === "aa_char" ? "只知是老一代常用字、没有名字级人数，<b>全龄尺不给上界</b>" : "全龄尺不适用（未进任何官方榜）"
-      }。两把尺单位不同，<b>不相加、不拼成一个区间</b>。</div>` : ""}
-      ${s.anc ? `<div class="mini">分年代（P33）：${
-        s.anc.kind === "nb" ? `这个名 2021 年是全国新生儿第 1 档热门，同龄同名直接取<b>官方实测 ${APP.fmtDup(s.anc.perYear)} 人/年</b>（不再靠模型估）`
-        : s.anc.kind === "aa" ? `这是<b>老名字</b>：同龄口径（按现在的起名热度）只有 ${APP.fmtDup(Math.round(s.dupModel || 0))} 人/年，明显偏低；官方全龄榜实测<b>全国同名约 ${(s.anc.total / 10000).toFixed(1)} 万人</b>（各年龄段合计）`
-        : s.anc.kind === "aa_rank" ? `这是<b>老名字</b>：${s.anc.note}（第 ${s.anc.rank} 位），官方未公布逐名人数，同档量级约 20—30 万人；按现在的起名热度算同龄同名只有 ${APP.fmtDup(Math.round(s.dupModel || 0))} 人/年，别拿这个数当真`
-        : `这是<b>老一代常用字</b>（${s.anc.chars.map(c => c[0] + " 第" + c[1] + "位").join("、")}），官方没有该名的人数；同龄口径会低估`}</div>` : ""}
-      ${(s.sage && s.sage.hit) ? `<div class="mini">同音分年代（P34）：${
-        s.sage.per.filter(p => p.rank).map(p => `${p.ch} 全龄第 ${p.rank} 常用字`).join("、")
-      }${s.sage.floor ? `；同族「伟」全国单字名就有 ${(s.sage.floor / 10000).toFixed(1)} 万人` : ""}——这些读音在上一代是超高频，真实同音名远多于上面的「同音/年」。这一档只作提示，<b>不并入数值</b>：两代人不共享同一张字表，乘个系数凑出来的数既不是同龄也不是全龄。</div>` : ""}
-      <div class="mini">81 数理吉凶不做判定、不计分：同一名字换一套笔画口径，五格数就变，吉凶结论跟着翻，说明它不是名字的属性。</div>
+      <details class="morebox subdetail" style="margin-top:10px">
+        <summary><b>其余明细</b><span class="mini" style="color:#8b95a6">（五格 · 粤拼 · 音韵路 · 同名区间与分年代 · 81 数理为什么不计分）</span></summary>
+        <div class="morebody">
+        ${s.euph ? `<div class="mini">顺口度：${s.euph.notes.join("、") || "无特别加减"}　<span class="mini">（平仄全交替 +0.16／全同 −0.20；相邻同调 −0.07；上声连读 −0.06；双声叠韵 −0.09；同音节 −0.25；去声收尾 +0.06；开口收尾 +0.08；全鼻音 −0.05）</span></div>` : ""}
+        <div class="mini">粤拼：${chars.map((c, k) => `${c.c} ${s.cant[k] || c.j || "—"}`).join("｜")}${
+          s.cantHit.length ? `　<b style="color:#a2540a">忌讳命中：${s.cantHit.join("、")}</b>` : "　连读无撞音"}</div>
+        <div class="mini">音韵路：${chars.map((c, k) => `${c.c} 字义${c.w}·音韵${c.y || "—"}(${s.dualHit[k]})`).join("｜")}　<span class="mini">两路同值仅占全表 9.9%，故只作旁证加分，不覆盖字义取值</span></div>
+        <div class="mini">喜用来自 bazi_core：${prof.favored.join("、")}（首用权重 1.0／次用 0.8／第三 0.7／中性 0.3／慎用 −0.4）</div>
+        <div class="mini">五格（${CURRENT.mode === "kx" ? "康熙" : "简体"}）：天 ${s.wuge.天格}／人 ${s.wuge.人格}／地 ${s.wuge.地格}／外 ${s.wuge.外格}／总 ${s.wuge.总格}｜三才 ${s.sancai}｜人格数理 ${s.renWx}</div>
+        ${chars.some(c => (D.poly || []).includes(c.c))
+          ? `<div class="mini">多音字提示：${chars.filter(c => (D.poly || []).includes(c.c)).map(c => c.c).join("、")} 本表取 ${chars.filter(c => (D.poly || []).includes(c.c)).map(c => c.p).join("、")}，请家长确认读音。</div>` : ""}
+        <div class="mini">同名估算（${CURRENT.prov || "全国"}）：只算同字 <b>${APP.fmtDup(s.dupChar)}</b> 人/年，同音族 <b>${APP.fmtDup(s.dupSound)}</b> 人/年（×${(s.dupSound / Math.max(s.dupChar, 1e-6)).toFixed(1)}，如 子涵＝梓涵）；本表按「${CURRENT.dupMode === "sound" ? "同字＋同音" : "只算同字"}」取 <b>${APP.fmtDup(s.dup)}</b>，档位「${APP.dupLevel(s.dup)}」${CURRENT.prov && s.dupMult && Math.abs(s.dupMult - 1) > 0.02 ? `；已按${CURRENT.prov}姓氏集中度「${CURRENT.surname}」×${s.dupMult.toFixed(2)}` : ""}；同音按音节族算、不分声调。</div>
+        ${s.sIv ? `<div class="mini">同音区间（P37）：<b>${APP.fmtDup(s.sIv.lo)}—${APP.fmtDup(s.sIv.hi)} 人/年</b>（×${s.sIv.ratio.toFixed(2)}）。下界只算名池同音字，上界把池外同音字按「无证据字上界 0.08%」全补进来——${s.sIv.per.map(p => `${p.ch} 的 ${p.syl} 族池内 ${p.pool}/${p.all} 字`).join("、")}。上界是<b>规则允许的最大值</b>，池外字越多它就越宽（这是「缺字」的代价，不是估计出的真实人数）。</div>` : ""}
+        ${iv ? `<div class="mini">同名区间（P35）：同龄 <b>${APP.fmtDup(iv.year[0])}—${APP.fmtDup(iv.year[1])} 人/年</b>（${iv.year_basis}）；${
+          iv.all
+            ? `全国同名 <b>${iv.all[0] >= 10000 ? (iv.all[0] / 10000).toFixed(1) + "—" + (iv.all[1] / 10000).toFixed(1) + " 万人" : Math.round(iv.all[0]) + "—" + Math.round(iv.all[1]) + " 人"}</b>（${iv.all_basis}）`
+            : iv.kind === "aa_char" ? "只知是老一代常用字、没有名字级人数，<b>全龄尺不给上界</b>" : "全龄尺不适用（未进任何官方榜）"
+        }。两把尺单位不同，<b>不相加、不拼成一个区间</b>。</div>` : ""}
+        ${s.anc ? `<div class="mini">分年代（P33）：${
+          s.anc.kind === "nb" ? `这个名 2021 年是全国新生儿第 1 档热门，同龄同名直接取<b>官方实测 ${APP.fmtDup(s.anc.perYear)} 人/年</b>（不再靠模型估）`
+          : s.anc.kind === "aa" ? `这是<b>老名字</b>：同龄口径（按现在的起名热度）只有 ${APP.fmtDup(Math.round(s.dupModel || 0))} 人/年，明显偏低；官方全龄榜实测<b>全国同名约 ${(s.anc.total / 10000).toFixed(1)} 万人</b>（各年龄段合计）`
+          : s.anc.kind === "aa_rank" ? `这是<b>老名字</b>：${s.anc.note}（第 ${s.anc.rank} 位），官方未公布逐名人数，同档量级约 20—30 万人；按现在的起名热度算同龄同名只有 ${APP.fmtDup(Math.round(s.dupModel || 0))} 人/年，别拿这个数当真`
+          : `这是<b>老一代常用字</b>（${s.anc.chars.map(c => c[0] + " 第" + c[1] + "位").join("、")}），官方没有该名的人数；同龄口径会低估`}</div>` : ""}
+        ${(s.sage && s.sage.hit) ? `<div class="mini">同音分年代（P34）：${
+          s.sage.per.filter(p => p.rank).map(p => `${p.ch} 全龄第 ${p.rank} 常用字`).join("、")
+        }${s.sage.floor ? `；同族「伟」全国单字名就有 ${(s.sage.floor / 10000).toFixed(1)} 万人` : ""}——这些读音在上一代是超高频，真实同音名远多于上面的「同音/年」。这一档只作提示，<b>不并入数值</b>：两代人不共享同一张字表，乘个系数凑出来的数既不是同龄也不是全龄。</div>` : ""}
+        <div class="mini">81 数理吉凶不做判定、不计分：同一名字换一套笔画口径，五格数就变，吉凶结论跟着翻，说明它不是名字的属性。</div>
+        </div>
+      </details>
     </div>`;
 }
 </script>
