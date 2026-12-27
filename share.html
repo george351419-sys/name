@@ -85,7 +85,7 @@ body.hasbar{padding-bottom:150px}
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
   window.__BASE = B;
-  ["data.js?v=2.31.24", "app.js?v=2.31.24", "report.js?v=2.31.24"].forEach(function (f) {
+  ["data.js?v=2.31.25", "app.js?v=2.31.25", "report.js?v=2.31.25"].forEach(function (f) {
     document.write('<script src="' + B + f + '"><\/script>');
   });
 })();
@@ -93,9 +93,9 @@ body.hasbar{padding-bottom:150px}
 <script>
 (function () {
   var miss = [];
-  if (typeof window.DATA === "undefined") miss.push("data.js?v=2.31.24");
-  if (typeof window.APP === "undefined") miss.push("app.js?v=2.31.24");
-  if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.31.24");
+  if (typeof window.DATA === "undefined") miss.push("data.js?v=2.31.25");
+  if (typeof window.APP === "undefined") miss.push("app.js?v=2.31.25");
+  if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.31.25");
   if (miss.length) {
     document.write(miss.map(function (f) { return '<script src="' + f + '"><\/script>'; }).join(""));
   }
