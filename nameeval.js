@@ -148,17 +148,31 @@
     return { upper: u, lower: l, moving: mv, stages, score: r3(s) / 1000 };
   }
 
-  function points(sSt, gSt, g2St, zn) {
+  /* P175：能量点＝核心 7 点（各 2 份）＋父母姓算出来的 6 个关系点（各 0.5 份），按份数加权平均。
+     opt = { fsN, msN }：父格／母格（姓笔画＋该亲生肖地支序数），缺一个就整组不进分母——
+     没填父母姓时全是 2 份，加权平均退回等权平均，与旧版分数一字不差。 */
+  const W_PT_CORE = 2.0, W_PT_EXT = 0.5;
+  function points(sSt, gSt, g2St, zn, opt) {
     const defs = [
       ["天格", "早年运势", sSt], ["人格", "中年运势，六亲关系中代表自己", gSt],
       ["地格", "晚年运势", g2St], ["财格", "自己的财运", sSt + gSt],
       ["灵格", "与外界总体关系", zn], ["总格", "总体运势", sSt + gSt + zn],
       ["机缘宫", "自己的机遇情况", zn + gSt]
     ];
+    const fsN = (opt && opt.fsN) || 0, msN = (opt && opt.msN) || 0;
+    const ext = (fsN && msN) ? [
+      ["长辈", "父格+母格，看与长辈的缘分", fsN + msN],
+      ["异性缘", "长辈＋生肖，看异性缘厚薄", fsN + msN + zn],
+      ["情人", "父格＋生肖", fsN + zn],
+      ["配偶", "母格＋生肖", msN + zn],
+      ["财帛宫", "父格+母格+名+字，看财帛", fsN + msN + gSt],
+      ["事业宫", "父格+母格+名+字+生肖，看事业", fsN + msN + gSt + zn]
+    ] : [];
     const rd = dz(gSt), rdw = DZWX[rd], rb = bg(gSt);
     const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
     const out = [];
-    for (const [key, meaning, v] of defs) {
+    const all = defs.map(d => [d[0], d[1], d[2], W_PT_CORE]).concat(ext.map(d => [d[0], d[1], d[2], W_PT_EXT]));
+    for (const [key, meaning, v, w] of all) {
       if (!v || v <= 0) continue;
       const d = dz(v), dw = DZWX[d];
       const f = key === "人格" ? "大吉" : cmpWx(dw, rdw);
@@ -166,10 +180,15 @@
       const b = bg(v), st = star(b, rb);
       const sw = st ? st[1] : null;
       out.push({ key, meaning, value: v, dizhi: d, dizhiWx: dw, fortune: f, relation: rl, bagua: b,
-        star: st ? st[0] : null, starWx: sw, starFortune: sw ? (key === "人格" ? "大吉" : cmpWx(sw, rsw)) : null });
+        star: st ? st[0] : null, starWx: sw, starFortune: sw ? (key === "人格" ? "大吉" : cmpWx(sw, rsw)) : null,
+        w });
     }
-    const s = out.length ? out.reduce((a, p) => a + FS[p.fortune], 0) / out.length : 0;
-    return { renDizhi: rd, renDizhiWx: rdw, points: out, score: r3(s) / 1000 };
+    let den = 0, num = 0;
+    for (const p of out) { den += p.w; num += FS[p.fortune] * p.w; }
+    const s = den ? num / den : 0;
+    return { renDizhi: rd, renDizhiWx: rdw, points: out, score: r3(s) / 1000,
+             wCore: W_PT_CORE, wExt: W_PT_EXT, fsN: fsN || null, msN: msN || null,
+             hasParent: ext.length > 0, fsNStrokes: (opt && opt.fsN) || 0, msNStrokes: (opt && opt.msN) || 0 };
   }
 
   /* zodiacOf(年柱)：「丙午」→ 7（马）。没生辰时返回 null。 */
@@ -180,7 +199,7 @@
   }
 
   /* score：strokeOf(ch, mode) 由调用方给（web 侧是 MAP[ch]._kx/_cn）。 */
-  function score(surname, given, zodiac, strokeOf, mode) {
+  function score(surname, given, zodiac, strokeOf, mode, parent) {
     const chars = Array.from(given || "");
     if (chars.length !== 2) return { ok: false, why: "这套算法要求一个「名」一个「字」，单字名不适用" };
     const st = ch => strokeOf(ch, mode) || 0;
@@ -189,7 +208,7 @@
     if (!zodiac) return { ok: false, why: "这套算法要生肖（立春为界）才能算灵格、总格、机缘宫与动爻" };
     const sSt = Array.from(surname).reduce((a, c) => a + st(c), 0);
     const gSt = chars.reduce((a, c) => a + st(c), 0);
-    const ep = points(sSt, gSt, st(chars[1]), zodiac);
+    const ep = points(sSt, gSt, st(chars[1]), zodiac, parent || null);
     const pl = plum(sSt, gSt, zodiac);
     return { ok: true, score: r3((ep.score + pl.score) / 2) / 1000, energy: ep, plum: pl, x: gSt, mode: mode || "kx" };
   }

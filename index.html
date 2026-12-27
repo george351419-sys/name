@@ -561,7 +561,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <option value="auto" selected>自动放宽（默认）</option>
             <option value="strict">严格剔除</option>
             <option value="off">完全不筛</option>
-          </select></div>
+          </select>
+          <div class="mini" id="gatenote">「整名走忌」拦的是什么：每个字先有一个权重（喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15），名的两个字取平均，<b>低于 0.5 就不进候选</b>——0.5 的意思大致是「两个字不能都只是中立，至少一个字得踩在喜用上」。它<b>不看右边权重滑杆</b>，所以五行契合拖到 0 也照拦：它管的是「别推荐明显不对的名字」，不是打分。凑不够时会自动放宽，放宽过的名字在名单里带标记。</div></div>
           <div class="wide"><label>两字同补主用</label><select id="both">
             <option value="off">关（两个字不会同时落在首用五行）</option>
             <option value="allow" selected>允许（默认，能出「双补水」这类）</option>
@@ -675,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">166 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">167 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -876,7 +877,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>164. 手机上那个勾选框原来只有 13 像素宽——手指点不准，现在给成 22 像素、触摸区 34 像素。</b><span class="mini" style="color:#8b95a6">手机是主用场景，勾两个名字出对比表是最常做的事，可它一直是个 13px 宽的小方框（高度还是被行高拉成 42px 的怪形状），旁边就是总分，指头稍偏就点在分数上。<b>① 改了什么</b>：卡片右上角给一块 34×34 的触摸区、里面放 22px 的方框，姓名与总分的右内边距让到 44／38px，勾选框不再和分数挤在一起；已勾上是实心蓝底白勾，一眼看得出。<b>② 加了三项真跑断言</b>（手机视口）：勾选框 ≥20px 且中心没被别的元素盖住；只勾一个时真勾上并弹出「已勾：XX　再勾一个就出对比表」；再勾第二个真出 10 项对比表（11 行）。<b>③ 反向验证</b>：把勾选框压回 12px，第一条立刻报红「12×12」——注意另外两条仍然绿，说明它能点、只是难点准，这种差别只有量尺寸才看得出来。<b>边界</b>：这三项只验尺寸与点击是否命中，不验手指的真实落点分布（没法在无头环境模拟抖手）。</span><br>
   <b>165. 结果区不再用说明挡名字：黄框／绿框／补充说明各收成一条折叠（标题带数字）；单名详情多一张「这个分怎么算出来的」逐项表，到每一项的加减。</b><span class="mini" style="color:#8b95a6"><b>① 结果区为什么变干净了</b>：以前从上到下是「名额不足黄框 → 地格硬筛绿框 → 补充说明十条 → 才开始出名字」，第一屏全是说明，第一次来的人会以为要先读懂才能用。现在黄框、绿框合成一条「为什么只有这些·哪些被筛掉了」，补充说明另收一条并挪到<b>主表下面</b>；两条都默认收起，<b>但数字写进标题</b>（「要 50 个、只凑出 47 个」「地格硬筛拦掉 9 个」），点开才看原因——异常仍然一眼可见，不再顶开正文。<b>② 详情多了一张对账表</b>：八项「得分 × 权重 ＝ 贡献」逐行列出，依据写到每一项：五行契合给逐字（璐 属金·次用·字重 0.80／梅 属木·首用·字重 1.00 → 平均 0.900 → (raw+1)/2）、喜用覆盖给命中的字（主喜用「木」命中梅 0.6，其余喜用命中璐·金 再 0.4）、顺口给加减条目、字质给每字证据档与名感档、雅度给星级、稀缺给字频、字形给康熙/简体笔画、方言给粤拼、无定向给占比、爆款降权给扣减。<b>③ 末行是对账，不是总结</b>：现算「逐项相加 0.941 vs 页面总分 0.941，差 +0.000」，差超过 ±0.0021 就直接写「对不上＋差多少」；另写明五格／梅花三卦／81 数理／同名人数<b>不进总分</b>（只作展示或同分排序），所以换个笔画口径总分不会变。<b>④ 手机端重排</b>：这张表在 390 宽原本被挤成「依据只剩一个字宽」，现在改成网格卡片——第一行「分项 分 0.950 ×10% ＝ 0.090」，依据另起一行整宽，页面无横向溢出（scrollWidth 390 ＝ clientWidth 390）。<b>⑤ 一处口径冲突，按你这次的指示改</b>：页脚第 148 条曾定「凑不够／门槛放宽／补不满」三条例外<b>强制展开</b>，本版取消强制展开，改为把这三个数字写进折叠标题。<b>边界</b>：折叠只改顺序与显示，分数、排名、筛选一个字没动——实测同一盘（陶／陈／王／虎／牛，2026-12-21 10:00 女）前 3 名仍是璐梅 0.941、芷瑶 0.933、瑾茜 0.929；「对得上」是按当前权重现算的，按位指定五行（喜用覆盖权重被重分摊）时会显式报「对不上＋差值」，不粉饰。</span><br>
   <b>166. 对比表先说清「分数怎么算的」：每个名字逐项列「得分 × 权重 ＝ 贡献」再小计对账（原来的地格／财格／梅花等逐格对比整段保留在下面）；五行契合从固定 10 个点里退出，默认 0＝不进分、可拖到 0.05；字形默认从 5% 提到 15%（上限放到 20%），单名详情另开一张「字形怎么算」表，把七格与三卦的吉凶、得分逐条写明。</b><span class="mini" style="color:#8b95a6"><b>① 对比表为什么要在最上面</b>：勾三五个名字一起看时，人真正想比的是「差的那 0.001 从哪来」，而原来的表只有地格／财格／灵格／总格／梅花这些<b>不进总分</b>的逐格数——看完了还不知道分怎么来的。现在第一段就是分数拆解：五行／覆盖／顺口／字质／字形／雅度／稀缺／搭配（方言、无定向罚、爆款降权按需），每格写「0.950 × 18.7% ＝ 0.178」，最后一行「小计」把各项贡献相加，与「总分」的差在 ±0.002 内写「对得上」、超出就写「对不上＋差多少」。算小计的权重取的是<b>同一个函数</b>（页面总分用的那把尺），不是另写一份。<b>② 五行契合降权到你指定的位置</b>：它原来占固定 10 个百分点，实测在候选集里只差 0.07（给再高也只是整体平移），现在默认 0＝不进分，高级设置里给了滑杆，最高 0.05。剩下六项按原比例把 100 重新摊回去（覆盖 22／雅度 27／顺口 24／字质 14／稀缺 6／搭配 7），相对份额一点没变。<b>③ 字形从 5% 到 15%</b>：上限同时从 5% 放到 20%，滑杆默认停在 15%。<b>④ 字形逐格表</b>：单名详情里「这个分怎么算出来的」下面多一块，上半张是七格（天格／人格／地格／财格／灵格／总格／机缘宫）各写「数／吉凶／得分／与人格的地支关系／九星」，下半张三卦（本／互／变）各写「体→用／生克／吉凶／0.7×生克分＋0.3×卦象档 ＝ 本阶段分」，末尾写「能量＝七格平均、梅花＝三卦平均、字形＝两者各一半」并逐条对账。<b>边界（写清楚，不粉饰）</b>：吉凶换分数（大吉1.0／吉0.8／小吉0.6／小凶0.3／凶0.3／大凶0）是本仓库自己补的，原仓库只给吉凶档；<b>小凶与凶同分</b>；父母／配偶／财帛宫／事业宫那 17 个点没有父母数据，一律<b>不算</b>，不是算成吉；五行默认 0 之后「整名走忌」的硬门槛仍在（不看权重、只看字有没有整体偏忌），所以会出现「不计分但仍在筛」——这是故意的，门槛管的是「别推荐明显不对的名字」，不是打分。分数会整体变化：同一盘同一批候选，字形从 5% 抬到 15% 后名次会重排，旧分享链接里的分数是按旧权重冻结的，不会跟着变。</span><br>
-    </div>
+    <b>167. 字形那一分整个摊开了：能量从「7 格普通平均」改成「按份数加权平均」——核心 7 格各 2 份，填了父姓母姓＋父母生肖才有的 6 个关系点各 0.5 份；单名详情的字形表加「含义／份数」两列、按核心/关系分节、小计写成 Σ(得分×份数)÷份数；勾选对比第②段从「5 格＋梅花卦名」改成逐格对比（7 核心＋6 关系＋能量小计＋三卦逐卦＋梅花小计＋字形分与贡献）；「整名走忌」门槛与那句「17 个点一律不算」都改成了白话。</b><span class="mini" style="color:#8b95a6"><b>① 你问的第 4 条（能量为什么只有 7 格、财帛宫/事业宫/夫妻宫去哪了）</b>：原来只算天格／人格／地格／财格／灵格／总格／机缘宫这 7 个，是因为另 6 个（长辈／异性缘／情人／配偶／财帛宫／事业宫）<b>要父母信息</b>——父格＝父姓笔画＋父生肖序数、母格同理（与笔画带扫描那条算式完全一样）。现在填了父姓母姓与父母生肖就补进这 6 个，各 <b>0.5 份</b>；核心 7 格各 <b>2 份</b>，能量＝Σ(得分×份数)÷总份数。份数就是系数：核心格说话算两份、关系格半份，因为后者是从父母那边推的远处关系。<b>② 没填父母信息时分数一字不动</b>：13 个格的份数都相同（2 份）时，加权平均退回普通平均——16 例逐例对账平均差 +0.0000，历史分享码里的分数不会漂。<b>③ 那句「17 个点一律不算」改成人话</b>：17 是<b>原仓库 NameEvaluation 那张表的点数</b>（其中 6 个要父母姓与父母生肖），本引擎核心能算 7 个、填了父母信息再补 6 个，不是「有 17 个格被丢掉」；没填的那 6 个<b>不进分母，不是按 0 分算</b>——按 0 分算会把没填数据的名字冤枉低一截。<b>④ 对比表第②段</b>：现在逐行是 7 个核心格（数·吉凶（地支关系）＋得分／份数）、6 个关系点、能量（加权，写出 Σ 算式与份数总数）、梅花三卦逐卦（卦·吉凶、体→用、生克、本阶段分）、梅花（三卦平均）、字形分＝（能量＋梅花）÷2 及乘权重后的贡献。<b>⑤ 「整名走忌」门槛</b>：每个字先有权重（喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15），名的两字取平均 <b>&lt; 0.5 就直接不进候选</b>；它不看权重滑杆，所以五行契合拖到 0 也照拦（门槛管「别推荐明显不对的名字」，不是打分），凑不够时自动放宽并在名单里标出来——门槛下拉下面现在有一句白话把这事写清。<b>边界</b>：填了父母信息的名字分数会与旧版不同（这是新增数据带来的变化，不是漂移）；父母生肖用「子鼠=1…亥猪=12」的地支序数，是项目自定口径。</span><br>
+</div>
     </details>
   </div>
 </div>
@@ -908,7 +910,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-74/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-75/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -2189,7 +2191,7 @@ $("go").onclick = () => {
     }
     const picked = sel.map(i => list[i]).filter(Boolean).concat(yaPicked);
     box.innerHTML = "<div style='margin:2px 0 6px'><b>对比这 " + picked.length + " 个</b>"
-      + "<span class='mini'>　分两段：① 每个名字的分数拆解（得分×权重＝贡献，逐项列）　② 原来的 10 项逐格对比（地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花）</span>"
+      + "<span class='mini'>　分两段：① 分数拆解（得分×权重＝贡献）　② 「字形」那一分摊开（7 核心格＋6 关系点＋三卦，带份数）</span>"
       + "<button id='cmpCardBtn' style='margin-left:8px;font-size:12px;padding:1px 9px;width:auto;min-width:0'>⤓ 对比卡（A5 一张 · 可截图 / 打印）</button></div>"
       + (window.REPORT && REPORT.cmpTable ? REPORT.cmpTable(picked, CURRENT) : "");
     const cb2 = box.querySelector("#cmpCardBtn");
@@ -2592,40 +2594,59 @@ function shapeBreakHTML(s) {
       + `<b>字形怎么算：</b>这一名算不出来——${(ne && ne.why) || "缺笔画或生肖，五格·梅花跑不起来"}。字形分按 0 计，权重照旧让出。</div>`;
   }
   const f3 = v => (v == null || !isFinite(v)) ? "—" : (Math.round(v * 1000) / 1000).toFixed(3);
-  const fS = v => (v == null || !isFinite(v)) ? "—" : (Math.round(v * 1000) / 1000).toFixed(3);
   const pts = ne.pts || [], stg = ne.stages || [];
-  const avgE = pts.length ? pts.reduce((a, p) => a + (SHAPE_FS[p.f] || 0), 0) / pts.length : null;
+  const EXT = ["长辈", "异性缘", "情人", "配偶", "财帛宫", "事业宫"];
+  const core = pts.filter(p => EXT.indexOf(p.k) < 0), ext = pts.filter(p => EXT.indexOf(p.k) >= 0);
+  const den = pts.reduce((a, p) => a + (p.w || 0), 0);
+  const num = pts.reduce((a, p) => a + (p.w || 0) * (SHAPE_FS[p.f] || 0), 0);
+  const avgE = den ? num / den : null;
   const avgP = stg.length ? stg.reduce((a, g) => a + (g.sc || 0), 0) / stg.length : null;
   const wShape = (CURRENT.shapeW == null ? 0.15 : CURRENT.shapeW);
   const contrib = (s.parts && s.parts.shape != null ? s.parts.shape : ne.score) * wShape;
 
   const mark = f => `<span style="color:${/大吉|吉$/.test(f) && f !== "小凶" ? "#14532d" : (f === "小凶" || f === "凶" || f === "大凶" ? "#a2402f" : "#5a6678")}">${f || "—"}</span>`;
-  const pRow = p => `<tr><td data-l="格"><b>${p.k}</b></td><td class="sc" data-l="数">${p.v == null ? "—" : p.v}</td>`
-    + `<td class="sc" data-l="吉凶">${mark(p.f)}</td><td class="sc" data-l="得分">${fS(SHAPE_FS[p.f])}</td>`
+  const pRow = p => `<tr><td data-l="格"><b>${p.k}</b></td>`
+    + `<td class="mini" data-l="含义">${p.mean || "—"}</td>`
+    + `<td class="sc" data-l="数">${p.v == null ? "—" : p.v}</td>`
+    + `<td class="sc" data-l="吉凶">${mark(p.f)}</td><td class="sc" data-l="得分">${f3(SHAPE_FS[p.f])}</td>`
+    + `<td class="sc" data-l="份数">${p.w == null ? "—" : p.w}</td>`
     + `<td class="mini" data-l="地支关系">${p.rel && p.rel !== "无" ? p.rel : "—"}</td>`
     + `<td class="mini" data-l="九星">${p.star || "—"}</td></tr>`;
+  const secRow = txt => `<tr><th colspan="8" style="text-align:left;background:#f6f1e4;color:#7a4a12;font-weight:600">${txt}</th></tr>`;
   const gRow = g => `<tr><td data-l="阶段"><b>${g.name}（${g.kind}）</b></td><td data-l="卦">${g.hex}</td>`
     + `<td data-l="体→用">${g.body || "—"}${g.bw || ""} → ${g.use || "—"}${g.uw || ""}</td>`
     + `<td class="mini" data-l="生克">${g.rel || "—"}</td><td class="sc" data-l="吉凶">${mark(g.f)}</td>`
-    + `<td class="sc" data-l="生克分">${fS(SHAPE_FS[g.f])}</td><td class="mini" data-l="卦象档">${g.hexa || "—"}${g.hard ? "<b>（难卦封顶）</b>" : ""}</td>`
-    + `<td class="sc" data-l="本阶段分"><b>${fS(g.sc)}</b></td></tr>`;
+    + `<td class="sc" data-l="生克分">${f3(SHAPE_FS[g.f])}</td><td class="mini" data-l="卦象档">${g.hexa || "—"}${g.hard ? "<b>（难卦封顶）</b>" : ""}</td>`
+    + `<td class="sc" data-l="本阶段分"><b>${f3(g.sc)}</b></td></tr>`;
 
   return `<div style="margin:14px 0 0;padding:10px 12px;background:#fbf7ef;border:1px solid #ecdfc8;border-radius:8px;font-size:12.5px;line-height:1.6">`
     + `<div style="margin-bottom:6px"><b>字形（五格·梅花）怎么算出来的</b>　`
-    + `字形分 <b>${f3(ne.score)}</b> ＝ 能量 ${f3(ne.energy)} 与 梅花 ${f3(ne.plum)} 各一半；× 权重 ${(wShape * 100).toFixed(0)}% ＝ 贡献 <b>${fS(contrib)}</b></div>`
-    + `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="sbtbl sbt" style="font-size:12.5px;min-width:520px"><thead>`
-    + `<tr><th style="width:82px">格</th><th style="width:52px">数</th><th style="width:60px">吉凶</th><th style="width:52px">得分</th><th style="width:96px">与人格地支</th><th>九星</th></tr>`
-    + `</thead><tbody>${pts.map(pRow).join("")}</tbody></table></div>`
-    + `<div class="mini" style="margin:4px 0 8px">能量 ＝ 这 ${pts.length} 个格按吉凶折分后的平均 ＝ ${fS(avgE)}`
-    + `（大吉 1.0／吉 0.8／小吉 0.6／小凶 0.3／凶 0.3／大凶 0；<b>小凶与凶同分</b>——原仓库只给吉凶档、没给分，这个换算是本仓库补的）。`
-    + `父母/配偶/财帛宫/事业宫那 17 个点本引擎没有父母数据，<b>一律不算</b>，不是算成吉。</div>`
+    + `字形分 <b>${f3(ne.score)}</b> ＝ 能量 ${f3(ne.energy)} 与 梅花 ${f3(ne.plum)} 各一半；× 权重 ${(wShape * 100).toFixed(0)}% ＝ 贡献 <b>${f3(contrib)}</b></div>`
+    + `<div class="mini" style="margin:0 0 6px;color:#6b4a1c">这一套一共 <b>${pts.length}</b> 个格：核心 ${core.length} 个（天格／人格／地格／财格／灵格／总格／机缘宫，<b>各 2 份</b>）`
+    + `＋ 关系 ${ext.length} 个（长辈／异性缘／情人／配偶／财帛宫／事业宫，<b>各 0.5 份</b>，要你填的父姓母姓与父母生肖才算）。`
+    + `份数就是系数：核心格说话算两份，关系格算半份，因为关系格的数是从父母那边推出来的、远处的关系，说话没那么重。</div>`
+    + `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="sbtbl sbt" style="font-size:12.5px;min-width:640px"><thead>`
+    + `<tr><th style="width:66px">格</th><th style="width:150px">含义</th><th style="width:44px">数</th><th style="width:52px">吉凶</th><th style="width:48px">得分</th><th style="width:44px">份数</th><th style="width:84px">与人格地支</th><th>九星</th></tr>`
+    + `</thead><tbody>`
+    + secRow(`核心 ${core.length} 格 · 各 2 份（有姓、有名、有生肖就能算）`)
+    + core.map(pRow).join("")
+    + (ext.length ? secRow(`关系 ${ext.length} 点 · 各 0.5 份（填了父姓母姓＋父母生肖，父格＝父姓笔画＋父生肖序数、母格同理）`) + ext.map(pRow).join("")
+        : secRow(`关系 6 点 · 这次没填父母姓与父母生肖，所以 0 个——它们不进分母，不是按 0 分算`))
+    + `<tr><th>能量</th><td colspan="4" class="mini" data-l="算式">Σ(得分×份数) ÷ 总份数 ＝ ${num.toFixed(3)} ÷ ${den.toFixed(1)}</td>`
+    + `<td class="sc" colspan="3" data-l="结果"><b>${f3(ne.energy)}</b></td></tr>`
+    + `</tbody></table></div>`
+    + `<div class="mini" style="margin:4px 0 8px">吉凶折分：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.3／凶 0.3／大凶 0`
+    + `（<b>小凶与凶同分</b>——原仓库只给吉凶档、没给分，这个换算是本仓库补的）。`
+    + `没填父母姓时 ${core.length} 个格全是 2 份，加权平均就退回普通平均，与旧版一字不差；填了才变成 ${pts.length} 个格的加权平均。`
+    + `早先那句「父母／配偶／财帛宫／事业宫那 17 个点一律不算」说的是<b>原仓库那张表的总点数</b>（17 个，其中 6 个要父母姓与父母生肖），`
+    + `本引擎核心能算 7 个，填了父母信息再补 6 个，不是「有 17 个格被丢掉」。</div>`
     + `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="sbtbl sbt" style="font-size:12.5px;min-width:560px"><thead>`
     + `<tr><th style="width:96px">阶段</th><th style="width:64px">卦</th><th style="width:120px">体 → 用</th><th style="width:76px">生克</th><th style="width:52px">吉凶</th><th style="width:52px">生克分</th><th style="width:76px">卦象档</th><th style="width:56px">本阶段分</th></tr>`
     + `</thead><tbody>${stg.map(gRow).join("")}</tbody></table></div>`
-    + `<div class="mini" style="margin-top:4px">梅花 ＝ 三卦平均 ＝ ${fS(avgP)}；每卦 ＝ <b>0.7×体用生克分 + 0.3×卦象档分</b>`
+    + `<div class="mini" style="margin-top:4px">梅花 ＝ 三卦平均 ＝ ${f3(avgP)}；每卦 ＝ <b>0.7×体用生克分 + 0.3×卦象档分</b>`
     + `（生克：比肩/用生体 1.0、体克用 0.8、用克体 0.3；卦象档按六十四卦分级；四大难卦封顶，生克再好也压住）。`
     + `动爻 ${ne.moving || "—"}；本卦 ${ne.upper || "—"}上${ne.lower || "—"}下。</div>`
-    + `<div class="mini" style="margin-top:6px">对账：能量 ${fS(ne.energy)} 与上表平均 ${fS(avgE)} 应一致；梅花 ${fS(ne.plum)} 与 ${fS(avgP)} 应一致；`
+    + `<div class="mini" style="margin-top:6px">对账：能量 ${f3(ne.energy)} 与上表 Σ(得分×份数)÷份数 应一致；梅花 ${f3(ne.plum)} 与 ${f3(avgP)} 应一致；`
     + `字形 ${f3((ne.energy + ne.plum) / 2)} ＝ (${f3(ne.energy)} + ${f3(ne.plum)})/2；页面字形项得分 ${f3(s.parts && s.parts.shape)}，`
     + `${Math.abs((ne.score || 0) - ((s.parts && s.parts.shape) || 0)) <= 0.002 ? "<b style='color:#14532d'>对得上</b>" : "<b style='color:#a2402f'>对不上</b>"}。</div>`
     + `</div>`;
