@@ -81,13 +81,17 @@
     #mainTbl tbody tr.row:nth-child(even){background:#fcfdff}
     #mainTbl tbody tr.row td{border:0;padding:0;text-align:left;font-size:13px;min-width:0;overflow:hidden;
       text-decoration:none!important;background:transparent!important}
-    #mainTbl tbody td[data-l="选"]{position:absolute;right:11px;top:10px;padding:0;overflow:visible}
+    /* P172：手机上勾选框原来只有 13px 宽、高 42（被行高拉出来），手指很难点准；
+       现在给成 34×34 的触摸区、里面一颗 22px 的方框，并把姓名与总分的右内边距让到 42px，免得压住。 */
+    #mainTbl tbody td[data-l="选"]{position:absolute;right:6px;top:6px;padding:0;overflow:visible;
+      width:34px;height:34px;display:flex;align-items:center;justify-content:center;z-index:2}
+    #mainTbl tbody td[data-l="选"] input{width:22px;height:22px;margin:0;cursor:pointer;accent-color:#1a4bd8}
     #mainTbl tbody td[data-l="选"]::before{display:none!important}
     #mainTbl tbody td[data-l="#"]{display:none}
-    #mainTbl tbody td[data-l="姓名"]{grid-column:1 / span 2;grid-row:1;padding-right:26px;white-space:nowrap;overflow:visible}
+    #mainTbl tbody td[data-l="姓名"]{grid-column:1 / span 2;grid-row:1;padding-right:44px;white-space:nowrap;overflow:visible}
     #mainTbl tbody td[data-l="姓名"]::before{display:none!important}
     #mainTbl tbody td[data-l="姓名"] .rk{display:inline-block;margin-right:7px;font-size:12px;color:var(--sub);font-weight:400}
-    #mainTbl tbody td.sc{grid-column:3;grid-row:1;font-size:19px;text-align:right;align-self:center;padding-right:26px}
+    #mainTbl tbody td.sc{grid-column:3;grid-row:1;font-size:19px;text-align:right;align-self:center;padding-right:38px}
     #mainTbl tbody td.sc::before{display:none!important}
     #mainTbl tbody td[data-l="笔画"]{grid-column:1;grid-row:2}
     #mainTbl tbody td[data-l="地格"]{grid-column:2;grid-row:2}
@@ -838,6 +842,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>161. 冒烟测试现在会真的把页面打开、点一次「开始起名」——上一版那个「表头被撑成深蓝块」的错，当时测试是全绿的，全靠眼睛看出来。</b><span class="mini" style="color:#8b95a6"><b>① 新增一个真跑检查</b>：起无头浏览器打开本地页，填姓陶／父母陈王／虎牛／2026-12-21 10:00／女／50 个，真点一次「开始起名」，桌面 1420 与手机 390 各一遍。<b>② 它看四件事</b>：表里到底有没有候选行（挡住「页面白屏、点了没反应」这一类）、首行有没有 0—1 之间的分数和姓名（挡住「渲染出来一片空白/NaN」）、整页有没有横向溢出（<code>scrollWidth</code> 必须等于 <code>clientWidth</code>）、控制台有没有报错；手机上另加一条「单张卡不超过 320px」。<b>③ 接进了冒烟</b>：任何一项红，整条冒烟就算失败；这台机器没有 chromium 时会明确打印「跳过（没跑不等于通过）」，设 <code>SMOKE_FAST=1</code> 可以只跑原来的文本断言。<b>④ 我反向验过它管用</b>：故意往页面主脚本末尾塞一句 <code>var x = ;</code>，它立刻报「0 行 + SyntaxError」并让冒烟失败，恢复后重新变绿——不是加了一个永远为真的摆设。<b>边界</b>：它只保证「页面能跑起来、有结果、不溢出、不报错」，<b>不验分数对不对</b>；分数对不对仍由 34 个真值样例对账和引擎两端口径一致性检查负责。</span><br>
   <b>162. 冒烟不只打开页面了：它现在会勾两个名字、点导出、点换一批——按钮在但点了没反应，这一版开始能查出来。</b><span class="mini" style="color:#8b95a6">上一版只验「页面能跑、出了行、不溢出」。可用户点的是按钮：勾选、导出、换批，这三条以前只有文本断言（代码里找得到函数名就算过），而「按钮在、点了没反应」「导出的文件是空的」正是最难看出来的那种坏。<b>① 勾两行 → 表下必须出那张 10 项对比表</b>（现在实测 11 行表格 + 对比卡按钮都在）。<b>② 点「导出报告」→ 必须真的落下一个文件</b>，并检查它够大（本次 399KB）、标题是「起名报告」、里面确实有第一名的名字。<b>③ 点「换一批」→ 新名单必须与上一批零重叠</b>，并读说明行确认它承认「已排掉 47 个」。<b>④ 反向验证过</b>：故意把「换一批」的点击接线剪断（按钮还在页面上），它立刻报红——「旧名单重叠 -1 个、__SEEN=0」，说明这断言不是摆设。<b>边界</b>：这三条只在桌面视口跑（手机视口省时间验排布）；分享链接那条没进来，因为它要先算几十秒、且早已有独立的长度校验。</span><br>
   <b>163. 分享链接也真开一遍：生成的 9KB 链接，要真能打开、真能解出同一个名字；解不出来就算失败。</b><span class="mini" style="color:#8b95a6">前两版验的是「页面能跑、按钮真点」，可「复制分享链接」这条一直是盲区——生成端一切正常，正是收链接的人才看得出空白。<b>① 怎么验</b>：点「复制分享链接」→ 等带 <code>#r=</code> 的地址出现（本次 9KB）→ 换成本地同一份 share.html（hash 原样）另开一页打开 → 断言正文里真出现第一名的名字（「陶璐梅」），并且只读页自己没抛错。<b>② 反向验证</b>：故意把解密那行打断（<code>throw new Error("故意打断解码")</code>），生成端仍然成功、链接照样 9KB，但打开后立刻报红「页面上找不到陶璐梅（正文 6312 字）」——这一类坏，只有真打开才看得见。<b>边界</b>：验证时用的是本地的 share.html（不依赖线上部署状态），所以它只证明这份代码能解回数据；线上是否部署了同一份，仍由 tag 校验负责。</span><br>
+  <b>164. 手机上那个勾选框原来只有 13 像素宽——手指点不准，现在给成 22 像素、触摸区 34 像素。</b><span class="mini" style="color:#8b95a6">手机是主用场景，勾两个名字出对比表是最常做的事，可它一直是个 13px 宽的小方框（高度还是被行高拉成 42px 的怪形状），旁边就是总分，指头稍偏就点在分数上。<b>① 改了什么</b>：卡片右上角给一块 34×34 的触摸区、里面放 22px 的方框，姓名与总分的右内边距让到 44／38px，勾选框不再和分数挤在一起；已勾上是实心蓝底白勾，一眼看得出。<b>② 加了三项真跑断言</b>（手机视口）：勾选框 ≥20px 且中心没被别的元素盖住；只勾一个时真勾上并弹出「已勾：XX　再勾一个就出对比表」；再勾第二个真出 10 项对比表（11 行）。<b>③ 反向验证</b>：把勾选框压回 12px，第一条立刻报红「12×12」——注意另外两条仍然绿，说明它能点、只是难点准，这种差别只有量尺寸才看得出来。<b>边界</b>：这三项只验尺寸与点击是否命中，不验手指的真实落点分布（没法在无头环境模拟抖手）。</span><br>
     </div>
     </details>
   </div>
@@ -870,7 +875,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-68/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-69/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
