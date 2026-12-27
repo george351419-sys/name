@@ -9,6 +9,7 @@
     PYTHONPATH=. python3 work/p79/mkcred.py            # 写出 web/cred.html
     PYTHONPATH=. python3 work/p79/mkcred.py --check    # 只比对不写
 """
+import csv
 import datetime
 import html
 import importlib.util
@@ -130,7 +131,7 @@ def build() -> str:
   </table>
   <p style="font-size:12px;color:#5b6572;line-height:1.85;margin:10px 0 2px">
     核对记录都随包发布：<code>naming/data/cant_check.csv</code>（粤拼 30 行）、
-    <code>yinyun_check.csv</code>（中古声母 12 行）、<code>yinyun_dual_check.csv</code>（可疑字 88 行）。
+    <code>yinyun_check.csv</code>（中古声母 12 行）、<code>yinyun_dual_check.csv</code>（可疑字 {DUALN} 行）。
     外部对照一律是<b>汉典（zdic.net）</b>,是二手汇编——它自己也会错，这一点算在软处里。
   </p>
 </div>
@@ -170,7 +171,9 @@ def build() -> str:
     return tpl.safe_substitute(
         CSS=CSS, VER=esc(ENGINE_VER),
         NOW=esc(datetime.datetime.now().strftime("%Y-%m-%d %H:%M")),
-        VROWS=vrows, UROWS=urows, IMPACT=esc(_fmt(n["impact"])))
+        VROWS=vrows, UROWS=urows, IMPACT=esc(_fmt(n["impact"])),
+        DUALN=len(list(csv.DictReader(open(os.path.join(ROOT, "naming/data/yinyun_dual_check.csv"),
+                                          encoding="utf-8-sig")))))
 
 
 def main() -> int:

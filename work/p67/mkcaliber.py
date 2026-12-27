@@ -357,7 +357,7 @@ def build() -> str:
     <li>表里的权重文案（<code>打分 0.38</code> 这类）由 <code>PROP_PCT</code> 生成，写错就自检失败——不是人抄的。</li>
     <li>区间与阈值（×0.75／×1.35／5／200／0.08%）钉在 <code>duplication.py</code> 的常数上。</li>
     <li>顺口、方言、五行的加减分（−0.25／−0.07／+0.16／−0.5 等）钉在 <code>euphony.py</code>、<code>dialect.py</code>、<code>scoring.py</code> 的源码字面量上。</li>
-    <li>页面/报告里引用自己规模的字（字库 1,223、义类 238）必须等于现算值，改数据不改文案就报错。</li>
+    <li>页面/报告里引用自己规模的字（字库 {POOL}、义类 {SEM}）必须等于现算值，改数据不改文案就报错。</li>
     <li>表里出现的每个数字都必须有出处：要么来自常数，要么在 <code>FREE_NUM</code> 里写清理由。冒出无主数字，单测直接失败。</li>
   </ul>
   $CHKLIST

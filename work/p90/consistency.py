@@ -47,23 +47,31 @@ def build():
     pool = st["pool"]
     items = []
 
-    def add(key, label, val, pats, fmt=None, past=()):
+    def add(key, label, val, pats, fmt=None, past=(), pair=False):
         items.append({"key": key, "label": label, "val": val,
                       "want": (fmt or (lambda v: str(v)))(val), "pats": pats,
-                      "past": {str(x) for x in past}})
+                      "past": {str(x) for x in past}, "pair": pair})
+        return items[-1]
 
     # past：页脚会写「字库 397 → 1,223」这种改动史，历史值不算错，但要标出来
-    add("pool", "名池字数", pool, [r"字库\s*([\d,]+)", r"字库 <b>([\d,]+)</b>"], None, past=[397])
-    add("S", "S 精挑层", st["S"], [r"精挑\s*([\d,]+)\s*字", r"精挑 <b>([\d,]+)</b>"])
-    add("sa", "S＋A 合计", st["sa"], [r"S＋A\s*([\d,]+)", r"S\+A\s*([\d,]+)"], None)
+    add("pool", "名池字数", pool, [r"字库\s*([\d,]+)", r"字库 <b>([\d,]+)</b>"], None, past=[397, 1223])
+    add("S", "S 精挑层", st["S"], [r"精挑\s*([\d,]+)\s*字", r"精挑 <b>([\d,]+)</b>"], None, past=[374])
+    # 页脚改动史里留着 P11 时代的 804（当时 S 池 374），扩池后现算是 860，历史值放行
+    add("sa", "S＋A 合计", st["sa"], [r"S＋A\s*([\d,]+)", r"S\+A\s*([\d,]+)"], None, past=[804])
     add("sem", "义类数", st["sem"], [r"([\d,]+)\s*个义类"], None, past=[233])
     add("genEx", "辈分备用表", st["genEx"], [r"辈分备用表\s*([\d,]+)\s*字"], None)
-    add("dialRows", "方言表行数", n_dial, [r"方言表[^。]{0,12}?([\d,]+)\s*行", r"([\d,]+)\s*行[^。]{0,6}方言"], None)
+    # P166 补 29 个新字粤拼后是 3,632 行；页脚第 34 条记的是 P42 时代的 3,603，放行为历史值
+    add("dialRows", "方言表行数", n_dial, [r"方言表[^。]{0,12}?([\d,]+)\s*行", r"([\d,]+)\s*行[^。]{0,6}方言"], None,
+        past=[3603])
     # 页面上写的是「（3,590 → 3,603 行）」这种带箭头的历史写法，所以允许 past
-    add("yinRows", "音韵/方言表行数", n_yin, [r"(?:音韵表|方言表)[^。]{0,20}?([\d,]{3,})\s*行"], None, past=[3590])
-    add("dualN", "双值声母全查数", len(dual), [r"双值声母[^。]{0,10}?([\d,]+)\s*个字", r"全查\s*([\d,]+)\s*个"], None)
+    add("yinRows", "音韵/方言表行数", n_yin, [r"(?:音韵表|方言表)[^。]{0,20}?([\d,]{3,})\s*行"], None, past=[3590, 3603])
+    # P166 扩池后新增 9 个多声母字，全查表 88 → 97；页脚第 68/69/82 条记的是当时那批，放行 88
+    add("dualN", "双值声母全查数", len(dual), [r"双值声母[^。]{0,10}?([\d,]+)\s*个字", r"全查\s*([\d,]+)\s*个"], None,
+        past=[88])
     # 只认「粤语 X／1,223」这种带主语的写法；「中古音韵 1,221／1,223」是另一项，别混进来
-    add("cant", "粤语覆盖字数", pool, [r"粤语\s*([\d,]+)／1,223"], None)
+    # 分母以前写死 1,223，扩池后必须两个数一起动，否则「1,223／1,223」会一直看着像对
+    add("cant", "粤语覆盖字数", pool, [r"粤语\s*([\d,]+)／([\d,]+)"], None,
+        past=["1223／1223"], pair=True)
     # 注意：「无证据字上界 0.08%」是**同音缺字**的上界（T3_CAP），与 q 无关，所以锚点必须带 q
     add("qHi", "q 上界", DUP.Q_BAND[1], [r"q[^。]{0,14}?上界\s*(0?\.\d+)", r"上界\s*(0\.\d+)\s*有出处"], lambda v: "%.2f" % v)
     add("qLo", "q 下界", DUP.Q_BAND[0], [r"q[^。]{0,14}?下界\s*(0?\.\d+)", r"下界\s*(0\.\d+)\s*(?:没有|无)出处"], lambda v: "%.2f" % v)
@@ -115,7 +123,7 @@ def scan(items=None):
         for f, t in texts.items():
             for pat in it["pats"]:
                 for m in re.finditer(pat, t):
-                    v = _norm(m.group(1))
+                    v = (_norm(m.group(1)) + "／" + _norm(m.group(2))) if it.get("pair") else _norm(m.group(1))
                     hits.append((f, v))
                     files_hit.add(f)
                     if v != _norm(str(it["want"])):

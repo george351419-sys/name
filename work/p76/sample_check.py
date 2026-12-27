@@ -273,7 +273,7 @@ def check_stats():
     anomalies = [r for r in rows if (r.get("结论") or "").strip() not in ("真多读", "一致")]
     return {"seed": SEED, "n": len(rows), "buckets": {k: len(v) for k, v in buckets.items()},
             "rows": rows, "multi": multi, "flipped": flipped, "anomalies": anomalies,
-            "judgeable": len(judgeable), "impact": impact(), "target": 88,
+            "judgeable": len(judgeable), "impact": impact(), "target": len(rows),
             "src": "汉典（zdic.net）「中古音」栏（依《廣韻》）"}
 
 

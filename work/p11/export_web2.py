@@ -24,6 +24,19 @@ rows = {r["字"]: r for r in csv.DictReader(
 for r in csv.DictReader(open("naming/data/字义路补标_批7_13字.csv", encoding="utf-8-sig")):
     rows.setdefault(r["字"], dict(r, 位次="9999", 音韵五行="", 五音="", 粤拼="", 中古声母="", ))
 
+# 批9（63 字，P166 扩池）：抖音起名高频但整批在 3603 主表之外的字。
+# 同样 setdefault——将来若并入主表，这里不会覆盖主表值。
+import glob as _glob9
+_p9 = _glob9.glob("naming/data/字义路补标_批9_*字.csv")
+if _p9:
+    _n9 = 0
+    for r in csv.DictReader(open(_p9[0], encoding="utf-8-sig")):
+        if r["字"] not in rows:
+            rows[r["字"]] = dict(r, 位次="9999", 音韵五行="", 五音="", 粤拼="", 中古声母="",
+                                 数理五行康熙="", 数理五行简体="", 音韵证据等级="")
+            _n9 += 1
+    print("批9 补入", _n9, "字")
+
 # 批7 补标的粤拼（Unihan kCantonese）与音韵路（V2.2 8105 表）缺失字段回填
 def _fill_lang():
     import sys
@@ -90,6 +103,14 @@ tiers = {r["字"]: r for r in csv.DictReader(
 POOL = sorted(taste, key=lambda ch: (int(rows[ch]["位次"]) if ch in rows else 9999))
 from naming.scoring import tier_of as _tier_of     # noqa: E402  P45：字质项要与引擎同源
 
+SHU_LI = ["水", "木", "木", "火", "火", "土", "土", "金", "金", "水"]   # 尾数 0..9
+
+
+def _sl(n: int) -> str:
+    """数理五行（尾数法），与 naming/shuli81 同一口径。"""
+    return SHU_LI[n % 10]
+
+
 skip = [ch for ch in POOL if ch not in rows]
 chars = []
 for ch in POOL:
@@ -104,7 +125,12 @@ for ch in POOL:
         "vw": r["音韵五行"], "v": r["五音"], "j": r["粤拼"],   # P43：音韵五行另给 vw——原来写成 "y" 被下面的义类覆盖掉了
         "b": ((r["依据"] or "")[:58] + ("…" if len(r["依据"] or "") > 58 else "")),
         # P101：让每个字的五行归属可追溯——字形路两个数理口径、音韵证据等级、口径标记
-        "mw": (r.get("数理五行康熙") or "").strip(), "mn": (r.get("数理五行简体") or "").strip(),
+        # 批9 补标的行没有这两列（成品表外的字），按同一套尾数法现算，别留空
+        # ——留空会让「三路五行」统计把新字算成缺一路，P101/P102 的数字就跟着假。
+        "mw": ((r.get("数理五行康熙") or "").strip()
+               or (_sl(int(r["康熙笔画"])) if int(r["康熙笔画"] or 0) else "")),
+        "mn": ((r.get("数理五行简体") or "").strip()
+               or (_sl(int(r["简体笔画"])) if int(r["简体笔画"] or 0) else "")),
         "vq": (r.get("音韵证据等级") or "").strip(), "sf": (r.get("口径标记") or "").strip(),
         "t": int(t["雅度"]), "l": (t.get("层v3") or t["层v2"]), "r": _rad.get(ch, ""), "y": _sem.get(ch, ""),
         "sh": round(u_char(ch, scarce(ch))[0], 6),
@@ -153,8 +179,23 @@ from naming import dialect_cover                        # noqa: E402
 
 _libp = __import__("naming.service", fromlist=["get_lib"]).get_lib()   # P142：可达性池子
 
+# P166：三路五行的统计（几个字三路不同／音韵众数覆盖多少）以前是 report.js 里写死的历史数，
+# 扩池后全错。现在由 p101/mkwx.py 的同一个 stats() 现算，随 data.js 走，页面只许引用这份。
+import importlib.util as _ilu                                             # noqa: E402
+_wspec = _ilu.spec_from_file_location("mkwx", os.path.join("work", "p101", "mkwx.py"))
+_wm = _ilu.module_from_spec(_wspec)
+_wspec.loader.exec_module(_wm)
+_WS = _wm.stats({"chars": chars})
+WX = {"n": _WS["n"], "three": _WS["trip"].get("三个都不同", 0),
+      "same": _WS["trip"].get("全同", 0), "none": _WS["trip"].get("弃权", 0),
+      "syl": _WS["syl"], "sylMulti": _WS["sylMulti"], "sylCov": _WS["sylCov"],
+      "A": _WS["conf"].get("A", 0), "B": _WS["conf"].get("B", 0),
+      "C": _WS["conf"].get("C", 0), "D": _WS["conf"].get("D", 0),
+      "doubt": _WS["doubt"], "tailN": len(_WS["wt"])}
+
 data = {"meta": {"ver": "v" + ENGINE_VER, "engine": ENGINE_VER, "pool": len(chars), "tier": dict(cnt),
-                 "surname": len(surnames), "taste": "P11 扩表 1,223 字",
+                 "wx": WX,
+                 "surname": len(surnames), "taste": "P11＋P166 扩表 %s 字（P166 补 63 个抖音高频字）" % format(len(POOL), ","),
                  # P73：方言覆盖随数据一起走，页面里引用的覆盖率就不会和表脱节
                  "cover": {"cantN": dialect_cover.stats()["cant"]["n"],
                            "cantPct": dialect_cover.stats()["cant"]["pct"],

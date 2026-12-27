@@ -22,7 +22,7 @@ cp web/lunar.js web/jieqi_table.js web/lunar_table.js web/bazi_js.js web/quick.j
 for f in lunar.js jieqi_table.js lunar_table.js bazi_js.js quick.js; do
   [ -s "naming-report-site/$f" ] || { echo "站点缺少 $f"; exit 1; }
 done
-cp web/index.html web/report.js web/app.js web/data.js web/kernel.js web/nameeval.js web/share.html web/caliber.html web/caliber_cases.html web/cred.html web/changelog.html web/num_audit.html web/pits.html web/dial_syll.html web/wx_basis.html web/read_shape.html web/tie.html web/qr.js web/qr_tables.js naming-report-site/
+cp web/index.html web/report.js web/app.js web/data.js web/kernel.js web/nameeval.js web/share.html web/caliber.html web/caliber_cases.html web/cred.html web/changelog.html web/num_audit.html web/pits.html web/dial_syll.html web/wx_basis.html web/read_shape.html web/tie.html web/qr.js web/qr_tables.js web/ya_names.js naming-report-site/
 python3 - "$VER" <<'PY'
 import sys
 ver = sys.argv[1]
@@ -55,6 +55,7 @@ PY
 
 # 回念：脚本引用必须带当前版本号（否则又是「文件更新了、浏览器看旧的」）
 [ -s naming-report-site/py_src.json ] || { echo "py_src.json 没进站点（线上会报装源码失败）"; exit 1; }
+[ -s naming-report-site/ya_names.js ] || { echo "ya_names.js 没同步到站点（雅名库在线上会整个失效）"; exit 1; }
 grep -q "report.js?v=$VER" naming-report-site/share.html || { echo "share.html 的 report.js 没带版本 $VER"; exit 1; }
 
 # 回念：站点根页必须写着这个版本，且写着「只读报告站」
@@ -70,7 +71,7 @@ grep -q "$VER" naming-report-site/about.html || { echo "about.html 里找不到�
 # P66：站里只该有「一个说明页 + 一个只读页」。早期 demo 快照冻结在旧口径、又没人链，
 # 被人翻到会当成现在的产品——已整体删除。这里设个守卫，谁再往里放就直接报错。
 [ -d naming-report-site/reports ] && { echo "站点里又出现 reports/ 目录：那批孤儿 demo 页已按 P66 删除，别再放回来"; exit 1; }
-EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|py_src\.json|lunar\.js|jieqi_table\.js|lunar_table\.js|bazi_js\.js|quick\.js|README\.md)$' || true)
+EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|ya_names\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|py_src\.json|lunar\.js|jieqi_table\.js|lunar_table\.js|bazi_js\.js|quick\.js|README\.md)$' || true)
 [ -n "$EXTRA" ] && { echo "站点根目录出现预期外文件：$EXTRA"; exit 1; }
 
 # 站内引用的本地文件必须真实存在（防止某个脚本被改名后线上 404）
@@ -100,5 +101,5 @@ if bad:
     sys.exit(1)
 PY2
 
-echo "同步完成：report.js app.js data.js share.html caliber.html caliber_cases.html cred.html changelog.html num_audit.html pits.html dial_syll.html wx_basis.html read_shape.html tie.html qr.js qr_tables.js + 说明页(index.html, v$VER)"
+echo "同步完成：report.js app.js data.js share.html caliber.html caliber_cases.html cred.html changelog.html num_audit.html pits.html dial_syll.html wx_basis.html read_shape.html tie.html qr.js qr_tables.js ya_names.js + 说明页(index.html, v$VER)"
 echo "站点根 index.html = 生成器（web/index.html 原样同步）；说明页 = about.html。"
