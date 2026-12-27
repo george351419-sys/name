@@ -329,6 +329,10 @@
   const CH = {};
   DATA.chars.forEach(c => { CH[c.c] = c; });   // 生成用的原始对象（MAP 里的是精简副本，没有预计算字段）
 
+  /* P165：生肖 → 地支序数（子鼠 1 … 亥猪 12）。父格／母格 = 姓笔画 + 这个序数。
+     放在模块级，generate() 与报告两条路都用同一份，别再各写一遍。 */
+  const ZOD_N = { 鼠: 1, 牛: 2, 虎: 3, 兔: 4, 龙: 5, 蛇: 6, 马: 7, 羊: 8, 猴: 9, 鸡: 10, 狗: 11, 猪: 12 };
+
   /* ---------- 辈分字备用表（P19）：名池外 23 个经典辈分字 ---------- */
   const GENX = {};
   Object.keys(DATA.genEx || {}).forEach(ch => {
@@ -1682,8 +1686,15 @@
         preSSt = Array.from(surname).reduce((a, ch) => a + stCh(ch), 0);
         /* P147：父母姓（可选）——填了就把「长辈／异性缘／情人／配偶／财帛宫／事业宫」这 6 个关系点
            按 0.5 份加进 X 层；没填就不进分母（不是按 0 算）。 */
+        /* P165：父格／母格 = 姓笔画 + 该亲生肖的地支序数（子鼠1 … 亥猪12）。
+           原来只用姓笔画，生肖只是表上一段展示——用户要的是它真的进算式。
+           没填生肖时序数为 0，口径与旧版完全一致，历史分数不动。 */
+        const _fzN = ZOD_N[String(opt.fz || "").trim()] || 0;
+        const _mzN = ZOD_N[String(opt.mz || "").trim()] || 0;
         preFs = Array.from(String(opt.fs || "")).reduce((a, ch) => a + stCh(ch), 0);
         preMs = Array.from(String(opt.ms || "")).reduce((a, ch) => a + stCh(ch), 0);
+        if (preFs) preFs += _fzN;
+        if (preMs) preMs += _mzN;
         if (!preFs || !preMs) { preFs = 0; preMs = 0; }
         preR2 = global.NAME_EVAL.recommend3(preSSt, preZn, 3, 10, preFs || undefined, preMs || undefined);
         preRec = global.NAME_EVAL.recommend(preSSt, preZn);
@@ -1929,6 +1940,10 @@
       if (kept.length) out.splice(0, out.length, ...kept);
       else if (bandInfo) { bandInfo.fellBack = true; bandInfo.mode = "prefer"; }   // 带内一个都不剩 → 退回优先
     }
+    /* P165：雅名库对笔画带的豁免是**完整**的——既豁免筛选，也豁免排序。
+       试过「只豁免筛选、排序仍带内优先」，结果是 0.933 的「芷瑶」排在 0.869 的带内名后面、
+       显示「够线却未进主表」，这比不豁免更难解释。理由也站得住：笔画带是推荐值，
+       雅名库是人挑过的成品名；它要进前排，就得跟枚举出来的名字按同一把尺比分数，别的都别特殊。 */
     const bandFirst = (bandInfo && bandInfo.mode === "prefer")
       ? (s => (inBand(s) ? 0 : 1)) : (() => 0);
     out.sort((x, y) => bandFirst(x) - bandFirst(y) || y.total - x.total || x.given.localeCompare(y.given));
@@ -1944,7 +1959,22 @@
         bestName: _ya.length ? _ya[0].given : "",
         top: _ya.slice(0, 8).map(x => ({ n: x.given, s: x.total, r: out.indexOf(x) + 1,
           w: [...x.given].map(c => (MAP[c] || {}).w || "").join("·"), c: x.fromYa.c || "" })),
+        /* P165：雅名库「期刊表」——每条的五行、康熙/简体笔画和、声调型，以及它到底在不在推荐带内。
+           有了这几列，用户问「为什么这条进不来」可以直接读：不是五行错，是笔画和对不上带。 */
+        all: _ya.slice(0, 60).map(x => {
+          const y = (global.YA_NAMES.names || []).find(q => q.n === x.given) || {};
+          /* 带内判定按「名两字合」比推荐带，不按笔画对——笔画对是主表筛选用，雅名豁免了那一层，
+             用笔画对会把它全标成「带外」，反而看不出「它其实合在带上、只是拆法不同」。 */
+          const _xs = [...x.given].reduce((a, ch) => a + stCh(ch), 0);
+          const _inB = bandSet ? bandSet.has(_xs) : true;
+          return { n: x.given, s: x.total, r: out.indexOf(x) + 1, band: _inB,
+            w: y.w || "", kx: y.kx || 0, cn: y.cn || 0, t: y.t || "", c: x.fromYa.c || "" };
+        }),
+        lib: (global.YA_NAMES.names || []).length,
       };
+      /* 勾选表要用完整对象（对比表要读 shapeNE 等），只挂 window，不进 CURRENT（免得导出报告变大） */
+      global.__YA_S = global.__YA_S || {};
+      _ya.forEach(x => { global.__YA_S[x.given] = x; });
     }
     /* P21 多样性：同一个字在所有候选里最多出现 2 次（不分首末）；辈分字豁免。
        旧口径「首字/末字各 2 次」会让 沐 出现 4 次：沐涵/沐泽/溪沐/湘沐。 */

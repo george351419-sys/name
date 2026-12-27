@@ -442,10 +442,10 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
       <div><label>母姓 <span style="color:#cc3f2f">*</span></label><input id="msurname" maxlength="2" placeholder="如 王"></div>
       <div><label>父生肖 <span class="mini">（可不填）</span></label><select id="fzod">
         <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
-        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div><div class="mini">填了就进算式：<b>父格 = 父姓笔画 + 生肖序数</b>（鼠1 牛2 … 猪12）；不填＝序数 0，与旧版同口径。</div>
       <div><label>母生肖 <span class="mini">（可不填）</span></label><select id="mzod">
         <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
-        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div><div class="mini">同上：<b>母格 = 母姓笔画 + 生肖序数</b>。父格／母格喂给「长辈／异性缘／情人／配偶／财帛宫／事业宫」这 6 个关系点（各 0.5 份）。</div>
     </div>
     <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都要填：长辈／配偶／财帛宫／事业宫这几项要父母姓笔画才算得出来，缺一个就只能留「—」。<br><b>父母生肖可不填</b>：填了会在结果里多一段「父母生肖 × 你的喜用」（地支五行是硬事实、喜用来自 bazi_core，两边直接比），<b>不进分、不改名单</b>——这套算法里那 6 个关系点用的是父母<b>姓笔画</b>，不是生肖，所以别指望它能让分数变。</div>
     <button id="go" disabled>内核加载中…</button>
@@ -777,6 +777,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>153. 「换一批」其实该是翻页：一次算 50 名、每页 10 名、勾选跨页不丢；配额给了白话定义和就地入口；喜用那两项提到三成；新增雅名库。</b><span class="mini" style="color:#8b95a6">这一条里三件是被问出来的，一件是我顺着你的话往下想的。<b>①「换一批」＝翻页。</b>你原话「这里的换一批更像是翻一页，可以一次性计算 50 组」——原来的实现是把给过的名字排掉再排，等于每页都是新的一批，勾选自然丢。现在一次算 <b>50 名</b>（可用字与配额决定实际能出多少）、每页 10 名，「下一页」只切显示，<b>排名连续、勾选跨页保留</b>，对比表照旧把它们摆在一起；「重排一批」才是换新的。实测这一盘要 50 名只出得来 20 多名——<b>真闸仍是配额</b>，所以分页同时把「为什么只出这么几个」那行放大到眼前。<b>②「配额是什么意思、哪里能调」。</b>配额＝挑名额时的两个上限：同一个部首最多几个字、同一个义类最多几个字，它<b>不是分数、不进总分</b>，作用是别让一批名字全是氵。原来只有高级设置里一个「名额松紧」下拉，这块表头只写「义类 ≤3／部首 ≤4」，够不着也看不懂——现在这块里就地给白话定义＋四档下拉，改完直接按新配额重算。<b>③喜用提到三成。</b>五行契合 5→10、喜用覆盖 8→20（合计 30），其余按原比例压：雅度 30→24、顺口 27→22、字质 16→13、稀缺 6→5、搭配 8→6，合计仍是 100（单测守着）。同时<b>拆掉引擎里「首用必须落在名里」的枚举约束</b>——原来那一行 <code>if primary not in (a, b): continue</code> 把「次用＋次用」「次用＋中立」整类组合排除在外，剩下的高价组合只能是「首用＋某个次用」，这正是你看到的「总是第一喜用＋第三喜用」。现在所有组合都进，首用在不在名里交给覆盖率那一项去说（命中 0.6、再命中其余喜用 0.4），<b>位置不限</b>。<b>④雅名库（新的）。</b>你问「雅度是怎么来的、能不能把好听的名字整理下来直接用」——两句都答：雅度是<b>人工逐字分级 1—5</b>（<code>taste.csv</code>，来源列写 <code>human-v2</code>），不是从任何榜单爬来的词频；而「成品名」这条路原来确实没有，生成器只会两两组字。现在收了一张 <b>52 条</b>的雅名库（诗经／楚辞里被公开整理页逐条标了篇名的名字，且两个字都在 1,223 字池里），它们与枚举出来的名字<b>同一把尺</b>算分、不额外加分，进前十靠的是自己的五行／笔画／顺口；表里带「雅」小标，悬停能看篇名。<b>边界</b>：107 条候选里 55 条字都在池中、落库 52 条，其余 52 条（炜彤、琇莹、望舒…）因为字不在名池取不到，<b>不是漏收，是字库没有那个字</b>；也没有收短视频里的名字——那些基本是这两处的再包装，且抓不到可核对的原始清单。<b>⑤五行列接上喜用。</b>这一列从「每字属什么」升级成「踩没踩中」：✓ 深色＝首用、✓ 浅色＝次用／第三（悬停写第几位）、✗慎＝慎用、✗＝忌、无标记＝中性。</span><br>
   <b>154. 交付前又补了三个洞：姓不判喜用、雅名库也要过门槛、雅名库对「只看带内」豁免——三条都不是加功能，是原来那条在骗人。</b><span class="mini" style="color:#8b95a6">这三处是拿这一盘（陶／陈／王／2026-12-21）逐格对出来的，任何一个不修，你在页面上看到的都是假象。<b>①姓不判喜用。</b>五行列原来给姓也标 ✓／✗，于是「陶：土 ✗慎」摆在那里——姓氏是给定的，标它一个 ✗ 只会让人以为这个姓不行、得换个姓。现在姓照实显示五行（土），<b>不出任何标记</b>，悬停写「姓氏固定，不参与喜用取舍」；复姓两个字都按姓处理。②<b>雅名库原来有免检通道。</b>成品名是绕过枚举直接塞进候选池的，而枚举那条路上每一条都要过「整名走忌」门槛——雅名没判。结果「依依」两个字都是无定向（整名走忌），0.309 分，居然还排进了前 40。现在雅名同样过门槛，过不了就不进。<b>③雅名库对「只看带内」豁免。</b>修完②之后这条库一条都进不来了：库内 55 条，字都在名池的 23 条，五行过门槛的 15 条，<b>这 15 条笔画全落在推荐带外</b>——「只看带内」一刀全切。这不是库没用，是笔画带被当成硬规矩用错了地方：它是<b>推荐值</b>，而雅名库是人先挑过一遍的成品名。现在带内带外都进池，但排序上带内的仍排在带外之前，块里明写这一句，省得你以为一条带外的名字能替掉第 1 名。修完这一盘：进池 <b>15</b> 条，最好的是「佩玉」<b>0.852</b>（卫风·竹竿，整池第 59 名），另有采薇 0.824、柔嘉 0.758、维祺 0.742 跟着——<b>都还进不了前 40</b>，因为带内那一批在 0.86 以上。这句也写在块里，不粉饰。<b>④雅名库这条不再「没用上就整块消失」。</b>原来 added＝0 就不渲染，用户看不到任何解释。现在是漏斗：库内 55 → 字在名池 23 → 连读撞谐音剔掉几条 → 五行过门槛 15（其余卡「整名走忌」）→ 进名单 15，每一档都写明，并给出「要让它真起作用只能靠放宽字库或改带内优先，五行对不上加多少条也进不了前排」。</span><br>
   <b>155. 结果表有两列错位（「X 分」下摆着地格、「地格」下摆着五行）；地格格子里不再后缀「（半三合木）」；雅名库从 55 条扩到 251 条——一半是从抖音起名号的公开文案里逐条抄的。</b><span class="mini" style="color:#8b95a6"><b>①列错位。</b>上一版加「五行·喜用」这一列时，表头插在「X 分」前面，单元格却还排在「地格」后面，于是你看到的「X 分」那格填的是 <b>17·大吉</b>（那是地格）、「地格」那格填的是 <b>土·火·水</b>（那是五行）。两列都各自没错，错的是顺序。现已按 <b>笔画 X → 五行·喜用 → X 分 → 地格 → 梅花</b> 对齐，表头与单元格同一顺序。<b>②地格去括号。</b>「16·小凶（半三合木）」这一格会被撑到两行、把表挤歪，而合冲关系属于「点开才看」的细节——现在格子里只留 <b>数·吉凶</b>，关系放进悬停与点开的弹层。<b>③雅名库 55 → 251 条。</b>用抖音 search 抓了 6 条起名号的公开文案（「2026 宝宝名字大全」1.7 万赞那条、「九十岁都不过时的好听名字」等），把里面用顿号／换行分开的成品名<b>逐条抄下来</b>，共 347 条；去掉「以墨铭宸枳轩景明」这种四字一串的（切不出两字名，硬切就是编），剩下 347 条里 <b>251 条的两个字都在 1,223 字池里</b>，落库。这一盘（陶／陈／王／女）实测：库内 251 → 字都在本次名池 <b>74</b> → 五行过门槛 <b>38</b> → 进前 40 <b>5</b> 条，其中「<b>芷瑶</b>」0.933 直接排到第 1、「瑾萱」0.927 第 3。上一版是一条都进不来。<b>④</b>顺手补上一个传参漏洞：雅名库漏斗的四个数字（库内／字在池／撞谐音／过门槛）有一半没传到页面上，会显示 0——现在都对得上。<b>⑤笔画口径那栏的话说清楚</b>：默认是<b>康熙</b>（起名行算五格、81 数理都用康熙），不是简体；切成简体这一批的地格与总格吉凶会跟着变一遍，那不是一个显示开关。要按简体算，高级设置里能切。<b>边界</b>：抖音那批名字里的高频字有一批根本不在字池——<b>文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜</b> 这 63 个字一个都没有（连 A 档都没进）。所以「好听的名字还是少」有一半不是库的问题，是<b>字池只有 1,223 字、精挑 S 只有 400 字</b>；扩字池要给每个新字定五行、雅度、部首、义类、笔画，这轮没擅自加，清单落在 <code>work/p164/池外字.csv</code>。</span><br>
+  <b>156. sync_site.sh 的同步清单漏了 ya_names.js——上一版起线上雅名库一直是空的，本地有、上线没有。</b><span class="mini" style="color:#8b95a6">这个洞比它看起来严重：`check_site_tag --strict` 只比 `data.js`／`report.js`／`app.js` 的 sha，`ya_names.js` 不在比对范围里，所以上一轮我报「线上一致」是真的，但那句话只覆盖了它比过的那几个文件。<b>后果</b>：线上 `window.YA_NAMES` 是 undefined，雅名库整块逻辑进不去，表里一个「雅」标都不会出现——你翻线上看不到，本地却能拍到图。<b>现在</b>：`sync_site.sh` 的 cp 清单、站点白名单（那条「预期外文件」守卫会把新文件直接当垃圾拦下）、同步完成提示三处都补上 `ya_names.js`，并加一条 <code>[ -s naming-report-site/ya_names.js ] || exit 1</code>——以后再漏，构建直接失败，不会再静默少同步一个 js。线上复验：`YA_NAMES.names.length = 251`，前三名为陶芷瑶（雅）、陶玉莲、陶瑾萱（雅）。</span><br>
+<b>157. 雅名库升级成期刊表、父母生肖真的进算式、翻页条挪到表下、雅名可勾选。</b><span class="mini" style="color:#8b95a6">四条一起说，第四条最重要。<b>①雅名库以前只答「有几个进了前 40」，答不了「为什么没进」</b>——现在每条补上字义五行、康熙笔画和、简体笔画和、声调型（`ya_names.csv` 加四列，`ya_names.js` 每条带 `w/kx/cn/t`），并做成可滚动期刊表：五行、康熙和、简体和、声调型、在带内还是带外、分、主表名次、与第 40 名差多少，一行看全。摘要也从「13 条」改成漏斗「库内 251 → 过门槛 38 → 进主表 N」，并直接写出「第 40 名是谁、多少分」。<b>②父母生肖以前只是表上一段展示，没进任何算式</b>——现在是「父格＝父姓笔画＋生肖序数（鼠1…猪12）」，母格同理，喂给长辈／异性缘／情人／配偶／财帛宫／事业宫这 6 个关系点（各 0.5 份）。不填生肖＝序数 0，分数与旧版一模一样，历史结果不会漂。实盘（陶／陈／王／虎／牛）：父格 19（陈康熙 16＋3）、母格 6（王 4＋2），第 1 名从芷瑶 0.933 换成璐梅 0.941。<b>③上一页／下一页挪到列表下方</b>，表格上方只留「第 N/M 页 · 共 X 名」，「重排一批」与翻页分成两组，手机上两按钮等分铺满。<b>④雅名库每行加了勾选框</b>，勾中直接进下方对比表，不用先记住名字再去主表里找。</span><br>
 
     </div>
     </details>
@@ -810,7 +812,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-59/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-60/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1399,7 +1401,7 @@ $("go").onclick = () => {
     _wx1 = wxPick(".wx1"); _wx2 = wxPick(".wx2");                 // P144：按位定向五行（写在函数外层，CURRENT 要读）
     const bandMode = ($("band") || {}).value || "off";          // P140：笔画带三态
     /* P161：把这一次的完整参数留一份——「先算代价再确认」要拿同一套参数去预演两档 */
-    window.__LASTOPT = { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS,
+    window.__LASTOPT = { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS, fz: fZod, mz: mZod,
                          len: Number((($("namelen") || {}).value) || 2),
                          exclude: (window.__SEEN && window.__SEEN.size) ? Array.from(window.__SEEN) : null,
                          radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
@@ -1582,13 +1584,18 @@ $("go").onclick = () => {
     ${cmpPrevLine()}
     ${histTableHtml()}
     <div style="margin-bottom:8px"><b>候选 ${list.length} 个</b>
-      <span class="mini" id="pageNav" style="margin-left:8px"></span>
-      <button id="btnPrevPage" style="margin-left:6px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">‹ 上一页</button>
-      <button id="btnNextPage" style="margin-left:4px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">下一页 ›</button>
-      <button id="btnShuffle" style="margin-left:4px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">重排一批</button>
+      <span class="mini" id="pageNavTop" style="margin-left:8px"></span>
+      <button id="btnShuffle" style="margin-left:6px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">重排一批</button>
       <span class="mini" id="pickNote" style="margin-left:6px"></span>
       <span class="mini" id="shuffleNote" style="margin-left:6px;display:block;margin-top:3px">「下一页」只是往后翻同一份名单——<b>勾过的名字会一直留在下面的对比表里</b>，翻页不会丢。「重排一批」才是换一批新的（把已经给过的名字排掉再排）。</span>
-      <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div>
+      <style>
+      .pagebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:9px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:10px}
+      .pagebar .pbtn{margin:0;font-size:12.5px;padding:6px 14px;width:auto;min-width:0;border-radius:9px}
+      .pagebar .pbtn:disabled{opacity:.42;cursor:not-allowed}
+      .pagebar .pnote{margin-left:auto;color:#8b95a6}
+      @media(max-width:560px){.pagebar{gap:8px}.pagebar .pbtn{flex:1 1 auto;padding:8px 10px}.pagebar .pnote{display:none}}
+    </style>
+    <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div>
       ${(() => {
         /* P159：一屏看懂这一批的质量——四个数，在点开任何东西之前就能判断"这批值不值得看"。
            前三个能点：直接跳到那一列的排序视图，不用再回表头找。 */
@@ -1615,31 +1622,45 @@ $("go").onclick = () => {
       })()}
     </div>
     ${(() => {
-      /* P163：雅名库不额外加分，所以要照实说它「有没有补上」——进了池几名、最好的是谁、整池第几。 */
+      /* P165：雅名库从「一句 summary + 8 行摘要」升级成一张可读的期刊表。
+         用户的问题很具体：「为什么这盘一条都没进前 40，它们卡在哪里」——所以表里直接给
+         ①五行 ②康熙笔画和 ③简体笔画和 ④声调型 ⑤在不在推荐带 ⑥差第 N 名多少分，
+         外加一行勾选框，能直接拉进下面的对比表（它们常常排在第 100 名开外，主表里根本勾不到）。 */
       const yi = list.yaInfo;
       if (!yi) return "";
       const st = yi.stat || { lib: 0 };
-      const inList = list.filter(x => x.fromYa).length;
-      /* P163：一条都没用上也必须露出来——用户要的是「库里好名字能直接用」，页面得回答「为什么这条没生效」。
-         四个漏斗口依次是：字不在这次的名池 → 连读撞谐音 → 五行不过走忌门槛 → 过了但笔画带外被筛。 */
-      const why = `<div class="mini" style="margin:4px 0 2px">`
-        + `库内 <b>${st.lib}</b> 条成品名，走到这一步：字都在本次名池 <b>${st.lib - (st.outPool || 0)}</b> 条`
+      const all = yi.all || [];
+      /* 线 = 主表第 40 名的分（不是最后一行——最后一行可能是雅名豁免进来的低分） */
+      const cutIdx = Math.max(0, Math.min(list.length, 40) - 1);
+      const cut = list.length ? Number(list[cutIdx].total) : 0;
+      const cutName = list.length ? list[cutIdx].given : "";
+      const inMain = list.filter(x => x.fromYa).length;
+      const why = `<div class="mini" style="margin:4px 0 2px;line-height:1.75">库内 <b>${st.lib ?? yi.lib ?? all.length}</b> 条成品名，走到这一步：字都在本次名池 <b>${(st.lib || all.length) - (st.outPool || 0)}</b> 条`
         + (st.homo ? `，去掉连读撞谐音的 <b>${st.homo}</b> 条` : "")
         + `；五行过门槛 <b>${st.ok || 0}</b> 条`
-        + (st.gate ? `（<b>${st.gate}</b> 条卡在「整名走忌」门槛——库里多是木/水/无定向字，你这份盘喜用不在这几路）` : "")
-        + `；最后进名单 <b>${yi.added}</b> 条`
-        + `（这 ${st.ok || 0} 条笔画不一定在推荐带内——<b>雅名库对「只看带内」豁免</b>：笔画带是推荐值不是规矩，成品名不按它一刀切；排名上带内仍排在带外之前）。`
-        + `雅名库<b>不额外加分</b>，进不进前 ${list.length} 名仍由五行／笔画／顺口决定。</div>`;
-      if (!yi.added) {
-        return `<details class="cal" style="margin:8px 0"${(st.ok || 0) ? "" : " open"}><summary>雅名库：卡在哪一步 —— 库内 <b>${st.lib}</b> 条，这一盘 <b>0</b> 条进了名单 · 点开看漏斗</summary>`
-          + why + `<div class="mini" style="color:#7a6a2f">要让它真起作用，两条路：① 高级设置把「字库范围」放宽（库里不少字不在精挑 S 档）；② 「带内优先」换掉「只看带内」。它救不了五行：喜用对不上，加多少条也进不了前排。</div></details>`;
-      }
-      return `<details class="cal" style="margin:8px 0"><summary>雅名库：这一盘有 <b>${yi.added}</b> 条成品名进了候选池，最好的「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}（整池第 <b>${yi.bestRank}</b> 名）· 点开看它排到哪</summary>`
-        + why
-        + `<div class="mini" style="color:#7a6a2f">这 <b>${yi.added}</b> 条里笔画不在推荐带的，照样列进来了（雅名库豁免「只看带内」），但排序时带内的仍排在前面——所以别指望一条不在带内的名字替掉第 1 名。</div>`
-        + `<table class="tbl" style="margin-top:6px"><thead><tr><th>成品名</th><th>五行</th><th>分</th><th>整池第几</th><th>出处</th></tr></thead><tbody>`
-        + yi.top.map(t => `<tr><td><b>${t.n}</b></td><td class="mini">${t.w}</td><td class="sc">${t.s.toFixed(3)}</td><td>${t.r}</td><td class="mini">${t.c || "—"}</td></tr>`).join("")
-        + `</tbody></table></details>`;
+        + (st.gate ? `（<b>${st.gate}</b> 条卡在「整名走忌」门槛）` : "")
+        + `；<b>分数够进主表的 ${inMain} 条</b>。雅名库<b>不额外加分</b>，进不进前 ${list.length} 名由它自己的五行／笔画／顺口决定；<b>没进主表的不是被筛掉，是分不够</b>——它们仍在下面这张表里，能勾、能比。</div>`;
+      const gapLine = yi.added
+        ? `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘第 ${cutIdx + 1} 名是「${cutName}」<b>${cut.toFixed(3)}</b> 分；库里最高的是「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}${yi.best != null && yi.best < cut ? `，<b>差 ${(cut - yi.best).toFixed(3)}</b>` : "，<b>已经够到</b>"}。差在哪：这些名字<b>笔画和大多不在推荐带（X=…）里</b>，X 分这一项就低；五行再对也补不回这一项。</div>`
+        : `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘<b>一条都没进来</b>：不是门槛卡住（${st.ok || 0} 条已经过了门槛），是<b>分数不够</b>——它们在候选池里排在 ${all.length ? Math.min(...all.map(a => a.r)) : "—"} 名开外，而前 ${list.length} 名的分都在 ${cut.toFixed(3)} 以上。</div>`;
+      const rows = all.map(a => `<tr>
+        <td style="width:26px"><input type="checkbox" class="cky" data-n="${a.n}" style="margin:0;cursor:pointer"></td>
+        <td><b>${a.n}</b></td>
+        <td class="mini">${a.w || "—"}</td>
+        <td class="mini">${a.kx || "—"}</td>
+        <td class="mini">${a.cn || "—"}</td>
+        <td class="mini">${a.t || "—"}</td>
+        <td class="mini">${a.band ? '<span style="color:#14532d">带内</span>' : '<span style="color:#9aa4b4">带外</span>'}</td>
+        <td class="sc">${a.s.toFixed(3)}</td>
+        <td class="mini">${(() => { const k = list.findIndex(q => q.given === a.n); return k < 0 ? '<span style="color:#9aa4b4">未进主表</span>' : "<b>" + (k + 1) + "</b>"; })()}</td>
+        <td class="mini">${a.s >= cut ? '<span style="color:#14532d">已够线</span>' : "−" + (cut - a.s).toFixed(3)}</td>
+      </tr>`).join("");
+      return `<details class="cal" style="margin:8px 0"><summary>雅名库：库内 <b>${yi.lib || all.length}</b> 条 → 这一盘<b>过五行门槛 ${all.length}</b> 条 → <b>进了主表 ${inMain}</b> 条${yi.best != null ? `（最高「${yi.bestName}」${yi.best.toFixed(3)}）` : ""} · 点开看每条卡在哪、可直接勾进对比</summary>`
+        + why + gapLine
+        + `<div class="mini" style="margin:2px 0 4px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；「带内／带外」＝它的康熙笔画和是否落在你这盘的推荐带 X；最后一列是「离第 ${list.length} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div>`
+        + `<div style="max-height:420px;overflow:auto"><table class="tbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th>声调型</th><th>笔画带</th><th>分</th><th>主表名次</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：① 高级设置把「字库范围」放宽（库里不少字不在精挑 S 档）；②「带内优先」换掉「只看带内」；③ 让笔画带再宽一点——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
+        + `</details>`;
     })()}
 
     ${list.capped ? `<div class="warn" style="margin-bottom:6px">要了 <b>${list.topAsked}</b> 个，这一档只凑出 <b>${list.length}</b> 个：不是出错，是池子到边界了——受「同字不超过 2 次」＋部首/义类配额＋五行门槛限制，当前字库范围最多就这么点。想更多：把「字库范围」放宽，或把配额调松。${(list.diFilter && list.diFilter.on && list.diFilter.blocked) ? `<br>其中<b>地格硬筛</b>已经拦掉 ${list.diFilter.blocked} 个（它们本来会占名额）：把那一颗勾去掉，至少能把这几个拿回来。` : ""}</div>` : ""}
@@ -1775,6 +1796,7 @@ $("go").onclick = () => {
         </tr>`).join(""); })()}
       </tbody>
     </table>
+    <div class="pagebar" id="pageBar"><button id="btnPrevPage" class="pbtn">‹ 上一页</button><span class="mini" id="pageNav"></span><button id="btnNextPage" class="pbtn">下一页 ›</button><span class="mini pnote">每页 10 名 · 勾选跨页保留</span></div>
     <div id="sortLine" class="mini" style="margin:9px 0 0;padding:9px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.75"></div>
     <div class="mini" style="margin:6px 0 0;color:#6b7688">${APP.tieNote(list, APP.tieIndex(list))}</div>
     <div id="cmpBox" style="margin-top:10px"></div>
@@ -2013,15 +2035,21 @@ $("go").onclick = () => {
   const _cmpDraw = () => {
     const box = $("cmpBox"); if (!box) return;
     const sel = Array.from(document.querySelectorAll("input.ckn")).filter(x => x.checked).map(x => parseInt(x.dataset.i, 10)).sort((a, b) => a - b);
+    /* P165：雅名库表里也能勾——那些名字可能根本不在前 N 名里（排在整池第 138 名），
+       没有这一条，用户就只能「看着它好却没法拿来比」。 */
+    const yaPicked = Array.from(document.querySelectorAll("input.cky")).filter(x => x.checked)
+      .map(x => (window.__YA_S || {})[x.dataset.n]).filter(Boolean);
     if (window.__cmpDrawHook) window.__cmpDrawHook();
     /* P163：只勾一个时不清空——翻页／往下看的时候，得能看见「我勾过谁」，否则勾选等于白勾 */
-    if (sel.length < 2) {
-      box.innerHTML = sel.length === 1
-        ? `<div class="mini" style="margin:2px 0 6px;padding:7px 10px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:8px">已勾：<b>${(list[sel[0]] || {}).name || "—"}</b>　再勾一个就出下面那张 10 项对比表（翻页不会清掉它）</div>`
+    const total = sel.length + yaPicked.length;
+    if (total < 2) {
+      const one = sel.length ? (list[sel[0]] || {}).name : (yaPicked[0] || {}).name;
+      box.innerHTML = total === 1
+        ? `<div class="mini" style="margin:2px 0 6px;padding:7px 10px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:8px">已勾：<b>${one || "—"}</b>　再勾一个就出下面那张 10 项对比表（翻页不会清掉它）</div>`
         : "";
       return;
     }
-    const picked = sel.map(i => list[i]).filter(Boolean);
+    const picked = sel.map(i => list[i]).filter(Boolean).concat(yaPicked);
     box.innerHTML = "<div style='margin:2px 0 6px'><b>对比这 " + picked.length + " 个</b>"
       + "<span class='mini'>　只放这 10 项：地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花·总分</span>"
       + "<button id='cmpCardBtn' style='margin-left:8px;font-size:12px;padding:1px 9px;width:auto;min-width:0'>⤓ 对比卡（A5 一张 · 可截图 / 打印）</button></div>"
@@ -2042,6 +2070,7 @@ $("go").onclick = () => {
     };
   };
   document.querySelectorAll("input.ckn").forEach(ck => { ck.onchange = _cmpDraw; });
+  document.querySelectorAll("input.cky").forEach(ck => { ck.onchange = _cmpDraw; });   // P165：雅名库表也能勾进对比
 
   /* P163：翻页。一次算 N 名（默认 50），每页 10 名——「下一页」只切显示，不重算、不清勾选。
      排名、序号、并列比较全部按整份名单算，所以翻到第 3 页看到的仍是「第 21—30 名」，
@@ -2063,6 +2092,8 @@ $("go").onclick = () => {
       rows.forEach((tr, i) => { tr.style.display = (i >= lo && i < hi) ? "" : "none"; });
       const nav = $("pageNav");
       if (nav) nav.innerHTML = `第 <b>${lo + 1}—${hi}</b> 名 ／ 共 <b>${n}</b> 名（第 ${PAGE + 1}/${pages} 页）`;
+      const navTop = $("pageNavTop");
+      if (navTop) navTop.innerHTML = `第 <b>${PAGE + 1}/${pages}</b> 页 · 共 ${n} 名`;
       const pv = $("btnPrevPage"), nx = $("btnNextPage");
       if (pv) { pv.disabled = PAGE === 0; pv.style.opacity = PAGE === 0 ? .45 : 1; }
       if (nx) { nx.disabled = PAGE >= pages - 1; nx.style.opacity = PAGE >= pages - 1 ? .45 : 1;

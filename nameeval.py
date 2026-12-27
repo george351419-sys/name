@@ -411,6 +411,20 @@ def _nine_of(v: int, ren_bagua: int, ren_star_wx: str) -> Optional[str]:
     return _compare_wx(st[1], ren_star_wx)
 
 
+# P165：亲生肖 → 地支序数（子鼠 1 … 亥猪 12）。父格＝父姓笔画＋父生肖序数，母格同理。
+# 前端 web/app.js 里有同名常量与同一条算式（模块级 ZOD_N），两边必须一致；
+# 不填生肖时序数取 0，父格／母格就退回「纯姓笔画」，与旧版分数完全一致。
+ZOD_NUM = {"鼠": 1, "牛": 2, "虎": 3, "兔": 4, "龙": 5, "蛇": 6,
+           "马": 7, "羊": 8, "猴": 9, "鸡": 10, "狗": 11, "猪": 12}
+
+
+def parent_num(strokes: int, zod: Optional[str]) -> int:
+    """父格／母格：姓笔画 + 生肖序数（填了才算序数，没填＝0）。"""
+    if not strokes:
+        return 0
+    return int(strokes) + ZOD_NUM.get((zod or "").strip(), 0)
+
+
 def _scan_row(x: int, s_st: int, zn: int,
               fs_st: Optional[int] = None, ms_st: Optional[int] = None) -> dict:
     """X 层一行。

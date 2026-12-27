@@ -20,6 +20,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 os.chdir(ROOT)
 
 pool = {r["字"]: r for r in csv.DictReader(open("naming/data/taste.csv", encoding="utf-8"))}
+RAW = {r["字"]: r for r in csv.DictReader(open("字义路成品表_V1.5_3603字.csv", encoding="utf-8-sig"))}
+TONE = {"ā": 1, "á": 2, "ǎ": 3, "à": 4, "ē": 1, "é": 2, "ě": 3, "è": 4,
+        "ī": 1, "í": 2, "ǐ": 3, "ì": 4, "ō": 1, "ó": 2, "ǒ": 3, "ò": 4,
+        "ū": 1, "ú": 2, "ǔ": 3, "ù": 4, "ǖ": 1, "ǘ": 2, "ǚ": 3, "ǜ": 4}
+
+
+def tone_of(py):
+    """拼音 → 声调 1—4（轻声/不带调给 5）。用来给雅名库标「声调型」，如 3-2。"""
+    for ch in py or "":
+        if ch in TONE:
+            return TONE[ch]
+    return 5 if py else 0
 
 raw = open("work/p164/raw_douyin.txt", encoding="utf-8").read()
 names, seen = [], set()
@@ -57,6 +69,7 @@ rows = []
 for n in allnames:
     o = old.get(n)
     taste = [float(pool[c]["雅度"]) for c in n] if all(pool[c].get("雅度") for c in n) else [3, 3]
+    raw = [RAW.get(c, {}) for c in n]
     rows.append({
         "名": n,
         "类": (o or {}).get("类", "抖音起名号"),
@@ -64,15 +77,20 @@ for n in allnames:
         "来源": (o or {}).get("来源", "douyin"),
         "可用": 1,
         "雅度均": round(sum(taste) / len(taste), 2),
+        # P165：期刊化的四列——五行、康熙笔画和、简体笔画和、声调型
+        "五行": "·".join((r.get("五行值") or "—") for r in raw),
+        "康和": sum(int(r.get("康熙笔画") or 0) for r in raw),
+        "简和": sum(int(r.get("简体笔画") or 0) for r in raw),
+        "声调": "-".join(str(tone_of(r.get("拼音"))) for r in raw),
     })
 rows.sort(key=lambda r: (-float(r["雅度均"]), r["名"]))
 
 with open("naming/data/ya_names.csv", "w", encoding="utf-8", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=["名", "类", "篇名", "来源", "可用", "雅度均"])
+    w = csv.DictWriter(f, fieldnames=["名", "类", "篇名", "来源", "可用", "雅度均", "五行", "康和", "简和", "声调"])
     w.writeheader()
     w.writerows(rows)
 
-js = [{"n": r["名"], "k": r["篇名"], "c": r["来源"]} for r in rows]
+js = [{"n": r["名"], "k": r["篇名"], "c": r["来源"], "w": r["五行"], "kx": r["康和"], "cn": r["简和"], "t": r["声调"]} for r in rows]
 with open("web/ya_names.js", "w", encoding="utf-8") as f:
     f.write('window.YA_NAMES={"v":"p164","names":' + json.dumps(js, ensure_ascii=False, separators=(",", ":")) + "};\n")
 
