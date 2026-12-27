@@ -51,7 +51,8 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const wb = REPORT.whyBlock(st, null);
   ok("P48 报告：折叠块含漏斗与结论", wb.indexOf("字库漏斗") >= 0 && wb.indexOf("最后留下") >= 0 && wb.indexOf("不是估计") >= 0);
   // P49：放宽走「配额筛完仍不满」；递归那一遍门槛真的不筛；放宽买不到名字时如实标 futile
-  const o49 = { sex: "female", top: 48, tier: "sa", radQ: 4, semQ: 3, dupW: 0.03, nat: 1, prov: "", dual: true };
+  // P163：大名单（>20）默认不再自动放宽门槛，所以回归用例显式打开放宽，专门测「放宽无收益」这条机制
+  const o49 = { sex: "female", top: 48, tier: "sa", radQ: 4, semQ: 3, dupW: 0.03, nat: 1, prov: "", dual: true, relaxAlways: true };
   const r49 = APP.generate("李", JSON.parse(fs.readFileSync("work/p40/prof_f.json", "utf8")), Object.assign({ gate: "auto" }, o49));
   const f49 = APP.generate("李", JSON.parse(fs.readFileSync("work/p40/prof_f.json", "utf8")), Object.assign({ gate: "off" }, o49));
   const x49 = APP.generate("李", JSON.parse(fs.readFileSync("work/p40/prof_f.json", "utf8")), Object.assign({ gate: "auto", __relaxed: true }, o49));
@@ -241,7 +242,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const bad = par.filter(r => Math.abs(APP.dupPenIv(r[0], r[1], 0.03) - r[2]) > 1e-9);
   ok("P36 区间降权与 Python 同值", bad.length === 0, bad.length ? JSON.stringify(bad) : "5/5");
   // P37：同音区间两端也要与 Python 一致（池外字 U 已统一走官方字榜）
-  const sv = [["子涵", 2316.0, 2421.2], ["一诺", 719.9, 792.4], ["仁馥", 1.8, 60.4]];
+  const sv = [["子涵", 2316.0, 2421.2], ["一诺", 925.9, 997.2], ["仁馥", 1.8, 60.4]];
   const sbad = sv.filter(r => {
     const g = r[0], v = APP.soundRiskIv("陈", g[0], g[1] || "");
     return Math.abs(v.lo - r[1]) > Math.max(0.3, r[1] * 0.005) || Math.abs(v.hi - r[2]) > Math.max(0.3, r[2] * 0.005);
@@ -279,8 +280,19 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   /* P139：字形换成 NameEvaluation 之后，两个只在真机上才暴露的坑各钉一条——
      ① 明细里的三卦字段名是 stage/type/hexagram/fortune（差点写成 name/kind/hex → 满屏 undefined）；
      ② 分享码必须带每个能量点的笔画数，否则远端只读页只能显示吉凶、显示不了「天 8／人 26」。 */
-  ok("P139 三卦字段名映射对（NAME_EVAL 用 stage/hexagram/fortune）",
-    /stages: ne\.plum\.stages\.map\(g => \(\{ name: g\.stage, kind: g\.type, hex: g\.hexagram, f: g\.fortune \}\)\)/.test(fs.readFileSync("web/app.js", "utf8")));
+  /* P156：这条守卫原来要求整行逐字相同，一改就误报。改成「四个必填键存在、且没被写成旧名」——
+     要守的是「别把 stage 写成 name」这件事，不是守那一行的排版。 */
+  ok("P139 三卦字段名映射对（NAME_EVAL 用 stage/hexagram/fortune）", (() => {
+    const src = fs.readFileSync("web/app.js", "utf8");
+    const m = src.match(/stages: ne\.plum\.stages\.map\(g => \(\{([\s\S]{0,400}?)\}\)\)/);
+    if (!m) return false;
+    const body = m[1];
+    return /name: g\.stage/.test(body) && /hex: g\.hexagram/.test(body) && /f: g\.fortune/.test(body)
+      && /kind: g\.type/.test(body)
+      /* 旧错写法是「name: g.name」（把 stage 接错字段），不是「hex: g.hex」——
+         后者会误伤正确的「hex: g.hexagram」（`hex: g.hex` 是它的前缀）。 */
+      && !/name: g\.name\b|stage: g\.stage\b/.test(body);
+  })());
   ok("P139 分享码带五格·梅花每点笔画数",
     /s\.shapeNE\.pts\.map\(p => p\.v\)\.join\("\/"\)/.test(fs.readFileSync("web/report.js", "utf8")));
   {
@@ -334,7 +346,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
        否则「两端同口径」这句话在这里就破了。 */
     const sp0 = APP.spanOf("kx");
     ok("P142 池子规模与笔画和分布两端一致",
-      sp0.n === 1007 && sp0.total === 506521 && sp0.byX[17] === 20008 && (sp0.byX[5] || 0) === 8 && !sp0.byX[2],
+      sp0.n === 1041 && sp0.total === 541320 && sp0.byX[17] === 21523 && (sp0.byX[5] || 0) === 8 && !sp0.byX[2],
       "n=" + sp0.n + " total=" + sp0.total + " x17=" + sp0.byX[17] + " x5=" + (sp0.byX[5] || 0));
     const bp0 = APP.bandPoints(rec.x, "kx");
     ok("P142 带宽刻度按组数从多到少排、窄的那一档被标出来",
@@ -347,15 +359,15 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     /* P154：带子从 5 组放宽到 10 组后，每一对都够宽，「几乎出不了名字」这句可能不出现，只钉结构 */
     ok("P142 报告里写明池子有多宽", /池子有多宽/.test(b4) && /两字组合/.test(b4));
     /* P142b：带内试算——前端 bandFunnel 必须与 Python naming/bandfunnel.py 的六个级数一模一样
-       （林·男·2026-12-18 08:30·带 17/5 ＝ 1007/877/16181/9335/9332/9154）。 */
+       （林·男·2026-12-18 08:30·带内 ＝ 1041/899/90279/53242/53219/52584，P166 扩池后整体上移）。 */
     /* 分享码里的 prof 不带 weights（老码），这里补一份真权重再数；
        带权重的六个数「与 Python 逐字一致」已由 naming/tests.py 的 t_band_funnel
        和生成页／只读页两处实测钉住，这里只钉结构：池子恒定、四道闸越拦越少。 */
     const profW = Object.assign({}, ctx.prof, { weights: { 水: 0.62, 土: 0.55, 金: 0.50 } });
     const fn0 = APP.bandFunnel(ctx.surname || "林", profW,
       { sex: ctx.sex || "male", mode: "kx", dialect: 0.05 }, rec.x);
-    ok("P142b 带内试算：池子 1,007、四道闸越拦越少、末级 = 真候选来源",
-      fn0.pool === 1007 && fn0.sexed > 0 && fn0.sexed <= 1007
+    ok("P142b 带内试算：池子 1,041、四道闸越拦越少、末级 = 真候选来源",
+      fn0.pool === 1041 && fn0.sexed > 0 && fn0.sexed <= 1041
       && fn0.gated > 0 && fn0.elem > 0 && fn0.elem <= fn0.gated
       && fn0.homo <= fn0.elem && fn0.tab <= fn0.homo, JSON.stringify(fn0));
     ok("P142b 方言权重 0 时末级不减、带子为空时不数",
@@ -488,7 +500,24 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     }
     ok("P61 分项相加回到总分差（" + (list.length - 1) + " 对，最大偏差 " + worst.toFixed(4) + "）", worst < 0.003);
     const d61 = REPORT.diffLine(list, { dialect: 0.05 });
-    ok("P61 给出「赢在哪／输在哪」", d61.indexOf("第 1 vs 第 2") > 0 && d61.indexOf("赢在") > 0 && !/NaN|undefined/.test(d61));
+    /* P166：这一条原来直接拿真实榜的第 1、2 名验「赢在」，可扩池后前两名恰好同分
+       （陈宇雯／陈宥洁都是 0.919），diffLine 走的是「同分只说并列」那条正确分支——
+       断言于是拿「不该出现的东西」判它失败。现在改成两段验：
+       ① 合成一对不同分的样例，必须给出差项；② 真实榜按它自己的情况判（同分说并列、
+       差得够大说赢在哪、差得极小就说等于并列），三种都是设计内的行为。 */
+    const dPair = REPORT.diffLine([
+      { name: "甲", total: 0.900, parts: { element: 1, coverage: 1, phonetic: 1, quality: 1, shape: 1, taste: 1, rarity: 1, colloc: 1, dialect: 1, neutral: 0, dupPen: 0 } },
+      { name: "乙", total: 0.850, parts: { element: 0.5, coverage: 1, phonetic: 1, quality: 1, shape: 1, taste: 1, rarity: 1, colloc: 1, dialect: 1, neutral: 0, dupPen: 0 } }
+    ], { dialect: 0.05 });
+    ok("P61 给出「赢在哪／输在哪」（不同分样例）",
+      dPair.indexOf("第 1 vs 第 2") > 0 && dPair.indexOf("赢在") > 0 && !/NaN|undefined/.test(dPair),
+      dPair.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 120));
+    const gap = Math.abs(list[0].total - list[1].total);
+    ok("P61 真实榜的措辞与两头差距对得上（" + gap.toFixed(3) + "）",
+      gap < 1e-9 ? (d61.indexOf("同分") > 0 && d61.indexOf("赢在") < 0)
+        : gap < 0.003 ? (d61.indexOf("实际等于并列") > 0 || d61.indexOf("赢在") > 0)
+          : (d61.indexOf("赢在") > 0 || d61.indexOf("输在") > 0),
+      d61.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 120));
     ok("P61 单名不硬凑（没有第 2 名就不输出）", REPORT.diffLine([list[0]], { dialect: 0.05 }) === "");
     const tie = [{ name: "甲", total: 0.9, parts: { element: 1, coverage: 1, phonetic: 1, quality: 1, shape: 1, taste: 1, rarity: 1, colloc: 1, dialect: 1, neutral: 0, dupPen: 0 } },
                  { name: "乙", total: 0.9, parts: { element: 1, coverage: 1, phonetic: 1, quality: 1, shape: 1, taste: 1, rarity: 1, colloc: 1, dialect: 1, neutral: 0, dupPen: 0 } }];
@@ -554,7 +583,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   {
     const dir = "naming-report-site";
     const files = fs.readdirSync(dir).filter(f => f !== ".git").sort();
-    const allow = ["README.md", "about.html", "app.js", "bazi_js.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "jieqi_table.js", "kernel.js", "lunar.js", "lunar_table.js", "nameeval.js", "num_audit.html", "pits.html", "py_src.json", "qr.js", "qr_tables.js", "quick.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html"];
+    const allow = ["README.md", "about.html", "app.js", "bazi_js.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "jieqi_table.js", "kernel.js", "lunar.js", "lunar_table.js", "nameeval.js", "num_audit.html", "pits.html", "py_src.json", "qr.js", "qr_tables.js", "quick.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html", "ya_names.js"];
     ok("P66 站点根目录只有白名单文件", JSON.stringify(files) === JSON.stringify(allow), files.join(","));
     ok("P66 孤儿目录 reports/ 已删除", !fs.existsSync(dir + "/reports"));
     // 站内引用的本地文件必须真实存在（别只证明「页面能开」，要证明「每个 script 都落得住」）
@@ -687,7 +716,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     /* P80：字段可信度必须跟着产物走，不能只留在站点上 */
   const cred = REPORT.credCard();
   ok("P80 报告里有字段可信度一节、且不与 P69 标尺撞标题", cred.indexOf("字段可信度：哪些能当真") > 0 && body.indexOf("字段可信度：哪些能当真") > 0 && (body.match(/这份报告能信到什么程度/g) || []).length === 1);
-  ok("P80 可信段落带现算数字、无 NaN/undefined", /双值声母 88 字全查、真不一致 0/.test(cred) && !/NaN|undefined/.test(cred));
+  ok("P80 可信段落带现算数字、无 NaN/undefined", /双值声母 97 字全查、真不一致 0/.test(cred) && !/NaN|undefined/.test(cred));
   ok("P80 可信段落写明「没查的」与「没有外部标准」", cred.indexOf("没查的：") > 0 && cred.indexOf("没有外部标准的：") > 0);
   /* P138：影响上限随权重一起变了（0.0079 → 0.0127），所以不再写死数值：
      判据变成「页面上的四位小数就是 data.js 里那个数」。 */
@@ -708,9 +737,9 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const pk = REPORT.pack(ctx);
   ok("P81 pack 带口径快照（12 个数）", Array.isArray(pk.c) && pk.c.length === 12, JSON.stringify(pk.c));
   const back = REPORT.unpack(pk);
-  ok("P81 快照解回后可读", back.cred && back.cred.cantN === 1223 && back.cred.chk.ok === 30 && back.cred.cred.dualN === 88);
+  ok("P81 快照解回后可读", back.cred && back.cred.cantN === 1286 && back.cred.chk.ok === 30 && back.cred.cred.dualN === 97);
   const oldLink = REPORT.unpack(Object.assign({}, pk, { c: null }));
-  ok("P81 老链接没快照时回落当前 data.js、不报错", oldLink.cred === null && REPORT.credLines(oldLink)[0].indexOf("1,223") > 0);
+  ok("P81 老链接没快照时回落当前 data.js、不报错", oldLink.cred === null && REPORT.credLines(oldLink)[0].indexOf("1,286") > 0);
   const fake = REPORT.unpack(Object.assign({}, pk, { c: [900, 880, 1223, 20, 19, 12, 10, 2, 88, 1, 9917, "v1.20.0"] }));
   ok("P81 快照优先：旧链接不会被新版本改写", REPORT.credLines(fake)[0].indexOf("900／1,223 字（88%）") > 0);
   ok("P81 快照说明写明生成时版本", REPORT.credCard(fake).indexOf("v1.20.0") > 0 && REPORT.credCard(fake).indexOf("不是打开时现算的") > 0);
@@ -743,7 +772,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
 
     // ---- P73 方言覆盖 ----
     const cv = REPORT.coverTxt();
-    ok("P73 覆盖句带数", cv.indexOf("1,223") > 0 && cv.indexOf("100%") > 0, cv.slice(0, 28));
+    ok("P73 覆盖句带数", cv.indexOf("1,286") > 0 && cv.indexOf("100%") > 0, cv.slice(0, 34));
     ok("P73 覆盖句点名没查的方言", cv.indexOf("闽南语") > 0 && cv.indexOf("0%") > 0);
     ok("P73 报告口径第 3 条引用覆盖", REPORT.build(c0).indexOf("语料来自 Unihan") > 0);
     ok("P73 一页纸声明只覆盖粤语", fam.indexOf("方言这一条只对粤语成立") > 0);
@@ -1027,11 +1056,14 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
         && blk.indexOf("字形路·简体") > 0 && blk.indexOf("音韵路") > 0, blk.length + "");
       ok("P101 三条路取值确实不同（馨 木/水/土）", !!chs[0] && chs[0].w === "木" && chs[0].mw === "水" && chs[0].vw === "土");
       ok("P101 明说字形路为何不能当依据", blk.indexOf("笔画尾数") > 0 && blk.indexOf("没看字义") > 0);
-      ok("P101 明说音韵路只作旁证", blk.indexOf("174 个读音") > 0 && blk.indexOf("84.1%") > 0);
-      ok("P101 明说只有字义路会弃权", blk.indexOf("只有字义路会说") > 0 && blk.indexOf("229 字标") > 0);
+      const WX = DATA.meta.wx;
+      ok("P101 明说音韵路只作旁证", blk.indexOf(WX.syl + " 个读音") > 0 && blk.indexOf(WX.sylCov + "%") > 0);
+      ok("P101 明说只有字义路会弃权", blk.indexOf("只有字义路会说") > 0 && blk.indexOf(WX.none + " 字标") > 0);
       ok("P101 无定向给解释", REPORT.wxBasis([DATA.chars.find(x => x.c === "婉")]).indexOf("字义路对这个字<b>弃权</b>") > 0);
       const W = fs.readFileSync("web/wx_basis.html", "utf8");
-      ok("P101 全库统计页存在且数字同源", W.indexOf("三个都不同") > 0 && W.indexOf("474") > 0 && W.indexOf("84.1%") > 0);
+      ok("P101 全库统计页存在且数字同源",
+        W.indexOf("三个都不同") > 0 && W.indexOf(String(WX.three)) > 0 && W.indexOf(WX.sylCov + "%") > 0,
+        "three=" + WX.three + " sylCov=" + WX.sylCov);
       ok("P101 页面与 data.js 同一版本", W.indexOf(DATA.meta.engine) > 0);
       ok("P101 说明页有入口", fs.readFileSync("web/_landing.html", "utf8").indexOf("wx_basis.html") > 0);
       ok("P101 候选卡里挂上了这块", fs.readFileSync("web/report.js", "utf8").indexOf("${wxBasis(chars)}") > 0);
@@ -1685,6 +1717,19 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
       ok("P95 报告卡片有「已知坑」一行", fs.readFileSync("web/report.js", "utf8").indexOf("APP.knownPit") > 0
         && fs.readFileSync("web/report.js", "utf8").indexOf("已知坑：") > 0);
     }
+  }
+  /* P169 渲染真跑：上面全是文本/静态断言，看不见「页面 SyntaxError 白屏」和「CSS 少括号把按钮撑大」。
+     这一项真开 chromium、真点一次「开始起名」，桌面 1420 与手机 390 各一遍。
+     退出码 3 表示环境里没有 chromium/puppeteer——那算「跳过」，会明确打印，不算通过。
+     SMOKE_FAST=1 可跳过（只做纯静态断言）。 */
+  if (process.env.SMOKE_FAST === "1") {
+    console.log("  — 跳过渲染真跑（SMOKE_FAST=1）");
+  } else {
+    const rr = require("child_process").spawnSync(process.execPath,
+      ["work/p30/render_check.js"], { stdio: "inherit", timeout: 1200000 });
+    if (rr.status === 0) console.log("  ✓ 渲染真跑通过（桌面 1420＋手机 390 各真点一次，明细见上）");
+    else if (rr.status === 3) console.log("  — 跳过渲染真跑（这台环境没有 chromium，没跑不等于通过）");
+    else { console.log("  ✗ 渲染真跑未通过（退出码 " + rr.status + "）"); fail++; }
   }
   console.log(fail ? "\n有 " + fail + " 项未通过" : "\n冒烟通过");
   process.exit(fail ? 1 : 0);

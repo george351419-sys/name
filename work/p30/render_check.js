@@ -1,0 +1,153 @@
+/* P169：渲染真跑护栏。
+   前两轮各漏过一次「页面在骗人」——①删一块 HTML 时连带删掉外层 IIFE 的收尾，
+   页面 SyntaxError、点生成毫无反应；②手机 CSS 少一个右大括号，桌面表头被顶成一块深蓝按钮。
+   两次 smoke 都全绿，因为它只做文本/静态断言，从没真正打开页面点一次。
+   这个脚本只做一件事：真开浏览器、真点一次「开始起名」，然后检查
+     ① 表里真的出了行、首行真有分数、姓名非空；
+     ② 整页没有横向溢出（scrollWidth == clientWidth）；
+     ③ 控制台没有 pageerror。
+   桌面 1420 与手机 390 各跑一遍。
+   退出码：0 通过 / 1 失败 / 3 跳过（环境没有 chromium 或 puppeteer-core）。
+   设计要求：页面一崩就要马上说崩，不许把 300 秒等满；崩了之后剩下的断言标「未验」，不装作验过。
+*/
+const path = require("path");
+const fs = require("fs");
+const { spawn } = require("child_process");
+
+const ROOT = process.cwd();
+const CHROME = "/usr/local/bin/chromium";
+const PP = "/home/user/pptools/node_modules/puppeteer-core";
+const PORT = 8899;
+const URL = `http://127.0.0.1:${PORT}/index.html`;
+const KERNEL_WAIT = 180000;   // 首次要加载本地 Pyodide（14MB）
+const ROW_WAIT = 120000;
+
+if (!fs.existsSync(CHROME) || !fs.existsSync(PP)) {
+  console.log("  — 跳过渲染真跑：当前环境没有 chromium 或 puppeteer-core（不是通过，是没跑）");
+  process.exit(3);
+}
+
+const http = require("http");
+const alive = () => new Promise(res => {
+  const req = http.get(URL, r => { r.resume(); res(r.statusCode === 200); });
+  req.on("error", () => res(false));
+  req.setTimeout(1500, () => { req.destroy(); res(false); });
+});
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  let server = null;
+  if (!(await alive())) {
+    server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"],
+      { cwd: path.join(ROOT, "web"), stdio: "ignore" });
+    for (let i = 0; i < 20 && !(await alive()); i++) await sleep(400);
+  }
+  if (!(await alive())) {
+    console.log("  ✗ 本地服务起不来（" + URL + "），这一项没验成");
+    if (server) server.kill();
+    process.exit(1);
+  }
+
+  const puppeteer = require(PP);
+  const browser = await puppeteer.launch({
+    executablePath: CHROME, headless: "new",
+    args: ["--no-sandbox", "--disable-dev-shm-usage"], protocolTimeout: 900000,
+  });
+  let fail = 0;
+  const ok = (name, cond, extra) => {
+    console.log((cond ? "  ✓ " : "  ✗ ") + name + (extra ? "  " + extra : ""));
+    if (!cond) fail++;
+  };
+  const skip = name => console.log("  — " + name + "（页面已崩，没验成）");
+
+  const cases = [
+    { label: "桌面 1420", w: 1420, h: 900, dsf: 1 },
+    { label: "手机 390", w: 390, h: 844, dsf: 2 },
+  ];
+
+  for (const c of cases) {
+    const page = await browser.newPage();
+    const errs = [];
+    let crashed = false;
+    page.on("pageerror", e => { errs.push(String(e).split("\n")[0].slice(0, 160)); crashed = true; });
+    await page.setCacheEnabled(false);
+    await page.setViewport({ width: c.w, height: c.h, deviceScaleFactor: c.dsf });
+
+    /* 轮询式等待：页面崩了立刻返回失败，不靠 waitForFunction 干等满超时 */
+    const poll = async (fn, ms) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (crashed) return { ok: false, why: "页面 JS 报错" };
+        try {
+          const v = await page.evaluate(fn);
+          if (v) return { ok: true, v };
+        } catch (e) { /* 导航中/上下文重建，下一轮再试 */ }
+        await sleep(500);
+      }
+      return { ok: false, why: "等满 " + Math.round(ms / 1000) + " 秒" };
+    };
+    const safeEval = async (fn, dflt) => { try { return await page.evaluate(fn); } catch (e) { return dflt; } };
+
+    let nav = null;
+    try { nav = await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 60000 }); } catch (e) { }
+    ok(c.label + " 页面能打开", !!nav && nav.status() === 200);
+    await safeEval(() => { try { localStorage.clear(); } catch (e) { } });
+    try { await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 }); } catch (e) { }
+
+    const filled = await safeEval(() => {
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+      set("surname", "陶"); set("fsurname", "陈"); set("msurname", "王");
+      set("fzod", "虎"); set("mzod", "牛");
+      set("date", "2026-12-21"); set("time", "10:00"); set("sex", "female"); set("top", "50");
+      document.querySelectorAll("input,select").forEach(e => e.dispatchEvent(new Event("input", { bubbles: true })));
+      return document.getElementById("go") ? true : false;
+    }, false);
+    ok(c.label + " 表单填得进去（DOM 没坏）", filled === true);
+
+    try { await page.click("#go"); } catch (e) { }
+
+    const k = await poll(() => !!(window.KERNEL && window.KERNEL.ready === true), KERNEL_WAIT);
+    ok(c.label + " 计算内核就绪", k.ok, k.ok ? "" : k.why);
+
+    if (k.ok) { await safeEval(() => document.getElementById("go").click()); }
+
+    const r = await poll(() => document.querySelectorAll("#mainTb tr.row").length, ROW_WAIT);
+    const rows = r.ok ? r.v : 0;
+    ok(c.label + " 真的出了候选行（不是白屏）", rows > 0, rows + " 行");
+
+    if (rows > 0) {
+      const first = await safeEval(() => {
+        const tr = document.querySelector("#mainTb tr.row");
+        const sc = tr.querySelector("td.sc");
+        const nm = tr.querySelector('td[data-l="姓名"]');
+        return {
+          score: sc ? sc.textContent.trim() : "",
+          name: nm ? nm.textContent.replace(/\s+/g, "") : "",
+          rowH: Math.round(tr.getBoundingClientRect().height),
+        };
+      }, null);
+      const v = first ? parseFloat(first.score) : NaN;
+      ok(c.label + " 首行有分数且在 0—1 之间", isFinite(v) && v > 0 && v <= 1, first ? (first.score || "空") : "取不到");
+      ok(c.label + " 首行有姓名", !!first && first.name.length >= 2, first ? first.name : "");
+      if (c.w <= 640) ok(c.label + " 卡片被压成紧凑卡（≤320px 一行）", !!first && first.rowH <= 320, first ? first.rowH + "px" : "");
+    } else {
+      skip(c.label + " 首行分数/姓名/卡高");
+    }
+
+    const dim = await safeEval(() => ({
+      sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+    }), null);
+    if (dim) ok(c.label + " 整页没有横向溢出", Math.abs(dim.sw - dim.cw) <= 1, `scrollWidth ${dim.sw} / clientWidth ${dim.cw}`);
+    else skip(c.label + " 整页没有横向溢出");
+
+    ok(c.label + " 控制台没有 JS 报错", errs.length === 0, errs.slice(0, 2).join(" | "));
+
+    try { await page.close(); } catch (e) { /* 页面已经崩了就别在这儿再抛一次 */ }
+  }
+
+  await browser.close();
+  if (server) server.kill();
+  console.log(fail ? "\n渲染真跑：" + fail + " 项未通过" : "\n渲染真跑通过（桌面＋手机各一次真点）");
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.log("  ✗ 渲染真跑自身出错：" + (e && e.message ? e.message : e)); process.exit(1); });

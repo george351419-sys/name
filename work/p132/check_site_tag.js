@@ -75,6 +75,24 @@ async function fetchText(url) {
         console.log(f.padEnd(12) + " 与 " + tag + " 一致 ✓  " + a);
       }
     }
+
+    /* P169：页面本体也要逐字节比。上面的 4 个 js 比完只证明「脚本」是新的；
+       页面 HTML 若停在旧版（CSS/结构没跟上），线上点开就是旧界面，而四份脚本全绿。
+       上一轮就真的踩到了：仓库里的 web/index.html 自 2.31.6 起没再更新，
+       而 gh-pages 用的是另一份拷贝，两边分叉，四文件比对完全看不出来。 */
+    for (const p of ["index.html", "share.html"]) {
+      const local = fs.readFileSync("web/" + p, "utf8");
+      let remoteTxt = null;
+      try {
+        remoteTxt = await fetchText("https://cdn.jsdelivr.net/gh/" + REPO + "@" + tag + "/web/" + p);
+      } catch (e) {
+        bad.push("web/" + p + " 取不回来：" + e.message);
+        continue;
+      }
+      const a = sha(local), b = sha(remoteTxt);
+      if (a !== b) bad.push("web/" + p + " 与 " + tag + " 不一致：本地 " + a + " ／ tag " + b);
+      else console.log(("web/" + p).padEnd(12) + " 与 " + tag + " 一致 ✓  " + a);
+    }
   }
 
   if (bad.length) {

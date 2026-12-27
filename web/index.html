@@ -70,17 +70,51 @@
     .grid .wide{grid-column:1 / -1}
     .btnbar{flex-direction:column}
     .btnbar button{width:100%}
-    table thead{display:none}
-    table tr{display:block;position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
-    td[data-l="#"]{display:none}
-    td[data-l="姓名"] .rk{display:inline-block;margin-right:8px;font-size:12px;color:var(--sub);font-weight:400}
-    table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;font-size:13px;text-align:right}
-    table td::before{content:attr(data-l);color:var(--sub);font-size:12px;text-align:left;flex:0 0 auto}
-    table td:empty{display:none}
-    .detail table tr{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:6px 0}
-    .kv{gap:4px 14px}
-    input,select{font-size:13px;padding:8px}
-    .lead .pill{font-size:11px;margin-bottom:4px}
+    /* P168：手机上的结果表不再"一格一行"——那样一张卡能占半屏，一屏只看得到一个名字。
+       现在一张卡四层：姓名＋总分 / 笔画·地格·梅花 / 五行·X分·三小分 / 同名。
+       选择器统一带 tbody，否则会被桌面那条「#mainTbl tbody td{padding:13px 8px}」压住。 */
+    #mainTbl thead{display:none}
+    #mainTbl{width:100%;table-layout:fixed}
+    #mainTbl tbody tr.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+      gap:8px 10px;padding:12px 13px 11px;border:1px solid var(--line);border-radius:14px;
+      margin:0 0 10px;background:#fff;box-shadow:0 1px 2px rgba(20,30,60,.04);width:auto}
+    #mainTbl tbody tr.row:nth-child(even){background:#fcfdff}
+    #mainTbl tbody tr.row td{border:0;padding:0;text-align:left;font-size:13px;min-width:0;overflow:hidden;
+      text-decoration:none!important;background:transparent!important}
+    #mainTbl tbody td[data-l="选"]{position:absolute;right:11px;top:10px;padding:0;overflow:visible}
+    #mainTbl tbody td[data-l="选"]::before{display:none!important}
+    #mainTbl tbody td[data-l="#"]{display:none}
+    #mainTbl tbody td[data-l="姓名"]{grid-column:1 / span 2;grid-row:1;padding-right:26px;white-space:nowrap;overflow:visible}
+    #mainTbl tbody td[data-l="姓名"]::before{display:none!important}
+    #mainTbl tbody td[data-l="姓名"] .rk{display:inline-block;margin-right:7px;font-size:12px;color:var(--sub);font-weight:400}
+    #mainTbl tbody td.sc{grid-column:3;grid-row:1;font-size:19px;text-align:right;align-self:center;padding-right:26px}
+    #mainTbl tbody td.sc::before{display:none!important}
+    #mainTbl tbody td[data-l="笔画"]{grid-column:1;grid-row:2}
+    #mainTbl tbody td[data-l="地格"]{grid-column:2;grid-row:2}
+    #mainTbl tbody td[data-l="梅花"]{grid-column:3;grid-row:2;text-align:right}
+    #mainTbl tbody td[data-l="五行"]{grid-column:1;grid-row:3}
+    #mainTbl tbody td[data-l="三小分"]{grid-column:2 / span 2;grid-row:3;text-align:right;white-space:nowrap}
+    #mainTbl tbody td[data-l="X 分"]{grid-column:1;grid-row:4}
+    #mainTbl tbody td.dup{grid-column:2 / span 2;grid-row:4;font-size:11.5px;color:#8b95a6;text-align:right}
+    #mainTbl tbody td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;color:#9aa4b4;
+      letter-spacing:.3px;margin-bottom:2px;text-align:inherit}
+    #mainTbl tbody td.dup::before{content:"同名/年";display:inline;margin-right:4px;font-size:10.5px}
+    #mainTbl tbody td[data-l="三小分"]::before{content:"喜用·雅·顺"}
+    /* 横向宽表（雅名库、对比、弹层）保留真表格 + 横向滑动，比拆成一列列更好读 */
+    .yatbl,.detail table,.mobody table{display:table;width:100%}
+    /* P168：雅名库十列，390 宽下会被压成"一字一列"，必须给最小宽度让它横向滑 */
+    .yatbl{min-width:520px}
+    /* 手机上先藏两列次要数（简体和、声调型），让「分／主表／差多少」留在视野里 */
+    .yatbl th:nth-child(5),.yatbl td:nth-child(5),.yatbl th:nth-child(6),.yatbl td:nth-child(6){display:none}
+    .yatbl thead,.detail thead,.mobody thead{display:table-header-group}
+    .yatbl tr,.detail tr,.mobody tr{display:table-row;border:0;border-radius:0;margin:0;padding:0;background:transparent;box-shadow:none}
+    .yatbl td,.yatbl th,.detail td,.detail th,.mobody td,.mobody th{display:table-cell;text-align:left;padding:7px 8px}
+    .yatbl td::before,.detail td::before,.mobody td::before{content:none}
+    .detail table tr{border-bottom:1px solid var(--line)}
+    /* P168：明细表与口径总表在 390 宽的屏上会各撑出 15—30px，把整页顶出横向滚动条。
+       给它们的容器横向滑动，正文不跟着晃。 */
+    #detail,.morebody,.mobody,details.cal>div{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+    #result .detail table{min-width:0}
   }
   @media print{
     #boot,.btnbar,.foot,.card.form{display:none!important}
@@ -177,12 +211,19 @@
     #result td .tiebtn{display:block;width:max-content;height:auto;min-height:0;
       margin:3px 0 0;padding:1px 6px;font-size:10.5px;line-height:1.4;
       border-radius:5px;box-shadow:none}
-    .btnbar{flex-wrap:wrap;gap:9px;margin:0 0 14px}
-    .btnbar button{margin:0;width:auto;height:38px;padding:0 14px;font-size:13px;font-weight:600;
-      background:#fff;color:var(--brand);border:1px solid #d3ddf5;border-radius:10px;
-      box-shadow:0 1px 2px rgba(16,24,40,.05)}
-    .btnbar button:hover{background:#f4f8ff;border-color:#b9caf3;
-      box-shadow:0 4px 12px -5px rgba(26,75,216,.4)}
+    /* P167：交付按钮分主次——两个真正常用的做实心蓝，其余降成浅底小按钮。
+       6 个同权重的白按钮并排，读者第一眼不知道该点哪个。 */
+    .btnbar{flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+    .btnbar button{margin:0;width:auto;height:36px;padding:0 13px;font-size:12.5px;font-weight:600;
+      background:#fff;color:#41506a;border:1px solid #e2e8f3;border-radius:9px;
+      box-shadow:none;display:inline-flex;align-items:center;gap:6px}
+    .btnbar button .bsub{font-weight:400;color:#8b95a6;font-size:11.5px}
+    .btnbar button:hover{background:#f7faff;border-color:#b9caf3;color:#1a4fa0}
+    .btnbar button.primary{height:40px;padding:0 18px;font-size:13.5px;background:var(--brand);color:#fff;
+      border-color:var(--brand);box-shadow:0 4px 14px -6px rgba(26,75,216,.55)}
+    .btnbar button.primary .bsub{color:rgba(255,255,255,.75)}
+    .btnbar button.primary:hover{background:#1a4fa0;border-color:#1a4fa0;color:#fff}
+    @media(max-width:560px){.btnbar button.primary{flex:1 1 100%;justify-content:center}}
     .warn{border-radius:12px;border:1px solid #ffe0a3;
       background:linear-gradient(180deg,#fffbf2,#fff6e5)}
     .err{background:linear-gradient(180deg,#fdf1f1,#fdecec);border-color:#f5c2c2}
@@ -265,6 +306,78 @@ h1 .mini{font-size:12px}
 .form .grid > .wide > select{max-width:none}
 
 /* P149：长说明收成「?」原位展开（details 里做绝对定位浮层会被 overflow 裁掉，也会在手机上跑位） */
+/* P156：结果表里「能点开看解释」的格子与表头（点横线＝这一项有话说） */
+table th.thax{color:#4a6fa5;cursor:help;text-decoration:underline dotted #b9c8e2;text-underline-offset:3px}
+table td.ax{cursor:pointer;text-decoration:underline dotted #cfd8e6;text-underline-offset:3px}
+table td.ax:hover{background:#f4f8ff}
+table th.thax:hover{color:#2f6fed}
+.sumbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:2px 0 10px}
+.sumbar>*{flex:0 0 auto}
+/* P162：通用弹窗（梅花三卦 / 同名口径）—— 结果表里只留一个数，细节点开再看，不再往页面上堆块 */
+.momask{position:fixed;inset:0;background:rgba(18,26,40,.42);display:flex;align-items:flex-start;justify-content:center;padding:54px 16px;z-index:90;overflow:auto}
+.momask[hidden]{display:none}
+.mobox{background:#fff;border-radius:14px;box-shadow:0 18px 48px rgba(20,30,50,.22);width:min(780px,100%);max-height:calc(100vh - 108px);display:flex;flex-direction:column}
+.mohead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #edf0f6}
+.mohead b{font-size:14.5px;color:#1a2b45}
+.mohead button{font:inherit;font-size:12px;line-height:1.6;padding:2px 10px;width:auto;min-width:0;height:auto;border:1px solid #dbe4f2;background:#fff;color:#41506a;border-radius:7px;cursor:pointer}
+.mohead button:hover{background:#f4f8ff;border-color:#b9caf3;color:#1a4fa0}
+.mobody{padding:13px 16px 18px;overflow:auto;font-size:13px;line-height:1.75;color:#33405a}
+.mobody table{width:100%;border-collapse:collapse;margin:4px 0 6px}
+.mobody th{background:#f7f9fd;font-weight:700;color:#41506a;font-size:12px}
+.mobody th,.mobody td{border-bottom:1px solid #eef1f6;padding:6px 7px;text-align:left;font-size:12.5px;vertical-align:top}
+.mobody tr:last-child td{border-bottom:0}
+.mobody .moq{color:#8b95a6;font-size:12px}
+.plnum{cursor:pointer;border-bottom:1px dashed #b9caf3}
+.plnum:hover{color:#1a4fa0}
+.thstar{display:inline-block;margin-left:4px;font:inherit;font-size:10.5px;line-height:1.5;padding:0 4px;width:auto;min-width:0;height:auto;border:1px solid #d7e0f0;border-radius:5px;background:#f6f9ff;color:#1a4fa0;cursor:pointer;vertical-align:1px}
+.thstar:hover{background:#eaf2ff;border-color:#b9caf3}
+.wxcell{white-space:nowrap}
+.wxcell i{font-style:normal;color:#8b95a6;margin:0 1px}
+.wxcell .wxch{display:inline-block;margin-right:1px}
+.wxcell .wxf{font-style:normal;font-size:10px;margin-left:1px;letter-spacing:-.5px}
+#histQuota{width:auto;min-width:0;display:inline-block;max-width:100%}
+.yab{display:inline-block;margin-left:3px;padding:0 3px;border-radius:3px;background:#eef4ff;color:#3a6bb5;font-size:10px;font-weight:600;vertical-align:1px;cursor:help}
+.wxcell .wxsep{color:#b6c0cf;margin:0 2px}
+.wxcell .wxf1{color:#0b7a4b;font-weight:700}
+.wxcell .wxf2{color:#3c9c6b}
+.wxcell .wxc{color:#a2402f}
+.wxcell .wxb{color:#c0392b;font-weight:700}
+@media (max-width:560px){.momask{padding:20px 8px}.mobox{max-height:calc(100vh - 40px)}.mohead,.mobody{padding-left:12px;padding-right:12px}}   /* P161：胶囊不许被 flex 压窄——“地格大凶 4 个 · 小凶 2 ｜ 拦掉 ▸”被挤成两行，栏里那条竖线就断了 */
+.sumchip{font:inherit;font-size:12px;line-height:1.5;padding:3px 10px;border-radius:999px;border:1px solid #dbe4f2;background:#fff;color:#41506a;cursor:pointer;min-width:0;width:auto;white-space:nowrap}
+.sumchip b{font-weight:700;color:#1a2b45;margin:0 2px}
+.sumchip:hover{border-color:#b9caf3;background:#f4f8ff;color:#1a4fa0}
+.sumchip.bad{border-color:#efc7bf;background:#fff7f5;color:#a2402f}
+.sumchip.bad b{color:#c0392b}
+.sumchip.ok{border-color:#cfe6d4;background:#f6fbf7;color:#2f6b45}
+.sumchip.ok b{color:#227a48}
+.sumchip.asis{cursor:default}
+/* P160：「拦掉 ▸」是胶囊里的第二动作——比再加一颗胶囊省地方，又比藏进折叠里好找 */
+.sumchip .di-go{margin-left:7px;padding:0 0 0 7px;border-left:1px solid rgba(192,57,43,.25);text-decoration:underline;text-underline-offset:2px;font-size:11.5px;color:#1a4fa0}
+.sumchip .di-go:hover{color:#0f3a80}
+/* P160：地格说明行里的两颗小按钮——白底蓝字，别做成主按钮那么大一块 */
+.dibtn{margin-left:8px;white-space:nowrap}
+.dibtn button{font:inherit;font-size:12px;line-height:1.6;padding:1px 9px;margin-left:5px;width:auto;min-width:0;height:auto;
+  border:1px solid #bfd6c4;border-radius:999px;background:#fff;color:#1d6b3d;cursor:pointer}
+.dibtn button:hover{background:#eef8f0;border-color:#9fc9a8}
+details.morebox{margin:0 0 10px;border:1px solid #e3eaf6;border-radius:10px;background:#fafcff}
+details.morebox>summary{cursor:pointer;padding:9px 12px;font-size:13px;color:#2b3a55;list-style:none;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+details.morebox>summary::-webkit-details-marker{display:none}
+details.morebox>summary::before{content:"▸";color:#7a8aa3;font-size:12px;transition:transform .15s;display:inline-block}
+details.morebox[open]>summary::before{transform:rotate(90deg)}
+details.morebox>summary:hover{background:#f2f6ff;border-radius:10px}
+details.morebox .morebody{padding:2px 12px 4px}
+details.morebox .moreshort{display:none}
+@media (max-width:640px){details.morebox .morehint{display:none}details.morebox .moreshort{display:inline}}
+table td .axw{display:inline-block}
+table th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+table th.sortable .caret{position:relative;display:inline-block;width:7px;height:11px;margin-left:4px;vertical-align:-1px}
+table th.sortable .caret::before{content:"";position:absolute;left:0;top:1px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-bottom:4px solid #a9b4c6;opacity:.75}
+table th.sortable .caret::after{content:"";position:absolute;left:0;bottom:1px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid #a9b4c6;opacity:.75}
+table th.sortable:hover{background:#f2f6ff}
+table th.sortable.on{color:#2f6fed;background:#e9f1ff}
+table th.sortable.on .caret::before{opacity:.22}
+table th.sortable.on .caret::after{border-top-color:#2f6fed;opacity:1}
+
 .form .qh{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
   border-radius:50%;border:1px solid #c9d6ea;background:#f2f6fd;color:#4a6fa5;font-size:12px;
   font-weight:700;line-height:1;cursor:pointer;padding:0;margin:0 0 4px;vertical-align:middle}
@@ -329,8 +442,19 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 .wxrow label:has(input:checked){border-color:#b9d4ff;background:#eef5ff;color:#1c5fd0}
 .wxrow input{width:14px;height:14px;margin:0;padding:0}
 #result table{width:100%;border-collapse:collapse}
+/* P167：结果表读起来更清楚——行高更松、名字更重、分数单独成右对齐强调列、表头吸顶。 */
 #result tr.row:hover td{background:#f7faff}
-#result th{font-size:12px;color:var(--ink3);font-weight:640;border-bottom:1px solid var(--line)}
+#result th{font-size:12px;color:var(--ink3);font-weight:640;border-bottom:1px solid var(--line);background:#fbfcfe}
+#mainTbl{margin-top:2px}
+#mainTbl thead th{position:sticky;top:0;z-index:2;padding:10px 8px;white-space:nowrap;box-shadow:inset 0 -1px 0 var(--line)}
+#mainTbl tbody td{padding:13px 8px;border-bottom:1px solid #eef2f8;vertical-align:middle}
+#mainTbl tbody tr:nth-child(even) td{background:#fcfdff}
+#mainTbl td[data-l="姓名"]{font-size:15.5px;letter-spacing:.5px}
+#mainTbl td[data-l="姓名"] b{font-weight:700;color:#16233a}
+#mainTbl td.sc{font-size:15px;font-weight:750;color:#1a4fa0;text-align:right;font-variant-numeric:tabular-nums}
+#mainTbl th.sortable[data-sort="total"]{text-align:right}
+#mainTbl td.mini{color:#41506a}
+#mainTbl tbody tr.row:hover td{background:#f4f8ff}
 .qscale{display:flex;justify-content:space-between;margin-top:2px}
 .qscale span{font-size:11px;color:var(--ink3)}
 .qscale b{display:block;font-size:10px;font-weight:500;color:#a7b1c2}
@@ -355,7 +479,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <h1>起名助手 · 精算版 <span id="verno" class="mini" style="font-weight:400;color:#8b95a6"></span></h1>
   <div class="lead">
     <span class="pill ok">喜用＝bazi_core 三派仲裁</span>
-    <span class="pill">字库 1,223</span>
+    <span class="pill">字库 1,286</span>
     <span class="pill">浏览器本地计算</span>
     <span class="pill">不上传出生信息</span>
   </div>
@@ -366,21 +490,30 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
       <div><label>性别</label><select id="sex"><option value="female">女</option><option value="male">男</option></select></div>
       <div><label>出生日期</label><input id="date" type="date" value="2026-12-21"></div>
       <div><label>出生时间</label><input id="time" type="time" value="10:00"></div>
+      <div><label>父姓 <span style="color:#cc3f2f">*</span></label><input id="fsurname" maxlength="2" placeholder="如 陈"></div>
+      <div><label>母姓 <span style="color:#cc3f2f">*</span></label><input id="msurname" maxlength="2" placeholder="如 王"></div>
+      <div><label>父生肖 <span class="mini">（可不填）</span></label><select id="fzod">
+        <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
+      <div><label>母生肖 <span class="mini">（可不填）</span></label><select id="mzod">
+        <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
+        <option>马</option><option>羊</option><option>猴</option><option>鸡</option><option>狗</option><option>猪</option></select></div>
     </div>
+    <div class="mini" id="fsreq" style="margin:-2px 0 8px;color:#6b7688">父姓、母姓都填上才算得全（配偶／财帛宫／事业宫这几项要父母姓笔画）。父母生肖可不填；<b>填了就进分</b>——父格＝父姓笔画＋生肖序号（鼠1…猪12），母格同理；不填＝只按姓笔画算。</div>
     <button id="go" disabled>内核加载中…</button>
 
     <details class="adv" id="advbox">
       <summary>
         <span class="advt">高级设置</span>
-        <span class="mini advsum" id="advsum">康熙笔画 · 精挑 S · 名额默认 · 带内筛选开 · 方言 5% · 字形 5%</span>
+        <span class="mini advsum" id="advsum">康熙笔画 · 精挑 S · 名额默认 · 带内筛选开 · 方言 0% · 字形 5%</span>
       </summary>
       <div class="advbody">
         <div class="advhint mini">下面这些默认值就能出结果，多数人不用动。改动会立刻反映到这一行摘要；只有「生成」才会重排名单。</div>
         <details class="grp" open>
           <summary class="sect">算名口径</summary>
           <div class="grid">
-          <div><label>笔画口径</label><select id="mode"><option value="kx">康熙笔画</option><option value="cn">现代简体</option></select>
-            <div class="mini">五格、笔画带、拆分表都跟着这一项走。</div></div>
+          <div><label>笔画口径</label><select id="mode"><option value="kx">康熙笔画（当前默认）</option><option value="cn">现代简体</option></select>
+            <div class="mini">五格（地格／人格／总格）、81 数理、笔画带、拆分表<b>都跟着这一项走</b>。默认是康熙——起名行算数理通用康熙，切成简体这一批的地格、总格吉凶会跟着变一遍，不是换个显示。</div></div>
           <div><label>字库范围</label><select id="tier">
             <option value="s">精挑 S（推荐）</option>
             <option value="sa">S＋A 可用</option>
@@ -428,14 +561,9 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
               <label><input type="checkbox" class="wx2" value="无定向">无定向</label>
             </div>
             <div class="mini note" id="wxnote"></div></div>
-          <div class="wide"><label>父母姓 <span class="mini">（可选，用来算长辈／兄弟等关系点）</span></label>
-            <div class="duo">
-              <input id="fsurname" type="text" placeholder="父姓（如 陈）" maxlength="2">
-              <input id="msurname" type="text" placeholder="母姓（如 王）" maxlength="2">
-            </div>
-            <div class="mini note" id="fsnote">两个都填才算：X 层（名＋字总笔画）会把<b>长辈／异性缘／情人／配偶／财帛宫／事业宫</b>这 6 个关系点各按 <b>0.5 份</b>算进去；只填一个或都不填就不进分母（不是按 0 分算）。<b>填了可能改变推荐笔画带</b>。「父亲／母亲」要父母生肖、「兄弟／姊妹／子女」要拆到名首与末字，这一层算不了。</div></div>
-          <div class="wide"><label>粤语方言权重 <b id="dwv">0.05</b></label>
-            <input id="dialect" type="range" min="0" max="20" step="1" value="5" class="rng">
+          <div class="wide"><div class="mini note" id="fsnote">父母姓已经挪到上面主表单，改成<b>必填</b>：它不只影响推荐笔画带，还决定「配偶／财帛宫／事业宫」三项算不算得出来——填了这三个点才有数，不填永远是「—」。<b>填了可能改变推荐笔画带</b>（X 层会把<b>长辈／异性缘／情人／配偶／财帛宫／事业宫</b>这 6 个关系点各按 <b>0.5 份</b>算进去）。「父亲／母亲」要父母生肖、「兄弟／姊妹／子女」要拆到名首与末字，这一层算不了。</div></div>
+          <div class="wide"><label>粤语方言权重 <b id="dwv">0.00</b> <span class="mini">（默认 0＝不进分，粤语区自己拖上来）</span></label>
+            <input id="dialect" type="range" min="0" max="20" step="1" value="0" class="rng">
             <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判；没有「建议值」——那个数没有外部出处"></div>
             <div class="mini note" id="surnote"></div></div>
           <div class="wide"><label>字形（五格·梅花）权重 <b id="swv">0.05</b> <span class="mini">（默认 5%，可拖到 0 关掉；最高 5%）</span></label>
@@ -450,6 +578,15 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <div class="mini" id="bandreach"></div>
             <div class="btnline"><button id="bandcalc" type="button" class="ghost">试算：这一盘带内能出几个</button><span class="mini" id="bandcalcHint">用当前这张盘、当前门槛数一遍，不改名单</span></div>
             <div class="mini" id="bandcalcOut"></div></div>
+          <div class="wide"><div class="wxrow" style="margin-top:2px">
+            <span class="wxlbl">地格硬筛</span>
+            <label><select id="dibad" style="width:auto;min-width:190px">
+              <option value="">不筛（默认）</option>
+              <option value="bad">只拦大凶</option>
+              <option value="badwarn">大凶＋小凶一起拦</option>
+            </select></label>
+          </div>
+            <div class="mini" id="dibadnote">开了之后，<b>地格不吉的名字在挑选时就被跳过</b>——不是降权，是它们不占那 10 个名额（也不占同字≤2／同部首／同义类的配额），位置让给后面地格不凶的。两档：<b>只拦大凶</b>／<b>大凶＋小凶一起拦</b>（后者更干净，但可能凑不满——这一盘 10 个里 6 个不吉，全拦只剩 4 个，所以点「拦掉」时会先把两档各自的代价算给你看）。地格＝名末字笔画，与此前那张五格·梅花表里的地格是同一个格（拿它和人格比五档，<b>不含刑冲合害</b>）。勾上后表下会常显一行「不筛的话会有几个、原本第几名被拦」，被拦掉的是哪几个在摘要条上点一下能看。单字名没有地格，这条对它不生效。</div></div>
           <div><label>音韵路并表</label><select id="dual">
             <option value="1">开（中古五音旁证）</option><option value="0">关</option></select></div>
           <div><label>爆款降权 <b id="dpw">0.03</b></label>
@@ -478,7 +615,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <input id="qsingle" type="range" min="3" max="11" step="1" value="6" class="rng">
             <div class="qscale"><span>0.03<b>无出处</b></span><span class="qend">0.11<b>有出处</b></span></div>
             <div class="mini" id="qnote">默认值。只影响「单字名」的同名人数与降权，不改任何分数。</div></div>
-          <div><label>候选数</label><input id="top" type="number" value="10" min="5" max="30"></div>
+          <div><label>一次算几名（每页 10）</label><input id="top" type="number" value="50" min="10" max="60" step="10"></div>
           <div><label>同名口径（省份）</label><select id="prov">
             <option value="">全国</option>
             <option value="浙江">浙江</option>
@@ -503,7 +640,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">145 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">149 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -538,7 +675,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
     31. <b>口径总表变成「会自己报警的文档」（P39）</b>：第 30 条那张表还是人手写的文字，可能和代码里的数对不上。这一轮把它钉死：<b>权重不再是文字</b>——八项比例写在 <code>caliber.PROP_PCT</code> 一处（<b>38／14／13／12／7／7／4／5，合计 100</b>），页面权重行、报告权重行、Python 引擎三方都从它算；顺口、方言、五行那十几条加减分（−0.25／−0.07／+0.16／−0.5…）则被钉在 <code>euphony.py</code>、<code>dialect.py</code> 的源码字面量上。<b>改代码不改文案，单测直接失败。</b>另外定了一条更狠的规矩：表里出现的每个数字都必须有出处——来自常数，或在 <code>FREE_NUM</code> 里写清理由，出现一个没人认领的数（比如手写的「约 30%」）就报错；<code>FREE_NUM</code> 里过期没人用的条目同样报错。<br>
     <span class="mini">顺带修掉一个真 bug：此前八项比例是 40／15／13／12／7／7／4／5，<b>合计 103</b>，前端按 (1−方言) 缩放后总权重是 1.0285，页面却写着「合计 1.00」——综合分被系统性抬高最多 2.85%。改成 38／14 后合计正好 100，缩放后合计正好 1.00。同时发现 Python 引擎与网页的权重表<b>本来就不是同一套</b>（雅度 0.05 vs 0.13，差 2.6 倍），同一个名字在 CLI 和网页上的排名会不一样；现在引擎改为直接吃这张表。<b>注意：因此本版名次与综合分相对 v1.29 会有小幅变动</b>，这是修正，不是调参。上面第 15、17 条里写的 0.40／0.42 是当时的历史值，以本表为准。</span><br>
     32. <b>「说自己有多大」的数字也要被校验（P40）</b>：第 30、31 条保住了口径表里的数，但页面正文里还有一类数没人管——「字库 1,223」「精挑 374／S＋A 804」「全库 238 个义类」这些<b>引用系统自己规模</b>的数字，全是手写的。这一轮查出来的实例：第 15 条一直写「全库 <b>233</b> 个义类」，实际是 <b>238</b>——补字加义类时改了代码、忘了改文案，错了至少两轮没人发现。<br>
-    现在这些数一律由 <code>caliber.stats()</code> 现算（读 <code>taste.csv</code> 数名池与 S/A/B 分层、读 <code>semclass.csv</code> 数义类、读 <code>surname_share.csv</code> 数姓氏），页面、报告、口径表都从它取值；单测再核三件事：① 现算值必须等于独立重数一遍 CSV 的结果（防写死）；② <b>S＋A＋B 必须正好等于名池</b>；③ 页面/报告里写死的每一句规模文案都必须与现算值逐字相同，改错一个数字就报错。前端那边（下拉框「精挑 374 字」是运行时从 <code>DATA.meta</code> 生成的）由冒烟脚本对账。<br>
+    现在这些数一律由 <code>caliber.stats()</code> 现算（读 <code>taste.csv</code> 数名池与 S/A/B 分层、读 <code>semclass.csv</code> 数义类、读 <code>surname_share.csv</code> 数姓氏），页面、报告、口径表都从它取值；单测再核三件事：① 现算值必须等于独立重数一遍 CSV 的结果（防写死）；② <b>S＋A＋B 必须正好等于名池</b>；③ 页面/报告里写死的每一句规模文案都必须与现算值逐字相同，改错一个数字就报错。前端那边（下拉框那句「精挑 N 字」是运行时从 <code>DATA.meta</code> 生成的，不写死）由冒烟脚本对账。<br>
     33. <b>配额到底管住了什么（P41 体检）</b>：<code>rad_q=4</code>（同一部首最多出 4 个名字）、<code>sem_q=3</code>（同一义类最多 3 个）这两个阈值用了好几轮，却从没量过效果。这一轮直接对引擎跑体检：<b>不设限时，前三个部首占掉 60 名候选里 57.5% 的字次</b>（首位「水」一家 9 席）；只开部首限流后掉到 <b>10.9%</b>（首位降到 4 席），只开义类限流是 34.2%，两条都开 11.3%。结论：<b>真正管用的是部首那一条</b>，义类那条主要抬高「义类种数」（S＋A 档 37 种 → 53 种），对部首集中度几乎不加分——两条都留，但要知道主力是谁。<br>
     <span class="mini">还有两件必须说出来的事：① <b>精挑 S 档最多只出得了 48 个名字</b>——候选数开到 300、配额全关也凑不出 60 个（受「同字不超过 2 次」与五行门槛限制），所以在「精挑」档把候选数拉到 48 以上，名单会变短，这是池子的边界，不是程序卡住。② 体检顺手翻出一笔旧账：<b>引擎侧字库其实是 1,210 字，不是 1,223</b>——批7 补标的 13 个字（岚岫潇岑崧磊屿岐峤桐崟嶙暐）当年只并进了网页导出脚本，没并进 <code>naming/</code> 读的成品表；更要紧的是这 13 个字在网页里的<b>康熙笔画与简体笔画都是 0</b>，名字里用到它们（「潇」「磊」都在 S 档）时五格与数理是算错的。这两处留到下一轮一起修（并表＋补笔画），本轮只报不修。</span><br>
     34. <b>把体检挖出来的坑填上（P42）</b>：第 33 条报的旧账这一轮全补齐。① <b>并表</b>：新出 <code>字义路成品表_V1.5_3603字</code>（V1.4 的 3,590 行＋批7 的 13 行），引擎改读 V1.5，两侧名池现在都是 <b>1,223 字</b>；13 字的粤拼也从 Unihan 15.1 补进方言表（3,590 → 3,603 行）。② <b>补笔画</b>：那 13 字的康熙／简体笔画取自 <code>strokes.csv</code>（岚 12／7、潇 20／14、磊 15／15……），网页里不再有 0 笔字。③ <b>护栏</b>：新增单测「引擎池必须等于名池、每个字笔画必须大于 0」，冒烟再加「字表无 0 笔画字」「13 字必须在线」——这类静默缺字再冒出来就直接红。<br>
@@ -682,6 +819,23 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>143. 结果页三件事：把「比过的几档」收起来、加「换一批」、勾两个就出 10 项对比表。</b><span class="mini" style="color:#8b95a6">① 那块「这次比过的几档」原来默认展开、术语又密（配额／义类／部首／基线／跨盘），你的原话是「看不懂，反而不敢用」，现在<b>默认收起</b>，标题改成「把名额松紧换几档试过的记录」，并在开头一句说清它只回答「调松或收紧会多出几个名字、谁排到前面」，不影响眼前名单、不进分数。② 新增<b>「换一批」</b>：同样条件把已经给过的名字排掉再排一遍（引擎 <code>generator(exclude=…)</code> 与生成页同一口径，剩不到 3 个就不排——宁可重复也不给空名单），实测两批零重复。③ 每行加<b>勾选框</b>，勾两个以上就在表下出一张只放 10 项的对比表：<b>地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花（本/互/变）·总分</b>；配偶／财帛宫／事业宫要父母姓笔画才算得出，没填就写「—（填父母姓才算）」，不拿别的数顶替。</span><br>
 <b>144. 勾选对比升级成一张 A5「对比卡」：能打印、能发微信，且不骗人。</b><span class="mini" style="color:#8b95a6">屏幕上的对比表只能截图，带不走。这一版把它做成纸卡（<code>@page size:A5</code>，最多排 4 个名字，多的写脚注），三条沿用第 97 条比较卡被验证过的做法：① <b>一处算、两处渲染</b>——数值在 <code>cmpCells</code> 里算一次，屏幕表与纸卡共用，不会出现「屏幕上说一样、纸上却有差别」；② <b>只留有差别的行</b>，一样的并成一句「完全一样的：灵格」——「一样」本身就是答案；③ 卡不给推荐、不加总、不排序。这一轮抓到两个只有真渲染才露的错：<b>① 灵格＝生肖数</b>，两边都是「7·吉」，但「7 与各自人格」的合冲不同，照全串比会判「这一项不一样」，家长看到的却是同一个 7 —— 改成按「主值＋吉凶」判等，地支关系只显示、不参与比较；<b>② 配偶／财帛宫／事业宫</b>缺父母姓时两边都是「—」，旧逻辑会把「没算」写成「这几个一模一样」，现在单独一句「没算的：…」并明写<b>它不表示一样，只是没有数</b>。另加一条只在「全一样」时出现的实话：这张卡只说明它们在这一层完全等价，剩下就看念着顺不顺。</span><br>
 <b>145. 第 144 条的版面收尾：4 列不折行、梅花独占整宽。</b><span class="mini" style="color:#8b95a6">勾满 4 个名字时，「10·小凶（六合·化金）」在 A5 的 26mm 列里被折成两行；梅花「本卦→互卦→变卦」塞进一格更是折成三行，读起来像乱码。改三处：<b>①</b> 4 个名字以上只留「主值＋吉凶」，括号里的地支关系省掉——判等本来就只按主值＋吉凶，省掉不改变「一样／不一样」的结论；<b>②</b> 梅花独占整宽，每个名字一行、左名右卦；<b>③</b> 格内小注改成 <code>title</code>，鼠标停上去才看，纸上本来也用不到。</span><br>
+<b>146. 父母姓改必填、主表换成能分辨的五列、方言默认 0%。</b><span class="mini" style="color:#8b95a6">三件事是同一条逻辑：<b>别让人看见「不算」还以为是「算出来是空」</b>。<b>① 主表</b>原来那列「天/人/地/总」在 X 相同的名字上四位数里三个是常数（天格＝姓、人格＝X、财格＝姓+X、灵格＝生肖、总格、机缘宫全是 X 的函数），占一列却什么也没说。换成「<b>笔画 X</b>（名首＋名末）·<b>X 分</b>·<b>地格</b>·<b>梅花</b>·<b>喜用·雅·顺</b>」：X 分＝0.8×（6 个核心点各 2 份＋6 个关系点各 0.5 份的加权）＋0.2×九星，与拆分层同一份算法；地格／梅花／X 三格都能点开——这个数是什么、为什么是这个吉凶（六合／半三合／刑冲害逐条写清）、三卦的体用生克与四大难卦封顶，一屏看完。<b>② 父母姓</b>从「高级设置里可选」提到主表单、改<b>必填</b>：配偶／财帛宫／事业宫没有父母姓笔画就只能写「—」，用户看到的是「没算」，很容易读成「算出来是空」。缺一个就红框拦下，填上立刻撤掉。<b>③ 粤语方言权重默认 5% → 0%</b>：多数用户不在粤语区，却被一条没有外部出处的规则分走 5% 预算。引擎 <code>scoring</code> 新增 <code>dialect_w</code>（默认 0），与前端同一条缩放规则。这一轮踩到一个只有对账才露的坑：<code>caliber.weights()</code> 已经按 (1−方言−字形) 摊过一次，<code>scoring</code> 里又摊一次，36 例对账全线差 0.077——现在权重只从 <code>weights(方言, 字形)</code> 要一次。</span><br>
+<b>147. 表头能点了：X 分／地格／梅花／分 四把尺子随便换，表下自己写一句「换个标准就换人」。</b><span class="mini" style="color:#8b95a6">起因很实在：<b>总分第一未必是你要的那个</b>——有人只要地格大吉，有人不接受梅花落四大难卦，可之前只能按总分看，得自己在 10 行里数。现在点表头就能按 <b>X 分／地格／梅花</b> 排，点「分」回总分。<b>只重排显示的节点，不动底层名单</b>：每行还挂在原来那个候选对象上，所以点行看详情、勾选对比、A5 对比卡全不受影响，<b>分数一个都没变</b>；非总分视图下 # 列写成「视图名次」、下面小字是「总分第N」，回到「分」时连并列按钮一起还原。表下那块会自动写四句：四把尺子各自的前三＋「总分第一 X 在地格这一列只排第 5」——实测这一盘总分第一是李瑶菡、地格第一是李莹馥（总分第 2）、梅花第一是李初燕（总分第 8），<b>四把尺子确实不指同一个人</b>。X 分与梅花经常指同一个名字（都吃那 12 个点），真正常跟总分分歧的是<b>地格</b>。</span><br>
+<b>148. 那九段解释收成一条「补充说明」，只留「候选 N 个 ＋ 换一批」。</b><span class="mini" style="color:#8b95a6">原来结果表上方横着九段：两字同补档位、方言查了多少字、撞忌讳音、第 1 与第 2 的分差、为什么只凑出这几个、配额试算、权重、口径总表、字库与同名口径。<b>写得都对，但堆在一起像免责声明</b>——第一次来的人会以为要先读懂这些才能用，反而不敢点生成。现在收成一条折叠：标题写明「补充说明（点开看：…）」，里面有什么一眼可见，想看的人点一下。<b>三条例外强制展开</b>：这一档「凑不够」「门槛放宽」「补不满」——异常藏在折叠里等于骗人，所以只要出现就自动摊开。展开状态记进浏览器（<code>name_more_open</code>），换一批、重新生成都保持你上次的选择。手机窄屏上折叠条只显示「补充说明（点开看）」，不挤成两行。顺手修的：手机端卡片式表格里 <code>td</code> 是 flex＋space-between，笔画／地格／梅花／三小分四格的内容会被拆成两头顶开（「29」在最左、「（15+14）」在最右），现在包成整块右对齐。</span><br>
+<b>149. 「候选 N 个」下面多一条摘要条：四个数，在点开任何东西之前就知道这批值不值得看。</b><span class="mini" style="color:#8b95a6">上一版把九段解释收进折叠之后，第一屏只剩一张表——<b>干净是干净了，但不再「一眼有信息」</b>，用户仍要一行行读到第 10 行才知道这批好不好。这一条把四个结论顶到最上面：<b>最高分 · 平均分</b>／<b>地格大凶几个（带小凶）</b>／<b>梅花难卦几个</b>／<b>同名偏多几个</b>。前三个能点，点下去直接切到那一列的排序视图，不用再回表头找（这也是 P157 排序键的第二个入口）。颜色只用两档：异常红、正常绿，不做四色刻度——刻度会让人以为 0.93 和 0.94 有质的不同。实测这一盘：<b>最高分 0.941 · 平均 0.895</b>；<b>地格大凶 4 个 · 小凶 2</b>——10 个里 6 个地格不吉，这个事实以前要用户自己数 10 行；<b>梅花无难卦</b>；<b>同名都正常</b>。</span><br>
+<b>150. 「地格大凶 4 个」变成能勾的硬筛：不是降权，是不占名额。</b><span class="mini" style="color:#8b95a6">上一版这个数只能点一下换个顺序看，用户还得自己从那 10 个里挑出这 4 个。勾上后地格大凶在<b>挑选时</b>被跳过，也不占同字≤2／同部首／同义类的配额，位置让给后面地格不凶的名字——所以是「名额让出来」，不是「扣分」。三条硬规矩：<b>①</b>「不筛会怎样」必须用同一条配额序列再跑一遍才算得准，只有这样「原本第 2 名被拦了」才是真的第 2 名，不是「在我的名单里排第几」；<b>②</b>表下<b>常显</b>一行：不筛的话这 N 个里会有 M 个地格大凶（某某 原本第 2…），已拦掉、名额让给后面——拦掉什么必须说出来，否则用户会以为池子里本来就没有好名字；<b>③</b>筛完还差几个也要说，并提醒把勾去掉能把名字拿回来。摘要条地格胶囊变三态：有凶未筛＝红＋「拦掉 ▸」、筛了＝绿「已清 M 个」、本来就无凶＝绿。被拦掉的完整名单点一下能看，勾选状态记进本地存储，单字名则明说「这条对它不生效」。实测这一盘：不筛 10 个里 4 个地格大凶（第 2、第 3 名就是），筛完仍凑满 10 个。顺带修一处被这条筛照出来的旧毛病：<b>地格的排序键原来只按数值大小</b>，于是「按地格排」的第一名常常是 18·大凶、把 14·大吉压在后面——现在改成<b>先吉凶、再数值</b>，表下那句也从「地格第一」改成「地格最好的是」。</span><br>
+  <b>151. 「地格硬筛」加第二档，并且开筛之前先把两档的代价算给你看。</b><span class="mini" style="color:#8b95a6">上一版只能拦「大凶」，可这一盘的 10 个里有 2 个是「小凶」——用户看到表里还剩小凶，会以为这个开关没生效。于是把开关从一颗勾换成三档：<b>不筛／只拦大凶／大凶＋小凶一起拦</b>。但档位一多就有个新风险：<b>用户点完「大凶＋小凶」可能发现只剩 4 个名字</b>（这一盘正好是 10 个里 6 个不吉），那一刻才知道代价，白跑一趟。所以摘要条上的「拦掉 ▸」不再直接开筛，而是先弹一块「先看代价」：用<b>这一盘同一套条件</b>把两档各预演一遍（只跑挑选循环、不重算分数，约 1—2 秒），摆出「只拦大凶：10 个里 4 个不吉 → 拦完仍是 10 个」「大凶＋小凶：6 个 → 只剩 4 个（凑不满 10）」两行，每行一颗「用这一档」，点哪档才真跑。已筛时表下那行说明会写明当前是<b>哪一档</b>，并给「只拦大凶／大凶＋小凶一起拦」的换档按钮——拦多了当场退回一档，不用回高级设置找。行里的「大凶」一律改成「不吉」，「看被拦名单」里每个名字后面标它是大凶还是小凶。另：本地存储原来存 "1"/"0"，做了兼容映射，老用户打开还是原来那档。</span><br>
+  <b>152. 结果表一口气改四处：梅花只留一个数（点开看三卦）、同名/年加星标、新增「五行（含姓）」列、父母生肖可填。</b><span class="mini" style="color:#8b95a6">四处都是同一个毛病：<b>该在一个数里说完的，被摊成了小字</b>。①梅花那格原来写「0.49（兑为→泽火→天风）」，两个卦名把格子撑到两行、把表挤歪，而真正要读的「哪一卦凶、凶在哪一阶段、体用怎么克」反而读不出来——现在格里只留分数（撞四大难卦时后面跟一个红「难卦」），点分数弹窗给出本卦／互卦／变卦三行：阶段、卦名与卦象档、体用五行、体用生克、吉凶、分，再附每一卦一句解读和算法边界。②「同名/年（区间）」原来靠表下一行长小字解释，现在表头右上角一个星标，点开是一张卡：这个数是什么（人／年，不是累计）、为什么给区间（模型段 ±2—3 倍）、六档怎么读（极少＜0.5／少见 0.5—3／正常 3—15／偏多 15—50／多 50—200／爆款≥200）、它为什么不进分、以及两把尺不相加那条边界。③新增「五行」列：姓＋名每个字在本系统里的五行（名池字取字义五行那一路，姓不在名池时按康熙笔画数理兜底，鼠标停在字上会说明按哪一路取的）——原来想知道「这个名是木火水还是土金木」得点开报告。④输入区加「父生肖／母生肖」两个可空的框：填了会在表上方多一段「父母生肖 × 你的喜用」，算的是三件硬事——生肖→地支→五行（固定表）、父母与孩子生肖的六合／六冲／六害／三合（传统表）、父母生肖五行是否落在孩子喜用里。<b>这一段不进分、不改名单</b>，因为这套算法里那 6 个关系点（长辈／配偶／财帛宫／事业宫…）用的是父母<b>姓笔画</b>不是生肖——所以界面上直接写明「别指望它能让分数变」，不拿一个不影响结果的输入冒充新维度。顺带修：星标按钮被全局 button 样式拉成整行，把表头撑高了两倍；「五行」取值一开始读了 <code>wx</code> 字段（字表里其实叫 <code>w</code>），是全落成数理兜底的假结果，靠「莲」应属木却显示金才发现。</span><br>
+  <b>153. 「换一批」其实该是翻页：一次算 50 名、每页 10 名、勾选跨页不丢；配额给了白话定义和就地入口；喜用那两项提到三成；新增雅名库。</b><span class="mini" style="color:#8b95a6">这一条里三件是被问出来的，一件是我顺着你的话往下想的。<b>①「换一批」＝翻页。</b>你原话「这里的换一批更像是翻一页，可以一次性计算 50 组」——原来的实现是把给过的名字排掉再排，等于每页都是新的一批，勾选自然丢。现在一次算 <b>50 名</b>（可用字与配额决定实际能出多少）、每页 10 名，「下一页」只切显示，<b>排名连续、勾选跨页保留</b>，对比表照旧把它们摆在一起；「重排一批」才是换新的。实测这一盘要 50 名只出得来 20 多名——<b>真闸仍是配额</b>，所以分页同时把「为什么只出这么几个」那行放大到眼前。<b>②「配额是什么意思、哪里能调」。</b>配额＝挑名额时的两个上限：同一个部首最多几个字、同一个义类最多几个字，它<b>不是分数、不进总分</b>，作用是别让一批名字全是氵。原来只有高级设置里一个「名额松紧」下拉，这块表头只写「义类 ≤3／部首 ≤4」，够不着也看不懂——现在这块里就地给白话定义＋四档下拉，改完直接按新配额重算。<b>③喜用提到三成。</b>五行契合 5→10、喜用覆盖 8→20（合计 30），其余按原比例压：雅度 30→24、顺口 27→22、字质 16→13、稀缺 6→5、搭配 8→6，合计仍是 100（单测守着）。同时<b>拆掉引擎里「首用必须落在名里」的枚举约束</b>——原来那一行 <code>if primary not in (a, b): continue</code> 把「次用＋次用」「次用＋中立」整类组合排除在外，剩下的高价组合只能是「首用＋某个次用」，这正是你看到的「总是第一喜用＋第三喜用」。现在所有组合都进，首用在不在名里交给覆盖率那一项去说（命中 0.6、再命中其余喜用 0.4），<b>位置不限</b>。<b>④雅名库（新的）。</b>你问「雅度是怎么来的、能不能把好听的名字整理下来直接用」——两句都答：雅度是<b>人工逐字分级 1—5</b>（<code>taste.csv</code>，来源列写 <code>human-v2</code>），不是从任何榜单爬来的词频；而「成品名」这条路原来确实没有，生成器只会两两组字。现在收了一张 <b>52 条</b>的雅名库（诗经／楚辞里被公开整理页逐条标了篇名的名字，且两个字都在 1,223 字池里），它们与枚举出来的名字<b>同一把尺</b>算分、不额外加分，进前十靠的是自己的五行／笔画／顺口；表里带「雅」小标，悬停能看篇名。<b>边界</b>：107 条候选里 55 条字都在池中、落库 52 条，其余 52 条（炜彤、琇莹、望舒…）因为字不在名池取不到，<b>不是漏收，是字库没有那个字</b>；也没有收短视频里的名字——那些基本是这两处的再包装，且抓不到可核对的原始清单。<b>⑤五行列接上喜用。</b>这一列从「每字属什么」升级成「踩没踩中」：✓ 深色＝首用、✓ 浅色＝次用／第三（悬停写第几位）、✗慎＝慎用、✗＝忌、无标记＝中性。</span><br>
+  <b>154. 交付前又补了三个洞：姓不判喜用、雅名库也要过门槛、雅名库对「只看带内」豁免——三条都不是加功能，是原来那条在骗人。</b><span class="mini" style="color:#8b95a6">这三处是拿这一盘（陶／陈／王／2026-12-21）逐格对出来的，任何一个不修，你在页面上看到的都是假象。<b>①姓不判喜用。</b>五行列原来给姓也标 ✓／✗，于是「陶：土 ✗慎」摆在那里——姓氏是给定的，标它一个 ✗ 只会让人以为这个姓不行、得换个姓。现在姓照实显示五行（土），<b>不出任何标记</b>，悬停写「姓氏固定，不参与喜用取舍」；复姓两个字都按姓处理。②<b>雅名库原来有免检通道。</b>成品名是绕过枚举直接塞进候选池的，而枚举那条路上每一条都要过「整名走忌」门槛——雅名没判。结果「依依」两个字都是无定向（整名走忌），0.309 分，居然还排进了前 40。现在雅名同样过门槛，过不了就不进。<b>③雅名库对「只看带内」豁免。</b>修完②之后这条库一条都进不来了：库内 55 条，字都在名池的 23 条，五行过门槛的 15 条，<b>这 15 条笔画全落在推荐带外</b>——「只看带内」一刀全切。这不是库没用，是笔画带被当成硬规矩用错了地方：它是<b>推荐值</b>，而雅名库是人先挑过一遍的成品名。现在带内带外都进池，但排序上带内的仍排在带外之前，块里明写这一句，省得你以为一条带外的名字能替掉第 1 名。修完这一盘：进池 <b>15</b> 条，最好的是「佩玉」<b>0.852</b>（卫风·竹竿，整池第 59 名），另有采薇 0.824、柔嘉 0.758、维祺 0.742 跟着——<b>都还进不了前 40</b>，因为带内那一批在 0.86 以上。这句也写在块里，不粉饰。<b>④雅名库这条不再「没用上就整块消失」。</b>原来 added＝0 就不渲染，用户看不到任何解释。现在是漏斗：库内 55 → 字在名池 23 → 连读撞谐音剔掉几条 → 五行过门槛 15（其余卡「整名走忌」）→ 进名单 15，每一档都写明，并给出「要让它真起作用只能靠放宽字库或改带内优先，五行对不上加多少条也进不了前排」。</span><br>
+  <b>155. 结果表有两列错位（「X 分」下摆着地格、「地格」下摆着五行）；地格格子里不再后缀「（半三合木）」；雅名库从 55 条扩到 251 条——一半是从抖音起名号的公开文案里逐条抄的。</b><span class="mini" style="color:#8b95a6"><b>①列错位。</b>上一版加「五行·喜用」这一列时，表头插在「X 分」前面，单元格却还排在「地格」后面，于是你看到的「X 分」那格填的是 <b>17·大吉</b>（那是地格）、「地格」那格填的是 <b>土·火·水</b>（那是五行）。两列都各自没错，错的是顺序。现已按 <b>笔画 X → 五行·喜用 → X 分 → 地格 → 梅花</b> 对齐，表头与单元格同一顺序。<b>②地格去括号。</b>「16·小凶（半三合木）」这一格会被撑到两行、把表挤歪，而合冲关系属于「点开才看」的细节——现在格子里只留 <b>数·吉凶</b>，关系放进悬停与点开的弹层。<b>③雅名库 55 → 251 条。</b>用抖音 search 抓了 6 条起名号的公开文案（「2026 宝宝名字大全」1.7 万赞那条、「九十岁都不过时的好听名字」等），把里面用顿号／换行分开的成品名<b>逐条抄下来</b>，共 347 条；去掉「以墨铭宸枳轩景明」这种四字一串的（切不出两字名，硬切就是编），剩下 347 条里 <b>251 条的两个字都在 1,223 字池里</b>，落库。这一盘（陶／陈／王／女）实测：库内 251 → 字都在本次名池 <b>74</b> → 五行过门槛 <b>38</b> → 进前 40 <b>5</b> 条，其中「<b>芷瑶</b>」0.933 直接排到第 1、「瑾萱」0.927 第 3。上一版是一条都进不来。<b>④</b>顺手补上一个传参漏洞：雅名库漏斗的四个数字（库内／字在池／撞谐音／过门槛）有一半没传到页面上，会显示 0——现在都对得上。<b>⑤笔画口径那栏的话说清楚</b>：默认是<b>康熙</b>（起名行算五格、81 数理都用康熙），不是简体；切成简体这一批的地格与总格吉凶会跟着变一遍，那不是一个显示开关。要按简体算，高级设置里能切。<b>边界</b>：抖音那批名字里的高频字有一批根本不在字池——<b>文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜</b> 这 63 个字一个都没有（连 A 档都没进）。所以「好听的名字还是少」有一半不是库的问题，是<b>字池只有 1,223 字、精挑 S 只有 400 字</b>；扩字池要给每个新字定五行、雅度、部首、义类、笔画，这轮没擅自加，清单落在 <code>work/p164/池外字.csv</code>。</span><br>
+  <b>156. sync_site.sh 的同步清单漏了 ya_names.js——上一版起线上雅名库一直是空的，本地有、上线没有。</b><span class="mini" style="color:#8b95a6">这个洞比它看起来严重：`check_site_tag --strict` 只比 `data.js`／`report.js`／`app.js` 的 sha，`ya_names.js` 不在比对范围里，所以上一轮我报「线上一致」是真的，但那句话只覆盖了它比过的那几个文件。<b>后果</b>：线上 `window.YA_NAMES` 是 undefined，雅名库整块逻辑进不去，表里一个「雅」标都不会出现——你翻线上看不到，本地却能拍到图。<b>现在</b>：`sync_site.sh` 的 cp 清单、站点白名单（那条「预期外文件」守卫会把新文件直接当垃圾拦下）、同步完成提示三处都补上 `ya_names.js`，并加一条 <code>[ -s naming-report-site/ya_names.js ] || exit 1</code>——以后再漏，构建直接失败，不会再静默少同步一个 js。线上复验：`YA_NAMES.names.length = 251`，前三名为陶芷瑶（雅）、陶玉莲、陶瑾萱（雅）。</span><br>
+<b>157. 雅名库升级成期刊表、父母生肖真的进算式、翻页条挪到表下、雅名可勾选。</b><span class="mini" style="color:#8b95a6">四条一起说，第四条最重要。<b>①雅名库以前只答「有几个进了前 40」，答不了「为什么没进」</b>——现在每条补上字义五行、康熙笔画和、简体笔画和、声调型（`ya_names.csv` 加四列，`ya_names.js` 每条带 `w/kx/cn/t`），并做成可滚动期刊表：五行、康熙和、简体和、声调型、在带内还是带外、分、主表名次、与第 40 名差多少，一行看全。摘要也从「13 条」改成漏斗「库内 251 → 过门槛 38 → 进主表 N」，并直接写出「第 40 名是谁、多少分」。<b>②父母生肖以前只是表上一段展示，没进任何算式</b>——现在是「父格＝父姓笔画＋生肖序数（鼠1…猪12）」，母格同理，喂给长辈／异性缘／情人／配偶／财帛宫／事业宫这 6 个关系点（各 0.5 份）。不填生肖＝序数 0，分数与旧版一模一样，历史结果不会漂。实盘（陶／陈／王／虎／牛）：父格 19（陈康熙 16＋3）、母格 6（王 4＋2），第 1 名从芷瑶 0.933 换成璐梅 0.941。<b>③上一页／下一页挪到列表下方</b>，表格上方只留「第 N/M 页 · 共 X 名」，「重排一批」与翻页分成两组，手机上两按钮等分铺满。<b>④雅名库每行加了勾选框</b>，勾中直接进下方对比表，不用先记住名字再去主表里找。<b>顺手纠了一句假话</b>：原来写「没进主表的不是被筛掉，是分不够」——实测芷琳 0.913 比第 50 名还高却没进，真正原因是多样性配额（同义类「美玉」满 3 个）。现在每行「主表」列直接写被哪一条挡住、最后一列写「够线·被挡」，摘要也说清两种原因各多少条。另修手机卡片里勾选框被表单样式撑成 60×60 大方块。</span><br>
+
+  <b>158. 字库扩到 1,286 字：把抖音起名文案里那 63 个高频字逐个定五行、雅度、部首、义类、笔画补进 1,286 字名池，S 精挑 408 字（上一版 374）。</b><span class="mini" style="color:#8b95a6">上一版已经把话说到底了——「好听的名字还是少」有一半不在雅名库，在字池：文、梦、奕、一、汐、希、宜、可、柠、栀、晚、沛、雯、甜这 63 个字连 A 档都没进。这一版把它们补上，四件事。<b>① 逐字判定，标准写在文件里。</b>五行先看<b>同部首现有字的众数</b>（水部 104/112 属水、艹 71/76 木、金 27/28 金、日 31/37 火、糸 35/44 木、辶 10/14 无定向、讠 16/20 无定向），字义另有指向的按字义并写下引文；义类只从现有 238 类里选、不新造；雅度 1—5 参照抖音频次与字面雅感。结果落 <code>work/p166/mkpool.py</code> 与 <code>naming/data/字义路补标_批9_29字.csv</code>，每字带依据。<b>② 有一件事我做错了，回滚了。</b>第一版我用部首众数<b>覆写了 3603 主表已判过的字</b>（文、梦、奕、希、晚、甜这些原判「无定向」的，被我改成了具体五行，17 个字）。这是拿形态学推翻字义学——部首说明不了字义，改完看着更"完整"，其实是把最该承认「判不出来」的那批字硬凑上了。已经从备份恢复，改成<b>主表有的一律沿用主表</b>，只有主表没有的 29 字用本轮判定：主表沿用 34 字、新判 29 字。<b>③ 名感层必须跟着并，否则两端会分叉。</b>引擎的 <code>WHITELIST</code> 只认 T1/T2/T3，不并的话这些字<b>进不了引擎的 S 池，而前端只按 data.js 里的层筛选、照样会把它们排进榜</b>——一个页面在演、引擎不算。按雅度并入：5 → T1（汐 栀 柠 雯 茉 槿 樾 澈 茜）、4 → T2（25 字）、≤3 → T3（29 字）；S 池 374 → 408，字质 13% 权重对好字不再一律按 0.05 打压。<b>④ 顺手补齐三处口径。</b>粤拼缺 29 字（Unihan 源不在本地），改抓汉典「广东话」栏逐字补上，名池覆盖率回到 <b>1,286／1,286（100%）</b>，多音字取首音并把整串记在「方言来源」列；「图」的康熙笔画在主表里一直被误记成简体 8（应为 14），已在 strokes 覆写；池子刻度随之整体上移——可达性从 1,007 字／506,521 组／x＝17 有 20,008 组，变成 <b>1,041 字／541,320 组／21,523 组</b>，引擎与前端两处测试同步改，不是我改测试迁就代码，是这两个数本来就该跟着池子走。<b>边界</b>：34 个沿用主表的字仍是「无定向」，在名里只按 0.15 中性计、<b>不贡献喜用覆盖</b>——「文梦奕」这类字要真能涨分，得给它们补一轮《说文》本义级的字义五行判定，那是下一轮的事，这轮不硬凑。</span><br>
+  <b>159. 界面按"普通用户第一眼"重做：看不懂的词全换成白话，「换一批」挪到底部，六颗同权重的按钮分出主次。</b><span class="mini" style="color:#8b95a6">这一条没有一个新算法，全是"读起来累"的地方。<b>①「笔画带／带外」这个词退场。</b>你问"带外是什么意思"——它指的是「这个名字的总笔画没落在按你的姓算出来的推荐笔画和里」。术语是我自己发明的，用户不该被迫学会它。现在列头叫<b>笔画吉数</b>，落进去写 <b style="color:#14532d">✓ 吉数</b>，没落进去写<b>不占</b>（悬停解释"，不扣分，只在同分时排后面"），表下一句白话定义。<b>②结果区那块「父母生肖 × 你的喜用」整块删掉。</b>它只做附注（地支五行、生肖合冲），不进分；真正让生肖进分的是生成时算的父格＝父姓笔画＋生肖序号、母格同理，与那块展示毫无关系。摆在名字上方，只会让人在看名字之前先读一串五行术语。算式留在高级设置里两行，想看的人能看到。<b>③「换一批」搬到翻页条里。</b>它和上一页／下一页本来就是同一件事的两面（一个换页、一个换名字），分开放两头，是要用户记住两个位置。现在同一条：‹ 上一页 ｜ 第 1–10 名 / 共 47 名 ｜ 下一页 › ｜ 换一批 ↻，下面一行小字说清"翻页勾选不丢，换一批才重挑"。<b>④六颗同权重白按钮分出主次。</b>「导出报告」「分享链接」是九成场景要点的，做实心蓝；定稿卡／一页纸／投票／打印降成浅底小按钮，字号小一档，副标题（A4 一页、无分数…）用灰字跟在后面。<b>⑤主表读起来更松</b>：姓名 15.5px 加重、分数右对齐放大到 15px 加粗、行距 13px、表头吸顶、斑马纹更淡。<b>边界</b>：换的是说法与排布，分数、排名、筛选一个字没动——同一盘（陶／陈／王／虎／牛，2026-12-21 10:00 女）改前改后前 10 名与分数逐个相同（璐梅 0.941、芷瑶 0.933、瑾茜 0.929…），页脚第 159 条与 status.csv 同源。</span><br>
+  <b>160. 手机上重新排了一遍：一格一行的卡片改成四层，一屏从「看得到 1 个名字」变成「看得到 2 个半」。</b><span class="mini" style="color:#8b95a6">上一版把说法改白话了，但手机上的卡片还是「每个字段占一整行」——九行一块，滑三屏才看完 10 个名字。<b>① 卡片重排成四层</b>：第一层「序号·姓名」＋右侧总分（19px），第二层「笔画／地格／梅花」三列，第三层「五行／喜用·雅·顺」，第四层「X 分／同名」。单卡从 <b>约 800px 压到 216px</b>，390 宽的屏一屏能看 2 个半，滑两下到底。<b>② 修了一个真事故</b>：雅名库那张十列的表在手机上被压成「一字一列」（每格只剩一个汉字宽，整张表像竖排的），原因是父容器给了 100% 宽、表格又没最小宽度。现在给它最小宽度 + 横向滑动，并先在手机上藏掉「简体和／声调型」两列，让「分／主表／差第 40 名」留在眼前。<b>③ 雅名库那段十行长说明折成一条</b>「吉数列怎么读 · 为什么有的名字没进主表（点开看）」。<b>④ 修横向溢出</b>：明细表与口径总表在 390 宽下各撑出 15—30px，把整页顶出横向滚动条（页面能左右晃），现在它们的容器自己滑，正文不动。<b>⑤ 我自己踩的坑写在明处</b>：改手机 CSS 时漏了一个右大括号，导致整段手机样式把后面的桌面样式一起吞进去——表头的「✱」被放大成一块深蓝按钮，是截图才看出来的。<b>边界</b>：这一版只动窄屏（≤640px）的排布与两处折叠，桌面 1420 宽下与上一版逐像素无关的数值一个没变；分数、排名、筛选同样没动。</span><br>
+  <b>161. 冒烟测试现在会真的把页面打开、点一次「开始起名」——上一版那个「表头被撑成深蓝块」的错，当时测试是全绿的，全靠眼睛看出来。</b><span class="mini" style="color:#8b95a6"><b>① 新增一个真跑检查</b>：起无头浏览器打开本地页，填姓陶／父母陈王／虎牛／2026-12-21 10:00／女／50 个，真点一次「开始起名」，桌面 1420 与手机 390 各一遍。<b>② 它看四件事</b>：表里到底有没有候选行（挡住「页面白屏、点了没反应」这一类）、首行有没有 0—1 之间的分数和姓名（挡住「渲染出来一片空白/NaN」）、整页有没有横向溢出（<code>scrollWidth</code> 必须等于 <code>clientWidth</code>）、控制台有没有报错；手机上另加一条「单张卡不超过 320px」。<b>③ 接进了冒烟</b>：任何一项红，整条冒烟就算失败；这台机器没有 chromium 时会明确打印「跳过（没跑不等于通过）」，设 <code>SMOKE_FAST=1</code> 可以只跑原来的文本断言。<b>④ 我反向验过它管用</b>：故意往页面主脚本末尾塞一句 <code>var x = ;</code>，它立刻报「0 行 + SyntaxError」并让冒烟失败，恢复后重新变绿——不是加了一个永远为真的摆设。<b>边界</b>：它只保证「页面能跑起来、有结果、不溢出、不报错」，<b>不验分数对不对</b>；分数对不对仍由 34 个真值样例对账和引擎两端口径一致性检查负责。</span><br>
     </div>
     </details>
   </div>
@@ -714,12 +868,12 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-50/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-64/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
   window.__BASE = B;
-  ["quick.js", "data.js", "nameeval.js", "app.js", "report.js", "kernel.js"]
+  ["quick.js", "data.js", "nameeval.js", "ya_names.js", "app.js", "report.js", "kernel.js"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -733,6 +887,7 @@ window.addEventListener("load", function () {
   if (typeof window.REPORT === "undefined") miss.push("report.js");
   if (typeof window.KERNEL === "undefined") miss.push("kernel.js");
   if (typeof window.QUICK === "undefined") miss.push("quick.js");
+  if (typeof window.YA_NAMES === "undefined") miss.push("ya_names.js");
   if (miss.length) {
     document.write(miss.map(function (f) {
       return '<script src="' + f + '"><\/script>';
@@ -740,6 +895,11 @@ window.addEventListener("load", function () {
   }
 })();
 </script>
+<div id="moMask" class="momask" hidden><div class="mobox" role="dialog" aria-modal="true">
+  <div class="mohead"><b id="moTitle"></b><button id="moX">关闭</button></div>
+  <div id="moBody" class="mobody"></div>
+</div></div>
+
 <script>
 const D = window.DATA;
 /* P39 权重唯一事实源：页面不再手写 0.40／0.13，全部从 DATA.prop 算（与 naming/caliber.py 同源） */
@@ -874,8 +1034,9 @@ function advSum() {
     if (v === d[0]) return d[1];
     return (d[2] && d[2][v]) || v;
   };
-  const wd = (parseInt((($("dialect") || {}).value) || "5", 10) / 100).toFixed(2);
-  const ws = (parseInt((($("shapew") || {}).value) || "5", 10) / 100).toFixed(2);
+  /* P156：摘要行按「百分比」写（0%／5%），别写 0.00／0.05——这一行是给人扫一眼的，不是给代码读的 */
+  const wd = (parseInt((($("dialect") || {}).value) || "0", 10)) + "%";
+  const ws = (parseInt((($("shapew") || {}).value) || "5", 10)) + "%";
   const fs = (($("fsurname") || {}).value || "").trim();
   const ms = (($("msurname") || {}).value || "").trim();
   const nl = (($("namelen") || {}).value || "2");
@@ -887,6 +1048,14 @@ function advSum() {
   else if (fs || ms) bits.push("父母姓只填一个(不计)");
   el.textContent = bits.join(" · ");
 }
+/* P156：父母姓一填就撤掉红框与红字，别让上一轮的报错赖在那里 */
+["fsurname", "msurname"].forEach(id => { const el = $(id); if (!el) return;
+  el.addEventListener("input", () => {
+    el.style.borderColor = "";
+    const a = $("fsurname"), b = $("msurname");
+    if (a && b && a.value.trim() && b.value.trim() && $("fsreq"))
+      $("fsreq").innerHTML = "父姓、母姓都会填上：长辈／配偶／财帛宫／事业宫这几项才算得出来。<br><b>生肖填了就进算式</b>：父格＝父姓笔画＋父生肖序数、母格＝母姓笔画＋母生肖序数（鼠1 牛2 虎3 兔4 龙5 蛇6 马7 羊8 猴9 鸡10 狗11 猪12），喂给长辈／异性缘／情人／配偶／财帛宫／事业宫 6 个关系点（各 0.5 份）；留空＝序数 0，分数与旧版一致。";
+  }); });
 ["surname", "mode", "tier", "quota", "gate", "band", "dialect", "shapew", "namelen", "fsurname", "msurname", "both", "dual", "top"]
   .forEach(id => { const el = $(id); if (el) { el.addEventListener("input", advSum); el.addEventListener("change", advSum); } });
 document.querySelectorAll(".wx1,.wx2").forEach(el => el.addEventListener("change", advSum));
@@ -901,6 +1070,22 @@ function syncSingle() {
 }
 if ($("namelen")) $("namelen").addEventListener("change", () => { syncSingle(); advSum(); });
 syncSingle();
+
+/* P160/P161：地格硬筛的档位要记住（换一批、重新打开页面都保持）。三档："" 不筛 / "bad" 只拦大凶 / "badwarn" 大凶＋小凶。
+   旧版本存的是 "1"/"0"，这里做一次兼容映射。换档时若已经生成过一次，就照新档立刻重跑。 */
+(function () {
+  const cb = document.getElementById("dibad"); if (!cb) return;
+  try {
+    let v = localStorage.getItem("name_dibad");
+    if (v === "1") v = "bad"; else if (v === "0" || v == null) v = "";
+    if (["", "bad", "badwarn"].indexOf(v) < 0) v = "";
+    cb.value = v;
+  } catch (e) {}
+  cb.onchange = () => {
+    try { localStorage.setItem("name_dibad", cb.value || ""); } catch (e) {}
+    if (typeof CURRENT !== "undefined" && CURRENT) { const g = document.getElementById("go"); if (g) g.click(); }
+  };
+})();
 
 /* ④ P149：段长说明默认收起，点「?」原位展开（内容与 id 都不动，只加 class）
    ⑤ P150：把「高级设置开没开、哪一组开着、哪个说明点开了」记进 localStorage，下次照上次的样子还原；
@@ -1224,10 +1409,21 @@ $("go").onclick = () => {
   const gen = ($("gen") && $("gen").value || "").trim();
   const genPos = parseInt(($("genpos") && $("genpos").value) || "0", 10);
   const dupW = parseInt(($("dupw") && $("dupw").value) || "0", 10) / 100;
+  /* P160/P161：地格硬筛两档（"" 不筛／"bad" 只拦大凶／"badwarn" 大凶＋小凶） */
+  const diFilter = ($("dibad") && $("dibad").value) || "";
   /* P147：父母姓（可选）——只取 1—2 个汉字，空串＝不算关系点 */
+  ["fsurname", "msurname"].forEach(k => { if ($(k)) $(k).style.borderColor = ""; });
   const fatherS = (($("fsurname") || {}).value || "").trim().slice(0, 2);
   const motherS = (($("msurname") || {}).value || "").trim().slice(0, 2);
   if (!surname) { alert("请填姓氏"); return; }
+  /* P156：父母姓改成必填。理由不是「想多要信息」，是配偶／财帛宫／事业宫这三项在没父母姓笔画时
+     只能写「—」，用户看到的是「没算」，容易被当成「算出来是空的」。缺就用红字拦下，并把叉号落在框上。 */
+  if (!fatherS || !motherS) {
+    const miss = !fatherS ? $("fsurname") : $("msurname");
+    if (miss) { miss.style.borderColor = "#cc3f2f"; miss.focus(); }
+    if ($("fsreq")) $("fsreq").innerHTML = '<b style="color:#cc3f2f">请把父姓和母姓都填上</b>：这两项决定长辈／配偶／财帛宫／事业宫算不算得出来，缺一个那几个格就只能是「—」。';
+    return;
+  }
   // P88：q 滑杆——先钳到 [Q_LO, Q_HI]（超出带与官方数据冲突，界面不给这个自由），再进引擎
   window.__Q = APP.setSingleQ((parseInt((($("qsingle") || {}).value) || "6", 10)) / 100);
   if (window.__qSync) window.__qSync(window.__Q); else if ($("qv")) $("qv").textContent = window.__Q.toFixed(2);
@@ -1246,6 +1442,9 @@ $("go").onclick = () => {
   }
   const tPy = Math.round(performance.now() - t0);
   let list, _wx1 = [], _wx2 = [];
+  /* P162：父母生肖（可空）——必须写在 try 外面：CURRENT 在 try/catch 之后才赋值，块内的 const 它看不见 */
+  const fZod = (($("fzod") || {}).value) || "";
+  const mZod = (($("mzod") || {}).value) || "";
   try {
     // 调试用：?radq=0 可关掉部首配额做 A/B（家长侧无开关，默认 3）
     const _qs = new URLSearchParams(location.search);
@@ -1257,12 +1456,15 @@ $("go").onclick = () => {
     const wxPick = sel => Array.from(document.querySelectorAll(sel)).filter(x => x.checked).map(x => x.value);
     _wx1 = wxPick(".wx1"); _wx2 = wxPick(".wx2");                 // P144：按位定向五行（写在函数外层，CURRENT 要读）
     const bandMode = ($("band") || {}).value || "off";          // P140：笔画带三态
-    list = APP.generate(surname, prof, { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS,
-                                         len: Number((($("namelen") || {}).value) || 2),
-                                         exclude: (window.__SEEN && window.__SEEN.size) ? Array.from(window.__SEEN) : null,
-                                         radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
-                                         semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
-                                         nat: _nt == null ? 1 : Number(_nt) });
+    /* P161：把这一次的完整参数留一份——「先算代价再确认」要拿同一套参数去预演两档 */
+    window.__LASTOPT = { mode, sex, avoid, top, tier, dialect, dual, prov, dupMode, gen, genPos, dupW, gate: gateMode, both: bothMode, shapeW: shapeW, band: bandMode, wx1: _wx1, wx2: _wx2, fs: fatherS, ms: motherS, fz: fZod, mz: mZod,
+                         len: Number((($("namelen") || {}).value) || 2),
+                         exclude: (window.__SEEN && window.__SEEN.size) ? Array.from(window.__SEEN) : null,
+                         radQ: _rq == null ? (_rqO == null ? _qv[1] : _rqO) : Number(_rq),
+                         semQ: _sq == null ? (_sqO == null ? _qv[0] : _sqO) : Number(_sq),
+                         nat: _nt == null ? 1 : Number(_nt),
+                         diFilter: diFilter };
+    list = APP.generate(surname, prof, window.__LASTOPT);
   } catch (e) {
     $("bazi").style.display = "block";
     $("bazi").innerHTML = `<div class="warn err">${e.message}</div>`;
@@ -1282,6 +1484,9 @@ $("go").onclick = () => {
     band: (($("band") || {}).value || "only"),                       // P144：默认「开」（只看带内）
     wx1: _wx1, wx2: _wx2,                                           // P144：按位定向五行（进报告/分享码）
     bandInfo: list.band || null,                                    // P140：这次算出的推荐带与命中数
+    fatherS: fatherS, motherS: motherS,
+    fatherZod: fZod, motherZod: mZod,              // P162：父母生肖（可空；只进展示，不进分）
+    diFilter: diFilter,                       // P160：地格大凶硬筛（进报告与分享码）
     birth: `${y}年${m}月${d}日 ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
     stat: list.stat || null, strictStat: list.strictStat || null,   // P48：为什么只凑出这么几个
     relaxFutile: list.relaxFutile || null,                          // P49：门槛放宽了也没用（真闸是配额）
@@ -1292,6 +1497,29 @@ $("go").onclick = () => {
     hist: HIST.concat(XCROSS).map(histProj),   // P53/P54 清单+归因；P56/P57 参数指纹；P58/P59 命盘指纹与跨盘只读行
   };
 
+  window.CURRENT = CURRENT;   // P163：验收脚本与外部纸卡要读它（let 声明不会自动挂到 window）
+  /* P157：三个"真能分辨名字"的排序键。全部复用已经算好的字段／同一条 scanRow，不重跑引擎。 */
+  window.__PV = (function () {
+    const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
+    const st = t => [...(t || "")].reduce((a, c) => a + ((APP.MAP[c] || {})[m] || 0), 0);
+    const sSt = st(surname), fsSt = st(fatherS), msSt = st(motherS);
+    let zn = null;
+    try { zn = NAME_EVAL.zodiacOf(String((prof || {}).bazi || "").split(/\s+/)[0]); } catch (e) {}
+    const gp = (s, k) => {
+      const ne = s.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
+      const p = ne.pts.find(x => x.k === k); return p && p.v != null ? p : null;
+    };
+    return {
+      total: s => s.total,
+      xs: s => { if (!s.pens) return -1; try { return NAME_EVAL.scanRow(s.pens.x, sSt, zn, fsSt, msSt).score; } catch (e) { return -1; } },
+      /* P160：地格排序改成「先吉凶、再数值」。原来只按数值排，18·大凶会排在 14·大吉前面，
+         于是「地格第一」常常是最凶的那一个——有了「地格大凶」这件事之后，这个排序键必须按吉凶说话。 */
+      di: s => { const p = gp(s, "地格"); if (!p) return -1;
+        const G = { "大吉": 5, "吉": 4, "小吉": 3, "小凶": 2, "大凶": 1 };
+        return (G[p.f] || 3) * 1000 + p.v; },
+      pl: s => (s.shapeNE && s.shapeNE.stages) ? s.shapeNE.plum : -1
+    };
+  })();
   /* P144：按位定向五行——勾了就写清楚「锁了哪一位的哪几个五行」以及「覆盖这一项已不计分」 */
   (function wxNote() {
     const el = $("wxnote"); if (!el) return;
@@ -1399,31 +1627,124 @@ $("go").onclick = () => {
     (list.blockedSample || []).map(b => `${b.name}→「${b.word}」`).join("、")}…</div>` : "";
   $("result").innerHTML = `
     <div class="btnbar">
-      <button id="expHtml">导出报告（HTML，可发家人）</button>
-      <button id="expShare">复制分享链接（手机直接看）</button>
-      <button id="expCard">定稿卡（A4 一页，送家人）</button>
-      <button id="expFamily">一页纸·给家人（无分数，勾三条取舍）</button>
-      <button id="expVote">发投票链接（全家选一个）</button>
-      <button id="expPdf">打印 / 存为 PDF</button>
+      <button id="expHtml" class="primary">导出报告 <span class="bsub">HTML · 可发家人</span></button>
+      <button id="expShare" class="primary">分享链接 <span class="bsub">手机直接看</span></button>
+      <button id="expCard">定稿卡 <span class="bsub">A4 一页</span></button>
+      <button id="expFamily">一页纸 <span class="bsub">无分数</span></button>
+      <button id="expVote">投票链接 <span class="bsub">全家选一个</span></button>
+      <button id="expPdf">打印 / PDF</button>
     </div>
     <div id="shareOut" style="display:none;margin:0 0 12px"></div>
     <div id="voteOut" style="display:none;margin:0 0 12px"></div>
     ${histVoidHtml()}
     ${cmpPrevLine()}
     ${histTableHtml()}
+    <div class="listhead">
+      <span class="lh-n"><b>候选 ${list.length} 个</b></span>
+      <span class="mini" id="pageNavTop"></span>
+      <span class="mini" id="pickNote"></span>
+    </div>
+    <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div>
+      ${(() => {
+        /* P159：一屏看懂这一批的质量——四个数，在点开任何东西之前就能判断"这批值不值得看"。
+           前三个能点：直接跳到那一列的排序视图，不用再回表头找。 */
+        const neP = (s, k) => { const ne = s.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
+          const q = ne.pts.find(x => x.k === k); return q && q.v != null ? q : null; };
+        const diBad = list.filter(s2 => { const q = neP(s2, "地格"); return q && q.f === "大凶"; }).length;
+        const diXiao = list.filter(s2 => { const q = neP(s2, "地格"); return q && q.f === "小凶"; }).length;
+        const plBad = list.filter(s2 => !!(s2.shapeNE && s2.shapeNE.stages && s2.shapeNE.stages.some(x => x.hard))).length;
+        const dupHot = list.filter(s2 => ["偏多", "多", "爆款"].indexOf(APP.dupLevel(s2.dup)) >= 0).length;
+        const best = list.length ? Math.max.apply(null, list.map(s2 => s2.total)) : 0;
+        const avg = list.length ? list.reduce((a2, s2) => a2 + s2.total, 0) / list.length : 0;
+        return `<div id="sumBar" class="sumbar">
+          <button class="sumchip" data-sort-go="total" title="点这里按总分排">最高分 <b>${best.toFixed(3)}</b><span style="opacity:.6"> · 平均 </span><b style="font-weight:600">${avg.toFixed(3)}</b></button>
+          ${(() => {
+            /* P160：地格胶囊三态——没筛且有凶＝红但多一个「拦掉 ▸」；筛了＝绿「已清 N 个」；本来就无凶＝绿 */
+            const _df = (list.diFilter && list.diFilter.on) ? list.diFilter : null;
+            if (_df) return `<button class="sumchip ok" id="diChip" title="点这里看被拦掉的是哪几个、它们原本排第几">地格已清 <b>${_df.blocked}</b> 个<span style="opacity:.7">（已拦）</span></button>`;
+            if (diBad) return `<button class="sumchip bad" data-sort-go="di" title="点这里按地格排；地格是全表唯一随怎么拆而变的格">地格大凶 <b>${diBad}</b> 个${diXiao ? `<span style="opacity:.7"> · 小凶 <b>${diXiao}</b></span>` : ""}<span class="di-go" data-di-on="1" title="不是直接开：先把「只拦大凶」和「大凶＋小凶」两档各自的代价算给你看，再决定"> 拦掉 ▸</span></button>`;
+            return `<button class="sumchip ok" data-sort-go="di" title="点这里按地格排">地格无大凶</button>`;
+          })()}
+          <button class="sumchip ${plBad ? "bad" : "ok"}" data-sort-go="pl" title="点这里按梅花排；难卦＝四大难卦（坎/困/蹇/屯一类）">${plBad ? `梅花难卦 <b>${plBad}</b> 个` : `梅花无难卦`}</button>
+          <span class="sumchip asis ${dupHot ? "bad" : "ok"}" title="同名/年 ≥50 记为偏多、≥200 爆款；只作提醒、不参与打分">${dupHot ? `同名偏多 <b>${dupHot}</b> 个` : `同名都正常`}</span>
+        </div>`;
+      })()}
+    </div>
+    ${(() => {
+      /* P165：雅名库从「一句 summary + 8 行摘要」升级成一张可读的期刊表。
+         用户的问题很具体：「为什么这盘一条都没进前 40，它们卡在哪里」——所以表里直接给
+         ①五行 ②康熙笔画和 ③简体笔画和 ④声调型 ⑤在不在推荐带 ⑥差第 N 名多少分，
+         外加一行勾选框，能直接拉进下面的对比表（它们常常排在第 100 名开外，主表里根本勾不到）。 */
+      const yi = list.yaInfo;
+      if (!yi) return "";
+      const st = yi.stat || { lib: 0 };
+      const all = yi.all || [];
+      /* 线 = 主表第 40 名的分（不是最后一行——最后一行可能是雅名豁免进来的低分） */
+      const cutIdx = Math.max(0, Math.min(list.length, 40) - 1);
+      const cut = list.length ? Number(list[cutIdx].total) : 0;
+      const cutName = list.length ? list[cutIdx].given : "";
+      const inMain = list.filter(x => x.fromYa).length;
+      const why = `<div class="mini" style="margin:4px 0 2px;line-height:1.75">库内 <b>${st.lib ?? yi.lib ?? all.length}</b> 条成品名，走到这一步：字都在本次名池 <b>${(st.lib || all.length) - (st.outPool || 0)}</b> 条`
+        + (st.homo ? `，去掉连读撞谐音的 <b>${st.homo}</b> 条` : "")
+        + `；五行过门槛 <b>${st.ok || 0}</b> 条`
+        + (st.gate ? `（<b>${st.gate}</b> 条卡在「整名走忌」门槛）` : "")
+        + `；<b>实际进了主表 ${inMain} 条</b>。雅名库<b>不额外加分</b>，进不进前 ${list.length} 名先比分数，再比多样性配额。所以「没进主表」有两种，表里逐条写清：<b>分不够</b>（最后一列给出差多少），或<b>分够但被配额挡住</b>（同字≤2／同部首≤4／同义类≤3 —— 雅名再多，一个「芷」也只能带两个字）。它们仍在下面这张表里，能勾、能比。</div>`;
+      const _blkOk = all.filter(a => a.blk && a.s >= cut).length;
+      const _outBand = all.filter(a => !a.band).length;
+      const gapLine = yi.added
+        ? `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘主表第 ${cutIdx + 1} 名是「${cutName}」<b>${cut.toFixed(3)}</b> 分。库里最高的是「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}${yi.best != null && yi.best < cut ? `，<b>差 ${(cut - yi.best).toFixed(3)} 分</b>，差在「X 分」那一项（总笔画没落在你这盘的吉数里）` : `，<b>已经够到</b>，现排第 ${(() => { const k = list.findIndex(q => q.given === yi.bestName); return k < 0 ? "（被配额挡住）" : (k + 1); })()} 名`}。另有 <b>${_blkOk}</b> 条分数也够、但被多样性配额挡在主表外（下面「主表」列写了是被哪一条挡的）；库内还有 <b>${_outBand}</b> 条总笔画不在吉数里——不扣分、只在同分时排后面。</div>`
+        : `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘<b>一条都没进来</b>：不是门槛卡住（${st.ok || 0} 条已经过了门槛），是<b>分数不够</b>——而前 ${list.length} 名的分都在 ${cut.toFixed(3)} 以上。</div>`;
+      const rows = all.map(a => `<tr>
+        <td style="width:26px"><input type="checkbox" class="cky" data-n="${a.n}" style="margin:0;cursor:pointer"></td>
+        <td><b>${a.n}</b></td>
+        <td class="mini">${a.w || "—"}</td>
+        <td class="mini">${a.kx || "—"}</td>
+        <td class="mini">${a.cn || "—"}</td>
+        <td class="mini">${a.t || "—"}</td>
+        <td class="mini">${a.band ? '<span style="color:#14532d;font-weight:600">✓ 吉数</span>' : '<span style="color:#9aa4b4" title="总笔画没落在推荐笔画和里：不扣分，只在同分时排在后面">不占</span>'}</td>
+        <td class="sc">${a.s.toFixed(3)}</td>
+        <td class="mini">${(() => { const k = list.findIndex(q => q.given === a.n); return k < 0
+          ? `<span style="color:#9aa4b4">未进</span>${a.blk ? `<span class="mini" style="color:#a2540a">（${a.blk}）</span>` : ""}`
+          : "<b>" + (k + 1) + "</b>"; })()}</td>
+        <td class="mini">${a.s >= cut
+          ? (a.blk ? '<span style="color:#a2540a">够线·被挡</span>' : '<span style="color:#14532d">已够线</span>')
+          : "−" + (cut - a.s).toFixed(3)}</td>
+      </tr>`).join("");
+      return `<details class="cal" style="margin:8px 0"><summary>雅名库：库内 <b>${yi.lib || all.length}</b> 条 → 这一盘<b>过五行门槛 ${all.length}</b> 条 → <b>进了主表 ${inMain}</b> 条${yi.best != null ? `（最高「${yi.bestName}」${yi.best.toFixed(3)}）` : ""} · 点开看每条卡在哪、可直接勾进对比</summary>`
+        + why + gapLine
+        + `<details class="yagloss" style="margin:2px 0 4px"><summary class="mini" style="color:#41506a;cursor:pointer">吉数列怎么读 · 为什么有的名字没进主表（点开看）</summary><div class="mini" style="margin:6px 0 2px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；<b>「吉数」是什么</b>：按你的姓与生辰，五格数理能推出几个"更顺"的总笔画和（这一盘叫推荐笔画带），名字总笔画正好落进去写 <b style="color:#14532d">✓ 吉数</b>，落在外写「不占」——<b>不扣分</b>，只在同分时排后面。最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div></details>`
+        + `<div style="max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch"><table class="tbl yatbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th title="这个名的总笔画（康熙）落没落在按你的姓算出来的推荐笔画和里">笔画吉数</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：① 高级设置把「字库范围」放宽（库里不少字不在精挑 S 档）；②「字形筛选」从「只看带内」换成「带内优先」；③ 换一张"吉数"更宽的盘（换个姓或生辰）——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
+        + `</details>`;
+    })()}
+
+    ${list.capped ? `<div class="warn" style="margin-bottom:6px">要了 <b>${list.topAsked}</b> 个，这一档只凑出 <b>${list.length}</b> 个：不是出错，是池子到边界了——受「同字不超过 2 次」＋部首/义类配额＋五行门槛限制，当前字库范围最多就这么点。想更多：把「字库范围」放宽，或把配额调松。${(list.diFilter && list.diFilter.on && list.diFilter.blocked) ? `<br>其中<b>地格硬筛</b>已经拦掉 ${list.diFilter.blocked} 个（它们本来会占名额）：把那一颗勾去掉，至少能把这几个拿回来。` : ""}</div>` : ""}
+    ${list.gateRelaxed ? `<div class="warn" style="margin-bottom:6px">这一档<b>凑不够</b>，本次把「整名走忌」的门槛从 <b>0.5</b> 放宽到 <b>${list.gate.toFixed(2)}</b>：名单里带「整名偏忌」标记的名字，五行这一项本来就是低分，选它们等于认了这一点。想干净：换「字库范围」到 S＋A 或全库。</div>` : ""}
+    ${list.relaxFutile ? `<div class="warn" style="margin-bottom:6px">这一档<b>门槛放宽也补不满</b>：把「整名走忌」门槛从 <b>${list.relaxFutile.gate.toFixed(2)}</b> 放到不筛，仍只有 <b>${list.relaxFutile.relaxedPicked}</b> 名（严格口径 ${list.relaxFutile.strictPicked} 名）。真正卡名额的是<b>多样性配额</b>（同部首 ≤4、同义类 ≤3），不是门槛——要更多请把配额调松。</div>` : ""}
+    ${(() => {
+      /* P160：地格硬筛必须常显说明——拦掉了什么、原本第几名，绝不能藏进折叠里。
+         用户看到的是「表里没有地格大凶」，但要能一句话读出「不筛会有几个、它们本来排第几」。 */
+      const _df = list.diFilter;
+      if (!_df) return "";
+      if (!_df.on) return `<div class="warn" style="margin:6px 0;background:#f6f7fb;border-color:#e2e6f0;color:#4a5568">地格硬筛已勾，但这一批<b>不生效</b>：${_df.why || "这套算法的地格要求「名＋字」两字，单字名没有地格"}。名单没有因此变短。</div>`;
+      if (!_df.blocked) return `<div class="warn" style="margin:6px 0;background:#f2f9f2;border-color:#cfe6cf;color:#14532d">地格硬筛已开：这一批<b>本来就没有地格大凶</b>，所以名单跟不筛时一样。真正卡住的是别的项（地格小凶／梅花／同名），那些不在这一条里。</div>`;
+      const _md = _df.mode || "bad";
+      const _lab = _md === "badwarn" ? "大凶＋小凶" : "大凶";
+      return `<div class="warn" id="diWarn" style="margin:6px 0;background:#f2f9f2;border-color:#cfe6cf;color:#14532d">
+        <b>地格硬筛已开（${_lab}）</b>：不筛的话这 ${_df.baseN} 个里会有 <b>${_df.blocked}</b> 个地格不吉（${_df.sample.map(x => `${x.given} 原本第 ${x.rank}`).join("、")}${_df.blocked > _df.sample.length ? "…" : ""}），已把它们拦掉、名额让给后面地格不凶的名字。
+        ${_df.short ? `<br><b>筛完还差 ${_df.short} 个</b>：池子里地格不凶的就这些了——想凑满请把「名额松紧」调松、换「字库范围」，或改成只拦大凶。` : ""}
+        <span class="dibtn"><button id="diListBtn">看被拦名单</button><button id="diOnlyBad" data-to="${_md === "badwarn" ? "bad" : "badwarn"}">${_md === "badwarn" ? "只拦大凶" : "大凶＋小凶一起拦"}</button><button id="diOffBtn">关掉这一条</button></span>
+        <div id="diBox" class="mini" style="margin:6px 0 0;color:#2f4f36"></div></div>`;
+    })()}
+    <details id="moreDetail" class="morebox">
+      <summary><b>补充说明</b><span class="mini morehint" style="color:#8b95a6">（点开看：两字同补档位 · 方言查了多少字 · 撞忌讳音 · 第1vs第2的分差怎么来 · 为什么只凑出这几个 · 配额试算 · 权重 · 口径总表 · 字库 · 同名/年怎么算）</span><span class="mini moreshort" style="color:#8b95a6">（点开看）</span></summary>
+      <div class="morebody">
     ${(list.both && list.both !== "off") ? `<div class="warn" style="margin-bottom:6px;background:#eef4ff;border-color:#c9d8f7;color:#1c3f8f">两字同补：<b>${list.both === "only" ? "专榜" : "允许"}</b>${list.both === "only"
       ? "——两个字都落在主用五行（部首配额已自动关掉，否则整批同部首只会剩 4 个名额）。代价是<b>喜用覆盖这一项通常只算到主用那 0.6</b>（其余喜用五行没落到名字上），所以专榜的头名比通用榜低约 0.05 分；这不是它更差，是它没去凑「别的喜用也占一个字」。"
       : "——两字可以同时是主用五行，但它和次用／中立一起竞争，通常会被部首配额挤掉：想真看到「双补水」，用「只看双补」那一档，或把「名额松紧」调松。"}</div>` : ""}
-    <div style="margin-bottom:8px"><b>候选 ${list.length} 个</b>
-      <button id="btnShuffle" style="margin-left:8px;font-size:12.5px;padding:2px 10px;width:auto;min-width:0">换一批</button>
-      <span class="mini" id="shuffleNote" style="margin-left:6px">换一批＝同样条件，把已经给过的名字排掉再排一遍</span>
-      <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div></div>
     ${window.REPORT && REPORT.blindLine ? REPORT.blindLine(list, CURRENT) : ""}
     ${window.REPORT && REPORT.tabooLine ? REPORT.tabooLine(list, CURRENT) : ""}
     ${window.REPORT && REPORT.diffLine ? REPORT.diffLine(list, { dialect: CURRENT.dialect }) : ""}
-    ${list.capped ? `<div class="warn" style="margin-bottom:6px">要了 <b>${list.topAsked}</b> 个，这一档只凑出 <b>${list.length}</b> 个：不是出错，是池子到边界了——受「同字不超过 2 次」＋部首/义类配额＋五行门槛限制，当前字库范围最多就这么点。想更多：把「字库范围」放宽，或把配额调松。</div>` : ""}
-    ${list.gateRelaxed ? `<div class="warn" style="margin-bottom:6px">这一档<b>凑不够</b>，本次把「整名走忌」的门槛从 <b>0.5</b> 放宽到 <b>${list.gate.toFixed(2)}</b>：名单里带「整名偏忌」标记的名字，五行这一项本来就是低分，选它们等于认了这一点。想干净：换「字库范围」到 S＋A 或全库。</div>` : ""}
-    ${list.relaxFutile ? `<div class="warn" style="margin-bottom:6px">这一档<b>门槛放宽也补不满</b>：把「整名走忌」门槛从 <b>${list.relaxFutile.gate.toFixed(2)}</b> 放到不筛，仍只有 <b>${list.relaxFutile.relaxedPicked}</b> 名（严格口径 ${list.relaxFutile.strictPicked} 名）。真正卡名额的是<b>多样性配额</b>（同部首 ≤4、同义类 ≤3），不是门槛——要更多请把配额调松。</div>` : ""}
     ${window.REPORT && list.stat ? REPORT.whyBlock(list.stat, list.strictStat, list.relaxFutile) : ""}
     <div style="margin:0 0 8px"><button id="btnProbe">算一下：配额放到多少能出几个（6 档，约 4 秒）</button>
       <span class="mini" style="margin-left:6px">不点就不跑，不占你生成的时间</span></div>
@@ -1441,39 +1762,347 @@ $("go").onclick = () => {
     <div class="mini" style="margin-bottom:8px">字库：${{s:"精挑 S",sa:"S＋A",all:"全库 S/A/B"}[CURRENT.tier]}｜无定向字按中性 ${0.15} 计，不占喜用额度</div>
     ${blkTip}
     <div class="mini" style="margin-bottom:8px">「${dupMode === "sound" ? "同音/年" : "同名/年"}」＝按 2020 年公安部姓名报告用字热度估算的<b>同龄${dupMode === "sound" ? "同音（同音节、不分声调）" : "同名"}人数</b>（量级，约 ±2—3 倍），只作提醒、不参与打分${prov ? `；当前按 <b>${prov}</b> 省姓氏集中度调整` : ""}：<span class="dup lv0">极少</span> &lt;0.5　<span class="dup lv2">正常</span> 3—15　<span class="dup lv4">多</span> 50—200　<span class="dup lv5">爆款</span> ≥200。本版按<b>区间</b>显示（下界—上界，P35）：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差，全龄段另有一把尺、单位是「人」不是「人/年」——两把尺不相加，见页脚第 27 条。</div>
-    <table>
-      <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总</th><th>三才（旧·对照）</th><th>调型</th><th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}</th><th>分</th></tr></thead>
-      <tbody>${(() => { const _ti = APP.tieIndex(list); return list.map((s, i) => `
+      </div>
+    </details>
+    <table id="mainTbl">
+      <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th>
+        <th class="thax" data-tip="名＋字总笔画，拆分层的入口数（P156 起单独一列）">笔画 X</th>
+        <th class="thax" data-tip="每个字的五行 + 踩没踩中你的喜用：✓＝喜用（深色为首用、浅色为次用／第三）、✗慎＝慎用、✗＝忌、无标记＝中性；姓不在名池时按康熙笔画数理">五行·喜用</th>
+        <th class="thax sortable" data-sort="xs" title="点这里按 X 分排（6 个核心点各 2 份＋6 个关系点各 0.5 份＋九星轴 0.2）">X 分<span class="caret"></span></th>
+        <th class="thax sortable" data-sort="di" title="点这里按地格排（地格＝名末字笔画，与人格比合冲；全表唯一随怎么拆而变的格）">地格<span class="caret"></span></th>
+        <th class="thax sortable" data-sort="pl" title="点这里按梅花排（本卦→互卦→变卦，7 成体用生克＋3 成卦象）">梅花<span class="caret"></span></th>
+        <th class="thax" data-tip="喜用契合（五行）／雅度（字义）／顺口（音韵）——这三项是真正能拉开差距的">喜用·雅·顺</th>
+        <th>${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}<button class="thstar" id="dupStar" title="这个数怎么来的、多大算多——点开看">✱</button></th><th class="sortable" data-sort="total" title="点这里回到按总分排">分<span class="caret"></span></th></tr></thead>
+      <tbody id="mainTb">${(() => {
+        /* P156：主表把「同一批里必然相同的 6 个格」换成能分辨的三列（X／X 分／地格／梅花／三小分）。
+           以前那列「天/人/地/总」在 X 相同的名字上四位数里三个是常数，等于占了一列却什么也没说。 */
+        const _ne = (s, k) => { const ne = s.shapeNE; if (!ne || ne.ok === false || !ne.pts) return null;
+          const p = ne.pts.find(x => x.k === k); return p && p.v != null ? p : null; };
+        /* P158：这一格在手机上是卡片式 td（display:flex + space-between），
+           内容不包一层就会被拆成「29 … （15+14）」两头顶开。包一层 axw 让它成为一整块。 */
+        const _axX = s => s.pens ? `<span class="axw"><b>${s.pens.x}</b><span class="mini" style="color:#9aa4b4">（${s.pens.a}+${s.pens.b}）</span></span>` : "—";
+        const _axXS = s => { if (!s.pens) return "—";
+          try { const r = NAME_EVAL.scanRow(s.pens.x, _sSt(), _zn(), _fsSt(), _msSt()); return `<b>${r.score.toFixed(2)}</b>`; }
+          catch (e) { return "—"; } };
+        const _axDi = s => { const p = _ne(s, "地格"); if (!p) return '<span style="color:#a2540a">—</span>';
+          /* P164：格子里只留「数·吉凶」。括号里的地支关系（半三合木、六合化金…）会把这一格撑到两行，
+             而且它属于「点开才看」的细节——留在 title 与弹层里，不再占格子。 */
+          const _r = (p.rel && p.rel !== "无") ? String(p.rel).replace(/[（）]/g, "·").replace(/·+$/, "") : "";
+          return `<span class="axw"${_r ? ` title="与人格的关系：${_r}"` : ""}><b>${p.v}</b>·${p.f}</span>`; };
+        /* P162：梅花列只留一个数——三卦名会把这个格撑到两行、把表挤歪，而真正要读的是「哪一卦凶、
+           凶在哪一阶段、体用怎么克」，那必须点开看。点分数 → 弹窗（本卦／互卦／变卦 + 吉凶 + 解读）。 */
+        const _axPl = (s, i) => { const ne = s.shapeNE; if (!ne || !ne.stages) return "—";
+          const hard = ne.stages.some(x => x.hard);
+          return `<span class="axw"><b class="plnum" data-pl="${i}" title="点开看本卦/互卦/变卦：卦名、体用生克、吉凶与解读">${ne.plum.toFixed(2)}</b>`
+            + (hard ? `<span class="mini" style="color:#a2402f;margin-left:2px">难卦</span>` : "") + `</span>`; };
+        /* P162：五行（含姓）——姓＋名每个字在本系统里的五行。名池字取字义五行（说文／部首那一路，
+           与 wx_basis 页同一份口径）；姓若不在名池（如「李」），按康熙笔画数理兜底，并在 title 里说明。 */
+        const _wxOne = ch => { const m = APP.MAP[ch] || {};
+          if (m.w) return { w: m.w, src: "字义五行" };       // 字表里的主五行字段叫 w（不是 wx，别按 wx 取——取不到会全落成数理）
+          const n = m._kx || m.kx || 0;
+          if (n) return { w: APP.shuli(n), src: `按康熙 ${n} 画数理` };
+          return { w: "", src: "缺数据" }; };
+        /* P163：这一列从「每字属什么」升级成「踩没踩中你的喜用」。
+           判定只用命盘给的三张单子（喜用有序／慎用／忌），不新算任何东西：
+           首用 ✓（深）、其余喜用 ✓（浅，title 写第几位）、慎用 ✗慎、忌 ✗、无定向与中性不标。 */
+        const _wxFav = (CURRENT.prof && CURRENT.prof.favored) || [];
+        const _wxCau = (CURRENT.prof && CURRENT.prof.caution) || [];
+        const _wxDis = (CURRENT.prof && CURRENT.prof.disliked) || [];
+        const _wxMark = w => {
+          if (!w || w === "无定向") return { t: "", cls: "", say: "五行不明确（无定向），这一项不判喜用" };
+          const i = _wxFav.indexOf(w);
+          if (i === 0) return { t: "✓", cls: "wxf1", say: "首用" };
+          if (i > 0) return { t: "✓", cls: "wxf2", say: "喜用（第" + (i + 1) + "位）" };
+          if (_wxCau.indexOf(w) >= 0) return { t: "✗慎", cls: "wxc", say: "慎用（三派里有反向意见）" };
+          if (_wxDis.indexOf(w) >= 0) return { t: "✗", cls: "wxb", say: "忌" };
+          return { t: "", cls: "", say: "中性（不在喜用、也不是慎忌）" };
+        };
+        const _sN = [...(CURRENT.surname || "")].length;   // 姓几个字（复姓 2）
+        const _axWx = s => { const cs = [...s.name];
+          return `<span class="axw wxcell">` + cs.map((ch, ci) => { const o = _wxOne(ch);
+            /* P163：姓不判喜用——姓氏是给定的，标一个 ✗ 只会让人以为「这个姓不行」。只给名字两字判。 */
+            const inSurname = ci < _sN;
+            const k = inSurname ? { t: "", cls: "", say: "姓氏固定，不参与喜用取舍" } : _wxMark(o.w);
+            return `<span class="wxch" title="${ch}：${o.w || "—"}（${o.src}）· ${k.say}">${o.w || "—"}`
+              + (k.t ? `<i class="wxf ${k.cls}">${k.t}</i>` : "") + `</span>`; }).join(`<i class="wxsep">·</i>`) + `</span>`; };
+        const _axPa = s => `<span class="axw" title="喜用契合／雅度（1—5 星）／顺口">`
+          + `<span title="喜用契合">${s.parts.element.toFixed(2)}</span>／`
+          + `<span title="雅度（1—5 星）">${(s.parts.taste * 4 + 1).toFixed(1)}★</span>／`
+          + `<span title="顺口">${s.parts.phonetic.toFixed(2)}</span></span>`;
+        const _sSt = () => { const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
+          return [...CURRENT.surname].reduce((a2, c) => a2 + ((APP.MAP[c] || {})[m] || 0), 0); };
+        const _fsSt = () => { const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
+          return [...(CURRENT.fatherS || "")].reduce((a2, c) => a2 + ((APP.MAP[c] || {})[m] || 0), 0); };
+        const _msSt = () => { const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
+          return [...(CURRENT.motherS || "")].reduce((a2, c) => a2 + ((APP.MAP[c] || {})[m] || 0), 0); };
+        const _zn = () => { try { return NAME_EVAL.zodiacOf(String((CURRENT.prof || {}).bazi || "").split(/\s+/)[0]); } catch (e) { return null; } };
+        const _ti = APP.tieIndex(list); return list.map((s, i) => `
         <tr class="row" data-i="${i}">
           <td data-l="选"><input type="checkbox" class="ckn" data-i="${i}" style="margin:0;cursor:pointer"></td>
-          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b></span>${_clip(s)}${_weak(s)}</td>
-          <td class="mini" data-l="五格·梅花">${(() => {   /* P140：生成页主表也换成 NameEvaluation 口径（P139 只改了报告，页面上还是旧熊崎氏） */
-            const ne = s.shapeNE;
-            if (!ne || ne.ok === false || !ne.pts) return '<span style="color:#a2540a">—</span>';
-            const g = k => { const p = ne.pts.find(x => x.k === k); return p && p.v != null ? p.v : null; };
-            const t = g("天格"), r = g("人格"), d = g("地格"), z = g("总格");
-            return (t == null || r == null || d == null) ? '<span style="color:#a2540a">—</span>' : t + "/" + r + "/" + d + "/" + z;
-          })()}</td>
-          <td data-l="三才">${s.sancai}</td><td class="mini" data-l="调型">${s.tones.join("-")}</td>
+          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b>${s.fromYa ? `<span class="yab" title="这个名字来自雅名库：${s.fromYa.k || "公开整理页"}${s.fromYa.c ? "·" + s.fromYa.c : ""}。不是系统拼的，是人挑过的成品名；能不能进前十仍由五行／笔画／顺口决定">雅</span>` : ""}</span>${_clip(s)}${_weak(s)}</td>
+          <td class="mini ax" data-l="笔画" data-axis="x" data-i="${i}" title="点开看这 12 个点各自的值、吉凶与九星">${_axX(s)}</td>
+          <td class="mini ax" data-l="五行" title="每字的五行；点字看它按哪一路取的">${_axWx(s)}</td>
+          <td class="mini ax" data-l="X 分" data-axis="x" data-i="${i}" title="点开看这个分怎么来的">${_axXS(s)}</td>
+          <td class="mini ax" data-l="地格" data-axis="di" data-i="${i}" title="点开看地格与人格的合冲、为什么是这个吉凶">${_axDi(s)}</td>
+          <td class="mini ax" data-l="梅花" data-axis="pl" data-i="${i}" title="点分数看本卦/互卦/变卦与体用生克">${_axPl(s, i)}</td>
+          <td class="mini ax" data-l="三小分" data-axis="pa" data-i="${i}" title="喜用契合／雅度／顺口">${_axPa(s)}</td>
           <td class="mini dup lv${{"极少":0,"少见":1,"正常":2,"偏多":3,"多":4,"爆款":5}[APP.dupLevel(s.dup)]}" data-l="${dupMode === "sound" ? "同音/年" : "同名/年（区间）"}">${dupMode === "sound" ? (s.sIv ? APP.fmtDup(s.sIv.lo) + "—" + APP.fmtDup(s.sIv.hi) : APP.fmtDup(s.dup)) : (s.iv ? APP.fmtDup(s.iv.year[0]) + "—" + APP.fmtDup(s.iv.year[1]) : APP.fmtDup(s.dup))}</td>
           <td class="sc" data-l="分">${s.total.toFixed(3)}</td>
         </tr>`).join(""); })()}
       </tbody>
     </table>
+    <div class="pagebar" id="pageBar">
+      <div class="pbgrp">
+        <button id="btnPrevPage" class="pbtn">‹ 上一页</button>
+        <span class="mini" id="pageNav"></span>
+        <button id="btnNextPage" class="pbtn main">下一页 ›</button>
+      </div>
+      <button id="btnShuffle" class="pbtn shuf" title="把已经给过的名字排掉，换一批新的">换一批 ↻</button>
+      <span class="mini pnote" id="shuffleNote">「下一页」只翻同一份名单，<b>勾选跨页不丢</b>；「换一批」才重新挑名字</span>
+    </div>
+    <style>
+    .listhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+    .listhead .lh-n{font-size:15px;color:#1a2b45}
+    .listhead .lh-n b{font-weight:700}
+    .pagebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px;background:linear-gradient(180deg,#fbfcff,#f4f7fe);border:1px solid #e3eaf6;border-radius:12px}
+    .pagebar .pbgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pagebar .pbtn{margin:0;font-size:13px;height:36px;padding:0 16px;width:auto;min-width:0;border-radius:9px;line-height:1;border:1px solid #d6e0f1;background:#fff;color:#1a2b45;font-weight:600}
+    .pagebar .pbtn:hover:not(:disabled){border-color:#a9bff0;background:#f7faff;color:#1a4fa0}
+    .pagebar .pbtn:disabled{opacity:.4;cursor:not-allowed}
+    .pagebar .pbtn.main{background:var(--brand);border-color:var(--brand);color:#fff}
+    .pagebar .pbtn.main:hover:not(:disabled){background:#1a4fa0;border-color:#1a4fa0;color:#fff}
+    .pagebar .pbtn.main:disabled{background:#c9d6ef;border-color:#c9d6ef;color:#fff}
+    .pagebar .pbtn.shuf{margin-left:auto;background:#fff;border-style:dashed;color:#41506a}
+    .pagebar .pnote{flex-basis:100%;margin:2px 0 0;color:#8b95a6}
+    @media(max-width:560px){
+      .pagebar{gap:8px;padding:9px}
+      .pagebar .pbgrp{flex:1 1 100%;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+      .pagebar .pbgrp .pbtn{width:100%}
+      .pagebar .pbgrp .pbtn.main{grid-column:3}
+      .pagebar .pbtn.shuf{flex:1 1 100%;margin-left:0}
+    }
+    </style>
+
+    <div id="sortLine" class="mini" style="margin:9px 0 0;padding:9px 11px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:9px;line-height:1.75"></div>
     <div class="mini" style="margin:6px 0 0;color:#6b7688">${APP.tieNote(list, APP.tieIndex(list))}</div>
     <div id="cmpBox" style="margin-top:10px"></div>
     <div id="tieBox"></div>
     <div id="detail"></div>`;
   document.querySelectorAll("tr.row").forEach(tr => { tr.onclick = ev => {
     if (ev.target && ev.target.classList && ev.target.classList.contains("ckn")) return;   // 勾选不要顺手弹详情
+    /* P156：点「笔画X／X 分／地格／梅花／三小分」这几格 → 直接跳到那一项的说明；
+       点别处仍然是整名的全分项。 */
+    const cell = ev.target.closest ? ev.target.closest("td[data-axis]") : null;
+    if (cell) { showDetail(parseInt(tr.dataset.i, 10), cell.dataset.axis); return; }
     showDetail(parseInt(tr.dataset.i, 10));
   }; });
+  /* P158：九段解释（两字同补／方言／撞音／分差／为什么只凑出／配额试算／权重／口径总表／字库／同名）默认收起。
+     它们不是没用，是日常只看名字：留着占地，还让第一次来的人以为要读完才能用。想看的人点一下。
+     但「凑不够／门槛放宽／补不满」这三种异常必须自动摊开——异常藏在折叠里等于骗人。 */
+  (function moreBox() {
+    const md = document.getElementById("moreDetail"); if (!md) return;
+    const forceOpen = !!(list.capped || list.gateRelaxed || list.relaxFutile);
+    let st = null; try { st = localStorage.getItem("name_more_open"); } catch (e) {}
+    md.open = forceOpen || st === "1";
+    if (forceOpen) { const sm = md.querySelector("summary"); if (sm) sm.classList.add("forced"); }
+    md.addEventListener("toggle", () => {
+      if (forceOpen) return;
+      try { localStorage.setItem("name_more_open", md.open ? "1" : "0"); } catch (e) {}
+    });
+  })();
+  /* P157：点表头换排序键。只重排 DOM 节点、不重排 list——
+     data-i 仍指向同一个对象，所以点行看详情、勾选对比、A5 卡全部不受影响；分数一个都没变。 */
+  (function wireSort() {
+    const tb = document.getElementById("mainTb");
+    const line = document.getElementById("sortLine");
+    if (!tb) return;
+    const ths = [...document.querySelectorAll("#mainTbl th[data-sort]")];
+    const pv = window.__PV || {};
+    const val = (s, k) => { try { return pv[k] ? pv[k](s) : -1; } catch (e) { return -1; } };
+    const rankOf = new Map(list.map((s, i) => [s.name, i + 1]));
+    const draw = k => {
+      window.__SORT = k;
+      const rows = [...tb.querySelectorAll("tr.row")];
+      rows.forEach(r => { if (!r._rHTML) r._rHTML = r.children[1].innerHTML; });   // 先存原 # 列（含并列按钮）
+      const ord = rows.slice().sort((a, b) => {
+        const ia = +a.dataset.i, ib = +b.dataset.i;
+        return (val(list[ib], k) - val(list[ia], k)) || (list[ib].total - list[ia].total);
+      });
+      ord.forEach(r => tb.appendChild(r));
+      ord.forEach((r, n) => {
+        const c = r.children[1];
+        if (k === "total") { c.innerHTML = r._rHTML; return; }
+        const t = rankOf.get(list[+r.dataset.i].name);
+        c.innerHTML = `<span>${n + 1}</span><span class="mini" style="display:block;margin-top:1px;color:#a3adbf;font-size:9.5px;line-height:1.15;letter-spacing:-.2px">总分第${t}</span>`;
+      });
+      ths.forEach(t => t.classList.toggle("on", t.dataset.sort === k));
+      if (line) line.innerHTML = sortLine(list);
+    };
+    ths.forEach(t => { t.onclick = ev => { ev.stopPropagation(); draw(t.dataset.sort); }; });
+    /* P159：摘要条上的三个数也能点——"地格大凶 3 个"点下去就直接按地格看，不用再回表头找 */
+    document.querySelectorAll("#sumBar [data-sort-go]").forEach(b2 => {
+      b2.onclick = ev => { ev.stopPropagation(); draw(b2.dataset.sortGo); };
+    });
+    draw(window.__SORT || "total");
+  })();
+  /* P160/P161：地格硬筛的入口——摘要条里的「拦掉 ▸」（先算两档代价再确认）、说明行里的「看被拦名单 / 换档 / 关掉这一条」。
+     档位落 localStorage，换一批、重新生成都保持（与 P158 折叠态同一个思路）。 */
+  (function wireDi() {
+    const setDi = v => { const cb = $("dibad"); if (cb) cb.value = v || "";
+      try { localStorage.setItem("name_dibad", v || ""); } catch (e) {} };
+    /* P161：先算代价再确认。用「这一盘刚跑的那套参数」把两档各预演一遍——
+       只跑挑选循环、不重算分数，约 1—2 秒；不这么做，用户点完「大凶＋小凶」才发现只剩 4 个。 */
+    const preview = mode => {
+      try {
+        if (!(typeof CURRENT !== "undefined") || !CURRENT) return null;
+        const o = Object.assign({}, window.__LASTOPT || {}, { diFilter: mode });
+        const L = APP.generate(CURRENT.surname, CURRENT.prof, o);
+        return { n: L.length, d: L.diFilter || null };
+      } catch (e) { return null; }
+    };
+    const openAsk = () => {
+      if (!(typeof CURRENT !== "undefined") || !CURRENT) return;
+      const old = document.getElementById("diAsk");
+      if (old) { old.remove(); return; }               // 再点一次就收起
+      const box = document.createElement("div");
+      box.id = "diAsk"; box.className = "warn";
+      box.style.cssText = "margin:6px 0;background:#fff8ec;border-color:#f0dcae;color:#7a4b00";
+      box.innerHTML = `<b>先看代价</b><span class="mini" style="color:#9a6a12">（两档都用这一盘的同一套条件实跑一遍，约 1—2 秒；只影响「谁进来」，不改打分口径）</span>
+        <div id="diAskRows" style="margin-top:5px">正在算…</div>
+        <span class="dibtn"><button id="diAskX">算了，不筛</button></span>`;
+      const sb = document.getElementById("sumBar");
+      if (sb && sb.parentNode) sb.parentNode.insertBefore(box, sb.nextSibling); else return;
+      const x = box.querySelector("#diAskX");
+      if (x) x.onclick = ev => { ev.stopPropagation(); box.remove(); };
+      const rows = box.querySelector("#diAskRows");
+      const want = (window.__LASTOPT && window.__LASTOPT.top) || 10;
+      const out = [];
+      ["bad", "badwarn"].forEach(m => {
+        const r = preview(m);
+        const lab = m === "bad" ? "只拦大凶" : "大凶＋小凶";
+        const bt = `<button data-di-mode="${m}" style="font:inherit;font-size:12px;line-height:1.6;padding:1px 9px;margin-left:6px;width:auto;min-width:0;height:auto;border:1px solid #d9a441;background:#fff;color:#7a4b00;border-radius:6px;cursor:pointer">用这一档</button>`;
+        if (!r || !r.d || !r.d.blocked) {
+          out.push(`<div style="margin:3px 0">· <b>${lab}</b>：这一批<b>本来一个都没有</b>，拦与不拦名单一样${bt}</div>`);
+          return;
+        }
+        const sh = r.d.short ? `拦完只剩 <b>${r.n}</b> 个（凑不满 ${want}）` : `拦完仍是 <b>${r.n}</b> 个`;
+        out.push(`<div style="margin:3px 0">· <b>${lab}</b>：这一批 ${r.d.baseN || want} 个里 <b>${r.d.blocked}</b> 个不吉 → ${sh}${bt}</div>`);
+      });
+      if (rows) {
+        rows.innerHTML = out.join("");
+        rows.querySelectorAll("[data-di-mode]").forEach(b2 => {
+          b2.onclick = ev => { ev.stopPropagation(); setDi(b2.dataset.diMode); $("go").click(); };
+        });
+      }
+    };
+    document.querySelectorAll("#sumBar [data-di-on]").forEach(el => {
+      el.onclick = ev => { ev.stopPropagation(); ev.preventDefault(); openAsk(); };
+    });
+    /* 说明行里的「只拦大凶 / 大凶＋小凶一起拦」——换档立刻重跑 */
+    const ob = document.getElementById("diOnlyBad");
+    if (ob) ob.onclick = ev => { ev.stopPropagation(); setDi(ob.dataset.to || ""); $("go").click(); };
+    const chip = document.getElementById("diChip");
+    if (chip) chip.onclick = ev => { ev.stopPropagation(); const b2 = document.getElementById("diListBtn"); if (b2) b2.click(); };
+    const lb = document.getElementById("diListBtn");
+    if (lb) lb.onclick = ev => {
+      ev.stopPropagation();
+      const box = document.getElementById("diBox"); if (!box) return;
+      if (box.dataset.on === "1") { box.innerHTML = ""; box.dataset.on = "0"; lb.textContent = "看被拦名单"; return; }
+      const all = (list.diFilter && list.diFilter.all) || [];
+      box.innerHTML = `<b>被拦掉 ${all.length} 个</b>（括号里是「不筛时它排第几」）：` +
+        all.map(x => `${x.given}（第 ${x.rank}，分 ${(x.score || 0).toFixed(3)}${x.f ? "，" + x.f : ""}）`).join("、") +
+        `<div style="margin-top:4px;opacity:.85">这些名字本身没毛病，只是地格这一格是「大凶」或「小凶」——地格管晚年运势，是全表唯一随「名和字怎么拆」而变的格。嫌拦多了就把档位改成「只拦大凶」或「不筛」。</div>`;
+      box.dataset.on = "1"; lb.textContent = "收起名单";
+    };
+    const off = document.getElementById("diOffBtn");
+    if (off) off.onclick = ev => { ev.stopPropagation(); setDi(""); $("go").click(); };
+  })();
+  /* P162：通用弹窗初始化（梅花三卦、同名口径共用一张卡，不再往页面里堆展开块） */
+  (function moInit() {
+    const mask = document.getElementById("moMask"); if (!mask) return;
+    const close = () => { mask.hidden = true; };
+    const x = document.getElementById("moX"); if (x) x.onclick = close;
+    mask.addEventListener("click", ev => { if (ev.target === mask) close(); });
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !mask.hidden) close(); });
+    window.__openMo = (title, html) => {
+      document.getElementById("moTitle").textContent = title;
+      document.getElementById("moBody").innerHTML = html;
+      mask.hidden = false; mask.scrollTop = 0;
+    };
+  })();
+
+  /* P162：梅花只留一个数，点开看三卦。为什么值得点开：三卦分早年/中年/晚年，
+     真正要读的是「哪一卦凶、凶在哪一阶段、体用怎么克」——这些塞进表格格子里会把表挤歪。 */
+  (function wireMo() {
+    const FT = f => f === "大吉" ? "#227a48" : f === "吉" ? "#2f6b45" : (f === "小凶" || f === "凶" || f === "大凶") ? "#c0392b" : "#a2540a";
+    document.querySelectorAll("#mainTb [data-pl]").forEach(b => {
+      b.onclick = ev => {
+        ev.stopPropagation(); ev.preventDefault();
+        const s = list[Number(b.dataset.pl)]; if (!s) return;
+        const ne = s.shapeNE; if (!ne || !ne.stages) return;
+        const rows = ne.stages.map(g => `<tr>
+          <td><b>${g.name}</b><br><span class="moq">${g.kind}</span></td>
+          <td><b>${g.hex}</b><br><span class="moq">卦象档 ${g.hexa}${g.hard ? " · <b style=\"color:#a2402f\">四大难卦</b>" : ""}</span></td>
+          <td>体 ${g.body}（${g.bw}）<br>用 ${g.use}（${g.uw}）</td>
+          <td>${g.rel}</td>
+          <td><b style="color:${FT(g.f)}">${g.f}</b></td>
+          <td>${g.sc.toFixed(3)}</td></tr>`).join("");
+        const interp = ne.stages.map(g => `<div style="margin:3px 0"><b>${g.name}·${g.kind}</b>　<b style="color:${FT(g.f)}">${g.hex}·${g.f}</b>：${g.interp}</div>`).join("");
+        window.__openMo(`${s.name} · 梅花 ${ne.plum.toFixed(2)}`, `
+          <div class="moq" style="margin-bottom:6px">上卦 <b>${ne.upper}</b> · 下卦 <b>${ne.lower}</b> · 动爻第 <b>${ne.moving}</b> 爻（${ne.moving >= 4 ? "在上卦" : "在下卦"}）｜本卦＝早年、互卦＝中年、变卦＝晚年</div>
+          <table><thead><tr><th style="width:74px">阶段</th><th style="width:150px">卦</th><th style="width:132px">体／用</th><th style="width:96px">体用生克</th><th style="width:56px">吉凶</th><th style="width:56px">分</th></tr></thead><tbody>${rows}</tbody></table>
+          <div style="margin:8px 0 4px"><b>每一卦说的是什么</b></div>${interp}
+          <div class="moq" style="margin-top:9px;line-height:1.7">算法：梅花分＝三卦各算一遍再平均；每一卦＝<b>7 成体用生克</b>（体用比和／用生体／体生用／体克用／用克体五档）＋<b>3 成卦象档</b>（同上／中正／偏／反四档）；撞上四大难卦（坎、困、蹇、屯一类）那一档封顶。这一项只进「字形（五格·梅花）」那条可调权重（默认 5%），不直接进总分。</div>
+          <div class="moq" style="margin-top:6px">边界：卦象是好是坏按<em>卦名档</em>判，不是按卦辞逐句解；同一名字换个笔画口径，上下卦与动爻都会变——所以三卦只对「这一次的笔画拆分」负责。</div>`);
+      };
+    });
+
+    /* P162：表头星标——「同名/年（区间）」这个数到底怎么读。以前这段藏在表下一行小字里。 */
+    const st = document.getElementById("dupStar");
+    if (st) st.onclick = ev => {
+      ev.stopPropagation(); ev.preventDefault();
+      const isSound = CURRENT && CURRENT.dupMode === "sound";
+      const unit = isSound ? "同音（同音节、不分声调）" : "同名";
+      window.__openMo(`${isSound ? "同音" : "同名"}/年（区间）怎么读`, `
+        <div><b>这个数是什么</b>：按 2020 年公安部姓名报告的字用热度，估算的<b>同龄${unit}人数</b>——和你家孩子同一年出生的人里，大概有多少个叫这个名（${isSound ? "读音相同、字可以不同" : "字完全相同"}）。单位是「人／年」，不是「累计人数」。</div>
+        <div style="margin-top:7px"><b>为什么给区间</b>：模型段按 ±2—3 倍开，官方实测段只剩「姓与名独立」这一处误差。所以看到 <code>0.6—3.9</code> 读作「大概每年几个人」，不是精确值。</div>
+        <table style="margin-top:8px"><thead><tr><th style="width:90px">档</th><th style="width:120px">数值</th><th>怎么理解</th></tr></thead><tbody>
+          <tr><td><span class="dup lv0">极少</span></td><td>&lt; 0.5</td><td>几年才碰到一个，冷门但也不算怪</td></tr>
+          <tr><td><span class="dup lv1">少见</span></td><td>0.5—3</td><td>一个年级里未必有一个</td></tr>
+          <tr><td><span class="dup lv2">正常</span></td><td>3—15</td><td>常见但不撞车，多数家庭的目标区间</td></tr>
+          <tr><td><span class="dup lv3">偏多</span></td><td>15—50</td><td>一个学校同名同年级好几个，可能得叫「小李 X」</td></tr>
+          <tr><td><span class="dup lv4">多</span></td><td>50—200</td><td>典型爆款名的量级</td></tr>
+          <tr><td><span class="dup lv5">爆款</span></td><td>≥ 200</td><td>「子轩/梓涵」那一档</td></tr>
+        </tbody></table>
+        <div style="margin-top:8px"><b>它不进分</b>：这一项只作提醒，权重 0——同名多不多跟名字好不好是两件事，你喜欢就留着。</div>
+        <div class="moq" style="margin-top:7px">边界：① 颜色只有 6 档，但数值本身是连续估出来的，看着像的两行可能差一倍；② 老名字（上一代常用字）同龄口径会明显低估，另有一把「全龄尺」单位是「人」不是「人/年」，<b>两把尺不相加、不拼成一个区间</b>；③ 填了省份时按该省姓氏集中度调整，所以同一个名换省会变。</div>`);
+    };
+
+    /* P167：结果区那段「父母生肖 × 你的喜用」整块删掉了。它只做附注（地支五行、生肖合冲），
+       真正的生肖进分发生在生成时的父格／母格（姓笔画＋生肖序数），与这条展示无关；
+       摆在结果上方只会让人在「看名字」之前先读五行术语。想看算式去高级设置，那里留着两行。 */
+    { const old = document.getElementById("pzNote"); if (old) old.remove(); }
+  })();
+
   /* P154：勾选两个以上 → 表下出一张「10 项」对比表（地格/财格/灵格/总格/配偶/财帛宫/事业宫/机缘宫/梅花/总分） */
   const _cmpDraw = () => {
     const box = $("cmpBox"); if (!box) return;
     const sel = Array.from(document.querySelectorAll("input.ckn")).filter(x => x.checked).map(x => parseInt(x.dataset.i, 10)).sort((a, b) => a - b);
-    if (sel.length < 2) { box.innerHTML = ""; return; }
-    const picked = sel.map(i => list[i]).filter(Boolean);
+    /* P165：雅名库表里也能勾——那些名字可能根本不在前 N 名里（排在整池第 138 名），
+       没有这一条，用户就只能「看着它好却没法拿来比」。 */
+    const yaPicked = Array.from(document.querySelectorAll("input.cky")).filter(x => x.checked)
+      .map(x => (window.__YA_S || {})[x.dataset.n]).filter(Boolean);
+    if (window.__cmpDrawHook) window.__cmpDrawHook();
+    /* P163：只勾一个时不清空——翻页／往下看的时候，得能看见「我勾过谁」，否则勾选等于白勾 */
+    const total = sel.length + yaPicked.length;
+    if (total < 2) {
+      const one = sel.length ? (list[sel[0]] || {}).name : (yaPicked[0] || {}).name;
+      box.innerHTML = total === 1
+        ? `<div class="mini" style="margin:2px 0 6px;padding:7px 10px;background:#f7f9fd;border:1px solid #e3eaf6;border-radius:8px">已勾：<b>${one || "—"}</b>　再勾一个就出下面那张 10 项对比表（翻页不会清掉它）</div>`
+        : "";
+      return;
+    }
+    const picked = sel.map(i => list[i]).filter(Boolean).concat(yaPicked);
     box.innerHTML = "<div style='margin:2px 0 6px'><b>对比这 " + picked.length + " 个</b>"
       + "<span class='mini'>　只放这 10 项：地格·财格·灵格·总格·配偶·财帛宫·事业宫·机缘宫·梅花·总分</span>"
       + "<button id='cmpCardBtn' style='margin-left:8px;font-size:12px;padding:1px 9px;width:auto;min-width:0'>⤓ 对比卡（A5 一张 · 可截图 / 打印）</button></div>"
@@ -1494,6 +2123,50 @@ $("go").onclick = () => {
     };
   };
   document.querySelectorAll("input.ckn").forEach(ck => { ck.onchange = _cmpDraw; });
+  document.querySelectorAll("input.cky").forEach(ck => { ck.onchange = _cmpDraw; });   // P165：雅名库表也能勾进对比
+
+  /* P163：翻页。一次算 N 名（默认 50），每页 10 名——「下一页」只切显示，不重算、不清勾选。
+     排名、序号、并列比较全部按整份名单算，所以翻到第 3 页看到的仍是「第 21—30 名」，
+     而不是「新一批的第 1—10 名」。 */
+  (function () {
+    const PER = 10;
+    let PAGE = 0;
+    const _pickNote = () => {
+      const el = $("pickNote"); if (!el) return;
+      const n = Array.from(document.querySelectorAll("input.ckn")).filter(x => x.checked).length;
+      el.innerHTML = n ? `已勾 <b>${n}</b> 个（跨页保留）` : "";
+    };
+    const _applyPage = () => {
+      const rows = Array.from(document.querySelectorAll("tr.row"));
+      const n = rows.length; if (!n) return;
+      const pages = Math.max(1, Math.ceil(n / PER));
+      PAGE = Math.max(0, Math.min(pages - 1, PAGE));
+      const lo = PAGE * PER, hi = Math.min(n, lo + PER);
+      rows.forEach((tr, i) => { tr.style.display = (i >= lo && i < hi) ? "" : "none"; });
+      const nav = $("pageNav");
+      if (nav) nav.innerHTML = `第 <b>${lo + 1}—${hi}</b> 名 ／ 共 <b>${n}</b> 名（第 ${PAGE + 1}/${pages} 页）`;
+      const navTop = $("pageNavTop");
+      if (navTop) navTop.innerHTML = `第 <b>${PAGE + 1}/${pages}</b> 页 · 共 ${n} 名`;
+      const pv = $("btnPrevPage"), nx = $("btnNextPage");
+      if (pv) { pv.disabled = PAGE === 0; pv.style.opacity = PAGE === 0 ? .45 : 1; }
+      if (nx) { nx.disabled = PAGE >= pages - 1; nx.style.opacity = PAGE >= pages - 1 ? .45 : 1;
+        nx.textContent = PAGE >= pages - 1 ? "已到最后一页" : "下一页 ›"; }
+      _pickNote();
+    };
+    window.__applyPage = _applyPage;
+    /* P163：那块记录里的「就地调配额」下拉——改完同步到高级设置的值再重算，只动这一处入口 */
+  const hq = $("histQuota");
+  if (hq) hq.onchange = () => {
+    const q = $("quota"); if (q) q.value = hq.value;
+    if ($("shuffleNote")) $("shuffleNote").innerHTML = "配额已改为「" + hq.options[hq.selectedIndex].text + "」，正在按新配额重算…";
+    $("go").click();
+  };
+  if ($("btnPrevPage")) $("btnPrevPage").onclick = () => { PAGE--; _applyPage(); };
+    if ($("btnNextPage")) $("btnNextPage").onclick = () => { PAGE++; _applyPage(); };
+    _applyPage();
+    const _old = _cmpDraw;
+    window.__cmpDrawHook = () => { _pickNote(); };
+  })();
   /* P154「换一批」：把这一批的名字记进 __SEEN，再照同样条件排一遍——引擎与前端都支持 exclude */
   if ($("btnShuffle")) $("btnShuffle").onclick = () => {
     window.__SEEN = window.__SEEN || new Set();
@@ -1681,7 +2354,146 @@ $("go").onclick = () => {
 };
 
 let CUR_I = 0;
-function showDetail(i) {
+/* P156：主表那几格点开来看到的东西。三件事各写清「这个数是什么、为什么是这个吉凶、它管什么」——
+   以前这三格只有一串数字，用户看不出「10·小凶」到底凶在哪、梅花那三个卦名又是什么意思。 */
+const _MEAN = { 天格: "早年运势（姓＋1 的虚位，不由你选）", 人格: "中年运势，也代表「自己」",
+  地格: "晚年运势（＝名末字笔画，随「怎么拆」变）", 财格: "自己的财运", 灵格: "与外界总体关系（＝生肖数）",
+  总格: "总体运势", 机缘宫: "自己的机遇", 长辈: "与父母长辈", 异性缘: "异性缘", 情人: "与情人",
+  配偶: "与配偶", 财帛宫: "财帛（父母姓＋名＋字）", 事业宫: "事业（父母姓＋名＋字＋生肖）" };
+const _RELWHY = r => {
+  if (!r || r === "无") return "两地支没有固定合冲关系，就按五行比（同／生我偏吉，克我偏凶）";
+  if (r.indexOf("六合") >= 0) return "六合＝两支相合（合即吉，按规矩给大吉）";
+  if (r.indexOf("半三合") >= 0 || r.indexOf("半三会") >= 0 || r.indexOf("拱会") >= 0) return "半三合／半三会＝两支成局的一半（吉，但不如六合整齐）";
+  if (r.indexOf("冲") >= 0) return "相冲＝两支相对（本引擎按大凶处理）";
+  if (r.indexOf("刑") >= 0) return "相刑＝两支互相牵制（本引擎按大凶处理）";
+  if (r.indexOf("害") >= 0) return "相害＝两支相妨（本引擎按小凶处理）";
+  if (r.indexOf("同宫") >= 0) return "同宫＝同一支，力量叠加（按五行比）";
+  return "按两支五行比吉凶";
+};
+function axBlock(s, axis) {
+  const esc = x => String(x == null ? "" : x).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
+  const st = ch => ((APP.MAP[ch] || {})[m] || 0);
+  const sSt = [...(CURRENT.surname || "")].reduce((a, c) => a + st(c), 0);
+  const fsSt = [...(CURRENT.fatherS || "")].reduce((a, c) => a + st(c), 0);
+  const msSt = [...(CURRENT.motherS || "")].reduce((a, c) => a + st(c), 0);
+  let zn = null; try { zn = NAME_EVAL.zodiacOf(String((CURRENT.prof || {}).bazi || "").split(/\s+/)[0]); } catch (e) {}
+  const ne = s.shapeNE || {};
+  const pt = k => (ne.pts || []).find(x => x.k === k) || null;
+  const head = t => `<div style="margin:0 0 8px;padding:8px 10px;background:#f4f8ff;border:1px solid #e2eaf8;border-radius:8px">
+      <b>${esc(t)}</b><span class="mini">　${esc(s.name)}　·　点表格里别的格可以换一项看</span></div>`;
+
+  if (axis === "x") {
+    let r = null; try { r = NAME_EVAL.scanRow(s.pens.x, sSt, zn, fsSt, msSt); } catch (e) {}
+    if (!r) return head("笔画 X 与 X 分") + '<div class="mini">这一项要两个字的笔画和生肖，单字名或缺生辰算不出。</div>';
+    const rows = r.points.map(p => `<tr><td class="mini" data-l="点">${esc(p.key)}<div class="mini" style="color:#9aa4b4">${esc(_MEAN[p.key] || "")}</div></td>
+      <td class="mini" data-l="数"><b>${p.value}</b></td><td class="mini" data-l="吉凶">${esc(p.fortune)}</td>
+      <td class="mini" data-l="份">${p.w}</td><td class="mini" data-l="九星">${p.nine ? esc(p.nine) : "—"}</td></tr>`).join("");
+    return head("笔画 X 与 X 分（拆分层的入口数）") + `
+      <div class="kv" style="margin-bottom:8px">
+        <span>笔画 X <b>${s.pens.x}</b>（名首 ${s.pens.a} ＋ 名末 ${s.pens.b}）</span>
+        <span>X 分 <b>${r.score.toFixed(3)}</b></span>
+        <span>五行加权 <b>${r.w5.toFixed(3)}</b></span><span>九星轴 <b>${r.nine.toFixed(3)}</b></span>
+      </div>
+      <div class="mini" style="margin-bottom:6px">X 分＝0.8×（6 个核心点各 2 份＋6 个关系点各 0.5 份的加权平均）＋0.2×（九星吉凶平均）。
+        吉凶档换算：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.3／大凶 0——<b>这套换算是本仓库补的，原算法只给吉凶档、没给分</b>。
+        「份」这一列就是权重：核心点 2、关系点 0.5（关系点要父母姓笔画才算）。</div>
+      <table><thead><tr><th>点</th><th>数</th><th>吉凶</th><th>份</th><th>九星</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="mini" style="margin-top:6px">同一个 X 的名字，这里<b>所有行的「数」完全一样</b>——它不是用来分辨名字的，是用来判断「这组笔画本身好不好」。真正随名字变的是<b>地格</b>（名末字笔画）和<b>梅花</b>（怎么拆）。</div>`;
+  }
+
+  if (axis === "di") {
+    const p = pt("地格"), ren = pt("人格");
+    if (!p) return head("地格") + '<div class="mini">算不出（要两个字的笔画）。</div>';
+    return head("地格：名末字那一个数") + `
+      <div class="kv" style="margin-bottom:8px">
+        <span>地格 <b>${p.v}</b>（＝名末字笔画）</span>
+        <span>吉凶 <b>${esc(p.f)}</b></span>
+        <span>与人格（${ren ? ren.v : "—"}）的关系 <b>${esc(p.rel || "无")}</b></span>
+        <span>九星 <b>${esc(p.star || "—")}</b></span>
+      </div>
+      <div class="mini" style="margin-bottom:6px"><b>它管什么</b>：${esc(_MEAN.地格)}。
+        <b>为什么是这个吉凶</b>：${esc(_RELWHY(p.rel))}。</div>
+      <div class="mini"><b>关键一句</b>：地格是这套算法里<b>唯一随「同一个 X 怎么拆成两个字」而变的格</b>——
+        同样 17 画，拆成 7＋10 和 9＋8，地格就从 10 变成 8，吉凶可能整个翻转。所以它值得单独看。</div>`;
+  }
+
+  if (axis === "pl") {
+    if (!ne.stages) return head("梅花") + '<div class="mini">算不出（要生肖与两字笔画）。</div>';
+    const rows = ne.stages.map(g => `<tr>
+      <td class="mini" data-l="阶段">${esc(g.name)}<div class="mini" style="color:#9aa4b4">${esc(g.kind)}</div></td>
+      <td data-l="卦"><b>${esc(g.hex)}</b></td>
+      <td class="mini" data-l="体用">体 ${esc(g.body || "")}（${esc(g.bw || "")}）／用 ${esc(g.use || "")}（${esc(g.uw || "")}）</td>
+      <td class="mini" data-l="生克">${esc(g.rel || "")}<div class="mini" style="color:#9aa4b4">${esc(g.interp || "")}</div></td>
+      <td class="mini" data-l="吉凶"><b>${esc(g.f)}</b>${g.hard ? '<div class="mini" style="color:#a2540a">四大难卦封顶</div>' : ""}</td>
+      <td class="mini" data-l="分">${g.sc != null ? g.sc.toFixed(2) : "—"}</td></tr>`).join("");
+    return head("梅花：三卦定分") + `
+      <div class="kv" style="margin-bottom:8px">
+        <span>梅花分 <b>${(ne.plum || 0).toFixed(3)}</b></span>
+        <span>上卦 ${esc(ne.upper || "")}／下卦 ${esc(ne.lower || "")}／动爻 ${esc(ne.moving || "")}</span>
+      </div>
+      <table><thead><tr><th>阶段</th><th>卦</th><th>体用</th><th>生克</th><th>吉凶</th><th>分</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="mini" style="margin-top:6px">一卦的分＝<b>7 成体用生克＋3 成卦象本身</b>，四大难卦（如屯、坎、蹇、困一类）封顶；
+        三卦（早年本卦／中年互卦／晚年变卦）取平均就是「梅花分」。上卦＝名＋字笔画 %8，下卦＝姓＋名＋字 %8，动爻＝生肖 %6。</div>`;
+  }
+
+  if (axis === "pa") {
+    const d = s.parts;
+    return head("喜用契合 · 雅度 · 顺口：真正能拉开差距的三项") + `
+      <div class="kv" style="margin-bottom:8px">
+        <span>喜用契合 <b>${d.element.toFixed(2)}</b></span>
+        <span>雅度 <b>${(d.taste * 4 + 1).toFixed(1)}/5</b></span>
+        <span>顺口 <b>${d.phonetic.toFixed(2)}</b>（${esc((s.euph || {}).pattern || "")}）</span>
+        <span>参考：字形 <b>${d.shape.toFixed(2)}</b>／字质 <b>${d.quality.toFixed(2)}</b></span>
+      </div>
+      <div class="mini" style="margin-bottom:4px"><b>为什么是这三项</b>：同一批候选里，财格／灵格／总格／机缘宫往往是同一个数（都跟着 X 走），
+        能真正把两个名字分开的只有：<b>① 五行贴不贴八字</b>（喜用契合）、<b>② 字本身好不好</b>（雅度，按《说文》与用例分 1—5）、
+        <b>③ 念起来顺不顺</b>（顺口，平仄／同调／双声叠韵／收尾开口）。</div>
+      ${s.euph && s.euph.notes && s.euph.notes.length ? `<div class="mini">顺口的加减：${s.euph.notes.map(esc).join("、")}</div>` : '<div class="mini">顺口：这一名没有特别的加减分。</div>'}`;
+  }
+  return "";
+}
+
+/* P157：一句话结论——换个标准，冠军就换人。
+   四把尺子（总分／X 分／地格／梅花）各自的前三一次全写出来，不用用户自己数 10 行。 */
+window.sortLine = function (L) {
+  const pv = window.__PV || {};
+  if (!L || !L.length) return "";
+  const ord = k => L.slice().sort((a, b) => ((pv[k] ? pv[k](b) : -1) - (pv[k] ? pv[k](a) : -1)) || (b.total - a.total));
+  const tR = new Map(ord("total").map((s, i) => [s.name, i + 1]));
+  const top = k => ord(k).slice(0, 3);
+  const T = top("total"), X = top("xs"), D = top("di"), P = top("pl");
+  const cur = window.__SORT || "total";
+  const tg = k => cur === k ? ' style="background:#e9f1ff;border-radius:4px;padding:0 4px;color:#1a4fa0;font-weight:700"' : "";
+  const nm = a => a.map(s => s.name).join("、");
+  const chief = s => { const r = tR.get(s.name); return `<b>${s.name}</b>` + (r === 1 ? "" : `<span style="color:#a2540a">（总分第${r}）</span>`); };
+  const allSame = T[0].name === X[0].name && T[0].name === D[0].name && T[0].name === P[0].name;
+  let head;
+  if (allSame) {
+    head = `这一批不用纠结：总分、X 分、地格、梅花的第一名都是 <b>${T[0].name}</b>，四把尺子指同一个。`;
+  } else {
+    const d = [];
+    if (D[0].name !== T[0].name) d.push(`地格最好的是 ${chief(D[0])}`);
+    if (P[0].name !== T[0].name) d.push(`梅花第一是 ${chief(P[0])}`);
+    if (X[0].name !== T[0].name) d.push(`X 分第一是 ${chief(X[0])}`);
+    head = `换个标准就换人：总分第一 <b>${T[0].name}</b>` + (d.length ? `，但` + d.join("、") + "。" : "。");
+  }
+  const curTxt = { total: "总分", xs: "X 分", di: "地格（先吉凶、再数值）", pl: "梅花" }[cur] || "总分";
+  const curTop = { total: T, xs: X, di: D, pl: P }[cur] || T;
+  const nowLine = cur === "total" ? ""
+    : `<div style="margin-top:2px;color:#1a4fa0">你现在的视图是<b>按${curTxt}排</b>：前三 <b>${nm(curTop)}</b>——`
+      + (curTop[0].name === T[0].name ? `第一名跟总分一致，不用纠结。`
+        : `注意总分第一是 <b>${T[0].name}</b>，它在${curTxt}这一列只排第 ${new Map(ord(cur).map((s2, i2) => [s2.name, i2 + 1])).get(T[0].name)}。`)
+      + `</div>`;
+  return nowLine + head
+    + `<div style="margin-top:4px"><span${tg("total")}>总分</span> ${nm(T)}　·　`
+    + `<span${tg("xs")}>X 分</span> ${nm(X)}　·　`
+    + `<span${tg("di")}>地格</span> ${nm(D)}　·　`
+    + `<span${tg("pl")}>梅花</span> ${nm(P)}</div>`
+    + `<div style="margin-top:4px;color:#8b95a6">点表头「X 分／地格／梅花／分」换排序——只改显示顺序：# 列写成「视图名次」、下面小字是原来的总分名次，分数一个都没变。</div>`;
+};
+
+function showDetail(i, axis) {
   CUR_I = i;
   const s = CURRENT.list[i];
   const chars = [...s.given].map(c => APP.MAP[c]);
@@ -1689,6 +2501,7 @@ function showDetail(i) {
   const iv = s.iv || (APP.ivOf ? APP.ivOf(CURRENT.surname, s.given[0], s.given[1] || "", CURRENT.prov) : null);
   $("detail").innerHTML = `
     <div class="detail">
+      ${axis ? axBlock(s, axis) : ""}
       <div style="font-size:16px;margin-bottom:6px"><b>${s.name}</b> <span class="sc">${s.total.toFixed(3)}</span></div>
       <table>
         <thead><tr><th>字</th><th>拼音</th><th>五行</th><th>证据</th><th>库层</th><th>部首</th><th>义类</th><th>雅度</th><th>康熙/简体</th><th>字频</th><th>依据</th></tr></thead>
