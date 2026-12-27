@@ -107,6 +107,34 @@ class CharLib:
                          sem_map.get(ch, ""))
                 self.chars.append(c)
                 self.by_ch.setdefault(ch, c)
+        # P166：批几的「字义路补标」小表（扩池新增字）只并了导出侧、没并引擎侧，
+        # 结果是名池里有、引擎里没有——前端照 data.js 排出名字，引擎却从来没考过它。
+        # 这里按 glob 兜住所有批次，按成品表的同一套口径建 Char（位次给 9999=表外补入）。
+        import glob as _glob
+        _dd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+        for _p in sorted(_glob.glob(os.path.join(_dd, "字义路补标_批*_*字.csv"))):
+            for r in csv.DictReader(open(_p, encoding="utf-8-sig")):
+                ch = (r.get("字") or "").strip()
+                if len(ch) != 1 or ch in self.by_ch:
+                    continue
+                if (r.get("status") or "approved").strip() != "approved":
+                    continue
+                wx = (r.get("五行值") or "").strip()
+                conf = (r.get("置信档") or "D").strip()
+                tone, ini, fin, base = parse_py((r.get("拼音") or "").strip())
+                usable, why = True, ""
+                if ch in BLACKLIST:
+                    usable, why = False, "禁用字（负面/不雅）"
+                elif ch in FUNC:
+                    usable, why = False, "虚词"
+                elif not allow_all and ch not in WHITELIST:
+                    usable, why = False, "不在宜名字表"
+                tier = "T1" if ch in T1 else ("T2" if ch in T2 else ("T3" if ch in T3 else ""))
+                c = Char(9999, ch, r.get("拼音", ""), wx, conf, r.get("依据", ""), "approved",
+                         tone, ini, fin, usable, tier, why, rad_map.get(ch, ""), sem_map.get(ch, ""))
+                self.chars.append(c)
+                self.by_ch.setdefault(ch, c)
+
         self.core: Dict[str, List[Char]] = {w: [] for w in WX}
         self.fallback: Dict[str, List[Char]] = {w: [] for w in WX}
         self.core_neutral: List[Char] = []

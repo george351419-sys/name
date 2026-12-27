@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import os
+import re
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(_HERE, "data")
@@ -124,7 +125,9 @@ def stats():
     y_hit = [c for c in pool if has_yin(c)]
     y_miss = [c for c in pool if not has_yin(c)]
 
-    src = sorted({(r.get("方言来源") or "").strip() for r in dia.values()} - {""})
+    # 来源列可能带括注（「汉典广东话（多音取首：…）」），归一成简短来源名再拼
+    src = sorted({re.sub(r"（.*?）", "", (r.get("方言来源") or "").strip()).strip()
+                  for r in dia.values()} - {""})
     return {
         "pool": len(pool),
         "cant": {"n": len(c_hit), "pct": round(100.0 * len(c_hit) / len(pool), 1),

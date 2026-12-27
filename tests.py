@@ -11,7 +11,8 @@ from .charlib import NO_DIR
 def t_lib():
     lib = get_lib()
     s = lib.stats()
-    assert s["total"] == 3603, s          # P42：V1.5 = V1.4 3,590 + 批7 13 字
+    # P42：V1.5 = V1.4 3,590 + 批7 13 字 = 3,603；P166 扩池再并批9 29 字 = 3,632
+    assert s["total"] == 3632, s
     assert s["usable"] >= 1200, s
     # pending / 禁用字 不入池
     for c in lib.chars:
@@ -404,7 +405,7 @@ def t_semclass():
     lib = get_lib()
     _rows = list(_csv.DictReader(open(_os.path.join(_os.path.dirname(__file__), "data", "semclass.csv"),
                                      encoding="utf-8-sig")))
-    assert len(_rows) == 1223, len(_rows)
+    assert len(_rows) == 1286, len(_rows)
     assert not [r for r in _rows if not r["义类"]], "义类有空值"
     # 同一部首下必须真的分出了不同义类（否则等于没做）
     water = {r["义类"] for r in _rows if r["部首"] == "水"}
@@ -869,7 +870,7 @@ def t_dual_check():
     path = _os.path.join(root, "data", "yinyun_dual_check.csv")
     assert _os.path.exists(path), "缺 data/yinyun_dual_check.csv（跑 work/p76/sample_check.py）"
     rows = list(_csv.DictReader(open(path, encoding="utf-8-sig")))
-    assert len(rows) == 88, len(rows)     # P77：全量，不抽样
+    assert len(rows) == 97, len(rows)     # P77 全量；P166 扩池后新增 9 个可疑字（97）
     pool = {r["字"] for r in _csv.DictReader(open(_os.path.join(root, "data", "taste.csv"), encoding="utf-8-sig"))}
     yin = list(_csv.DictReader(open(_os.path.join(root, "data", "yinyun.csv"), encoding="utf-8-sig")))
     sus = {r["字"] for r in yin
@@ -881,13 +882,13 @@ def t_dual_check():
     # 可疑字会随补数据变化（P78 把「暐」的空声母补上了），所以表是历史快照：
     # 要求的是「当时那批都查过、且当前可疑字一个不漏」，不是「等于当前集合」。
     assert sus <= {r["字"] for r in rows}, "可疑字没有查全：缺 " + "".join(sorted(sus - {r["字"] for r in rows}))
-    assert len({r["字"] for r in rows}) == 88, "有重复字"
+    assert len({r["字"] for r in rows}) == len(rows), "有重复字"
     allowed = {"真多读", "口径差异（轻唇归重唇）", "单读（另一读无据）", "录错",
                "不一致", "一致", "取不到", "汉典无此栏", "我方缺", "无法判断"}
     badv = [r["字"] + ":" + r["结论"] for r in rows if r["结论"] not in allowed]
     assert not badv, "结论用词不在约定表内：" + "；".join(badv)
     dk = dc.check_dual()
-    assert sum(dk["buckets"].values()) == 88, "分类没覆盖全部 88 行"
+    assert sum(dk["buckets"].values()) == len(rows), "分类没覆盖全部表内行"
     html = open(_os.path.join(_os.path.dirname(root), "web", "caliber.html"), encoding="utf-8").read()
     for k, v in dk["buckets"].items():
         assert "%s %d 行" % (k, v) in html, "口径页双值桶数与 csv 不一致：" + k
@@ -1144,7 +1145,7 @@ def t_pool_no_ghost():
     import csv as _csv, os as _os
     pool = {r["字"] for r in _csv.DictReader(
         open(_os.path.join(_os.path.dirname(__file__), "data", "taste.csv"), encoding="utf-8-sig"))}
-    assert len(lib.chars) == 3603, len(lib.chars)
+    assert len(lib.chars) == 3632, len(lib.chars)
     ghost = sorted(pool - set(lib.by_ch))
     assert not ghost, f"名池有字但引擎里没有：{''.join(ghost)}"
     zero = [c for c in pool if strokes(c, "kx") <= 0 or strokes(c, "cn") <= 0]
@@ -1152,6 +1153,14 @@ def t_pool_no_ghost():
     # 13 字逐个点名，防有人再次「并表但漏行」
     for ch in "岚岫潇岑崧磊屿岐峤桐崟嶙暐":
         assert ch in lib.by_ch and strokes(ch, "kx") > 0 and strokes(ch, "cn") > 0, ch
+    # P166 扩池的 63 字同样逐个点名：批9 只并导出侧、没并引擎侧，就会出现
+    # 「名池有字、引擎里没有」——上面那条 ghost 断言抓的就是这个，这里加一层点名的护栏
+    h166 = [r["字"] for r in _csv.DictReader(open(_os.path.join(
+        _os.path.dirname(__file__), "..", "work", "p166", "han.csv"), encoding="utf-8-sig"))] \
+        if _os.path.exists(_os.path.join(_os.path.dirname(__file__), "..", "work", "p166", "han.csv")) else []
+    for ch in h166:
+        assert ch in lib.by_ch, "P166 扩池字没进引擎：" + ch
+        assert strokes(ch, "kx") > 0 and strokes(ch, "cn") > 0, "P166 扩池字笔画为 0：" + ch
 
 
 def t_single_dup():
@@ -1309,23 +1318,24 @@ def t_band_modes():
 
 
 def t_band_span():
-    """P142：可达性刻度钉住四个数——池 1,007 字、两字组合 506,521 组、x＝17 有 20,008、x＝5 只有 8。"""
+    """P142：可达性刻度钉住四个数——池 1,041 字、两字组合 541,320 组、x＝17 有 21,523、x＝5 只有 8。
+    P166 扩池后（S 池 374→408、T1/T2 并入 34 个新字）这四个数整体上移，改动见 P166 说明。"""
     from .bandreach import pool_span, band_points
     from .service import get_lib
     lib = get_lib()
     sp = pool_span([c for c in lib.chars if c.usable], "kx")
-    assert sp["n"] == 1007, sp["n"]
-    assert sp["total"] == 506521, sp["total"]
-    assert sp["byX"].get(17) == 20008, sp["byX"].get(17)
+    assert sp["n"] == 1041, sp["n"]
+    assert sp["total"] == 541320, sp["total"]
+    assert sp["byX"].get(17) == 21523, sp["byX"].get(17)
     assert sp["byX"].get(5) == 8, sp["byX"].get(5)
     assert not sp["byX"].get(2), "x＝2 一组都不该有"
     bp = band_points(sp, [17, 5])
     assert [p["x"] for p in bp["points"]] == [17, 5], "按组数从多到少排"
     assert bp["points"][1]["thin"] is True and bp["points"][1]["n"] == 8
-    assert bp["points"][0]["thin"] is False and round(bp["points"][0]["pct"], 2) == 3.95
+    assert bp["points"][0]["thin"] is False and round(bp["points"][0]["pct"], 2) == 3.98
     # 简体口径只换笔画，不改池子
     spc = pool_span([c for c in lib.chars if c.usable], "cn")
-    assert spc["n"] == 1007 and spc["total"] == 506521
+    assert spc["n"] == 1041 and spc["total"] == 541320
 
 
 def t_band_funnel():
@@ -1338,8 +1348,8 @@ def t_band_funnel():
     f = band_funnel(p, get_lib(), surname="林", sex="male", mode="kx",
                     dialect_w=0.05, gate=0.5, band=p.band["x"])
     # P154：带子从「5 组笔画」放宽到「前 10 组」（X 扩了三档），试算级数随之变大
-    assert f == {"pool": 1007, "sexed": 877, "gated": 85800,
-                 "elem": 51385, "homo": 51362, "tab": 50737}, f
+    assert f == {"pool": 1041, "sexed": 899, "gated": 90279,
+                 "elem": 53242, "homo": 53219, "tab": 52584}, f
     assert f["pool"] >= f["sexed"] >= 0
     assert f["gated"] >= f["elem"] >= f["homo"] >= f["tab"], "四道闸只能越拦越少"
     # 方言权重 0 ＝ 不看方言，最后一级不该再减
