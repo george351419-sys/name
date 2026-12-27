@@ -2003,7 +2003,7 @@
       const list2 = [], seen = {}, seenRad = {}, seenSem = {};
       let qb = 0;
       for (const s of out) {
-        if (skipDi && diBlockOf(s, skipDi)) continue;
+        if (skipDi && diBlockOf(s, skipDi)) { if (s.fromYa) (out.yaBlk = out.yaBlk || {})[s.given] = `地格${diBlockOf(s, skipDi).f === "大凶" ? "大凶" : "小凶"}被这一档拦住`; continue; }
       const cnt = {}, rads = {}, sems = {};
       for (const ch of s.given) {
         if (ch === genC) continue;
@@ -2014,11 +2014,11 @@
         const yk = (m && m.y) || ("_" + ch);
         sems[yk] = (sems[yk] || 0) + 1;
       }
-      let ok = true;
-      for (const ch in cnt) if ((seen[ch] || 0) + cnt[ch] > 2) { ok = false; break; }
-      if (ok && radQ) for (const k in rads) if ((seenRad[k] || 0) + rads[k] > radQ) { ok = false; break; }
-      if (ok && semQ) for (const k in sems) if ((seenSem[k] || 0) + sems[k] > semQ) { ok = false; break; }
-      if (!ok) { qb++; continue; }
+      let ok = true, why = "";
+      for (const ch in cnt) if ((seen[ch] || 0) + cnt[ch] > 2) { ok = false; why = `「${ch}」已用满 2 次`; break; }
+      if (ok && radQ) for (const k in rads) if ((seenRad[k] || 0) + rads[k] > radQ) { ok = false; why = `同部首满 ${radQ} 个`; break; }
+      if (ok && semQ) for (const k in sems) if ((seenSem[k] || 0) + sems[k] > semQ) { ok = false; why = `同义类${(k === "**" || k[0] === "_") ? "" : "（" + k + "）"}满 ${semQ} 个`; break; }
+      if (!ok) { qb++; if (s.fromYa) (out.yaBlk = out.yaBlk || {})[s.given] = why; continue; }
       for (const ch in cnt) seen[ch] = (seen[ch] || 0) + cnt[ch];
       if (radQ) for (const k in rads) seenRad[k] = (seenRad[k] || 0) + rads[k];
       if (semQ) for (const k in sems) seenSem[k] = (seenSem[k] || 0) + sems[k];
@@ -2092,6 +2092,13 @@
     picked.yaAdded = out.yaAdded || 0;                           // P163：这一批里有几个来自雅名库
     picked.yaStat = out.yaStat || null;                          // P164：漏斗各档（库内／字在池／谐音／过门槛）
     picked.yaInfo = out.yaInfo || null;                          // P163：雅名库这批里最好的是谁、整池第几
+    /* P165：雅名「明明够线却没进主表」必须说清是被谁挡的——多样性配额（同字≤2／同部首≤4／同义类≤3）
+       才是真正的原因，原来页面笼统写「分不够」，那是假的。 */
+    if (picked.yaInfo && out.yaBlk) {
+      const blk = out.yaBlk;
+      (picked.yaInfo.all || []).forEach(a => { if (!list2Has(a.n)) a.blk = blk[a.n] || null; });
+      function list2Has(n) { return picked.some(q => q.given === n); }
+    }
     picked.both = both;                                          // P138：双补三态（报告与分享码要看得出这一版是哪种）
     picked.dualBlocked = dualBlocked;
     picked.poolSize = P.length;
