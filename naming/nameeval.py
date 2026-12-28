@@ -139,7 +139,7 @@ FORTUNE_SCORE = {"大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.4, "凶":
 # 依据：《周易》各卦卦辞里的断占辞，按「元吉/元亨利贞 > 亨 > 利·无咎·悔亡 > 厉·吝 > 凶」
 # 五级归并；另外把传统「四大难卦」（水雷屯、坎为水、水山蹇、泽水困）直接压到「凶」级。
 # 这张表是本引擎整理的，不是唯一分法——别家会给得不一样，报告里标了可核可改。
-HEXA_GRADE_SCORE = {"大吉": 1.0, "吉": 0.8, "平": 0.6, "小凶": 0.35, "凶": 0.15}
+HEXA_GRADE_SCORE = {"大吉": 1.0, "吉": 0.8, "平": 0.6, "小凶": 0.4, "凶": 0.2}
 HEXA_GRADE: Dict[str, str] = {
     "乾为天": "大吉", "坤为地": "大吉", "地天泰": "大吉", "地山谦": "大吉",
     "火天大有": "大吉", "风雷益": "大吉", "地风升": "大吉", "火风鼎": "大吉",
@@ -446,7 +446,10 @@ def zodiac_of(stem_branch: str) -> Optional[int]:
 #   ② 地格＝第二字笔画，扫描时 x 还没拆成「名」和「字」，所以地格在扫描层无法参与
 #      （源码的扫描定义里也没有地格）。到了具体名字打分那一步，地格才补上。
 SCAN_KEYS = ("天格", "人格", "财格", "灵格", "总格", "机缘宫")
-SCAN_SKIPPED = ("地格", "配偶", "财帛宫", "事业宫")
+# P181：配偶／财帛宫／事业宫**在 X 层是算的**（只要填了父姓母姓），不是「跳过」——
+# 旧文案把它们写在 SCAN_SKIPPED 里，是 P131 的残留，会让人以为 X 分没吃父母信息。
+SCAN_SKIPPED = ("地格", "兄弟", "姊妹", "兄妹", "同事", "儿子", "女儿",
+                "长辈与子女", "孩子与其朋友", "父亲", "母亲")
 
 
 # P176：能量点的份数——核心 6 点与财帛宫/配偶/事业宫各 1 份，其余关系点各 0.5 份。
@@ -488,19 +491,25 @@ def _scan_row(x: int, s_st: int, zn: int,
               fs_st: Optional[int] = None, ms_st: Optional[int] = None) -> dict:
     """X 层一行。
 
-    核心 6 点（天/人/财/灵/总/机缘）各算 1 份；能算的「关系点」各算 0.5 份；
+    P181：份数与能量层（energy_points）逐项对齐——这是用户上一轮点名要的「两层同一套系数」。
+      整份（1）：人格／财格／灵格／总格／机缘宫／财帛宫／配偶／事业宫
+      半份（0.5）：天格／长辈／异性缘／情人
+    改之前 X 层是「天格也 1 份、财帛宫/配偶/事业宫只 0.5 份」，与能量层正好相反，
+    同一个「份数」在两个层里含义不同；现在两层用的是同一张表（CORE_KEYS / HALF_KEYS）。
     再叠一条九星吉凶轴（每点的九星与人格九星比五行）占总分 0.2。
     关系点要父母姓：填了才算，没填就不进分母（不是算 0）。
     依赖「名首／末字」的关系点（兄弟／姊妹／儿子／女儿／同事／孩子与其朋友…）在 X 层
     还没拆名，算不了 —— 它们到拆分层／单名打分才补。
     """
-    defs = [("天格", s_st), ("人格", x), ("财格", s_st + x), ("灵格", zn),
-            ("总格", s_st + x + zn), ("机缘宫", zn + x)]
-    ext = []
+    core = [("天格", s_st, W_EXT), ("人格", x, W_CORE), ("财格", s_st + x, W_CORE),
+            ("灵格", zn, W_CORE), ("总格", s_st + x + zn, W_CORE), ("机缘宫", zn + x, W_CORE)]
+    half = []
     if fs_st and ms_st:
-        ext = [("长辈", fs_st + ms_st), ("异性缘", fs_st + ms_st + zn),
-               ("情人", fs_st + zn), ("配偶", ms_st + zn),
-               ("财帛宫", fs_st + ms_st + x), ("事业宫", fs_st + ms_st + x + zn)]
+        core += [("财帛宫", fs_st + ms_st + x, W_CORE), ("配偶", ms_st + zn, W_CORE),
+                 ("事业宫", fs_st + ms_st + x + zn, W_CORE)]
+        half += [("长辈", fs_st + ms_st, W_EXT), ("异性缘", fs_st + ms_st + zn, W_EXT),
+                 ("情人", fs_st + zn, W_EXT)]
+    defs, ext = core, half      # 留着给下文按老名字取（与 core/half 同一对象）
     ren_dz = _dizhi(x)
     ren_wx = DI_ZHI_WX[ren_dz]
     ren_bagua = _bagua(x)
@@ -510,7 +519,7 @@ def _scan_row(x: int, s_st: int, zn: int,
     fc: Dict[str, int] = {}
     pts = []
     num = den = 0.0
-    for key, v, w in [(k, v, W_CORE) for k, v in defs] + [(k, v, W_EXT) for k, v in ext]:
+    for key, v, w in core + half:
         f = "大吉" if key == "人格" else _compare_wx(DI_ZHI_WX[_dizhi(v)], ren_wx)
         nf = "大吉" if key == "人格" else _nine_of(v, ren_bagua, ren_star_wx)
         fc[f] = fc.get(f, 0) + 1
@@ -661,7 +670,7 @@ def split_of_x(x: int, surname_strokes: int, zodiac_num: int) -> List[dict]:
         elif "刑" in di_rel:
             di_grade, di_score = "大凶（刑）", 0.0
         elif "害" in di_rel:
-            di_grade, di_score = "小凶（害）", 0.3
+            di_grade, di_score = "小凶（害）", 0.4
         else:
             di_grade = "大吉" if b == x else _compare_wx(di_wx, ren_wx)
             di_score = FORTUNE_SCORE[di_grade]

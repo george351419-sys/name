@@ -64,7 +64,7 @@
   /* P146：卦象本身的分级（第二轴）。依据各卦卦辞的断占辞：
      元亨利贞/元吉 > 亨 > 利·无咎 > 厉·吝 > 凶；传统「四大难卦」直接压到「凶」。
      这是引擎整理的招，别家会给得不一样——报告里标了可核可改。 */
-  const HEXA_GRADE_SCORE = { 大吉: 1.0, 吉: 0.8, 平: 0.6, 小凶: 0.35, 凶: 0.15 };
+  const HEXA_GRADE_SCORE = { 大吉: 1.0, 吉: 0.8, 平: 0.6, 小凶: 0.4, 凶: 0.2 };
   const HEXA_GRADE = {
     乾为天: "大吉", 坤为地: "大吉", 地天泰: "大吉", 地山谦: "大吉",
     火天大有: "大吉", 风雷益: "大吉", 地风升: "大吉", 火风鼎: "大吉",
@@ -243,28 +243,30 @@
      两处口径差（同 Python）：① 源码扫描 9 点含配偶/财帛宫/事业宫（要父母姓与母亲生肖），
      这里只算 6 点；② 地格＝第二字笔画，扫描时 x 没拆成两个字，这一层算不了。 */
   const SCAN_KEYS = ["天格", "人格", "财格", "灵格", "总格", "机缘宫"];
-  const SCAN_SKIPPED = ["地格", "配偶", "财帛宫", "事业宫"];
+  /* P181：配偶／财帛宫／事业宫在 X 层是算的（填了父母姓就算），旧文案把它们列在这里是 P131 残留 */
+  const SCAN_SKIPPED = ["地格", "兄弟", "姊妹", "兄妹", "同事", "儿子", "女儿",
+    "长辈与子女", "孩子与其朋友", "父亲", "母亲"];
 
-  /* P147：X 层三档权重（核心 6 点 ×2／关系点 ×0.5／九星轴 0.2），与 Python 同口径 */
-  const W_CORE = 1.0, W_EXT = 0.5, W_NINE = 0.2;   // P178：与能量层统一成整份 1／半份 0.5
+  /* P181：份数与能量层逐项对齐（用户上一轮点名要「两层同一套系数」）。
+     整份 1：人格／财格／灵格／总格／机缘宫／财帛宫／配偶／事业宫
+     半份 0.5：天格／长辈／异性缘／情人
+     改之前这里反着来——天格 1 份、财帛宫/配偶/事业宫只 0.5 份，同一个「份数」两层含义不同。 */
+  const W_CORE = 1.0, W_EXT = 0.5, W_NINE = 0.2;
   function nineOf(v, renBagua, renStarWx) {
     const st = star(bg(v), renBagua);
     return st ? cmpWx(st[1], renStarWx) : null;
   }
   function scanRow(x, sSt, zn, fsSt, msSt) {
-    const defs = [["天格", sSt], ["人格", x], ["财格", sSt + x], ["灵格", zn],
-      ["总格", sSt + x + zn], ["机缘宫", zn + x]];
-    const ext = [];
-    if (fsSt && msSt) {
-      ext.push(["长辈", fsSt + msSt], ["异性缘", fsSt + msSt + zn], ["情人", fsSt + zn],
-        ["配偶", msSt + zn], ["财帛宫", fsSt + msSt + x], ["事业宫", fsSt + msSt + x + zn]);
-    }
+    const core = [["天格", sSt, W_EXT], ["人格", x, W_CORE], ["财格", sSt + x, W_CORE],
+      ["灵格", zn, W_CORE], ["总格", sSt + x + zn, W_CORE], ["机缘宫", zn + x, W_CORE]];
+    if (fsSt && msSt) core.push(["财帛宫", fsSt + msSt + x, W_CORE], ["配偶", msSt + zn, W_CORE],
+      ["事业宫", fsSt + msSt + x + zn, W_CORE], ["长辈", fsSt + msSt, W_EXT],
+      ["异性缘", fsSt + msSt + zn, W_EXT], ["情人", fsSt + zn, W_EXT]);
     const rw = DZWX[dz(x)], rb = bg(x);
     const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
     const fc = {}, pts = [];
     let num = 0, den = 0;
-    const all = defs.map(d => [d[0], d[1], W_CORE]).concat(ext.map(d => [d[0], d[1], W_EXT]));
-    for (const [key, v, w] of all) {
+    for (const [key, v, w] of core) {
       const f = key === "人格" ? "大吉" : cmpWx(DZWX[dz(v)], rw);
       const nf = key === "人格" ? "大吉" : nineOf(v, rb, rsw);
       fc[f] = (fc[f] || 0) + 1;
@@ -353,7 +355,7 @@
       else if (diRel.indexOf("同宫") >= 0) { diGrade = "吉（同宫）"; diScore = 0.8; }
       else if (diRel.indexOf("冲") >= 0) { diGrade = "大凶（冲）"; diScore = 0.0; }
       else if (diRel.indexOf("刑") >= 0) { diGrade = "大凶（刑）"; diScore = 0.0; }
-      else if (diRel.indexOf("害") >= 0) { diGrade = "小凶（害）"; diScore = 0.3; }
+      else if (diRel.indexOf("害") >= 0) { diGrade = "小凶（害）"; diScore = 0.4; }
       else { diGrade = (b === x) ? "大吉" : cmpWx(diWx, renWx); diScore = FS[diGrade]; }
       const pa = plumAB(a, b, zn);
       const s81 = shu81Of(b);

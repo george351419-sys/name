@@ -1286,7 +1286,11 @@ def t_band_scan():
     assert r["top3"] == [11, 5, 2], r["top3"]
     assert len(r["plum_candidates"]) == 6, len(r["plum_candidates"])
     assert r["recommended"] == [17, 5], r["recommended"]
-    assert "地格" in r["skipped"] and "配偶" in r["skipped"]
+    # P181：口径修正后「配偶/财帛宫/事业宫」在 X 层是真的会被算进去的（只要填了父母姓），
+    # 旧断言把它们列为 skipped 是 P131 的残留；这里改成「地格算不了、配偶不再算 skipped」。
+    assert "地格" in r["skipped"]
+    assert "配偶" not in r["skipped"] and "财帛宫" not in r["skipped"], r["skipped"]
+    assert "父亲" in r["skipped"] and "孩子与其朋友" in r["skipped"]
 
 
 def t_band_modes():
@@ -1360,6 +1364,48 @@ def t_band_funnel():
     assert f0["tab"] == f0["homo"], f0
 
 
+def t_fortune_scale():
+    """P181：吉凶→分数必须只有一把尺子。
+
+    P176 把小凶 0.3 提到 0.4、凶从 0.3 改 0.2，但**只改了 81 数理那张 FORTUNE_SCORE**，
+    卦象表 HEXA_GRADE_SCORE 还留着 0.35／0.15，拆分层「害＝小凶」还写 0.3。
+    同一个「小凶」在三个地方三个分，界面上却都写着「小凶 0.4／凶 0.2」——这就是页面在骗人。
+    这条自检把两侧钉死：以后谁再单独改一处，这里立刻红。
+    """
+    from .nameeval import FORTUNE_SCORE, HEXA_GRADE_SCORE
+    pairs = [("大吉", "大吉"), ("吉", "吉"), ("小吉", "平"), ("小凶", "小凶"), ("凶", "凶")]
+    for a, b in pairs:
+        assert FORTUNE_SCORE[a] == HEXA_GRADE_SCORE[b], (a, b, FORTUNE_SCORE[a], HEXA_GRADE_SCORE[b])
+    assert FORTUNE_SCORE["小凶"] == 0.4 and FORTUNE_SCORE["凶"] == 0.2
+    assert FORTUNE_SCORE["大凶"] == 0.0
+    # 拆分层「害」＝小凶，必须与上面同值
+    from .nameeval import split_of_x
+    for r in split_of_x(15, 10, 7):
+        if r["dige_rel"].find("害") >= 0:
+            assert r["dige"] == 0.4, r
+    print("吉凶折分:", FORTUNE_SCORE)
+
+
+def t_point_weights():
+    """P181：能量层与 X 层必须是同一张份数表（用户上一轮点名的「两层对齐」）。
+
+    P178 只把 2.0 改成 1.0，却漏了「哪些点算整份」——X 层当时是「天格 1 份、
+    财帛宫/配偶/事业宫 0.5 份」，与单名详情里那张表正好相反。同一个「份」两层两个意思，
+    报告里还写着「两层同一套系数」。这条把每个点的份数逐项比一遍。
+    """
+    from . import nameeval as NE
+    ep = NE.energy_points(10, 25, 15, 7, fs_st=16, ms_st=4, fz="虎", mz="牛", sex="female")
+    a = {p["key"]: p["w"] for p in ep["points"]}
+    b = {p["key"]: p["w"] for p in NE._scan_row(25, 10, 7, 16, 4)["points"]}
+    for k in b:
+        assert k in a, "X 层多出一个能量层没有的点：" + k
+        assert a[k] == b[k], (k, a[k], b[k])
+    assert b["天格"] == 0.5 and b["人格"] == 1.0
+    assert b["财帛宫"] == 1.0 and b["配偶"] == 1.0 and b["事业宫"] == 1.0
+    assert b["长辈"] == 0.5 and b["异性缘"] == 0.5 and b["情人"] == 0.5
+    print("两层份数: 一致（X 层", len(b), "点，能量层", len(a), "点）")
+
+
 if __name__ == "__main__":
     for fn in (t_lib, t_profile, t_taboo, t_homophone, t_style, t_avoid_require,
                t_shape, t_rarity, t_dual, t_dialect, t_shuli81,
@@ -1367,7 +1413,8 @@ if __name__ == "__main__":
                t_report, t_generate, t_chart_mode, t_euphony, t_gen_char, t_diversity_dup, t_radical, t_semclass, t_collocation,
                test_dup, test_dup_prov, test_dup_sound, t_surname_clash, t_cohort_anchor, t_sound_age, t_interval, t_pen_iv, t_sound_iv, t_caliber, t_caliber_live, t_caliber_page, t_caliber_cover, t_caliber_cases, t_cant_check, t_yinyun_check, t_dual_check, t_cred_page, t_changelog_page, t_pits_page, t_dial_syll, t_print_page, t_print_plates, t_pool_no_ghost,
                t_single_dup, t_q_bound, t_p90_consistency, t_caliber_single,
-               t_band_scan, t_band_modes, t_band_span, t_band_funnel):
+               t_band_scan, t_band_modes, t_band_span, t_band_funnel,
+               t_fortune_scale, t_point_weights):
         fn()
         print("  ✓", fn.__name__)
     print("\n全部自检通过")

@@ -122,7 +122,9 @@ def _run(q):
     "https://fastly.jsdelivr.net/pyodide/v" + VER + "/full/"
   ];
   const REMOTE = MIRRORS;
-  const REROUTE = /(pyodide\.m?js|pyodide\.asm\.js|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json|\.whl)$/;
+  /* P181：以前用 `$` 收尾，带 `?` 的 URL（pyodide 给 whl 加的 cache buster）就漏过了——
+     实测 tzdata.whl 因此直连 jsDelivr → 301 raw → 浏览器里卡 135 秒。现在允许尾部 query。 */
+  const REROUTE = /(pyodide\.m?js|pyodide\.asm\.js|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json|[^/]+\.whl)(\?|$)/;
   /* P180：两个小文件改自托管，不再指望任何公网镜像。
      为什么：P179 收尾时实测 npmmirror 的 python_stdlib.zip(2.29MB) 已被 CORS 拒
      （浏览器侧 Failed to fetch，不是以前的 HTTP 451），而唯一能取到的 jsDelivr 同一份
@@ -168,40 +170,114 @@ def _run(q):
     if (!SELF_BASE) return remote;
     return SELF_FILES.test(name) ? [SELF_BASE].concat(remote) : remote.concat([SELF_BASE]);
   }
-  /* 装一个 fetch 分流器：任何指向某个镜像的 core 文件请求，按 basesFor(name) 的顺序重试，
-     第一个 ok 的返回。这样 indexURL 只决定「用哪份 lock」，具体字节从最快的源取。 */
+  /* ── P181：分流器重写（按文件名，与 URL 前缀无关）───────────────────────
+     诊断出来的真问题（模拟线上站点 + CDP 抓发起者 + ResourceTiming，三次实测）：
+       ① P180 的 fetch 分流器从来没接管过本站镜像的请求：BASES 里根本没放 SELF_CDN，
+          所以 pyodide 取 stdlib 时一路 return orig，线上就是 301 → raw.githubusercontent
+          → 浏览器里 ERR_FAILED 或卡 54—135 秒；
+       ② pyodide 会把请求以 **Request 对象** 传进 fetch，`input.url` 在我们这版打出来是空串，
+          于是「URL 以哪个 base 开头」这类判断全部失效——改成按**文件名**判断才稳；
+       ③ 真正最慢的一环不是 stdlib，是 `pyodide.asm.wasm`：同一次实测里 stdlib 43ms、
+          tzdata 29ms、py_src 22ms，而 wasm 从 jsDelivr 传了 **51.5 秒**（2.99MB）。
+          所以「哪个源快」必须当场量，不能写死——本机站内快、别处镜像快，都有实测。
+     现在的做法：
+       · zip / whl（会 301 到 raw 的那两类）→ 永远先站内；
+       · 其它 core 文件（wasm / js / lock）→ 先走 speedPick 量出来的快源，再兜另一个；
+       · 所有请求统一 `orig(base + 文件名)` 重建，不再依赖 pyodide 传什么 URL 形态。 */
+  let PICK_BASE = "";   // speedPick 量出来的 win32 快源（SELF_BASE 或 SELF_CDN）
+  global.__fetchRaw = null;
+
   function installMirrorShim() {
     if (global.__pyShim) return;
     global.__pyShim = 1;
     const orig = global.fetch.bind(global);
-    const BASES = MIRRORS.concat([SELF_BASE, LOCAL_ABS].filter(Boolean));
+    global.__fetchRaw = orig;      // speedPick 用原始 fetch，别再进分流器
     global.fetch = async function (input, init) {
-      const u = typeof input === "string" ? input : (input && input.url) || "";
-      const hit = BASES.find(b => u.startsWith(b));
-      if (!hit || !REROUTE.test(u)) return orig(input, init);
-      /* P180 第三刀：站内自带的请求一律原样放行。
-         不这么做会死循环式空转：indexURL 已经是 pyhost/，shim 却把它的 wasm 又改去公网镜像，
-         而公网那份 stdlib 正被 CORS 拒——实测线上卡在「加载计算内核」100 秒、始终不 ready。 */
-      if (hit === SELF_BASE || hit === LOCAL_ABS || hit === SELF_CDN) return orig(input, init);
-      const name = u.slice(hit.length).split("?")[0];
+      const u = (typeof input === "string" ? input
+        : (input && (input.url || input.href)) || String(input)) + "";
+      const file = u.split("?")[0].split("/").pop();
+      if (!file || !REROUTE.test(file)) return orig(input, init);
+      const other = (b) => (b === SELF_BASE ? SELF_CDN : SELF_BASE);
+      /* 量速可能有 5 个源，order 里也要把镜像都带上，别只试两个 */
+      let order;
+      if (SELF_FILES.test(file)) {
+        order = [SELF_BASE, SELF_CDN].filter(Boolean).concat(MIRRORS);
+      } else {
+        const first = PICK_BASE || SELF_CDN || SELF_BASE;
+        order = [first, other(first), SELF_BASE, SELF_CDN].filter(Boolean)
+          .concat(MIRRORS).filter((b, i, a) => a.indexOf(b) === i);
+      }
       let last = null;
-      for (const b of basesFor(name)) {
-        if (deadSrc.has(b + "|" + name)) continue;
+      for (const b of order) {
+        if (!b || deadSrc.has(b + "|" + file)) continue;
         try {
-          const r = await orig(b + name, init);
+          const r = await orig(b + file, init);
           if (r.ok || r.status === 206) return r;
-          last = new Error("HTTP " + r.status + "：" + b + name);
-          if (r.status === 404 || r.status === 451 || r.status === 403) deadSrc.add(b + "|" + name);
+          last = new Error("HTTP " + r.status + "：" + b + file);
+          if (r.status === 404 || r.status === 403) deadSrc.add(b + "|" + file);
         } catch (e) {
           last = e;
-          /* 连不上 / CORS 拒绝：同一个源这一页别再试，省掉一次超时空等 */
-          deadSrc.add(b + "|" + name);
+          deadSrc.add(b + "|" + file);
         }
       }
-      throw last || new Error("取不到 " + name);
+      return orig(input, init).catch(() => { throw last || new Error("取不到 " + file); });
     };
   }
+
+  /* 量一次速：站内 vs 本站镜像，各取 wasm 的头 512KB，2.5 秒内谁先回来谁算快。
+     量不出（都超时）就不设 PICK_BASE，按 indexURL 那条走。 */
+  async function speedPick() {
+    const raw = global.__fetchRaw || global.fetch.bind(global);
+    const test = (b) => withTimeout(
+      raw(b + "pyodide.asm.wasm", { headers: { Range: "bytes=0-524287" }, cache: "no-store" })
+        .then(r => { if (!r.ok && r.status !== 206) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }),
+      2500, "测速超时");
+    const cands = [SELF_BASE, SELF_CDN].filter(Boolean).concat(MIRRORS);
+    const scored = await Promise.all(cands.map(async b => {
+      const t = Date.now();
+      try { await test(b); return { b: b, ms: Date.now() - t }; } catch (e) { return { b: b, ms: 1e9 }; }
+    }));
+    scored.sort((x, y) => x.ms - y.ms);
+    if (scored[0] && scored[0].ms < 1e9) { PICK_BASE = scored[0].b; return scored; }
+    return scored;
+  }
+
   const T_PROBE = 9000, T_LOADER = 30000, T_BOOT = 150000, T_PKG = 90000, T_SRC = 60000;
+
+  /* ── P181：按文件名分源（XHR 层）──────────────────────────────────────
+     诊断（线上冷缓存实测，带请求时间线）：
+       5.0s python_stdlib.zip → 301 → raw.githubusercontent.com → net::ERR_FAILED
+       5.0s pyodide.asm.wasm  → 200（jsDelivr，压缩后 2.9MB，全程 2.4 秒）
+     也就是说：wasm 走 jsDelivr 很快，可 .zip 在 jsDelivr 上被 301 到 raw，而 raw 在浏览器里
+     直接失败（curl 能通、浏览器不能，跨域 301 后连接被断）。stdlib 拿不到 → 内核永远起不来，
+     页面就一直转 —— 这就是「首访 82—123 秒甚至不出结果」的真正机制，不是「13MB 太大」。
+
+     P180 第一版只拦了 window.fetch，线上一次都没生效：pyodide 取二进制走的是
+     **XMLHttpRequest + arraybuffer**（pyodide.asm.js 里 grep 得到），根本不经 fetch。
+     所以这一版真正要拦的是 XHR.open：把「会 301 的那几类文件」改到站内同源取，
+     wasm/js/lock 继续走 jsDelivr（快的那条路）。
+     哪几类：SELF_FILES（python_stdlib.zip 与 *.whl），实测 .whl 是 206 正常、.zip 才 301，
+     但 .whl 只有 665KB，站内取不亏，一起改可少一次跨域往返。 */
+  function installXhrShim() {
+    if (global.__pyXhr || !global.XMLHttpRequest) return;
+    global.__pyXhr = 1;
+    const XO = global.XMLHttpRequest.prototype.open;
+    global.XMLHttpRequest.prototype.open = function (m, u) {
+      try {
+        const url = String(u);
+        const base = SELF_BASE;
+        if (base && url.indexOf(SELF_CDN) === 0) {
+          const name = url.slice(SELF_CDN.length).split("?")[0];
+          if (SELF_FILES.test(name)) {
+            const args = Array.prototype.slice.call(arguments);
+            args[1] = base + name;
+            return XO.apply(this, args);
+          }
+        }
+      } catch (e) { /* 出错就按原样发，别把加载拦住 */ }
+      return XO.apply(this, arguments);
+    };
+  }
 
   let py = null, ready = false, bootError = null, usedSrc = "";
 
@@ -264,6 +340,15 @@ def _run(q):
     if (forced === "local") cands = [LOCAL_BASE, SELF_IDX].concat(REMOTE);
     if (forced === "self" || forced === "pyhost") cands = [SELF_IDX].concat(REMOTE);
 
+    /* P181：先量速（最多 2.5 秒），再决定 indexURL 谁打头。
+       不量的话就是赌——同一次实测里站内 stdlib 43ms、镜像 wasm 51.5 秒，谁快完全看网络。 */
+    step("先量一下哪个源快…");
+    await speedPick().catch(() => null);
+    if (PICK_BASE) {
+      const first = (PICK_BASE === SELF_BASE) ? SELF_IDX : PICK_BASE;
+      cands = [first].concat(cands.filter(b => b !== first));
+    }
+
     const tried = [];
     let curBase = "";
     for (let i = 0; i < cands.length; i++) {
@@ -275,7 +360,9 @@ def _run(q):
         step("检查计算内核来源（" + label + "）…");
         await probe(base, label);
         step("加载计算内核（WebAssembly，约 13MB，仅首次；" + label + "）…");
+        step("加载计算内核（WebAssembly，约 13MB，仅首次；" + label + " · 标准库走站内）…");
         installMirrorShim();
+        installXhrShim();
         if (typeof global.loadPyodide !== "function") {
           let okLoader = false;
           for (const b of [SELF_CDN, SELF_IDX].concat(MIRRORS)) {
@@ -359,6 +446,11 @@ def _run(q):
     if (!r.ok) throw new Error(r.error || "排盘失败");
     return r;
   }
+
+  /* P181：顶层就把分流器装上——pyodide.js 那个 loader 会自己留一份 fetch 引用，
+     等 boot 里再装就晚了（实测：zip 能被拦、tzdata.whl 拦不住，后者拖了 54 秒）。
+     页面其它请求（data.js / py_src.json）不在 REROUTE 里，原样放行，不受影响。 */
+  try { installMirrorShim(); installXhrShim(); } catch (e) { /* 装不上就按原样跑 */ }
 
   global.KERNEL = {
     boot, analyze,
