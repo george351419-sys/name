@@ -1,8 +1,9 @@
 /* 五格·梅花（P139）：NameEvaluation 那套算法的 JS 版，与 naming/nameeval.py 逐条同口径。
    来源 https://github.com/george351419-sys/NameEvaluation
    与熊崎氏五格的区别：地格＝第二字笔画、总格＝姓+名+字+生肖数、灵格＝生肖数、财格＝姓+名+字。
-   吉凶→分数换算（大吉1/吉0.8/小吉0.6/小凶0.3/大凶0）是本仓库补充，源码只给吉凶档。
-   父母姓相关点一律跳过（不参与平均），不是算成吉。 */
+   P176：按用户给的 24 点算式表实现（23 点能算、1 点缺孩子属相）。
+   吉凶→分数换算（大吉1/吉0.8/小吉0.6/小凶0.4/凶0.2/大凶0）是本仓库补充，源码只给吉凶档。
+   要父母信息的点没填就不进分母（不算，不是算成吉）。 */
 (function (global) {
   const TG = { 1: "甲", 2: "乙", 3: "丙", 4: "丁", 5: "戊", 6: "己", 7: "庚", 8: "辛", 9: "壬", 0: "癸" };
   const DZ = { 1: "子", 2: "丑", 3: "寅", 4: "卯", 5: "辰", 6: "巳", 7: "午", 8: "未", 9: "申", 10: "酉", 11: "戌", 0: "亥" };
@@ -59,7 +60,7 @@
     体克用: ["小吉", "命主能克服外界环境的困难"], 体生用: ["凶", "外界环境消耗命主"],
     用克体: ["大凶", "外界环境阻碍命主发展"]
   };
-  const FS = { 大吉: 1, 吉: 0.8, 小吉: 0.6, 小凶: 0.3, 凶: 0.3, 大凶: 0 };
+  const FS = { 大吉: 1, 吉: 0.8, 小吉: 0.6, 小凶: 0.4, 凶: 0.2, 大凶: 0 };
   /* P146：卦象本身的分级（第二轴）。依据各卦卦辞的断占辞：
      元亨利贞/元吉 > 亨 > 利·无咎 > 厉·吝 > 凶；传统「四大难卦」直接压到「凶」。
      这是引擎整理的招，别家会给得不一样——报告里标了可核可改。 */
@@ -148,17 +149,52 @@
     return { upper: u, lower: l, moving: mv, stages, score: r3(s) / 1000 };
   }
 
-  function points(sSt, gSt, g2St, zn) {
-    const defs = [
-      ["天格", "早年运势", sSt], ["人格", "中年运势，六亲关系中代表自己", gSt],
-      ["地格", "晚年运势", g2St], ["财格", "自己的财运", sSt + gSt],
-      ["灵格", "与外界总体关系", zn], ["总格", "总体运势", sSt + gSt + zn],
-      ["机缘宫", "自己的机遇情况", zn + gSt]
+  /* P176：能量点按份数加权——核心格各 1 份、配偶／事业宫各 1 份、天格与三项关系点各 0.5 份。
+     核心格：人格／地格／财格／灵格／总格／机缘宫／财帛宫；天格只沾姓，降为半份。
+     配偶（母格+生肖）与事业宫（父格+母格+名+字+生肖）都要父母信息，份数不看性别都给 1 份，
+     只有标签不同：女孩「配偶」标 core、「事业宫」标 one；男孩反过来。
+     opt = { fsN, msN, sex }：fsN/msN 是父格／母格（姓笔画＋该亲生肖地支序数）。
+     没填父母姓时只算 6 个核心 + 天格（7 个点），与旧版数值不同——这是 P176 明确改的份数，不是漂移。 */
+  const W_PT_CORE = 1.0, W_PT_SEX = 1.0, W_PT_HALF = 0.5;
+  function points(sSt, gSt, g2St, zn, opt) {
+    const fsN = (opt && opt.fsN) || 0, msN = (opt && opt.msN) || 0;
+    const sx = String((opt && opt.sex) || "").trim().toLowerCase();
+    const female = ["male", "m", "男", "男孩", "男宝"].indexOf(sx) < 0;
+    /* 算式按用户给的那张「关系点计算表」：字＝第二字（＝地格），名＝名首（名+字 − 字）。 */
+    const m1St = Math.max(0, gSt - g2St);
+    const items = [
+      ["人格", "中年运势，六亲关系中代表自己", gSt, W_PT_CORE, "core", "名＋字"],
+      ["地格", "晚年运势", g2St, W_PT_CORE, "core", "字（＝第二字）"],
+      ["财格", "自己的财运", sSt + gSt, W_PT_CORE, "core", "姓＋名＋字"],
+      ["灵格", "与外界总体关系", zn, W_PT_CORE, "core", "出生年份（取出生年地支序数 1—12）"],
+      ["总格", "总体运势", sSt + gSt + zn, W_PT_CORE, "core", "姓＋名＋字＋属相"],
+      ["机缘宫", "自己的机遇情况", zn + gSt, W_PT_CORE, "core", "属相＋名＋字"],
+      ["天格", "早年运势（只沾姓，算半份）", sSt, W_PT_HALF, "half", "姓"]
     ];
+    if (fsN && msN) {
+      items.push(
+        ["财帛宫", "看财帛与家底", fsN + msN + gSt, W_PT_CORE, "core", "父格＋母格＋名＋字"],
+        ["配偶", "看婚姻（配偶宫）", msN + zn, W_PT_SEX, female ? "sexcore" : "one", "母亲姓＋自己属相"],
+        ["事业宫", "看事业与志向", fsN + msN + gSt + zn, W_PT_SEX,
+          female ? "one" : "sexcore", "父格＋母格＋名＋字＋自己属相"],
+        ["父亲", "看父亲的助力与缘分", fsN, W_PT_HALF, "half", "父亲姓＋父亲属相"],
+        ["母亲", "看母亲的助力与缘分", msN, W_PT_HALF, "half", "母亲姓＋母亲属相"],
+        ["长辈", "看与长辈的缘分", fsN + msN, W_PT_HALF, "half", "父亲姓＋母亲姓"],
+        ["兄弟", "看兄弟（同性同辈）缘分", fsN + m1St, W_PT_HALF, "half", "父亲姓＋自己名"],
+        ["姊妹", "看姊妹（异性同辈）缘分", msN + m1St, W_PT_HALF, "half", "母亲姓＋自己名"],
+        ["兄妹", "看兄弟姐妹整体缘分", fsN + msN + m1St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己名"],
+        ["同事", "看同事、平辈的助力", zn + m1St, W_PT_HALF, "half", "自己属相＋自己名"],
+        ["儿子", "看儿子的缘分", fsN + g2St, W_PT_HALF, "half", "父亲姓＋自己字"],
+        ["女儿", "看女儿的缘分", msN + g2St, W_PT_HALF, "half", "母亲姓＋自己字"],
+        ["长辈与子女", "看长辈对子女的照拂", fsN + msN + g2St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己字"],
+        ["自己与孩子", "看自己与孩子的相处", zn + g2St, W_PT_HALF, "half", "自己属相＋自己字"],
+        ["异性缘", "看异性缘厚薄", fsN + msN + zn, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己属相"],
+        ["情人", "看感情／桃花", fsN + zn, W_PT_HALF, "half", "父亲姓＋自己属相"]);
+    }
     const rd = dz(gSt), rdw = DZWX[rd], rb = bg(gSt);
     const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
     const out = [];
-    for (const [key, meaning, v] of defs) {
+    for (const [key, meaning, v, w, role, formula] of items) {
       if (!v || v <= 0) continue;
       const d = dz(v), dw = DZWX[d];
       const f = key === "人格" ? "大吉" : cmpWx(dw, rdw);
@@ -166,10 +202,16 @@
       const b = bg(v), st = star(b, rb);
       const sw = st ? st[1] : null;
       out.push({ key, meaning, value: v, dizhi: d, dizhiWx: dw, fortune: f, relation: rl, bagua: b,
-        star: st ? st[0] : null, starWx: sw, starFortune: sw ? (key === "人格" ? "大吉" : cmpWx(sw, rsw)) : null });
+        star: st ? st[0] : null, starWx: sw, starFortune: sw ? (key === "人格" ? "大吉" : cmpWx(sw, rsw)) : null,
+        w, role, formula });
     }
-    const s = out.length ? out.reduce((a, p) => a + FS[p.fortune], 0) / out.length : 0;
-    return { renDizhi: rd, renDizhiWx: rdw, points: out, score: r3(s) / 1000 };
+    let den = 0, num = 0;
+    for (const p of out) { den += p.w; num += FS[p.fortune] * p.w; }
+    const s = den ? num / den : 0;
+    return { renDizhi: rd, renDizhiWx: rdw, points: out, score: r3(s) / 1000,
+             wCore: W_PT_CORE, wExt: W_PT_HALF, wSex: W_PT_SEX,
+             fsN: fsN || null, msN: msN || null,
+             hasParent: !!(fsN && msN), sex: female ? "female" : "male" };
   }
 
   /* zodiacOf(年柱)：「丙午」→ 7（马）。没生辰时返回 null。 */
@@ -180,7 +222,7 @@
   }
 
   /* score：strokeOf(ch, mode) 由调用方给（web 侧是 MAP[ch]._kx/_cn）。 */
-  function score(surname, given, zodiac, strokeOf, mode) {
+  function score(surname, given, zodiac, strokeOf, mode, parent) {
     const chars = Array.from(given || "");
     if (chars.length !== 2) return { ok: false, why: "这套算法要求一个「名」一个「字」，单字名不适用" };
     const st = ch => strokeOf(ch, mode) || 0;
@@ -189,7 +231,7 @@
     if (!zodiac) return { ok: false, why: "这套算法要生肖（立春为界）才能算灵格、总格、机缘宫与动爻" };
     const sSt = Array.from(surname).reduce((a, c) => a + st(c), 0);
     const gSt = chars.reduce((a, c) => a + st(c), 0);
-    const ep = points(sSt, gSt, st(chars[1]), zodiac);
+    const ep = points(sSt, gSt, st(chars[1]), zodiac, parent || null);
     const pl = plum(sSt, gSt, zodiac);
     return { ok: true, score: r3((ep.score + pl.score) / 2) / 1000, energy: ep, plum: pl, x: gSt, mode: mode || "kx" };
   }
@@ -203,7 +245,7 @@
   const SCAN_SKIPPED = ["地格", "配偶", "财帛宫", "事业宫"];
 
   /* P147：X 层三档权重（核心 6 点 ×2／关系点 ×0.5／九星轴 0.2），与 Python 同口径 */
-  const W_CORE = 2.0, W_EXT = 0.5, W_NINE = 0.2;
+  const W_CORE = 1.0, W_EXT = 0.5, W_NINE = 0.2;   // P178：与能量层统一成整份 1／半份 0.5
   function nineOf(v, renBagua, renStarWx) {
     const st = star(bg(v), renBagua);
     return st ? cmpWx(st[1], renStarWx) : null;

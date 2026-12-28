@@ -740,7 +740,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + (stale
         ? `<span style="color:#a2540a">这份链接生成于笔画带算法定型之前，带子没有随链接冻结，这里<b>不按现在的算法重算</b>（否则会显示一个与当初不同的结论）；分数与分项已冻结在链接里，不受影响</span>`
         : `${inb ? "落在推荐带" : "不在推荐带"}（带：${bandList}；本次取「${modeTxt}」）`)
-      + `<span class="mini">X 层扫 1—24 时：6 个核心点（天／人／财／灵／总／机缘）各算 2 份，`
+      + `<span class="mini">X 层扫 1—24 时：6 个核心点（天／人／财／灵／总／机缘）各算 1 份，`
       + `能算的关系点各 0.5 份（长辈／异性缘／情人／配偶／财帛宫／事业宫，要父姓与母姓，填了才进分母），`
       + `再加一条九星吉凶轴占总分 0.2；X 定住之后各拆分按「地格 0.25（含刑冲合害）＋ 梅花 0.70（7 成生克、3 成卦象，四大难卦封顶）＋ 81 数理 0.05」比较；这一项上面那一层默认不参与排序，也不改主分</span>`
       + spanTxt(ctx) + `</div>` + splitTbl(ctx);
@@ -884,7 +884,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     var w = Math.max(0, Math.min(0.2, wd == null ? 0.05 : wd));
     /* P144：字形默认 5% 进分后，「逐项相加回到总分」必须把字形那份也让出去，
        否则八项各乘 (1−方言) 的和会比总分多出 0.05×字形分，差一条就说不圆。 */
-    var sw = Math.max(0, Math.min(0.2, ws == null ? 0.15 : ws));
+    var sw = Math.max(0, Math.min(0.2, ws == null ? 0.20 : ws));
     var ew = Math.max(0, Math.min(0.05, we == null ? 0 : we));
     ["element", "coverage", "phonetic", "quality", "shape", "taste", "rarity", "colloc"].forEach(function (k) {
       var t = (k === "colloc") ? (p.colloc == null ? 1 : p.colloc) : p[k];
@@ -908,8 +908,8 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     var a = list[0], b = list[1];
     var wd = (ctx && ctx.dialect != null) ? ctx.dialect : 0.05;
     var _ew = (ctx && ctx.elementW != null) ? ctx.elementW : 0;
-    var ca = contribs(a, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.15, _ew),
-        cb = contribs(b, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.15, _ew), mb = {};
+    var ca = contribs(a, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.20, _ew),
+        cb = contribs(b, wd, (ctx && ctx.shapeW != null) ? ctx.shapeW : 0.20, _ew), mb = {};
     cb.forEach(function (x) { mb[x.k] = x.c; });
     var ds = ca.map(function (x) { return { k: x.k, d: x.c - (mb[x.k] == null ? x.c : mb[x.k]) }; })
       .filter(function (x) { return Math.abs(x.d) >= 0.0005; });
@@ -1379,7 +1379,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     if (kind === "plum") {
       return "<b>" + t3f(ne.plum) + "</b><br><span class='mini'>三卦平均</span>";
     }
-    const ws = (ctx && ctx.shapeW != null ? ctx.shapeW : 0.15);
+    const ws = (ctx && ctx.shapeW != null ? ctx.shapeW : 0.20);
     /* 贡献用未取整的字形分算，与第①段「0.710 × 15.0% ＝ 0.107」同源；拿三位小数的 0.710 去乘会差 0.001 */
     const shv = (s.parts && s.parts.shape != null) ? s.parts.shape : ne.score;
     return "<b>" + t3f(ne.score) + "</b><br><span class='mini'>（" + t3f(ne.energy) + "＋" + t3f(ne.plum) + "）÷2"
@@ -1421,12 +1421,12 @@ th{color:var(--sub);font-weight:600;font-size:12px}
         if (typeof APP !== "undefined" && APP && APP.weightsOf) {
           const dropCov = !!(ctx && ((ctx.wx1 && ctx.wx1.length) || (ctx.wx2 && ctx.wx2.length)));
           return APP.weightsOf(ctx && ctx.dialect || 0,
-            ctx && ctx.shapeW != null ? ctx.shapeW : 0.15,
+            ctx && ctx.shapeW != null ? ctx.shapeW : 0.20,
             dropCov,
             ctx && ctx.elementW != null ? ctx.elementW : 0);
         }
       } catch (e) { }
-      const wd = (ctx && ctx.dialect) || 0, ws = (ctx && ctx.shapeW != null ? ctx.shapeW : 0.15),
+      const wd = (ctx && ctx.dialect) || 0, ws = (ctx && ctx.shapeW != null ? ctx.shapeW : 0.20),
             we = (ctx && ctx.elementW != null ? ctx.elementW : 0);
       return { element: we, coverage: wEff("coverage", wd, ws, we), taste: wEff("taste", wd, ws, we),
         phonetic: wEff("phonetic", wd, ws, we), quality: wEff("quality", wd, ws, we),

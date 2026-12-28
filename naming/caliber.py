@@ -69,17 +69,21 @@ def _n(v: int) -> str:
 # P174：五行契合从固定配额里退出，改成和字形、方言一样的「用户可调档」：
 # 默认 0（不进分），最高 0.05。原来那 10 个百分点按原比例摊还给其余六项
 # （20/24/22/13/5/6 共 90 → 22/27/24/14/6/7 共 100），谁的相对份额都没变。
-PROP_PCT = {"element": 0, "coverage": 22, "taste": 27, "phonetic": 24,
-            "quality": 14, "rarity": 6, "colloc": 7}
-PROP_SUM = 100
+# P178（用户指定默认比例）：喜用覆盖 20／顺口 20／字质 10／雅度 20／稀缺 5／搭配 5，
+# 六项合计 80；字形 20 是可调档里的固定一份，两者相加正好 100。
+# 于是 PROP_SUM 改成 80（六项的相对基数），weights() 里 rest=1−方言−字形−五行=0.80，
+# 每一项落在 20/80×0.80＝0.20 这种整数点上，页面写的 20% 就是真权重，不再靠缩放「大概对上」。
+PROP_PCT = {"element": 0, "coverage": 20, "taste": 20, "phonetic": 20,
+            "quality": 10, "rarity": 5, "colloc": 5}
+PROP_SUM = 80
 # P156：方言权重默认 0——用户要求「粤语方言权重默认是 0%」。它保留可调（0—0.20），
 # 但默认不进分：粤语区自己拖上来，其余地区不该被一条没有外部出处的规则分走 5% 预算。
 W_DEFAULT_DIALECT = 0.00
 W_MAX_DIALECT = 0.20
 # P139：字形路（五格·梅花）退出固定配额，改成与方言同样的「用户可调档」，
 # 默认 0（不进分），最高 0.05。理由见 caliber ROWS 里 shape 那一行。
-W_DEFAULT_SHAPE = 0.15   # P174：用户要求默认 15%（P144 时是 5%）
-W_MAX_SHAPE = 0.20       # 上限放到 20，留一点「再往上拖」的余地，但不许它吃掉半壁
+W_DEFAULT_SHAPE = 0.20   # P178：用户指定默认 20%（P174 时是 15%，P144 时是 5%）
+W_MAX_SHAPE = 0.20       # 上限 20：与默认值同档，用户仍可往下调，但不能再往上吃
 # P174：五行契合也变成可调档，默认 0（不进分），最高 5%。
 W_DEFAULT_ELEMENT = 0.00
 W_MAX_ELEMENT = 0.05
@@ -126,7 +130,15 @@ def weights(wd: float = W_DEFAULT_DIALECT, ws: float = W_DEFAULT_SHAPE,
 
 
 def _w(key: str) -> str:
-    return "打分 %.2f" % (PROP_PCT[key] / PROP_SUM)
+    """口径页写的「打分」是**默认档下的真权重**，不是六项之间的相对份额。
+
+    P178 把 PROP_SUM 改成 80（六项之和）后，PROP_PCT/PROP_SUM 只是相对比例：
+    覆盖 20/80＝0.25 是「占六项那 0.80 里的四分之一」，落到总分上是 0.25×0.80＝0.20。
+    原来这里少乘一个 rest，页面就会写 0.25 而实际打 0.20——正是这一版 smoke 抓到的那条不一致。
+    rest 用默认档算：1−方言默认−字形默认−五行默认＝1−0.00−0.20−0.00。
+    """
+    rest = 1.0 - W_DEFAULT_DIALECT - W_DEFAULT_SHAPE - W_DEFAULT_ELEMENT
+    return "打分 %.2f" % (PROP_PCT[key] / PROP_SUM * rest)
 
 
 # use：打分 / 提示 / 不进分 三档；权重为 0 的一律写「不进分」
@@ -287,6 +299,8 @@ FREE_NUM = {
     "12": "P97 实测：撤掉异调近音档时，被误判成忌讳的 S/A 层字个数",
     "15": "P138 时的 element 占比（文案要交代 38→15→5 的降幅）",
     "0.07": "P138 实测：22 个候选里 element 的取值跨度，用来解释「为什么它不值这个权重」",
+    "24": "用户给的那张表的能量点总数（6 核心＋15 关系＋财帛宫/事业宫/机缘宫）",
+    "0.10": "字质默认 10% 权重（P178 用户指定：20/20/10+字形20+20/5/5）",
     "0.5": "半份项的份数（天格、长辈、异性缘、情人）——核心格与配偶/事业宫是 1 份",
     "0.2": "吉凶→分数换算：凶 0.2（P176 起与「小凶 0.4」分开，原来同分）",
     "1.0": "吉凶→分数换算：大吉 1.0（本仓库补的，原仓库只给吉凶档）",
@@ -332,13 +346,15 @@ def check() -> list:
         fails.append("权重合计 %d ≠ %d" % (sum(PROP_PCT.values()), PROP_SUM))
     if abs(sum(weights().values()) - 1.0) > 1e-9:
         fails.append("weights() 合计 %.6f ≠ 1" % sum(weights().values()))
+    _rest = 1.0 - W_DEFAULT_DIALECT - W_DEFAULT_SHAPE - W_DEFAULT_ELEMENT
     for k, pct in PROP_PCT.items():
         r = rows.get(k)
         if r is None:
             fails.append("权重 %s 没有对应口径行" % k)
             continue
-        if ("%.2f" % (pct / PROP_SUM)) not in r["use"]:
-            fails.append("%s 行文案没写 %.2f（实际写的是「%s」）" % (k, pct / PROP_SUM, r["use"]))
+        _real = pct / PROP_SUM * _rest      # P178：文案写默认档真权重，见 _w()
+        if ("%.2f" % _real) not in r["use"]:
+            fails.append("%s 行文案没写 %.2f（实际写的是「%s」）" % (k, _real, r["use"]))
 
     # 1) 常数类：文案里的数必须存在，且等于代码里的常数
     for key, token, value in CONST_CLAIMS:

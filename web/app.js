@@ -92,7 +92,7 @@
      （默认 0＝不进分，最高 0.05），字形默认从 5% 提到 15%（上限 20%）。
      rest = 1 − 方言 − 字形 − 五行，其余六项等比让出来，合计恒为 1。
      三个默认值/上限都从 DATA 读（export 导出的唯一事实源），前端不再手写常数。 */
-  const W_DEFAULT_SHAPE = (typeof DATA !== "undefined" && DATA && DATA.shapeW != null) ? DATA.shapeW : 0.15;
+  const W_DEFAULT_SHAPE = (typeof DATA !== "undefined" && DATA && DATA.shapeW != null) ? DATA.shapeW : 0.20;
   const W_MAX_SHAPE = (typeof DATA !== "undefined" && DATA && DATA.shapeMaxW != null) ? DATA.shapeMaxW : 0.20;
   const W_DEFAULT_ELEMENT = (typeof DATA !== "undefined" && DATA && DATA.elementW != null) ? DATA.elementW : 0.0;
   const W_MAX_ELEMENT = (typeof DATA !== "undefined" && DATA && DATA.elementMaxW != null) ? DATA.elementMaxW : 0.05;

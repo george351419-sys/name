@@ -245,7 +245,7 @@
   const SCAN_SKIPPED = ["地格", "配偶", "财帛宫", "事业宫"];
 
   /* P147：X 层三档权重（核心 6 点 ×2／关系点 ×0.5／九星轴 0.2），与 Python 同口径 */
-  const W_CORE = 2.0, W_EXT = 0.5, W_NINE = 0.2;
+  const W_CORE = 1.0, W_EXT = 0.5, W_NINE = 0.2;   // P178：与能量层统一成整份 1／半份 0.5
   function nineOf(v, renBagua, renStarWx) {
     const st = star(bg(v), renBagua);
     return st ? cmpWx(st[1], renStarWx) : null;
