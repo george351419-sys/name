@@ -139,6 +139,15 @@ def _run(q):
      代价是首次要把完整 13MB 从 Pages 拉下来（实测同源 2.3MB 约 1.5—2.5 秒），比「偶发 88 秒
      甚至一直转圈」可预期；缓存过之后二次打开仍是 1 秒级。 */
   const SELF_IDX = "pyhost/";
+  /* P180 第四刀：站内 13MB 从 Pages 下来，在境外机房实测 66 秒才 ready，国内家用宽带只会更久，
+     所以顺序改成「快源先试、站内兜底」：
+       FAST = jsDelivr → fastly（这两个在国内有节点，实测 1.9—6 秒；jsDelivr 曾出现 88 秒的偶发）
+       SELF = pyhost（确定可用，慢；CDN 都挂了才落这里）
+       SLOW = npmmirror（它把 .zip 用 CORS 拒了，单独用它必失败，只作为「哪天恢复了」的尾巴）
+     超时也分开：公网源 60 秒换下一个，站内给 150 秒（它慢是正常，不是坏）。 */
+  const FAST = [MIRRORS[1], MIRRORS[3]];
+  const SLOW = [MIRRORS[0], MIRRORS[2]];
+  const T_BOOT_CDN = 60000;
   const LOCAL_ABS = (() => {
     try { return new URL(LOCAL_BASE, location.href).href; } catch (e) { return ""; }
   })();
@@ -242,7 +251,7 @@ def _run(q):
     const forced = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
     const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
       location.protocol === "file:";
-    let cands = isLocal ? [LOCAL_BASE, SELF_IDX].concat(REMOTE) : [SELF_IDX].concat(REMOTE).concat([LOCAL_BASE]);
+    let cands = isLocal ? [LOCAL_BASE, SELF_IDX].concat(FAST) : FAST.concat([SELF_IDX], SLOW, [LOCAL_BASE]);
     if (forced === "cdn1") cands = [REMOTE[0], SELF_IDX, LOCAL_BASE].concat(REMOTE.slice(1));
     if (forced === "cdn2") cands = [REMOTE[1], SELF_IDX, LOCAL_BASE].concat([REMOTE[0], REMOTE[2]]);
     if (forced === "local") cands = [LOCAL_BASE, SELF_IDX].concat(REMOTE);
@@ -266,7 +275,8 @@ def _run(q):
           }
           if (!okLoader) throw new Error("pyodide.js 在所有镜像都没取到");
         }
-        py = await withTimeout(global.loadPyodide({ indexURL: base }), T_BOOT,
+        py = await withTimeout(global.loadPyodide({ indexURL: base }),
+          base === SELF_IDX ? T_BOOT : T_BOOT_CDN,
           "内核下载超时（" + label + "）");
         curBase = base;
         break;
