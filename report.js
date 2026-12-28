@@ -618,7 +618,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
      ② 分享码 bi.sp（压缩：每格 ×1000 存整数）。两者都缺就不画这张表，不猜。 */
   var REL_CODE = { "六合": "L", "半三合": "H", "半三会": "H", "拱会": "H", "同宫": "S", "冲": "C", "刑": "X", "害": "A" };
   var REL_TXT = { L: "六合 → 大吉 1.00", H: "半合 → 吉 0.80", S: "同宫 → 吉 0.80",
-    C: "冲 → 大凶 0.00", X: "刑 → 大凶 0.00", A: "害 → 小凶 0.30", "": "无刑冲合害 → 按五行档" };
+    C: "冲 → 大凶 0.00", X: "刑 → 大凶 0.00", A: "害 → 小凶 0.40", "": "无刑冲合害 → 按五行档" };
   var SH_CODE = { "吉": "G", "半吉半凶": "B", "凶": "X" };
   var SH_TXT = { G: "吉 1.00", B: "半吉半凶 0.50", X: "凶 0.00" };
   /* 注意：Python 端键是 dige_rel / plum_ab / plum_ab_stages，JS 端是 digeRel / plumAbStages
@@ -679,7 +679,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       body += "<tr><td style=\"" + td + "font-weight:600\" rowspan=\"" + rows.length + "\">x＝" + grp.x + "</td>";
       rows.forEach(function (r, i) {
         if (i > 0) body += "<tr>";
-        var dgWx = (r[2] >= 1000 ? "大吉 1.00" : r[2] >= 800 ? "吉 0.80" : r[2] >= 600 ? "小吉 0.60" : r[2] >= 300 ? "小凶 0.30" : "大凶 0.00");
+        var dgWx = (r[2] >= 1000 ? "大吉 1.00" : r[2] >= 800 ? "吉 0.80" : r[2] >= 600 ? "小吉 0.60" : r[2] >= 400 ? "小凶 0.40" : r[2] >= 200 ? "凶 0.20" : "大凶 0.00");
         var dg = r[3] ? REL_TXT[r[3]] : ("无刑冲合害→五行 " + dgWx);
         var ke = r[4] == null ? "—" : (r[4] / 1000).toFixed(2);
         var gx = r[5] == null ? "—" : (r[5] / 1000).toFixed(2);
@@ -1354,7 +1354,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     return "<b>" + p.v + "</b>·" + esc(p.f || "—") + rel;
   }
   /* P175：字形逐项对比用。每格给「数·吉凶（地支关系）＋得分／份数」，小计行给分与算式。 */
-  const FS_SCORE = { "大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.3, "凶": 0.3, "大凶": 0.0 };
+  const FS_SCORE = { "大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.4, "凶": 0.2, "大凶": 0.0 };
   function cmpPt(s, k) {
     const p = cmpPoint(s, k);
     if (!p || p.v == null) return '<span class="mini" style="color:#8b95a6">—' + (SH_EXT_KEYS.indexOf(k) >= 0 ? "（要父母姓＋生肖）" : "") + "</span>";
@@ -1363,7 +1363,8 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const w = (p.w == null ? "" : '<span class="mini">／' + p.w + " 份</span>");
     return "<b>" + p.v + "</b>·" + esc(p.f || "—") + rel + "<br><span class='mini'>得分 " + sc + w + "</span>";
   }
-  const SH_EXT_KEYS = ["长辈", "异性缘", "情人", "配偶", "财帛宫", "事业宫"];
+  const SH_EXT_KEYS = ["父亲", "母亲", "长辈", "兄弟", "姊妹", "兄妹", "儿子", "女儿",
+                       "长辈与子女", "自己与孩子", "同事", "异性缘", "情人", "配偶", "财帛宫", "事业宫"];
   function cmpShSum(s, kind, ctx) {
     const ne = s && s.shapeNE;
     if (!ne || ne.ok === false) return '<span class="mini" style="color:#8b95a6">—</span>';
@@ -1371,9 +1372,9 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     if (kind === "energy") {
       const pts = ne.pts || [], den = pts.reduce((a, p) => a + (p.w || 0), 0);
       const num = pts.reduce((a, p) => a + (p.w || 0) * (FS_SCORE[p.f] || 0), 0);
-      const nC = pts.filter(p => (p.w || 0) === 2).length, nX = pts.length - nC;
+      const nC = pts.filter(p => (p.w || 0) >= 1).length, nX = pts.length - nC;
       return "<b>" + t3f(ne.energy) + "</b><br><span class='mini'>Σ(得分×份数)÷" + den.toFixed(1) + " 份＝"
-        + num.toFixed(3) + "÷" + den.toFixed(1) + "<br>核心 " + nC + " 格＋关系 " + nX + " 点</span>";
+        + num.toFixed(3) + "÷" + den.toFixed(1) + "<br>整份 " + nC + " 格＋半份 " + nX + " 点</span>";
     }
     if (kind === "plum") {
       return "<b>" + t3f(ne.plum) + "</b><br><span class='mini'>三卦平均</span>";
@@ -1485,21 +1486,35 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       }).join("") + "</tr>"
       + row("总分", s => '<span class="sc"><b>' + s.total.toFixed(3) + "</b></span>")
       + sec("② 字形那一分是怎么来的：逐格摊开对比（含份数）",
-              "核心 7 格各 2 份、父母姓算出的 6 个关系点各 0.5 份；这些先合成「字形」一个分，不单独占权重")
-      + row("天格", s => cmpPt(s, "天格"))
+              "按你那 24 个点的表：核心 6 格与财帛宫／配偶／事业宫各 1 份，天格／父母手足／子女旁支／异性缘／情人各 0.5 份")
       + row("人格", s => cmpPt(s, "人格"))
       + row("地格", s => cmpPt(s, "地格"))
       + row("财格", s => cmpPt(s, "财格"))
       + row("灵格", s => cmpPt(s, "灵格"))
       + row("总格", s => cmpPt(s, "总格"))
       + row("机缘宫", s => cmpPt(s, "机缘宫"))
-      + sec("补 6 个关系点（要父母姓＋父母生肖，各 0.5 份）", "没填就不进分母——不是按 0 分算")
+      + sec("财帛宫／配偶／事业宫（各 1 份，要父母姓＋父母生肖）",
+              "份数不看性别：女孩配偶标核心、事业宫同权；男孩反过来。没填就不进分母")
+      + row("财帛宫", s => cmpPt(s, "财帛宫"))
+      + row("配偶", s => cmpPt(s, "配偶"))
+      + row("事业宫", s => cmpPt(s, "事业宫"))
+      + sec("父母与手足（各 0.5 份）", "父亲姓＋父亲属相／母亲姓＋母亲属相等，都要父母信息")
+      + row("父亲", s => cmpPt(s, "父亲"))
+      + row("母亲", s => cmpPt(s, "母亲"))
       + row("长辈", s => cmpPt(s, "长辈"))
+      + row("兄弟", s => cmpPt(s, "兄弟"))
+      + row("姊妹", s => cmpPt(s, "姊妹"))
+      + row("兄妹", s => cmpPt(s, "兄妹"))
+      + sec("子女与旁支（各 0.5 份）", "「孩子与其朋友」要孩子属相，本系统没有 → 不进分母")
+      + row("儿子", s => cmpPt(s, "儿子"))
+      + row("女儿", s => cmpPt(s, "女儿"))
+      + row("长辈与子女", s => cmpPt(s, "长辈与子女"))
+      + row("自己与孩子", s => cmpPt(s, "自己与孩子"))
+      + row("同事", s => cmpPt(s, "同事"))
+      + sec("半份其余（各 0.5 份）", "天格只沾姓；异性缘／情人从父母那边推")
+      + row("天格", s => cmpPt(s, "天格"))
       + row("异性缘", s => cmpPt(s, "异性缘"))
       + row("情人", s => cmpPt(s, "情人"))
-      + row("配偶", s => cmpPt(s, "配偶"))
-      + row("财帛宫", s => cmpPt(s, "财帛宫"))
-      + row("事业宫", s => cmpPt(s, "事业宫"))
       + row("能量（加权）", s => cmpShSum(s, "energy", ctx))
       + sec("梅花三卦（体用生克 0.7 ＋ 卦象档 0.3，各占三分之一）", "动爻＝生肖数 % 6")
       + row("本卦·早年", s => cmpStage(s, 0))
@@ -1510,11 +1525,12 @@ th{color:var(--sub);font-weight:600;font-size:12px}
       + "</tbody></table></div>"
       + "<div class='mini' style='margin:4px 0 0;color:#6b7688'>① 那一段每格是「得分 × 权重 ＝ 贡献」，权重按两位小数显示，乘积用未取整的权重算，所以个别乘积末位会差 0.001；"
       + "「小计」把各项贡献相加，与「总分」的差在 ±0.002 内即视为对得上（页面总分取三位小数）。"
-      + "② 那一段把「字形」这一分整个摊开：上 7 行是核心格（各 <b>2 份</b>），中间 6 行是填了父母姓与父母生肖才算得出的关系点（各 <b>0.5 份</b>），"
-      + "每格写「数·吉凶（与人格的地支关系）＋这一格的得分／份数」；「能量（加权）」＝Σ(得分×份数)÷总份数，也就是这 13 个格加权后的平均。"
+      + "② 那一段把「字形」这一分整个摊开：先核心 6 格（各 <b>1 份</b>），再财帛宫／配偶／事业宫（各 <b>1 份</b>，份数不看性别、只标签不同），然后父母与手足 6 行、子女与旁支 5 行、天格／异性缘／情人 3 行（<b>各 0.5 份</b>），"
+      + "每格写「数·吉凶（与人格的地支关系）＋这一格的得分／份数」；「能量（加权）」＝Σ(得分×份数)÷总份数，也就是全表 23 个格加权后的平均（「孩子与其朋友」要孩子属相，算不了、不进分母）。"
       + "梅花三行是早年/中年/晚年三卦（7 成体用生克＋3 成卦象档，四大难卦封顶），「梅花」＝三卦平均；"
       + "最后一行「字形分」＝（能量＋梅花）÷2，再乘权重才是进总分的贡献。"
-      + "关系点没填父母姓就留「—」，<b>它是不进分母，不是按 0 分算</b>——按 0 分会把没填数据的名字冤枉低一截。</div>";
+      + "要父母信息的那几行没填就留「—」，<b>它是不进分母，不是按 0 分算</b>——按 0 分会把没填数据的名字冤枉低一截。"
+      + "吉凶折分：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.4／凶 0.2／大凶 0（P176 起小凶与凶不再同分）。</div>";
   }
 
 
