@@ -164,6 +164,10 @@ def _run(q):
       const u = typeof input === "string" ? input : (input && input.url) || "";
       const hit = BASES.find(b => u.startsWith(b));
       if (!hit || !REROUTE.test(u)) return orig(input, init);
+      /* P180 第三刀：站内自带的请求一律原样放行。
+         不这么做会死循环式空转：indexURL 已经是 pyhost/，shim 却把它的 wasm 又改去公网镜像，
+         而公网那份 stdlib 正被 CORS 拒——实测线上卡在「加载计算内核」100 秒、始终不 ready。 */
+      if (hit === SELF_BASE || hit === LOCAL_ABS) return orig(input, init);
       const name = u.slice(hit.length).split("?")[0];
       let last = null;
       for (const b of basesFor(name)) {
