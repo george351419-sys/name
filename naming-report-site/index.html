@@ -557,12 +557,12 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <option value="loose">宽松（义类 ≤4／部首 ≤5）</option>
             <option value="off">不限（只看单字 ≤2）</option>
           </select></div>
-          <div><label>走忌的名字（门槛）</label><select id="gate">
+          <div><label>走忌的名字（门槛）<span class="gstar" title="整名走忌是什么？点开看" onclick="var n=document.getElementById('gatenote');if(n)n.style.display=(n.style.display==='none'?'block':'none')">*</span></label><select id="gate">
             <option value="auto" selected>自动放宽（默认）</option>
             <option value="strict">严格剔除</option>
             <option value="off">完全不筛</option>
           </select>
-          <div class="mini" id="gatenote">「整名走忌」拦的是什么：每个字先有一个权重（喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15），名的两个字取平均，<b>低于 0.5 就不进候选</b>——0.5 的意思大致是「两个字不能都只是中立，至少一个字得踩在喜用上」。它<b>不看右边权重滑杆</b>，所以五行契合拖到 0 也照拦：它管的是「别推荐明显不对的名字」，不是打分。凑不够时会自动放宽，放宽过的名字在名单里带标记。</div></div>
+          <div class="mini" id="gatenote" style="display:none">「整名走忌」拦的是什么：每个字先有一个权重（喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15），名的两个字取平均，<b>低于 0.5 就不进候选</b>——0.5 的意思大致是「两个字不能都只是中立，至少一个字得踩在喜用上」。它<b>不看右边权重滑杆</b>，所以五行契合拖到 0 也照拦：它管的是「别推荐明显不对的名字」，不是打分。凑不够时会自动放宽，放宽过的名字在名单里带标记。</div></div>
           <div class="wide"><label>两字同补主用</label><select id="both">
             <option value="off">关（两个字不会同时落在首用五行）</option>
             <option value="allow" selected>允许（默认，能出「双补水」这类）</option>
@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">167 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">168 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -878,6 +878,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>165. 结果区不再用说明挡名字：黄框／绿框／补充说明各收成一条折叠（标题带数字）；单名详情多一张「这个分怎么算出来的」逐项表，到每一项的加减。</b><span class="mini" style="color:#8b95a6"><b>① 结果区为什么变干净了</b>：以前从上到下是「名额不足黄框 → 地格硬筛绿框 → 补充说明十条 → 才开始出名字」，第一屏全是说明，第一次来的人会以为要先读懂才能用。现在黄框、绿框合成一条「为什么只有这些·哪些被筛掉了」，补充说明另收一条并挪到<b>主表下面</b>；两条都默认收起，<b>但数字写进标题</b>（「要 50 个、只凑出 47 个」「地格硬筛拦掉 9 个」），点开才看原因——异常仍然一眼可见，不再顶开正文。<b>② 详情多了一张对账表</b>：八项「得分 × 权重 ＝ 贡献」逐行列出，依据写到每一项：五行契合给逐字（璐 属金·次用·字重 0.80／梅 属木·首用·字重 1.00 → 平均 0.900 → (raw+1)/2）、喜用覆盖给命中的字（主喜用「木」命中梅 0.6，其余喜用命中璐·金 再 0.4）、顺口给加减条目、字质给每字证据档与名感档、雅度给星级、稀缺给字频、字形给康熙/简体笔画、方言给粤拼、无定向给占比、爆款降权给扣减。<b>③ 末行是对账，不是总结</b>：现算「逐项相加 0.941 vs 页面总分 0.941，差 +0.000」，差超过 ±0.0021 就直接写「对不上＋差多少」；另写明五格／梅花三卦／81 数理／同名人数<b>不进总分</b>（只作展示或同分排序），所以换个笔画口径总分不会变。<b>④ 手机端重排</b>：这张表在 390 宽原本被挤成「依据只剩一个字宽」，现在改成网格卡片——第一行「分项 分 0.950 ×10% ＝ 0.090」，依据另起一行整宽，页面无横向溢出（scrollWidth 390 ＝ clientWidth 390）。<b>⑤ 一处口径冲突，按你这次的指示改</b>：页脚第 148 条曾定「凑不够／门槛放宽／补不满」三条例外<b>强制展开</b>，本版取消强制展开，改为把这三个数字写进折叠标题。<b>边界</b>：折叠只改顺序与显示，分数、排名、筛选一个字没动——实测同一盘（陶／陈／王／虎／牛，2026-12-21 10:00 女）前 3 名仍是璐梅 0.941、芷瑶 0.933、瑾茜 0.929；「对得上」是按当前权重现算的，按位指定五行（喜用覆盖权重被重分摊）时会显式报「对不上＋差值」，不粉饰。</span><br>
   <b>166. 对比表先说清「分数怎么算的」：每个名字逐项列「得分 × 权重 ＝ 贡献」再小计对账（原来的地格／财格／梅花等逐格对比整段保留在下面）；五行契合从固定 10 个点里退出，默认 0＝不进分、可拖到 0.05；字形默认从 5% 提到 15%（上限放到 20%），单名详情另开一张「字形怎么算」表，把七格与三卦的吉凶、得分逐条写明。</b><span class="mini" style="color:#8b95a6"><b>① 对比表为什么要在最上面</b>：勾三五个名字一起看时，人真正想比的是「差的那 0.001 从哪来」，而原来的表只有地格／财格／灵格／总格／梅花这些<b>不进总分</b>的逐格数——看完了还不知道分怎么来的。现在第一段就是分数拆解：五行／覆盖／顺口／字质／字形／雅度／稀缺／搭配（方言、无定向罚、爆款降权按需），每格写「0.950 × 18.7% ＝ 0.178」，最后一行「小计」把各项贡献相加，与「总分」的差在 ±0.002 内写「对得上」、超出就写「对不上＋差多少」。算小计的权重取的是<b>同一个函数</b>（页面总分用的那把尺），不是另写一份。<b>② 五行契合降权到你指定的位置</b>：它原来占固定 10 个百分点，实测在候选集里只差 0.07（给再高也只是整体平移），现在默认 0＝不进分，高级设置里给了滑杆，最高 0.05。剩下六项按原比例把 100 重新摊回去（覆盖 22／雅度 27／顺口 24／字质 14／稀缺 6／搭配 7），相对份额一点没变。<b>③ 字形从 5% 到 15%</b>：上限同时从 5% 放到 20%，滑杆默认停在 15%。<b>④ 字形逐格表</b>：单名详情里「这个分怎么算出来的」下面多一块，上半张是七格（天格／人格／地格／财格／灵格／总格／机缘宫）各写「数／吉凶／得分／与人格的地支关系／九星」，下半张三卦（本／互／变）各写「体→用／生克／吉凶／0.7×生克分＋0.3×卦象档 ＝ 本阶段分」，末尾写「能量＝七格平均、梅花＝三卦平均、字形＝两者各一半」并逐条对账。<b>边界（写清楚，不粉饰）</b>：吉凶换分数（大吉1.0／吉0.8／小吉0.6／小凶0.3／凶0.3／大凶0）是本仓库自己补的，原仓库只给吉凶档；<b>小凶与凶同分</b>；父母／配偶／财帛宫／事业宫那 17 个点没有父母数据，一律<b>不算</b>，不是算成吉；五行默认 0 之后「整名走忌」的硬门槛仍在（不看权重、只看字有没有整体偏忌），所以会出现「不计分但仍在筛」——这是故意的，门槛管的是「别推荐明显不对的名字」，不是打分。分数会整体变化：同一盘同一批候选，字形从 5% 抬到 15% 后名次会重排，旧分享链接里的分数是按旧权重冻结的，不会跟着变。</span><br>
     <b>167. 字形那一分整个摊开了：能量从「7 格普通平均」改成「按份数加权平均」——核心 7 格各 2 份，填了父姓母姓＋父母生肖才有的 6 个关系点各 0.5 份；单名详情的字形表加「含义／份数」两列、按核心/关系分节、小计写成 Σ(得分×份数)÷份数；勾选对比第②段从「5 格＋梅花卦名」改成逐格对比（7 核心＋6 关系＋能量小计＋三卦逐卦＋梅花小计＋字形分与贡献）；「整名走忌」门槛与那句「17 个点一律不算」都改成了白话。</b><span class="mini" style="color:#8b95a6"><b>① 你问的第 4 条（能量为什么只有 7 格、财帛宫/事业宫/夫妻宫去哪了）</b>：原来只算天格／人格／地格／财格／灵格／总格／机缘宫这 7 个，是因为另 6 个（长辈／异性缘／情人／配偶／财帛宫／事业宫）<b>要父母信息</b>——父格＝父姓笔画＋父生肖序数、母格同理（与笔画带扫描那条算式完全一样）。现在填了父姓母姓与父母生肖就补进这 6 个，各 <b>0.5 份</b>；核心 7 格各 <b>2 份</b>，能量＝Σ(得分×份数)÷总份数。份数就是系数：核心格说话算两份、关系格半份，因为后者是从父母那边推的远处关系。<b>② 没填父母信息时分数一字不动</b>：13 个格的份数都相同（2 份）时，加权平均退回普通平均——16 例逐例对账平均差 +0.0000，历史分享码里的分数不会漂。<b>③ 那句「17 个点一律不算」改成人话</b>：17 是<b>原仓库 NameEvaluation 那张表的点数</b>（其中 6 个要父母姓与父母生肖），本引擎核心能算 7 个、填了父母信息再补 6 个，不是「有 17 个格被丢掉」；没填的那 6 个<b>不进分母，不是按 0 分算</b>——按 0 分算会把没填数据的名字冤枉低一截。<b>④ 对比表第②段</b>：现在逐行是 7 个核心格（数·吉凶（地支关系）＋得分／份数）、6 个关系点、能量（加权，写出 Σ 算式与份数总数）、梅花三卦逐卦（卦·吉凶、体→用、生克、本阶段分）、梅花（三卦平均）、字形分＝（能量＋梅花）÷2 及乘权重后的贡献。<b>⑤ 「整名走忌」门槛</b>：每个字先有权重（喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15），名的两字取平均 <b>&lt; 0.5 就直接不进候选</b>；它不看权重滑杆，所以五行契合拖到 0 也照拦（门槛管「别推荐明显不对的名字」，不是打分），凑不够时自动放宽并在名单里标出来——门槛下拉下面现在有一句白话把这事写清。<b>边界</b>：填了父母信息的名字分数会与旧版不同（这是新增数据带来的变化，不是漂移）；父母生肖用「子鼠=1…亥猪=12」的地支序数，是项目自定口径。</span><br>
+    <b>168. 按你给的两张算式表重做：那 24 个点全部摊开算（23 个能算、1 个明写算不了），吉凶折分改成小凶 0.4／凶 0.2，「整名走忌」右上角加一个 * 点开看解释。</b><span class="mini" style="color:#8b95a6"><b>① 点数从 13 变成 23</b>：按「整体计算公式」那张表，核心 6 格（人格＝名+字、地格＝字、财格＝姓+名+字、灵格＝出生年份、总格＝姓+名+字+属相、机缘宫＝属相+名+字）与财帛宫（父姓+母姓+名+字）、配偶宫（母姓+自己属相）、事业宫（财帛宫数+自己属相）<b>各 1 份</b>；父母与手足 6 个（父亲、母亲、长辈、兄弟＝父姓+自己名、姊妹、兄妹）、子女与旁支 5 个（儿子＝父姓+自己字、女儿、长辈与子女、自己与孩子、同事＝自己属相+自己名）与天格、异性缘、情人<b>各 0.5 份</b>。「孩子与其朋友＝孩子属相＋自己字」<b>算不了</b>——孩子属相本系统没有，与以前一样不进分母，不按 0 分算。<b>② 名和字是两个量</b>：字＝第二字（＝地格），名＝名首（名+字−字），所以「兄弟＝父姓＋自己名」用的是名首笔画、「儿子＝父姓＋自己字」用的是末字笔画，不再混成一个数。<b>③ 单名详情与勾选对比都是逐格摊开</b>：每行写「算式（照你那两张表 · 数 · 吉凶（与人格的地支关系）· 得分 · 份数）」，再按核心／财帛宫配偶事业宫／父母与手足／子女与旁支／半份其余分节，末行 Σ(得分×份数)÷总份数；对比表第②段同一套行序，逐名对比。<b>④ 吉凶折分</b>：大吉 1.0／吉 0.8／小吉 0.6／<b>小凶 0.4</b>／<b>凶 0.2</b>／大凶 0——「小凶与凶同分 0.3」作废；X 层的九星轴与地格刑冲合害表同步换档，两端（Python／JS）逐字一致。<b>⑤ 「整名走忌」不用再挤在表单里</b>：候选「候选 N 个」右上角一颗 <b>*</b>，点开才是解释（字权重 1.0/0.8/0.7/0.30/−0.4/0.15、两字平均 &lt;0.5 不进候选、不看五行滑杆、凑不够自动放宽）；高级设置里那行说明也改成点 * 才展开。<b>边界</b>：<b>灵格</b>你表里写「出生年份」，本版取的是出生年的地支序数 1—12——直接把 2026 这种年份原值丢进来，会让「与人格比地支五行」这条口径失效（2026%12 会变成酉＝鸡，与实际属相马不符），所以没照原值算，这点在口径页明写；要不要按年份原值走 81 数理，等你说。<b>对账</b>：带父母信息 23 个点逐例与引擎一致（陶×璐梅：能量 0.506、字形 0.421，两端同值）；不带父母 16 例仍为 +0.0000。</span><br>
 </div>
     </details>
   </div>
@@ -910,7 +911,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-75/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-76/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1118,7 +1119,7 @@ function advSum() {
     el.style.borderColor = "";
     const a = $("fsurname"), b = $("msurname");
     if (a && b && a.value.trim() && b.value.trim() && $("fsreq"))
-      $("fsreq").innerHTML = "父姓、母姓都会填上：长辈／配偶／财帛宫／事业宫这几项才算得出来。<br><b>生肖填了就进算式</b>：父格＝父姓笔画＋父生肖序数、母格＝母姓笔画＋母生肖序数（鼠1 牛2 虎3 兔4 龙5 蛇6 马7 羊8 猴9 鸡10 狗11 猪12），喂给长辈／异性缘／情人／配偶／财帛宫／事业宫 6 个关系点（各 0.5 份）；留空＝序数 0，分数与旧版一致。";
+      $("fsreq").innerHTML = "父姓、母姓都会填上：长辈／配偶／财帛宫／事业宫这几项才算得出来。<br><b>生肖填了就进算式</b>：父格＝父姓笔画＋父生肖序数、母格＝母姓笔画＋母生肖序数（鼠1 牛2 虎3 兔4 龙5 蛇6 马7 羊8 猴9 鸡10 狗11 猪12），喂给配偶／财帛宫／事业宫（各 1 份）与长辈／异性缘／情人（各 0.5 份）这 6 个点；留空＝这几项不算。";
   }); });
 ["surname", "mode", "tier", "quota", "gate", "band", "dialect", "shapew", "elemw", "namelen", "fsurname", "msurname", "both", "dual", "top"]
   .forEach(id => { const el = $(id); if (el) { el.addEventListener("input", advSum); el.addEventListener("change", advSum); } });
@@ -1709,7 +1710,9 @@ $("go").onclick = () => {
       <span class="lh-n"><b>候选 ${list.length} 个</b></span>
       <span class="mini" id="pageNavTop"></span>
       <span class="mini" id="pickNote"></span>
+      <span class="gstar" id="gateStar" title="整名走忌是什么？点开看">*</span>
     </div>
+    <div class="gpop" id="gatePop" style="display:none"><b>「整名走忌」是什么</b>：每个字先有一个五行权重——喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15；名字两个字取平均，<b>低于 0.5 就不进候选</b>。0.5 的意思大致是「两个字不能都只是中立，至少一个字得踩在喜用上」。它<b>不看五行权重滑杆</b>：滑杆拖到 0%，五行这一项贡献 0.000，但这道门照样拦——门管的是「别推荐明显不对的名字」，不是打分。名额凑不够时会自动放宽，放宽出来的名字带「整名偏忌」标记。想改口径去高级设置里的「走忌的名字（门槛）」。</div>
     <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div>
       ${(() => {
         /* P159：一屏看懂这一批的质量——四个数，在点开任何东西之前就能判断"这批值不值得看"。
@@ -1942,6 +1945,10 @@ $("go").onclick = () => {
     </div>
     <style>
     .listhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+    /* P176：右上角那颗 * ——点开才解释「整名走忌」，不解释时只占一个星号 */
+    .gstar{display:inline-block;margin-left:3px;color:#c0392b;font-weight:700;cursor:pointer;font-size:13px;line-height:1}
+    .listhead .gstar{margin-left:auto;font-size:15px}
+    .gpop{margin:0 0 10px;padding:9px 11px;background:#fdf6f5;border:1px solid #f0d6d2;border-radius:8px;font-size:12.5px;line-height:1.7;color:#5b3a35}
     .listhead .lh-n{font-size:15px;color:#1a2b45}
     .listhead .lh-n b{font-weight:700}
     .pagebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px;background:linear-gradient(180deg,#fbfcff,#f4f7fe);border:1px solid #e3eaf6;border-radius:12px}
@@ -1968,6 +1975,10 @@ $("go").onclick = () => {
     <div id="cmpBox" style="margin-top:10px"></div>
     <div id="tieBox"></div>
     <div id="detail"></div>`;
+  (function gateStarBind() {
+    const st = document.getElementById("gateStar"), pop = document.getElementById("gatePop");
+    if (st && pop) st.onclick = () => { pop.style.display = (pop.style.display === "none" ? "block" : "none"); };
+  })();
   document.querySelectorAll("tr.row").forEach(tr => { tr.onclick = ev => {
     if (ev.target && ev.target.classList && ev.target.classList.contains("ckn")) return;   // 勾选不要顺手弹详情
     /* P156：点「笔画X／X 分／地格／梅花／三小分」这几格 → 直接跳到那一项的说明；
@@ -2483,7 +2494,7 @@ function axBlock(s, axis) {
         <span>五行加权 <b>${r.w5.toFixed(3)}</b></span><span>九星轴 <b>${r.nine.toFixed(3)}</b></span>
       </div>
       <div class="mini" style="margin-bottom:6px">X 分＝0.8×（6 个核心点各 2 份＋6 个关系点各 0.5 份的加权平均）＋0.2×（九星吉凶平均）。
-        吉凶档换算：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.3／大凶 0——<b>这套换算是本仓库补的，原算法只给吉凶档、没给分</b>。
+        吉凶档换算：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.4／凶 0.2／大凶 0——<b>这套换算是本仓库补的，原算法只给吉凶档、没给分</b>。
         「份」这一列就是权重：核心点 2、关系点 0.5（关系点要父母姓笔画才算）。</div>
       <table><thead><tr><th>点</th><th>数</th><th>吉凶</th><th>份</th><th>九星</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="mini" style="margin-top:6px">同一个 X 的名字，这里<b>所有行的「数」完全一样</b>——它不是用来分辨名字的，是用来判断「这组笔画本身好不好」。真正随名字变的是<b>地格</b>（名末字笔画）和<b>梅花</b>（怎么拆）。</div>`;
@@ -2582,11 +2593,11 @@ window.sortLine = function (L) {
 
 /* P174：字形的「每一项吉凶与得分」单列一张表。
    口径（naming/nameeval.py 逐条移植，web/nameeval.js 同一份）：
-   · 能量：7 个格各判吉凶 → 按 FS 折分（大吉1.0／吉0.8／小吉0.6／小凶0.3／凶0.3／大凶0）→ 取平均
+   · 能量：13 个格各判吉凶 → 按 FS 折分（大吉1.0／吉0.8／小吉0.6／小凶0.4／凶0.2／大凶0）→ 按份数加权平均（核心格 1 份／配偶事业宫 1 份／天格与三项关系点 0.5 份）
    · 梅花：本/互/变三卦，每卦 = 0.7×体用生克分 + 0.3×卦象档分（四大难卦封顶）
    · 字形总分 = (能量 + 梅花) / 2，再乘字形滑杆那一档权重
    讲义里那 17 个父母/配偶/财帛类能量点本引擎没有父母数据，一律不算——是「不算」，不是「算成吉」。 */
-const SHAPE_FS = { "大吉": 1, "吉": 0.8, "小吉": 0.6, "小凶": 0.3, "凶": 0.3, "大凶": 0 };
+const SHAPE_FS = { "大吉": 1, "吉": 0.8, "小吉": 0.6, "小凶": 0.4, "凶": 0.2, "大凶": 0 };
 function shapeBreakHTML(s) {
   const ne = s && s.shapeNE;
   if (!ne || ne.ok === false) {
@@ -2595,8 +2606,14 @@ function shapeBreakHTML(s) {
   }
   const f3 = v => (v == null || !isFinite(v)) ? "—" : (Math.round(v * 1000) / 1000).toFixed(3);
   const pts = ne.pts || [], stg = ne.stages || [];
-  const EXT = ["长辈", "异性缘", "情人", "配偶", "财帛宫", "事业宫"];
-  const core = pts.filter(p => EXT.indexOf(p.k) < 0), ext = pts.filter(p => EXT.indexOf(p.k) >= 0);
+  /* P176：按用户的「整体算式表」分五节，每行都写出算式，方便逐格核对 */
+  const G_CORE = ["人格", "地格", "财格", "灵格", "总格", "机缘宫"];
+  const G_ONE = ["财帛宫", "配偶", "事业宫"];
+  const G_PAR = ["父亲", "母亲", "长辈", "兄弟", "姊妹", "兄妹"];
+  const G_KID = ["儿子", "女儿", "长辈与子女", "自己与孩子", "同事"];
+  const G_HALF = ["天格", "异性缘", "情人"];
+  const pick = ks => ks.map(k => pts.find(p => p.k === k)).filter(Boolean);
+  const core = pick(G_CORE), one = pick(G_ONE), par = pick(G_PAR), kid = pick(G_KID), half = pick(G_HALF);
   const den = pts.reduce((a, p) => a + (p.w || 0), 0);
   const num = pts.reduce((a, p) => a + (p.w || 0) * (SHAPE_FS[p.f] || 0), 0);
   const avgE = den ? num / den : null;
@@ -2606,13 +2623,14 @@ function shapeBreakHTML(s) {
 
   const mark = f => `<span style="color:${/大吉|吉$/.test(f) && f !== "小凶" ? "#14532d" : (f === "小凶" || f === "凶" || f === "大凶" ? "#a2402f" : "#5a6678")}">${f || "—"}</span>`;
   const pRow = p => `<tr><td data-l="格"><b>${p.k}</b></td>`
+    + `<td class="mini" data-l="算式">${p.formula || "—"}</td>`
     + `<td class="mini" data-l="含义">${p.mean || "—"}</td>`
     + `<td class="sc" data-l="数">${p.v == null ? "—" : p.v}</td>`
     + `<td class="sc" data-l="吉凶">${mark(p.f)}</td><td class="sc" data-l="得分">${f3(SHAPE_FS[p.f])}</td>`
     + `<td class="sc" data-l="份数">${p.w == null ? "—" : p.w}</td>`
     + `<td class="mini" data-l="地支关系">${p.rel && p.rel !== "无" ? p.rel : "—"}</td>`
     + `<td class="mini" data-l="九星">${p.star || "—"}</td></tr>`;
-  const secRow = txt => `<tr><th colspan="8" style="text-align:left;background:#f6f1e4;color:#7a4a12;font-weight:600">${txt}</th></tr>`;
+  const secRow = txt => `<tr><th colspan="9" style="text-align:left;background:#f6f1e4;color:#7a4a12;font-weight:600">${txt}</th></tr>`;
   const gRow = g => `<tr><td data-l="阶段"><b>${g.name}（${g.kind}）</b></td><td data-l="卦">${g.hex}</td>`
     + `<td data-l="体→用">${g.body || "—"}${g.bw || ""} → ${g.use || "—"}${g.uw || ""}</td>`
     + `<td class="mini" data-l="生克">${g.rel || "—"}</td><td class="sc" data-l="吉凶">${mark(g.f)}</td>`
@@ -2620,26 +2638,32 @@ function shapeBreakHTML(s) {
     + `<td class="sc" data-l="本阶段分"><b>${f3(g.sc)}</b></td></tr>`;
 
   return `<div style="margin:14px 0 0;padding:10px 12px;background:#fbf7ef;border:1px solid #ecdfc8;border-radius:8px;font-size:12.5px;line-height:1.6">`
-    + `<div style="margin-bottom:6px"><b>字形（五格·梅花）怎么算出来的</b>　`
+    + `<div style="margin-bottom:6px"><b>字形那一分怎么来的：逐格摊开（含份数与算式）</b>　`
     + `字形分 <b>${f3(ne.score)}</b> ＝ 能量 ${f3(ne.energy)} 与 梅花 ${f3(ne.plum)} 各一半；× 权重 ${(wShape * 100).toFixed(0)}% ＝ 贡献 <b>${f3(contrib)}</b></div>`
-    + `<div class="mini" style="margin:0 0 6px;color:#6b4a1c">这一套一共 <b>${pts.length}</b> 个格：核心 ${core.length} 个（天格／人格／地格／财格／灵格／总格／机缘宫，<b>各 2 份</b>）`
-    + `＋ 关系 ${ext.length} 个（长辈／异性缘／情人／配偶／财帛宫／事业宫，<b>各 0.5 份</b>，要你填的父姓母姓与父母生肖才算）。`
-    + `份数就是系数：核心格说话算两份，关系格算半份，因为关系格的数是从父母那边推出来的、远处的关系，说话没那么重。</div>`
+    + `<div class="mini" style="margin:0 0 6px;color:#6b4a1c">这一套一共 <b>${pts.length}</b> 个格（你那 24 个点的表里，除了「孩子与其朋友」要孩子属相算不了，其余全在）：`
+    + `核心 ${core.length} 个＋财帛宫／配偶／事业宫 ${one.length} 个（<b>各 1 份</b>）`
+    + `＋父母与手足 ${par.length} 个＋子女与旁支 ${kid.length} 个＋天格／异性缘／情人 ${half.length} 个（<b>各 0.5 份</b>）。`
+    + `份数就是系数：整份说话算一份，半份算一半。要父母信息的格没填就不进分母。</div>`
     + `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="sbtbl sbt" style="font-size:12.5px;min-width:640px"><thead>`
-    + `<tr><th style="width:66px">格</th><th style="width:150px">含义</th><th style="width:44px">数</th><th style="width:52px">吉凶</th><th style="width:48px">得分</th><th style="width:44px">份数</th><th style="width:84px">与人格地支</th><th>九星</th></tr>`
+    + `<tr><th style="width:66px">格</th><th style="width:170px">算式</th><th style="width:150px">含义</th><th style="width:44px">数</th><th style="width:52px">吉凶</th><th style="width:48px">得分</th><th style="width:44px">份数</th><th style="width:84px">与人格地支</th><th>九星</th></tr>`
     + `</thead><tbody>`
-    + secRow(`核心 ${core.length} 格 · 各 2 份（有姓、有名、有生肖就能算）`)
+    + secRow(`核心 ${core.length} 格 · 各 1 份`)
     + core.map(pRow).join("")
-    + (ext.length ? secRow(`关系 ${ext.length} 点 · 各 0.5 份（填了父姓母姓＋父母生肖，父格＝父姓笔画＋父生肖序数、母格同理）`) + ext.map(pRow).join("")
-        : secRow(`关系 6 点 · 这次没填父母姓与父母生肖，所以 0 个——它们不进分母，不是按 0 分算`))
+    + (one.length ? secRow(`财帛宫／配偶／事业宫 · 各 1 份（份数不看性别，只标签不同：${ne.sex === "male" ? "男→事业宫为核心" : "女→配偶为核心"}）`) + one.map(pRow).join("")
+        : secRow(`财帛宫／配偶／事业宫 · 这次没填父姓母姓与父母生肖，所以 0 个——它们不进分母，不是按 0 分算`))
+    + (par.length ? secRow(`父母与手足 · 各 0.5 份（要父母姓＋父母生肖）`) + par.map(pRow).join("") : "")
+    + (kid.length ? secRow(`子女与旁支 · 各 0.5 份（名字本身就能算，不用父母信息以外的数据）`) + kid.map(pRow).join("") : "")
+    + secRow(`半份其余 · 各 0.5 份`)
+    + (half.length ? half.map(pRow).join("") : "")
     + `<tr><th>能量</th><td colspan="4" class="mini" data-l="算式">Σ(得分×份数) ÷ 总份数 ＝ ${num.toFixed(3)} ÷ ${den.toFixed(1)}</td>`
     + `<td class="sc" colspan="3" data-l="结果"><b>${f3(ne.energy)}</b></td></tr>`
     + `</tbody></table></div>`
-    + `<div class="mini" style="margin:4px 0 8px">吉凶折分：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.3／凶 0.3／大凶 0`
-    + `（<b>小凶与凶同分</b>——原仓库只给吉凶档、没给分，这个换算是本仓库补的）。`
-    + `没填父母姓时 ${core.length} 个格全是 2 份，加权平均就退回普通平均，与旧版一字不差；填了才变成 ${pts.length} 个格的加权平均。`
-    + `早先那句「父母／配偶／财帛宫／事业宫那 17 个点一律不算」说的是<b>原仓库那张表的总点数</b>（17 个，其中 6 个要父母姓与父母生肖），`
-    + `本引擎核心能算 7 个，填了父母信息再补 6 个，不是「有 17 个格被丢掉」。</div>`
+    + `<div class="mini" style="margin:4px 0 8px">吉凶折分：大吉 1.0／吉 0.8／小吉 0.6／<b>小凶 0.4</b>／<b>凶 0.2</b>／大凶 0`
+    + `（原仓库只给吉凶档、没给分，这个换算是本仓库补的；P176 起小凶与凶拉开，不再同分）。`
+    + `没填父母信息时只算 ${pts.length} 个点、份数 1 与 0.5 混着，所以分数与旧版不同——这是 P176 改的份数，不是漂移。`
+    + `你那张表一共 24 个点（7 核心＋15 关系＋财帛宫／事业宫）；本引擎能算 23 个，`
+    + `只剩「孩子与其朋友＝孩子属相＋自己字」算不了——孩子属相本系统没有，<b>它不进分母</b>。`
+    + `灵格按表写的是「出生年份」，本版实际取的是出生年地支序数（1—12），换成 2026 这种原值会让它与人格比五行的口径失效，这点在口径页里明写。</div>`
     + `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="sbtbl sbt" style="font-size:12.5px;min-width:560px"><thead>`
     + `<tr><th style="width:96px">阶段</th><th style="width:64px">卦</th><th style="width:120px">体 → 用</th><th style="width:76px">生克</th><th style="width:52px">吉凶</th><th style="width:52px">生克分</th><th style="width:76px">卦象档</th><th style="width:56px">本阶段分</th></tr>`
     + `</thead><tbody>${stg.map(gRow).join("")}</tbody></table></div>`
@@ -2716,8 +2740,9 @@ function scoreBreakHTML(s) {
     const ne = s.shapeNE || {};
     const en = (ne.energy != null ? ne.energy : null), pl = (ne.plum != null ? ne.plum : null);
     rows += R("字形", "shape", p.shape,
-      `七格平均（能量）${f3(en)} 与 梅花三卦平均 ${f3(pl)} 各占一半 → 字形分 ${f3(p.shape)}；`
-      + `笔画 ${chars.map(c => `${c.c} ${c.kx}/${c.cn} 画`).join("、")}。逐格吉凶与得分见下面「字形怎么算」那张表`);
+      `能量 ${f3(en)}（23 个格按份数加权）与 梅花三卦平均 ${f3(pl)} 各占一半 → 字形分 ${f3(p.shape)}；`
+      + `笔画 ${chars.map(c => `${c.c} ${c.kx}/${c.cn} 画`).join("、")}。`
+      + `<b>逐格摊开就在下面</b>：每格的算式、数、吉凶、得分、份数都在那张表里（与勾选对比表第②段同一套数）`);
   }
   if (p.taste != null && W.taste) {
     rows += R("雅度", "taste", p.taste,

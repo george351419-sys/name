@@ -122,7 +122,8 @@ def score(given: str, chars: List[Char], p: BaziProfile,
     _pp = getattr(p, "parent", None) or {}
     nev = (_ne.score(surname, given, zw, stroke_mode,
                      fs_st=_pp.get("fs_st"), ms_st=_pp.get("ms_st"),
-                     fz=_pp.get("fz"), mz=_pp.get("mz")) if use_shape
+                     fz=_pp.get("fz"), mz=_pp.get("mz"),
+                     sex=getattr(p, "sex", None)) if use_shape
            else {"ok": False, "why": "未启用"})
     shp_score = float(nev.get("score", 0.0)) if nev.get("ok") else 0.0
     shp = {"mode": stroke_mode, "ne": nev}

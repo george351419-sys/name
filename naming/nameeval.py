@@ -20,7 +20,7 @@ Python 移植，表与公式逐条对着源码抄，没有「改得更合理」�
 strokes.compare() 里留作口径对照，不进分。
 
 打分口径（我们自己的换算，源码只给吉凶档，没给分）：
-    大吉 1.00 / 吉 0.80 / 小吉 0.60 / 小凶 0.30 / 大凶 0.00
+    大吉 1.00 / 吉 0.80 / 小吉 0.60 / 小凶 0.40 / 凶 0.20 / 大凶 0.00
     energy = 各能量点平均，plum = 本卦·互卦·变卦三阶段平均
     shape  = (energy + plum) / 2
 这个换算是本文件的补充，无外部出处；它只影响「分数高低」，不影响「哪个吉哪个凶」。
@@ -133,7 +133,7 @@ RELATION_FORTUNE = {
     "用克体": ("大凶", "外界环境阻碍命主发展，困难重重"),
 }
 
-FORTUNE_SCORE = {"大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.3, "凶": 0.3, "大凶": 0.0}
+FORTUNE_SCORE = {"大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.4, "凶": 0.2, "大凶": 0.0}
 
 # ── P146：卦象本身的分级（新增第二轴）──────────────────────────────
 # 依据：《周易》各卦卦辞里的断占辞，按「元吉/元亨利贞 > 亨 > 利·无咎·悔亡 > 厉·吝 > 凶」
@@ -331,45 +331,73 @@ def plum(surname_strokes: int, name_strokes: int, zodiac_num: int) -> dict:
 
 def energy_points(surname_strokes: int, name_strokes: int, second_char_strokes: int,
                   zodiac_num: int, fs_st: Optional[int] = None, ms_st: Optional[int] = None,
-                  fz: Optional[str] = None, mz: Optional[str] = None) -> dict:
-    """能量点：核心 7 点，填了父姓／母姓再补 6 个关系点；按「份数」加权平均。
+                  fz: Optional[str] = None, mz: Optional[str] = None,
+                  sex: Optional[str] = None) -> dict:
+    """能量点：核心格 1 份、配偶／事业宫各 1 份、天格与三项关系点 0.5 份；按份数加权平均。
 
-    核心 7 点（各 W_PT_CORE＝2 份）：天格 = 姓；人格 = 名+字；地格 = 第二字；
-      财格 = 姓+名+字；灵格 = 生肖数；总格 = 姓+名+字+生肖数；机缘宫 = 生肖+名+字。
-    关系 6 点（各 W_PT_EXT＝0.5 份，要父母姓且都要有笔画才算，缺一个就整组不进分母）：
-      长辈 = 父格+母格；异性缘 = 父格+母格+生肖；情人 = 父格+生肖；
-      配偶 = 母格+生肖；财帛宫 = 父格+母格+名+字；事业宫 = 父格+母格+名+字+生肖。
-      其中父格 = 父姓笔画+父生肖序数，母格同理（与 X 层 _scan_row 同一算式、同一份数）。
-    没填父母姓时只有核心 7 点，全是同一份数 → 加权平均退回等权平均，与旧版分数一字不差。
+    P176 起核心格（各 W_PT_CORE＝1 份）：人格 = 名+字；地格 = 第二字；财格 = 姓+名+字；
+      灵格 = 生肖数；总格 = 姓+名+字+生肖数；机缘宫 = 生肖+名+字；财帛宫 = 父格+母格+名+字。
+      天格（= 姓）从核心降为半份：它只沾姓、不沾名，不该和人格同权。
+    配偶（= 母格+生肖）与事业宫（= 父格+母格+名+字+生肖）各 1 份，且不看性别都给满：
+      女孩子「配偶」标为核心、「事业宫」标为同权 1 份；男孩子反过来。份数一样，只是标签不同。
+    半份（W_PT_HALF＝0.5，要父母姓且都要有笔画才算，缺一个就整组不进分母）：
+      天格、长辈（父格+母格）、异性缘（长辈+生肖）、情人（父格+生肖）。
+      其中父格 = 父姓笔画+父生肖序数，母格同理（与 X 层 _scan_row 同一算式）。
+    财帛宫／配偶／事业宫也要父母信息；没填时它们连分母都不进，只算 6 个核心 + 天格。
     """
-    defs = [
-        ("天格", "早年运势", surname_strokes),
-        ("人格", "中年运势，六亲关系中代表自己", name_strokes),
-        ("地格", "晚年运势", second_char_strokes),
-        ("财格", "自己的财运", surname_strokes + name_strokes),
-        ("灵格", "与外界总体关系", zodiac_num),
-        ("总格", "总体运势", surname_strokes + name_strokes + zodiac_num),
-        ("机缘宫", "自己的机遇情况", zodiac_num + name_strokes),
-    ]
     ren_dz = _dizhi(name_strokes)
     ren_dz_wx = DI_ZHI_WX[ren_dz]
     ren_bagua = _bagua(name_strokes)
     ren_star = _nine_star(ren_bagua, ren_bagua)
     ren_star_wx = ren_star[1] if ren_star else "木"
-
-    # P175：关系点（要父母姓）。父格／母格与 X 层同一条算式：姓笔画 + 该亲生肖序数。
     fs_n, ms_n = parent_num(fs_st or 0, fz), parent_num(ms_st or 0, mz)
-    ext = []
+    # 「自己名」与「自己字」是两个不同的量：字＝第二字（＝地格），名＝名首（名+字 − 字）。
+    m1_st = max(0, int(name_strokes) - int(second_char_strokes))
+    female = str(sex or "").strip().lower() not in ("male", "m", "男", "男孩", "男宝")
+
+    # (key, meaning, value, w, role, formula)　role: core / sexcore / one / half
+    # P176：算式一律按用户给的那张「关系点计算表」写，前端同名函数逐字一致。
+    items = [
+        ("人格", "中年运势，六亲关系中代表自己", name_strokes, W_PT_CORE, "core", "名＋字"),
+        ("地格", "晚年运势", second_char_strokes, W_PT_CORE, "core", "第二字（＝自己字）"),
+        ("财格", "自己的财运", surname_strokes + name_strokes, W_PT_CORE, "core", "姓＋名＋字"),
+        ("灵格", "与外界总体关系", zodiac_num, W_PT_CORE, "core", "出生年份（本版取出生年地支序数）"),
+        ("总格", "总体运势", surname_strokes + name_strokes + zodiac_num, W_PT_CORE, "core", "姓＋名＋自己属相"),
+        ("机缘宫", "自己的机遇情况", zodiac_num + name_strokes, W_PT_CORE, "core", "属相＋名＋字"),
+        ("天格", "早年运势（只沾姓，算半份）", surname_strokes, W_PT_HALF, "half", "姓（＋1 的写法不用）"),
+    ]
     if fs_n and ms_n:
-        ext = [("长辈", "父格+母格，看与长辈的缘分", fs_n + ms_n),
-               ("异性缘", "长辈＋生肖，看异性缘厚薄", fs_n + ms_n + zodiac_num),
-               ("情人", "父格＋生肖", fs_n + zodiac_num),
-               ("配偶", "母格＋生肖", ms_n + zodiac_num),
-               ("财帛宫", "父格+母格+名+字，看财帛", fs_n + ms_n + name_strokes),
-               ("事业宫", "父格+母格+名+字+生肖，看事业", fs_n + ms_n + name_strokes + zodiac_num)]
+        items += [
+            ("财帛宫", "看财帛与家底", fs_n + ms_n + name_strokes, W_PT_CORE, "core",
+             "父格＋母格＋名＋字"),
+            ("配偶", "看婚姻（配偶宫）", ms_n + zodiac_num, W_PT_SEX,
+             "sexcore" if female else "one", "母亲姓＋自己属相"),
+            ("事业宫", "看事业与志向",
+             fs_n + ms_n + name_strokes + zodiac_num, W_PT_SEX,
+             "one" if female else "sexcore", "父格＋母格＋名＋字＋自己属相"),
+            ("父亲", "看父亲的助力与缘分", fs_n, W_PT_HALF, "half", "父亲姓＋父亲属相"),
+            ("母亲", "看母亲的助力与缘分", ms_n, W_PT_HALF, "half", "母亲姓＋母亲属相"),
+            ("长辈", "看与长辈的缘分", fs_n + ms_n, W_PT_HALF, "half", "父亲姓＋母亲姓"),
+            ("兄弟", "看兄弟（同性同辈）缘分", fs_n + m1_st, W_PT_HALF, "half", "父亲姓＋自己名"),
+            ("姊妹", "看姊妹（异性同辈）缘分", ms_n + m1_st, W_PT_HALF, "half", "母亲姓＋自己名"),
+            ("兄妹", "看兄弟姐妹整体缘分", fs_n + ms_n + m1_st, W_PT_HALF, "half",
+             "父亲姓＋母亲姓＋自己名"),
+            ("同事", "看同事、平辈的助力", zodiac_num + m1_st, W_PT_HALF, "half", "自己属相＋自己名"),
+            ("儿子", "看儿子的缘分", fs_n + second_char_strokes, W_PT_HALF, "half", "父亲姓＋自己字"),
+            ("女儿", "看女儿的缘分", ms_n + second_char_strokes, W_PT_HALF, "half", "母亲姓＋自己字"),
+            ("长辈与子女", "看长辈对子女的照拂", fs_n + ms_n + second_char_strokes, W_PT_HALF, "half",
+             "父亲姓＋母亲姓＋自己字"),
+            ("自己与孩子", "看自己与孩子的相处", zodiac_num + second_char_strokes, W_PT_HALF, "half",
+             "自己属相＋自己字"),
+            ("异性缘", "看异性缘厚薄", fs_n + ms_n + zodiac_num, W_PT_HALF, "half",
+             "父亲姓＋母亲姓＋自己属相"),
+            ("情人", "看感情／桃花", fs_n + zodiac_num, W_PT_HALF, "half", "父亲姓＋自己属相"),
+        ]
+        # 孩子与其朋友 = 孩子属相＋自己字：本系统只知道自己属相，孩子属相无从得知 → 明确算不了
+        # （见 SKIP_NOTE，不进分母）。
 
     pts = []
-    for key, meaning, value in defs:
+    for key, meaning, value, w, role, formula in items:
         if value is None or value <= 0:
             continue
         dz = _dizhi(value)
@@ -379,39 +407,21 @@ def energy_points(surname_strokes: int, name_strokes: int, second_char_strokes: 
         bg = _bagua(value)
         star = _nine_star(bg, ren_bagua)
         star_wx = star[1] if star else None
-        star_fortune = None
-        if star_wx:
-            star_fortune = "大吉" if key == "人格" else _compare_wx(star_wx, ren_star_wx)
+        star_fortune = ("大吉" if key == "人格" else _compare_wx(star_wx, ren_star_wx)) if star_wx else None
         pts.append({"key": key, "meaning": meaning, "value": value,
                     "dizhi": dz, "dizhi_wx": dz_wx, "fortune": fortune,
                     "relation": relation, "bagua": bg,
                     "star": star[0] if star else None, "star_wx": star_wx,
-                    "star_fortune": star_fortune, "w": W_PT_CORE})
-
-    # 关系点：口径与核心点同一条（地支五行比人格、地支关系、九星），只改份数
-    for key, meaning, value in ext:
-        if value <= 0:
-            continue
-        dz = _dizhi(value)
-        dz_wx = DI_ZHI_WX[dz]
-        bg = _bagua(value)
-        star = _nine_star(bg, ren_bagua)
-        star_wx = star[1] if star else None
-        pts.append({"key": key, "meaning": meaning, "value": value,
-                    "dizhi": dz, "dizhi_wx": dz_wx,
-                    "fortune": _compare_wx(dz_wx, ren_dz_wx),
-                    "relation": DI_ZHI_RELATION.get(dz + ren_dz, "无"), "bagua": bg,
-                    "star": star[0] if star else None, "star_wx": star_wx,
-                    "star_fortune": (_compare_wx(star_wx, ren_star_wx) if star_wx else None),
-                    "w": W_PT_EXT})
+                    "star_fortune": star_fortune, "w": w, "role": role,
+                    "formula": formula})
 
     den = sum(p["w"] for p in pts)
     s = (sum(FORTUNE_SCORE[p["fortune"]] * p["w"] for p in pts) / den) if den else 0.0
     return {"ren_dizhi": ren_dz, "ren_dizhi_wx": ren_dz_wx,
             "points": pts, "score": _r3(s) / 1000,
-            "w_core": W_PT_CORE, "w_ext": W_PT_EXT,
+            "w_core": W_PT_CORE, "w_ext": W_PT_HALF, "w_sex": W_PT_SEX,
             "fs_n": fs_n or None, "ms_n": ms_n or None,
-            "has_parent": bool(ext)}
+            "has_parent": bool(fs_n and ms_n), "sex": "female" if female else "male"}
 
 
 def zodiac_of(stem_branch: str) -> Optional[int]:
@@ -438,8 +448,10 @@ SCAN_SKIPPED = ("地格", "配偶", "财帛宫", "事业宫")
 
 # P175：能量点的份数——核心 7 点各 2 份，父母姓算出来的 6 个关系点各 0.5 份。
 # 与下面 X 层扫描的 W_CORE=2.0 / W_EXT=0.5 是同一套系数（一处口径，别分两处写）。
-W_PT_CORE = 2.0
-W_PT_EXT = 0.5
+W_PT_CORE = 1.0     # P176：核心格（人格/地格/财格/灵格/总格/机缘宫/财帛宫）各 1 份
+W_PT_EXT = 0.5      # 半份：天格、长辈、异性缘、情人
+W_PT_SEX = 1.0      # 配偶与事业宫各 1 份（份数不看性别，只有标签不同）
+W_PT_HALF = W_PT_EXT  # 半份的别名（天格/长辈/异性缘/情人）
 
 # P147：X 层的三档权重（用户指定）
 W_CORE = 2.0      # 天/人/地…这 6 个核心点各 2 份
@@ -555,7 +567,8 @@ def recommend(surname_strokes: int, zodiac_num: int) -> dict:
 
 def score(surname: str, given: str, zodiac_num: Optional[int], mode: str = "kx",
           fs_st: Optional[int] = None, ms_st: Optional[int] = None,
-          fz: Optional[str] = None, mz: Optional[str] = None) -> dict:
+          fz: Optional[str] = None, mz: Optional[str] = None,
+          sex: Optional[str] = None) -> dict:
     """名+字 → 这套算法的分（0—1）与全部明细。
 
     zodiac_num 缺（没给生辰）时，灵格/总格/机缘宫/梅花动爻都算不了 —— 直接返回
@@ -573,7 +586,7 @@ def score(surname: str, given: str, zodiac_num: Optional[int], mode: str = "kx",
     s_st = sum(_strokes(c, mode) for c in surname)
     g_st = sum(_strokes(c, mode) for c in chars)
     ep = energy_points(s_st, g_st, _strokes(chars[1], mode), zodiac_num,
-                       fs_st=fs_st, ms_st=ms_st, fz=fz, mz=mz)
+                       fs_st=fs_st, ms_st=ms_st, fz=fz, mz=mz, sex=sex)
     pl = plum(s_st, g_st, zodiac_num)
     total = _r3((ep["score"] + pl["score"]) / 2.0) / 1000
     return {"ok": True, "score": total, "energy": ep, "plum": pl,

@@ -59,7 +59,7 @@
     体克用: ["小吉", "命主能克服外界环境的困难"], 体生用: ["凶", "外界环境消耗命主"],
     用克体: ["大凶", "外界环境阻碍命主发展"]
   };
-  const FS = { 大吉: 1, 吉: 0.8, 小吉: 0.6, 小凶: 0.3, 凶: 0.3, 大凶: 0 };
+  const FS = { 大吉: 1, 吉: 0.8, 小吉: 0.6, 小凶: 0.4, 凶: 0.2, 大凶: 0 };
   /* P146：卦象本身的分级（第二轴）。依据各卦卦辞的断占辞：
      元亨利贞/元吉 > 亨 > 利·无咎 > 厉·吝 > 凶；传统「四大难卦」直接压到「凶」。
      这是引擎整理的招，别家会给得不一样——报告里标了可核可改。 */
@@ -148,31 +148,52 @@
     return { upper: u, lower: l, moving: mv, stages, score: r3(s) / 1000 };
   }
 
-  /* P175：能量点＝核心 7 点（各 2 份）＋父母姓算出来的 6 个关系点（各 0.5 份），按份数加权平均。
-     opt = { fsN, msN }：父格／母格（姓笔画＋该亲生肖地支序数），缺一个就整组不进分母——
-     没填父母姓时全是 2 份，加权平均退回等权平均，与旧版分数一字不差。 */
-  const W_PT_CORE = 2.0, W_PT_EXT = 0.5;
+  /* P176：能量点按份数加权——核心格各 1 份、配偶／事业宫各 1 份、天格与三项关系点各 0.5 份。
+     核心格：人格／地格／财格／灵格／总格／机缘宫／财帛宫；天格只沾姓，降为半份。
+     配偶（母格+生肖）与事业宫（父格+母格+名+字+生肖）都要父母信息，份数不看性别都给 1 份，
+     只有标签不同：女孩「配偶」标 core、「事业宫」标 one；男孩反过来。
+     opt = { fsN, msN, sex }：fsN/msN 是父格／母格（姓笔画＋该亲生肖地支序数）。
+     没填父母姓时只算 6 个核心 + 天格（7 个点），与旧版数值不同——这是 P176 明确改的份数，不是漂移。 */
+  const W_PT_CORE = 1.0, W_PT_SEX = 1.0, W_PT_HALF = 0.5;
   function points(sSt, gSt, g2St, zn, opt) {
-    const defs = [
-      ["天格", "早年运势", sSt], ["人格", "中年运势，六亲关系中代表自己", gSt],
-      ["地格", "晚年运势", g2St], ["财格", "自己的财运", sSt + gSt],
-      ["灵格", "与外界总体关系", zn], ["总格", "总体运势", sSt + gSt + zn],
-      ["机缘宫", "自己的机遇情况", zn + gSt]
-    ];
     const fsN = (opt && opt.fsN) || 0, msN = (opt && opt.msN) || 0;
-    const ext = (fsN && msN) ? [
-      ["长辈", "父格+母格，看与长辈的缘分", fsN + msN],
-      ["异性缘", "长辈＋生肖，看异性缘厚薄", fsN + msN + zn],
-      ["情人", "父格＋生肖", fsN + zn],
-      ["配偶", "母格＋生肖", msN + zn],
-      ["财帛宫", "父格+母格+名+字，看财帛", fsN + msN + gSt],
-      ["事业宫", "父格+母格+名+字+生肖，看事业", fsN + msN + gSt + zn]
-    ] : [];
+    const sx = String((opt && opt.sex) || "").trim().toLowerCase();
+    const female = ["male", "m", "男", "男孩", "男宝"].indexOf(sx) < 0;
+    /* 算式按用户给的那张「关系点计算表」：字＝第二字（＝地格），名＝名首（名+字 − 字）。 */
+    const m1St = Math.max(0, gSt - g2St);
+    const items = [
+      ["人格", "中年运势，六亲关系中代表自己", gSt, W_PT_CORE, "core", "名＋字"],
+      ["地格", "晚年运势", g2St, W_PT_CORE, "core", "第二字（＝自己字）"],
+      ["财格", "自己的财运", sSt + gSt, W_PT_CORE, "core", "姓＋名＋字"],
+      ["灵格", "与外界总体关系", zn, W_PT_CORE, "core", "出生年份（本版取出生年地支序数）"],
+      ["总格", "总体运势", sSt + gSt + zn, W_PT_CORE, "core", "姓＋名＋自己属相"],
+      ["机缘宫", "自己的机遇情况", zn + gSt, W_PT_CORE, "core", "属相＋名＋字"],
+      ["天格", "早年运势（只沾姓，算半份）", sSt, W_PT_HALF, "half", "姓"]
+    ];
+    if (fsN && msN) {
+      items.push(
+        ["财帛宫", "看财帛与家底", fsN + msN + gSt, W_PT_CORE, "core", "父格＋母格＋名＋字"],
+        ["配偶", "看婚姻（配偶宫）", msN + zn, W_PT_SEX, female ? "sexcore" : "one", "母亲姓＋自己属相"],
+        ["事业宫", "看事业与志向", fsN + msN + gSt + zn, W_PT_SEX,
+          female ? "one" : "sexcore", "父格＋母格＋名＋字＋自己属相"],
+        ["父亲", "看父亲的助力与缘分", fsN, W_PT_HALF, "half", "父亲姓＋父亲属相"],
+        ["母亲", "看母亲的助力与缘分", msN, W_PT_HALF, "half", "母亲姓＋母亲属相"],
+        ["长辈", "看与长辈的缘分", fsN + msN, W_PT_HALF, "half", "父亲姓＋母亲姓"],
+        ["兄弟", "看兄弟（同性同辈）缘分", fsN + m1St, W_PT_HALF, "half", "父亲姓＋自己名"],
+        ["姊妹", "看姊妹（异性同辈）缘分", msN + m1St, W_PT_HALF, "half", "母亲姓＋自己名"],
+        ["兄妹", "看兄弟姐妹整体缘分", fsN + msN + m1St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己名"],
+        ["同事", "看同事、平辈的助力", zn + m1St, W_PT_HALF, "half", "自己属相＋自己名"],
+        ["儿子", "看儿子的缘分", fsN + g2St, W_PT_HALF, "half", "父亲姓＋自己字"],
+        ["女儿", "看女儿的缘分", msN + g2St, W_PT_HALF, "half", "母亲姓＋自己字"],
+        ["长辈与子女", "看长辈对子女的照拂", fsN + msN + g2St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己字"],
+        ["自己与孩子", "看自己与孩子的相处", zn + g2St, W_PT_HALF, "half", "自己属相＋自己字"],
+        ["异性缘", "看异性缘厚薄", fsN + msN + zn, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己属相"],
+        ["情人", "看感情／桃花", fsN + zn, W_PT_HALF, "half", "父亲姓＋自己属相"]);
+    }
     const rd = dz(gSt), rdw = DZWX[rd], rb = bg(gSt);
     const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
     const out = [];
-    const all = defs.map(d => [d[0], d[1], d[2], W_PT_CORE]).concat(ext.map(d => [d[0], d[1], d[2], W_PT_EXT]));
-    for (const [key, meaning, v, w] of all) {
+    for (const [key, meaning, v, w, role, formula] of items) {
       if (!v || v <= 0) continue;
       const d = dz(v), dw = DZWX[d];
       const f = key === "人格" ? "大吉" : cmpWx(dw, rdw);
@@ -181,14 +202,15 @@
       const sw = st ? st[1] : null;
       out.push({ key, meaning, value: v, dizhi: d, dizhiWx: dw, fortune: f, relation: rl, bagua: b,
         star: st ? st[0] : null, starWx: sw, starFortune: sw ? (key === "人格" ? "大吉" : cmpWx(sw, rsw)) : null,
-        w });
+        w, role, formula });
     }
     let den = 0, num = 0;
     for (const p of out) { den += p.w; num += FS[p.fortune] * p.w; }
     const s = den ? num / den : 0;
     return { renDizhi: rd, renDizhiWx: rdw, points: out, score: r3(s) / 1000,
-             wCore: W_PT_CORE, wExt: W_PT_EXT, fsN: fsN || null, msN: msN || null,
-             hasParent: ext.length > 0, fsNStrokes: (opt && opt.fsN) || 0, msNStrokes: (opt && opt.msN) || 0 };
+             wCore: W_PT_CORE, wExt: W_PT_HALF, wSex: W_PT_SEX,
+             fsN: fsN || null, msN: msN || null,
+             hasParent: !!(fsN && msN), sex: female ? "female" : "male" };
   }
 
   /* zodiacOf(年柱)：「丙午」→ 7（马）。没生辰时返回 null。 */

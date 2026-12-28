@@ -951,8 +951,9 @@
     return {
       ok: true, score: ne.score, energy: ne.energy.score, plum: ne.plum.score,
       pts: ne.energy.points.map(p => ({ k: p.key, v: p.value, f: p.fortune, rel: p.relation,
-        star: p.star, w: p.w, mean: p.meaning })),
-      wCore: ne.energy.wCore, wExt: ne.energy.wExt, hasParent: ne.energy.hasParent,
+        star: p.star, w: p.w, mean: p.meaning, role: p.role, formula: p.formula })),
+      wCore: ne.energy.wCore, wExt: ne.energy.wExt, wSex: ne.energy.wSex,
+      hasParent: ne.energy.hasParent, sex: ne.energy.sex,
       fsN: ne.energy.fsN, msN: ne.energy.msN,
       upper: ne.plum.upper, lower: ne.plum.lower, moving: ne.plum.moving,
       /* NAME_EVAL 的字段名是 stage/type/hexagram/fortune，这里统一成报告要的 name/kind/hex/f（一处改名，别在两处猜） */
@@ -986,7 +987,8 @@
       if (global.NAME_EVAL && b) {
         /* P175：父格／母格（姓笔画＋亲生肖序数）一起带进去 → 能量里多 6 个 0.5 份的关系点。
            没填父母姓时 ctx.fsN/msN 为空，分数与旧版一字不差。 */
-        const par = (ctx && ctx.fsN && ctx.msN) ? { fsN: ctx.fsN, msN: ctx.msN } : null;
+        const par = { fsN: (ctx && ctx.fsN) || 0, msN: (ctx && ctx.msN) || 0,
+          sex: (ctx && ctx.sex) || "female" };
         nev = global.NAME_EVAL.score(surname, a.c + b.c, zodiac,
           (ch, m) => { const r = MAP[ch]; return r ? (r[m === "kx" ? "_kx" : "_cn"] || 0) : 0; }, mode, par);
       } else if (!b) {
@@ -1417,6 +1419,8 @@
       dupMode: opt.dupMode === "sound" ? "sound" : "char", useDual: opt.dual !== false,
     };
     /* P139：生肖从四柱年柱取（立春已由 bazi_core 分界），五格·梅花的灵格/总格/机缘宫/动爻都要它。 */
+    /* P176：性别决定「配偶／事业宫」哪一个是核心格（份数一样，只是标签不同） */
+    ctx.sex = (opt && opt.sex) || (prof && prof.sex) || "female";
     ctx.zodiac = (global.NAME_EVAL && prof && prof.bazi)
       ? global.NAME_EVAL.zodiacOf(String(prof.bazi).split(/\s+/)[0]) : null;
     ctx.dropCov = !!((opt.wx1 && opt.wx1.length) || (opt.wx2 && opt.wx2.length));   // P144：定向了就关掉「喜用覆盖」
