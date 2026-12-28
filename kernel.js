@@ -145,6 +145,12 @@ def _run(q):
        SELF = pyhost（确定可用，慢；CDN 都挂了才落这里）
        SLOW = npmmirror（它把 .zip 用 CORS 拒了，单独用它必失败，只作为「哪天恢复了」的尾巴）
      超时也分开：公网源 60 秒换下一个，站内给 150 秒（它慢是正常，不是坏）。 */
+  /* P180 第五刀：站内 13MB 从 Pages 下来太慢（实测 66—123 秒），但 jsDelivr 的「仓库分支镜像」
+     能直接吃我们自己的文件：同一份 pyodide.asm.wasm 走 jsDelivr 4.3 秒、走 Pages 60 秒以上。
+     所以首选源换成 jsDelivr 上的 gh-pages 分支镜像——内容仍然是我们的，只是换了条更快的路。
+     用固定 tag（@kernel，一次打好永不移动）而不是每次发版的新 tag：pyhost 里是 pyodide 0.26.4
+     的固定文件，不随版本变，这样这行字永远不用跟着发版改。（@gh-pages 分支 jsDelivr 会回 404，实测过。） */
+  const SELF_CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@kernel/naming-report-site/pyhost/";
   const FAST = [MIRRORS[1], MIRRORS[3]];
   const SLOW = [MIRRORS[0], MIRRORS[2]];
   const T_BOOT_CDN = 60000;
@@ -176,7 +182,7 @@ def _run(q):
       /* P180 第三刀：站内自带的请求一律原样放行。
          不这么做会死循环式空转：indexURL 已经是 pyhost/，shim 却把它的 wasm 又改去公网镜像，
          而公网那份 stdlib 正被 CORS 拒——实测线上卡在「加载计算内核」100 秒、始终不 ready。 */
-      if (hit === SELF_BASE || hit === LOCAL_ABS) return orig(input, init);
+      if (hit === SELF_BASE || hit === LOCAL_ABS || hit === SELF_CDN) return orig(input, init);
       const name = u.slice(hit.length).split("?")[0];
       let last = null;
       for (const b of basesFor(name)) {
@@ -251,7 +257,8 @@ def _run(q):
     const forced = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
     const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
       location.protocol === "file:";
-    let cands = isLocal ? [LOCAL_BASE, SELF_IDX].concat(FAST, SLOW) : [SELF_IDX].concat(FAST, SLOW, [LOCAL_BASE]);
+    let cands = isLocal ? [LOCAL_BASE, SELF_CDN, SELF_IDX].concat(FAST, SLOW)
+      : [SELF_CDN, SELF_IDX].concat(FAST, SLOW, [LOCAL_BASE]);
     if (forced === "cdn1") cands = [REMOTE[0], SELF_IDX, LOCAL_BASE].concat(REMOTE.slice(1));
     if (forced === "cdn2") cands = [REMOTE[1], SELF_IDX, LOCAL_BASE].concat([REMOTE[0], REMOTE[2]]);
     if (forced === "local") cands = [LOCAL_BASE, SELF_IDX].concat(REMOTE);
@@ -261,7 +268,9 @@ def _run(q):
     let curBase = "";
     for (let i = 0; i < cands.length; i++) {
       const base = cands[i];
-      const label = base === SELF_IDX ? "站内自带" : (base.startsWith("http") ? "公网镜像 " + (i + 1) : "本地");
+      const label = base === SELF_IDX ? "站内自带"
+        : base === SELF_CDN ? "本站镜像（jsDelivr 加速）"
+        : (base.startsWith("http") ? "公网镜像 " + (i + 1) : "本地");
       try {
         step("检查计算内核来源（" + label + "）…");
         await probe(base, label);
@@ -269,14 +278,14 @@ def _run(q):
         installMirrorShim();
         if (typeof global.loadPyodide !== "function") {
           let okLoader = false;
-          for (const b of [SELF_IDX].concat(MIRRORS)) {
+          for (const b of [SELF_CDN, SELF_IDX].concat(MIRRORS)) {
             try { await injectScript(b + "pyodide.js", T_LOADER); okLoader = true; break; }
             catch (e) { step("装载器没取到，换下一个源…"); }
           }
           if (!okLoader) throw new Error("pyodide.js 在所有镜像都没取到");
         }
         py = await withTimeout(global.loadPyodide({ indexURL: base }),
-          base === SELF_IDX ? T_BOOT : T_BOOT_CDN,
+          (base === SELF_IDX || base === SELF_CDN) ? T_BOOT : T_BOOT_CDN,
           "内核下载超时（" + label + "）");
         curBase = base;
         break;
