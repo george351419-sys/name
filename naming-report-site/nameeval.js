@@ -172,23 +172,23 @@
     ];
     if (fsN && msN) {
       items.push(
-        ["财帛宫", "父格＋母格＋名＋字，看财帛", fsN + msN + gSt, W_PT_CORE, "core", "父格＋母格＋名＋字"],
-        ["配偶", "母亲姓＋自己属相", msN + zn, W_PT_SEX, female ? "sexcore" : "one", "母亲姓＋自己属相"],
-        ["事业宫", "父格＋母格＋名＋字＋自己属相，看事业", fsN + msN + gSt + zn, W_PT_SEX,
+        ["财帛宫", "看财帛与家底", fsN + msN + gSt, W_PT_CORE, "core", "父格＋母格＋名＋字"],
+        ["配偶", "看婚姻（配偶宫）", msN + zn, W_PT_SEX, female ? "sexcore" : "one", "母亲姓＋自己属相"],
+        ["事业宫", "看事业与志向", fsN + msN + gSt + zn, W_PT_SEX,
           female ? "one" : "sexcore", "父格＋母格＋名＋字＋自己属相"],
-        ["父亲", "父亲姓＋父亲属相", fsN, W_PT_HALF, "half", "父亲姓＋父亲属相"],
-        ["母亲", "母亲姓＋母亲属相", msN, W_PT_HALF, "half", "母亲姓＋母亲属相"],
-        ["长辈", "父亲姓＋母亲姓，看与长辈的缘分", fsN + msN, W_PT_HALF, "half", "父亲姓＋母亲姓"],
-        ["兄弟", "父亲姓＋自己名", fsN + m1St, W_PT_HALF, "half", "父亲姓＋自己名"],
-        ["姊妹", "母亲姓＋自己名", msN + m1St, W_PT_HALF, "half", "母亲姓＋自己名"],
-        ["兄妹", "父亲姓＋母亲姓＋自己名", fsN + msN + m1St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己名"],
-        ["同事", "自己属相＋自己名", zn + m1St, W_PT_HALF, "half", "自己属相＋自己名"],
-        ["儿子", "父亲姓＋自己字", fsN + g2St, W_PT_HALF, "half", "父亲姓＋自己字"],
-        ["女儿", "母亲姓＋自己字", msN + g2St, W_PT_HALF, "half", "母亲姓＋自己字"],
-        ["长辈与子女", "父亲姓＋母亲姓＋自己字", fsN + msN + g2St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己字"],
-        ["自己与孩子", "自己属相＋自己字", zn + g2St, W_PT_HALF, "half", "自己属相＋自己字"],
-        ["异性缘", "父亲姓＋母亲姓＋自己属相", fsN + msN + zn, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己属相"],
-        ["情人", "父亲姓＋自己属相", fsN + zn, W_PT_HALF, "half", "父亲姓＋自己属相"]);
+        ["父亲", "看父亲的助力与缘分", fsN, W_PT_HALF, "half", "父亲姓＋父亲属相"],
+        ["母亲", "看母亲的助力与缘分", msN, W_PT_HALF, "half", "母亲姓＋母亲属相"],
+        ["长辈", "看与长辈的缘分", fsN + msN, W_PT_HALF, "half", "父亲姓＋母亲姓"],
+        ["兄弟", "看兄弟（同性同辈）缘分", fsN + m1St, W_PT_HALF, "half", "父亲姓＋自己名"],
+        ["姊妹", "看姊妹（异性同辈）缘分", msN + m1St, W_PT_HALF, "half", "母亲姓＋自己名"],
+        ["兄妹", "看兄弟姐妹整体缘分", fsN + msN + m1St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己名"],
+        ["同事", "看同事、平辈的助力", zn + m1St, W_PT_HALF, "half", "自己属相＋自己名"],
+        ["儿子", "看儿子的缘分", fsN + g2St, W_PT_HALF, "half", "父亲姓＋自己字"],
+        ["女儿", "看女儿的缘分", msN + g2St, W_PT_HALF, "half", "母亲姓＋自己字"],
+        ["长辈与子女", "看长辈对子女的照拂", fsN + msN + g2St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己字"],
+        ["自己与孩子", "看自己与孩子的相处", zn + g2St, W_PT_HALF, "half", "自己属相＋自己字"],
+        ["异性缘", "看异性缘厚薄", fsN + msN + zn, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己属相"],
+        ["情人", "看感情／桃花", fsN + zn, W_PT_HALF, "half", "父亲姓＋自己属相"]);
     }
     const rd = dz(gSt), rdw = DZWX[rd], rb = bg(gSt);
     const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
