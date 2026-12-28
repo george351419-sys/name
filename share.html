@@ -80,7 +80,7 @@ body.hasbar{padding-bottom:150px}
    静态托管对同一 IP 的并发请求会随机 503，而这些脚本加起来 700KB，
    一次页面加载要连要三个，撞上的概率不低。本地打开时仍读同目录。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-89/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-90/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -92,15 +92,22 @@ body.hasbar{padding-bottom:150px}
 })();
 </script>
 <script>
+/* P181：与 index.html 同一条教训——兜底不再用 document.write（解析完再写会清空整页），
+   改成 appendChild 补脚本；补不上只提示，不静默半死。 */
 (function () {
   var miss = [];
   if (typeof window.DATA === "undefined") miss.push("data.js?v=2.31.37");
   if (typeof window.APP === "undefined") miss.push("app.js?v=2.31.37");
   if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.31.37");
-  if (miss.length) {
-    var CDN2 = window.__CDN || "";   /* P181：主路径已同源，这一步走镜像 */
-    document.write(miss.map(function (f) { return '<script src="' + CDN2 + f + '"><\/script>'; }).join(""));
-  }
+  window.__MISSING = miss;
+  if (!miss.length) return;
+  var CDN2 = window.__CDN || "";
+  miss.forEach(function (f) { var el = document.createElement("script"); el.src = CDN2 + f; el.async = false; document.head.appendChild(el); });
+  var tip = document.createElement("div");
+  tip.style.cssText = "margin:12px auto;max-width:640px;padding:12px 14px;border:1px solid #e6b8b8;border-radius:10px;background:#fff7f7;font:14px/1.7 system-ui,sans-serif";
+  tip.innerHTML = "<b>有脚本没加载到：" + miss.join("、") + "</b><br>正在从备用源重取；若一直这样，刷新一下即可。";
+  document.addEventListener("DOMContentLoaded", function () { if (document.body) document.body.insertBefore(tip, document.body.firstChild); });
+  if (document.body && document.readyState !== "loading") document.body.insertBefore(tip, document.body.firstChild);
 })();
 </script>
 <script>
