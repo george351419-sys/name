@@ -133,6 +133,12 @@ def _run(q):
   const SELF_BASE = (() => {
     try { return new URL("pyhost/", location.href).href; } catch (e) { return ""; }
   })();
+  /* P180 第二刀：光让 shim 改地址不够——实测线上 stdlib 与 wasm 的请求根本不走 window.fetch
+     （puppeteer 抓到的还是 npmmirror 直连），「小文件自托管」在线上一次都没生效。
+     改成把 pyhost/ 直接当 indexURL：让 pyodide 用它自己的方式取，同源、不吃任何跨域限制。
+     代价是首次要把完整 13MB 从 Pages 拉下来（实测同源 2.3MB 约 1.5—2.5 秒），比「偶发 88 秒
+     甚至一直转圈」可预期；缓存过之后二次打开仍是 1 秒级。 */
+  const SELF_IDX = "pyhost/";
   const LOCAL_ABS = (() => {
     try { return new URL(LOCAL_BASE, location.href).href; } catch (e) { return ""; }
   })();
@@ -232,16 +238,17 @@ def _run(q):
     const forced = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
     const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
       location.protocol === "file:";
-    let cands = isLocal ? [LOCAL_BASE].concat(REMOTE) : REMOTE.concat([LOCAL_BASE]);
-    if (forced === "cdn1") cands = [REMOTE[0], LOCAL_BASE].concat(REMOTE.slice(1));
-    if (forced === "cdn2") cands = [REMOTE[1], LOCAL_BASE].concat([REMOTE[0], REMOTE[2]]);
-    if (forced === "local") cands = [LOCAL_BASE].concat(REMOTE);
+    let cands = isLocal ? [LOCAL_BASE, SELF_IDX].concat(REMOTE) : [SELF_IDX].concat(REMOTE).concat([LOCAL_BASE]);
+    if (forced === "cdn1") cands = [REMOTE[0], SELF_IDX, LOCAL_BASE].concat(REMOTE.slice(1));
+    if (forced === "cdn2") cands = [REMOTE[1], SELF_IDX, LOCAL_BASE].concat([REMOTE[0], REMOTE[2]]);
+    if (forced === "local") cands = [LOCAL_BASE, SELF_IDX].concat(REMOTE);
+    if (forced === "self" || forced === "pyhost") cands = [SELF_IDX].concat(REMOTE);
 
     const tried = [];
     let curBase = "";
     for (let i = 0; i < cands.length; i++) {
       const base = cands[i];
-      const label = base.startsWith("http") ? "公网镜像 " + (i + 1) : "本地";
+      const label = base === SELF_IDX ? "站内自带" : (base.startsWith("http") ? "公网镜像 " + (i + 1) : "本地");
       try {
         step("检查计算内核来源（" + label + "）…");
         await probe(base, label);
@@ -249,7 +256,7 @@ def _run(q):
         installMirrorShim();
         if (typeof global.loadPyodide !== "function") {
           let okLoader = false;
-          for (const b of MIRRORS) {
+          for (const b of [SELF_IDX].concat(MIRRORS)) {
             try { await injectScript(b + "pyodide.js", T_LOADER); okLoader = true; break; }
             catch (e) { step("装载器没取到，换下一个源…"); }
           }
