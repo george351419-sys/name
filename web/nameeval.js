@@ -187,10 +187,11 @@
         ["儿子", "看儿子的缘分", fsN + g2St, W_PT_HALF, "half", "父亲姓＋自己字"],
         ["女儿", "看女儿的缘分", msN + g2St, W_PT_HALF, "half", "母亲姓＋自己字"],
         ["长辈与子女", "看长辈对子女的照拂", fsN + msN + g2St, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己字"],
-        ["自己与孩子", "看自己与孩子的相处", zn + g2St, W_PT_HALF, "half", "自己属相＋自己字"],
         ["异性缘", "看异性缘厚薄", fsN + msN + zn, W_PT_HALF, "half", "父亲姓＋母亲姓＋自己属相"],
         ["情人", "看感情／桃花", fsN + zn, W_PT_HALF, "half", "父亲姓＋自己属相"]);
     }
+    /* P179：孩子属相＝出生年地支序数（输入端的出生日期就能定），所以要父母信息也一样算。 */
+    items.push(["孩子与其朋友", "看孩子与朋友的相处", zn + g2St, W_PT_HALF, "half", "孩子属相＋自己字"]);
     const rd = dz(gSt), rdw = DZWX[rd], rb = bg(gSt);
     const rs = star(rb, rb), rsw = rs ? rs[1] : "木";
     const out = [];

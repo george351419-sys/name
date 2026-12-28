@@ -342,6 +342,8 @@ def energy_points(surname_strokes: int, name_strokes: int, second_char_strokes: 
       女孩子「配偶」标为核心、「事业宫」标为同权 1 份；男孩子反过来。份数一样，只是标签不同。
     半份（W_PT_HALF＝0.5，要父母姓且都要有笔画才算，缺一个就整组不进分母）：
       天格、长辈（父格+母格）、异性缘（长辈+生肖）、情人（父格+生肖）。
+    P179：「自己与孩子」按用户要求去掉（它要看孙辈属相，本系统没有）；
+      「孩子与其朋友」＝孩子属相＋自己字，孩子属相就是出生年的地支序数，改为照算（0.5 份）。
       其中父格 = 父姓笔画+父生肖序数，母格同理（与 X 层 _scan_row 同一算式）。
     财帛宫／配偶／事业宫也要父母信息；没填时它们连分母都不进，只算 6 个核心 + 天格。
     """
@@ -387,14 +389,15 @@ def energy_points(surname_strokes: int, name_strokes: int, second_char_strokes: 
             ("女儿", "看女儿的缘分", ms_n + second_char_strokes, W_PT_HALF, "half", "母亲姓＋自己字"),
             ("长辈与子女", "看长辈对子女的照拂", fs_n + ms_n + second_char_strokes, W_PT_HALF, "half",
              "父亲姓＋母亲姓＋自己字"),
-            ("自己与孩子", "看自己与孩子的相处", zodiac_num + second_char_strokes, W_PT_HALF, "half",
-             "自己属相＋自己字"),
             ("异性缘", "看异性缘厚薄", fs_n + ms_n + zodiac_num, W_PT_HALF, "half",
              "父亲姓＋母亲姓＋自己属相"),
             ("情人", "看感情／桃花", fs_n + zodiac_num, W_PT_HALF, "half", "父亲姓＋自己属相"),
         ]
-        # 孩子与其朋友 = 孩子属相＋自己字：本系统只知道自己属相，孩子属相无从得知 → 明确算不了
-        # （见 SKIP_NOTE，不进分母）。
+    # P179：「孩子与其朋友＝孩子属相＋自己字」现在能算了——孩子属相不用另外问，
+    # 它就是输入端那个出生日期算出来的生肖（zodiac_num）。它只要名字与属相，不要父母信息，
+    # 所以放在 if 之外，没填父母姓也照算。
+    items.append(("孩子与其朋友", "看孩子与朋友的相处", zodiac_num + second_char_strokes,
+                  W_PT_HALF, "half", "孩子属相＋自己字"))
 
     pts = []
     for key, meaning, value, w, role, formula in items:
@@ -488,7 +491,7 @@ def _scan_row(x: int, s_st: int, zn: int,
     核心 6 点（天/人/财/灵/总/机缘）各算 1 份；能算的「关系点」各算 0.5 份；
     再叠一条九星吉凶轴（每点的九星与人格九星比五行）占总分 0.2。
     关系点要父母姓：填了才算，没填就不进分母（不是算 0）。
-    依赖「名首／末字」的关系点（兄弟／姊妹／儿子／女儿／同事／自己与孩子…）在 X 层
+    依赖「名首／末字」的关系点（兄弟／姊妹／儿子／女儿／同事／孩子与其朋友…）在 X 层
     还没拆名，算不了 —— 它们到拆分层／单名打分才补。
     """
     defs = [("天格", s_st), ("人格", x), ("财格", s_st + x), ("灵格", zn),
