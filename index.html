@@ -522,7 +522,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
       <div><label>性别</label><select id="sex"><option value="female">女</option><option value="male">男</option></select></div>
       <div><label>出生日期</label><input id="date" type="date" value="2026-12-21"></div>
       <div><label>出生时间</label><input id="time" type="time" value="10:00"></div>
-      <div><label>父姓 <span style="color:#cc3f2f">*</span></label><input id="fsurname" maxlength="2" placeholder="如 陈"></div>
+      <div><label>父姓 <span style="color:#cc3f2f">*</span> <span class="mini">默认同孩子姓，可改</span></label><input id="fsurname" maxlength="2" placeholder="默认同孩子姓，可改"></div>
       <div><label>母姓 <span style="color:#cc3f2f">*</span></label><input id="msurname" maxlength="2" placeholder="如 王"></div>
       <div><label>父生肖 <span class="mini">（可不填）</span></label><select id="fzod">
         <option value="">不填</option><option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option>龙</option><option>蛇</option>
@@ -599,9 +599,9 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
             <input id="dialect" type="range" min="0" max="20" step="1" value="0" class="rng">
             <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判；没有「建议值」——那个数没有外部出处"></div>
             <div class="mini note" id="surnote"></div></div>
-          <div class="wide"><label>字形（五格·梅花）权重 <b id="swv">0.15</b> <span class="mini">（默认 15%，可拖到 0 关掉；最高 20%）</span></label>
-            <input id="shapew" type="range" min="0" max="20" step="1" value="15" class="rng">
-            <div class="mini" id="shapetip">用你指定的 NameEvaluation 那套：天格＝姓、人格＝名＋字、地格＝字、财格＝姓+名+字、灵格＝生肖、总格＝姓+名+字+生肖，外加梅花易数本卦/互卦/变卦三阶段。拖大它，其余六项等比让出预算。每一项的吉凶与得分，在单名详情的「字形怎么算」那张表里逐条列着。</div></div>
+          <div class="wide"><label>字形（五格·梅花）权重 <b id="swv">0.20</b> <span class="mini">（默认 20%，可往下拖到 0 关掉；上限 20%）</span></label>
+            <input id="shapew" type="range" min="0" max="20" step="1" value="20" class="rng">
+            <div class="mini" id="shapetip">用你指定的 NameEvaluation 那套：天格＝姓、人格＝名＋字、地格＝字、财格＝姓+名+字、灵格＝出生年份的地支序数、总格＝姓+名+字+属相，外加梅花易数本卦/互卦/变卦三阶段。拖大它，其余六项等比让出预算。每一项的吉凶与得分，在单名详情的「字形怎么算」那张表里逐条列着。</div></div>
           <div class="wide"><label>五行契合权重 <b id="ewv">0.00</b> <span class="mini">（默认 0＝不进分；想让它进分再拖，最高 0.05）</span></label>
             <input id="elemw" type="range" min="0" max="5" step="1" value="0" class="rng">
             <div class="mini" id="elemtip">这一项只看「名字里的字属五行，跟命理喜用贴不贴」，实测在同一批候选里只差 0.07，拖高它基本只是整体平移。真正吃方差的是「喜用覆盖」——它一直都在算，不受这个滑杆影响。</div></div>
@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">168 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">169 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -879,6 +879,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <b>166. 对比表先说清「分数怎么算的」：每个名字逐项列「得分 × 权重 ＝ 贡献」再小计对账（原来的地格／财格／梅花等逐格对比整段保留在下面）；五行契合从固定 10 个点里退出，默认 0＝不进分、可拖到 0.05；字形默认从 5% 提到 15%（上限放到 20%），单名详情另开一张「字形怎么算」表，把七格与三卦的吉凶、得分逐条写明。</b><span class="mini" style="color:#8b95a6"><b>① 对比表为什么要在最上面</b>：勾三五个名字一起看时，人真正想比的是「差的那 0.001 从哪来」，而原来的表只有地格／财格／灵格／总格／梅花这些<b>不进总分</b>的逐格数——看完了还不知道分怎么来的。现在第一段就是分数拆解：五行／覆盖／顺口／字质／字形／雅度／稀缺／搭配（方言、无定向罚、爆款降权按需），每格写「0.950 × 18.7% ＝ 0.178」，最后一行「小计」把各项贡献相加，与「总分」的差在 ±0.002 内写「对得上」、超出就写「对不上＋差多少」。算小计的权重取的是<b>同一个函数</b>（页面总分用的那把尺），不是另写一份。<b>② 五行契合降权到你指定的位置</b>：它原来占固定 10 个百分点，实测在候选集里只差 0.07（给再高也只是整体平移），现在默认 0＝不进分，高级设置里给了滑杆，最高 0.05。剩下六项按原比例把 100 重新摊回去（覆盖 22／雅度 27／顺口 24／字质 14／稀缺 6／搭配 7），相对份额一点没变。<b>③ 字形从 5% 到 15%</b>：上限同时从 5% 放到 20%，滑杆默认停在 15%。<b>④ 字形逐格表</b>：单名详情里「这个分怎么算出来的」下面多一块，上半张是七格（天格／人格／地格／财格／灵格／总格／机缘宫）各写「数／吉凶／得分／与人格的地支关系／九星」，下半张三卦（本／互／变）各写「体→用／生克／吉凶／0.7×生克分＋0.3×卦象档 ＝ 本阶段分」，末尾写「能量＝七格平均、梅花＝三卦平均、字形＝两者各一半」并逐条对账。<b>边界（写清楚，不粉饰）</b>：吉凶换分数（大吉1.0／吉0.8／小吉0.6／小凶0.3／凶0.3／大凶0）是本仓库自己补的，原仓库只给吉凶档；<b>小凶与凶同分</b>；父母／配偶／财帛宫／事业宫那 17 个点没有父母数据，一律<b>不算</b>，不是算成吉；五行默认 0 之后「整名走忌」的硬门槛仍在（不看权重、只看字有没有整体偏忌），所以会出现「不计分但仍在筛」——这是故意的，门槛管的是「别推荐明显不对的名字」，不是打分。分数会整体变化：同一盘同一批候选，字形从 5% 抬到 15% 后名次会重排，旧分享链接里的分数是按旧权重冻结的，不会跟着变。</span><br>
     <b>167. 字形那一分整个摊开了：能量从「7 格普通平均」改成「按份数加权平均」——核心 7 格各 2 份，填了父姓母姓＋父母生肖才有的 6 个关系点各 0.5 份；单名详情的字形表加「含义／份数」两列、按核心/关系分节、小计写成 Σ(得分×份数)÷份数；勾选对比第②段从「5 格＋梅花卦名」改成逐格对比（7 核心＋6 关系＋能量小计＋三卦逐卦＋梅花小计＋字形分与贡献）；「整名走忌」门槛与那句「17 个点一律不算」都改成了白话。</b><span class="mini" style="color:#8b95a6"><b>① 你问的第 4 条（能量为什么只有 7 格、财帛宫/事业宫/夫妻宫去哪了）</b>：原来只算天格／人格／地格／财格／灵格／总格／机缘宫这 7 个，是因为另 6 个（长辈／异性缘／情人／配偶／财帛宫／事业宫）<b>要父母信息</b>——父格＝父姓笔画＋父生肖序数、母格同理（与笔画带扫描那条算式完全一样）。现在填了父姓母姓与父母生肖就补进这 6 个，各 <b>0.5 份</b>；核心 7 格各 <b>2 份</b>，能量＝Σ(得分×份数)÷总份数。份数就是系数：核心格说话算两份、关系格半份，因为后者是从父母那边推的远处关系。<b>② 没填父母信息时分数一字不动</b>：13 个格的份数都相同（2 份）时，加权平均退回普通平均——16 例逐例对账平均差 +0.0000，历史分享码里的分数不会漂。<b>③ 那句「17 个点一律不算」改成人话</b>：17 是<b>原仓库 NameEvaluation 那张表的点数</b>（其中 6 个要父母姓与父母生肖），本引擎核心能算 7 个、填了父母信息再补 6 个，不是「有 17 个格被丢掉」；没填的那 6 个<b>不进分母，不是按 0 分算</b>——按 0 分算会把没填数据的名字冤枉低一截。<b>④ 对比表第②段</b>：现在逐行是 7 个核心格（数·吉凶（地支关系）＋得分／份数）、6 个关系点、能量（加权，写出 Σ 算式与份数总数）、梅花三卦逐卦（卦·吉凶、体→用、生克、本阶段分）、梅花（三卦平均）、字形分＝（能量＋梅花）÷2 及乘权重后的贡献。<b>⑤ 「整名走忌」门槛</b>：每个字先有权重（喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15），名的两字取平均 <b>&lt; 0.5 就直接不进候选</b>；它不看权重滑杆，所以五行契合拖到 0 也照拦（门槛管「别推荐明显不对的名字」，不是打分），凑不够时自动放宽并在名单里标出来——门槛下拉下面现在有一句白话把这事写清。<b>边界</b>：填了父母信息的名字分数会与旧版不同（这是新增数据带来的变化，不是漂移）；父母生肖用「子鼠=1…亥猪=12」的地支序数，是项目自定口径。</span><br>
     <b>168. 按你给的两张算式表重做：那 24 个点全部摊开算（23 个能算、1 个明写算不了），吉凶折分改成小凶 0.4／凶 0.2，「整名走忌」右上角加一个 * 点开看解释。</b><span class="mini" style="color:#8b95a6"><b>① 点数从 13 变成 23</b>：按「整体计算公式」那张表，核心 6 格（人格＝名+字、地格＝字、财格＝姓+名+字、灵格＝出生年份、总格＝姓+名+字+属相、机缘宫＝属相+名+字）与财帛宫（父姓+母姓+名+字）、配偶宫（母姓+自己属相）、事业宫（财帛宫数+自己属相）<b>各 1 份</b>；父母与手足 6 个（父亲、母亲、长辈、兄弟＝父姓+自己名、姊妹、兄妹）、子女与旁支 5 个（儿子＝父姓+自己字、女儿、长辈与子女、自己与孩子、同事＝自己属相+自己名）与天格、异性缘、情人<b>各 0.5 份</b>。「孩子与其朋友＝孩子属相＋自己字」<b>算不了</b>——孩子属相本系统没有，与以前一样不进分母，不按 0 分算。<b>② 名和字是两个量</b>：字＝第二字（＝地格），名＝名首（名+字−字），所以「兄弟＝父姓＋自己名」用的是名首笔画、「儿子＝父姓＋自己字」用的是末字笔画，不再混成一个数。<b>③ 单名详情与勾选对比都是逐格摊开</b>：每行写「算式（照你那两张表 · 数 · 吉凶（与人格的地支关系）· 得分 · 份数）」，再按核心／财帛宫配偶事业宫／父母与手足／子女与旁支／半份其余分节，末行 Σ(得分×份数)÷总份数；对比表第②段同一套行序，逐名对比。<b>④ 吉凶折分</b>：大吉 1.0／吉 0.8／小吉 0.6／<b>小凶 0.4</b>／<b>凶 0.2</b>／大凶 0——「小凶与凶同分 0.3」作废；X 层的九星轴与地格刑冲合害表同步换档，两端（Python／JS）逐字一致。<b>⑤ 「整名走忌」不用再挤在表单里</b>：候选「候选 N 个」右上角一颗 <b>*</b>，点开才是解释（字权重 1.0/0.8/0.7/0.30/−0.4/0.15、两字平均 &lt;0.5 不进候选、不看五行滑杆、凑不够自动放宽）；高级设置里那行说明也改成点 * 才展开。<b>边界</b>：<b>灵格</b>你表里写「出生年份」，本版取的是出生年的地支序数 1—12——直接把 2026 这种年份原值丢进来，会让「与人格比地支五行」这条口径失效（2026%12 会变成酉＝鸡，与实际属相马不符），所以取序数；<b>这条你已确认是对的</b>。<b>对账</b>：带父母信息 23 个点逐例与引擎一致（陶×璐梅：能量 0.506、字形 0.421，两端同值）；不带父母 16 例仍为 +0.0000。</span><br>
+    <b>169. 三件你点名要改的：X 层系数跟能量层统一、默认比例按你给的七项重排、孩子姓填完自动带出父姓。</b><span class="mini" style="color:#8b95a6"><b>① X 层不再「核心 2 份」</b>：扫描层原来 6 个核心点各 2 份、6 个关系点各 0.5 份，同一套「份数」在两个层里意义不一样（能量层核心是 1 份）。现在统一成<b>核心 1 份／关系 0.5 份</b>，九星轴仍占 0.2；因为分母一起变小，关系点的分量自然从「半份对两份」变成「半份对一份」，<b>X 分对父母信息的敏感度比以前更高</b>——填了父母姓的名字，X 分变动比旧版更明显。表头 tooltip、列说明、报告里那句「各 2 份」全部同步改口，Python 与 JS 两侧同一个常数。<b>② 默认比例照你给的七项重排</b>：喜用覆盖 20／顺口 20／字质 10／雅度 20／稀缺 5／搭配 5，字形 20——<b>正好 100</b>。实现上把 <code>PROP_SUM</code> 从 100 改成 80（六项之和），这样 rest＝1−方言−字形−五行＝0.80 时，每一项落在 20/80×0.80＝<b>0.20</b> 这种整数点上，<b>页面写的 20% 就是真权重</b>，不再是「缩放后大概对上」。字形默认从 15% 抬到 20%（与上限同档，仍可往下拖到 0 关掉）；五行契合仍是 0%、上限 5%，不进你这份表。<b>③ 父姓自动带出</b>：孩子姓一改，父姓若空着、或还等于上次自动填的值，就跟着写成同一个姓；<b>用户自己改过就不再覆盖</b>（填「陈」不会因为再动一下孩子姓又被改回去），首屏若父姓为空也会先带一次。父姓标签旁加一句「默认同孩子姓，可改」。<b>为什么权重一动就得重跑全链</b>：<code>score_golden</code> 36 例、22 项一致性锚点、口径页的 0.20／0.10／0.05 与打印页数断言都咬着这些数，改完必须整套重生成——本版已重跑并逐项通过。<b>边界</b>：这次权重调整会让<b>所有历史分数整体变化</b>（尤其雅度与字质交换了 7 个百分点），旧分享码里的数是旧权重的数，不会跟着重算；X 层系数变化同理，只影响新版生成的 X 分。</span><br>
 </div>
     </details>
   </div>
@@ -911,7 +912,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-78/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-79/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1064,13 +1065,29 @@ $("dialect").oninput = () => {
   $("surname").addEventListener("input", _surSync);
   _surSync();
 $("dupw").oninput = () => { $("dpw").textContent = (parseInt($("dupw").value, 10) / 100).toFixed(2); };
-/* P139/P174：字形滑杆 0—20%（默认 15%），五行滑杆 0—5%（默认 0＝不进分），与方言同一套「用户可调档」规矩。 */
+/* P139/P174：字形滑杆 0—20%（P178 默认 20%），五行滑杆 0—5%（默认 0＝不进分），与方言同一套「用户可调档」规矩。 */
 $("shapew").oninput = () => {
   const v = parseInt($("shapew").value, 10) / 100;
   $("swv").textContent = v.toFixed(2);
   $("swv").title = v ? "五格·梅花进分 " + v.toFixed(2) + "，其余六项等比让出" : "0＝这套算法不进分";
 };
 $("shapew").oninput();
+/* P178：孩子姓填好后自动把父姓带过去——只在父姓还空着、或还等于上次自动值时才写，
+   用户自己改过就不再覆盖（避免"我填了陈又被改回陶"）。*/
+(function fatherSurnameAuto() {
+  const sEl = $("surname"), fEl = $("fsurname");
+  if (!sEl || !fEl) return;
+  let lastAuto = "";
+  const sync = () => {
+    const sv = (sEl.value || "").trim();
+    if (!sv) return;
+    const fv = (fEl.value || "").trim();
+    if (!fv || fv === lastAuto) { fEl.value = sv; lastAuto = sv; }
+  };
+  sEl.addEventListener("input", sync);
+  sEl.addEventListener("change", sync);
+  sync();
+})();
 $("elemw").oninput = () => {
   const v = parseInt($("elemw").value, 10) / 100;
   $("ewv").textContent = v.toFixed(2);
@@ -1603,7 +1620,7 @@ $("go").onclick = () => {
     const bi = list.band;
     const MODE_CN = { off: "关（不按笔画筛）", prefer: "带内优先（只排序）", only: "开（只看带内）" };
     const cmp = `${list.length} 个里带内 ${bi.hitPicked == null ? 0 : bi.hitPicked} 个`;
-    const tail = "扫描层只用 7 个能量点里的 6 个核心点（地格不参与，它要拆到名/字才有），另按 2 份／0.5 份加权并叠九星轴 0.2（P147）。";
+    const tail = "扫描层只用 7 个能量点里的 6 个核心点（地格不参与，它要拆到名/字才有），核心点与关系点统一按 1 份／0.5 份加权并叠九星轴 0.2（P178）。";
     if (bi.pairs && bi.pairs.length) {
       /* P144：带子细化到「名几画＋字几画」，直接把这一串写在开关下面 */
       $("bandnote").innerHTML = `本次推荐带：<b>${bi.pairs.map(p => `名 ${p[0]}＋字 ${p[1]}（X=${p[0] + p[1]}）`).join("、")}</b>；` +
@@ -1822,7 +1839,7 @@ $("go").onclick = () => {
       <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th>
         <th class="thax" data-tip="名＋字总笔画，拆分层的入口数（P156 起单独一列）">笔画 X</th>
         <th class="thax" data-tip="每个字的五行 + 踩没踩中你的喜用：✓＝喜用（深色为首用、浅色为次用／第三）、✗慎＝慎用、✗＝忌、无标记＝中性；姓不在名池时按康熙笔画数理">五行·喜用</th>
-        <th class="thax sortable" data-sort="xs" title="点这里按 X 分排（6 个核心点各 2 份＋6 个关系点各 0.5 份＋九星轴 0.2）">X 分<span class="caret"></span></th>
+        <th class="thax sortable" data-sort="xs" title="点这里按 X 分排（6 个核心点各 1 份＋6 个关系点各 0.5 份＋九星轴 0.2）">X 分<span class="caret"></span></th>
         <th class="thax sortable" data-sort="di" title="点这里按地格排（地格＝名末字笔画，与人格比合冲；全表唯一随怎么拆而变的格）">地格<span class="caret"></span></th>
         <th class="thax sortable" data-sort="pl" title="点这里按梅花排（本卦→互卦→变卦，7 成体用生克＋3 成卦象）">梅花<span class="caret"></span></th>
         <th class="thax" data-tip="喜用契合（五行）／雅度（字义）／顺口（音韵）——这三项是真正能拉开差距的">喜用·雅·顺</th>
@@ -2493,7 +2510,7 @@ function axBlock(s, axis) {
         <span>X 分 <b>${r.score.toFixed(3)}</b></span>
         <span>五行加权 <b>${r.w5.toFixed(3)}</b></span><span>九星轴 <b>${r.nine.toFixed(3)}</b></span>
       </div>
-      <div class="mini" style="margin-bottom:6px">X 分＝0.8×（6 个核心点各 2 份＋6 个关系点各 0.5 份的加权平均）＋0.2×（九星吉凶平均）。
+      <div class="mini" style="margin-bottom:6px">X 分＝0.8×（6 个核心点各 1 份＋6 个关系点各 0.5 份的加权平均）＋0.2×（九星吉凶平均）。
         吉凶档换算：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.4／凶 0.2／大凶 0——<b>这套换算是本仓库补的，原算法只给吉凶档、没给分</b>。
         「份」这一列就是权重：核心点 2、关系点 0.5（关系点要父母姓笔画才算）。</div>
       <table><thead><tr><th>点</th><th>数</th><th>吉凶</th><th>份</th><th>九星</th></tr></thead><tbody>${rows}</tbody></table>
@@ -2684,7 +2701,7 @@ function scoreBreakHTML(s) {
   const p = s.parts || {};
   const chars = [...s.given].map(c => APP.MAP[c] || {});
   const wd = CURRENT.dialect || 0;
-  const ws = (CURRENT.shapeW == null ? 0.15 : CURRENT.shapeW);
+  const ws = (CURRENT.shapeW == null ? 0.20 : CURRENT.shapeW);
   const we = (CURRENT.elementW == null ? 0 : CURRENT.elementW);
   const W = APP.weightsOf(wd, ws, !!CURRENT.dropCov, we);
   const prof = CURRENT.prof || {};
