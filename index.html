@@ -504,7 +504,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <div id="boot"><div class="box">
   <div class="spin"></div>
   <div id="bootmsg">正在准备计算内核…</div>
-  <div class="mini"><span id="bootsec">已等 0 秒</span> · 首次 6—60 秒（看网速）；之后走浏览器缓存，再开近乎秒开</div>
+  <div class="mini"><span id="bootsec">已等 0 秒</span> · 首次十几秒到一分钟（13MB，看网速，会自己挑最快的源）；之后走浏览器缓存，再开近乎秒开</div>
 </div></div>
 
 <div class="wrap">
@@ -594,7 +594,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
               <label><input type="checkbox" class="wx2" value="无定向">无定向</label>
             </div>
             <div class="mini note" id="wxnote"></div></div>
-          <div class="wide"><div class="mini note" id="fsnote">父母姓已经挪到上面主表单，改成<b>必填</b>：它不只影响推荐笔画带，还决定「配偶／财帛宫／事业宫」三项算不算得出来——填了这三个点才有数，不填永远是「—」。<b>填了可能改变推荐笔画带</b>（X 层会把<b>长辈／异性缘／情人／配偶／财帛宫／事业宫</b>这 6 个关系点各按 <b>0.5 份</b>算进去）。「父亲／母亲」要父母生肖、「兄弟／姊妹／子女」要拆到名首与末字，这一层算不了。</div></div>
+          <div class="wide"><div class="mini note" id="fsnote">父母姓已经挪到上面主表单，改成<b>必填</b>：它不只影响推荐笔画带，还决定「配偶／财帛宫／事业宫」三项算不算得出来——填了这三个点才有数，不填永远是「—」。<b>填了可能改变推荐笔画带</b>（X 层会把<b>配偶／财帛宫／事业宫</b>按 <b>1 份</b>、<b>长辈／异性缘／情人</b>按 <b>0.5 份</b>算进去——与单名详情那张份数表同一个口径）。「父亲／母亲」要父母生肖、「兄弟／姊妹／子女」要拆到名首与末字，这一层算不了。</div></div>
           <div class="wide"><label>粤语方言权重 <b id="dwv">0.00</b> <span class="mini">（默认 0＝不进分，粤语区自己拖上来）</span></label>
             <input id="dialect" type="range" min="0" max="20" step="1" value="0" class="rng">
             <div class="mini" id="dnote" title="撞一次忌讳音（完全同音）扣 0.5×权重；异调近音不判；没有「建议值」——那个数没有外部出处"></div>
@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">171 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">172 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -882,6 +882,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
     <b>169. 三件你点名要改的：X 层系数跟能量层统一、默认比例按你给的七项重排、孩子姓填完自动带出父姓。</b><span class="mini" style="color:#8b95a6"><b>① X 层不再「核心 2 份」</b>：扫描层原来 6 个核心点各 2 份、6 个关系点各 0.5 份，同一套「份数」在两个层里意义不一样（能量层核心是 1 份）。现在统一成<b>核心 1 份／关系 0.5 份</b>，九星轴仍占 0.2；因为分母一起变小，关系点的分量自然从「半份对两份」变成「半份对一份」，<b>X 分对父母信息的敏感度比以前更高</b>——填了父母姓的名字，X 分变动比旧版更明显。表头 tooltip、列说明、报告里那句「各 2 份」全部同步改口，Python 与 JS 两侧同一个常数。<b>② 默认比例照你给的七项重排</b>：喜用覆盖 20／顺口 20／字质 10／雅度 20／稀缺 5／搭配 5，字形 20——<b>正好 100</b>。实现上把 <code>PROP_SUM</code> 从 100 改成 80（六项之和），这样 rest＝1−方言−字形−五行＝0.80 时，每一项落在 20/80×0.80＝<b>0.20</b> 这种整数点上，<b>页面写的 20% 就是真权重</b>，不再是「缩放后大概对上」。字形默认从 15% 抬到 20%（与上限同档，仍可往下拖到 0 关掉）；五行契合仍是 0%、上限 5%，不进你这份表。<b>③ 父姓自动带出</b>：孩子姓一改，父姓若空着、或还等于上次自动填的值，就跟着写成同一个姓；<b>用户自己改过就不再覆盖</b>（填「陈」不会因为再动一下孩子姓又被改回去），首屏若父姓为空也会先带一次。父姓标签旁加一句「默认同孩子姓，可改」。<b>为什么权重一动就得重跑全链</b>：<code>score_golden</code> 36 例、22 项一致性锚点、口径页的 0.20／0.10／0.05 与打印页数断言都咬着这些数，改完必须整套重生成——本版已重跑并逐项通过。<b>边界</b>：这次权重调整会让<b>所有历史分数整体变化</b>（尤其雅度与字质交换了 7 个百分点），旧分享码里的数是旧权重的数，不会跟着重算；X 层系数变化同理，只影响新版生成的 X 分。</span><br>
     <b>170. 天格单独列出来、孩子与其朋友改为照算、自己与孩子删掉。</b><span class="mini" style="color:#8b95a6"><b>① 天格一直在算，只是藏在了最后一节</b>：它是 0.5 份（只沾姓、不沾名），从 P176 起被排在「半份其余」那一组的末尾，很多人翻到「核心 6 格」就以为它没进分。这一版把它<b>紧跟核心组单独成节</b>，标题直接写「天格 · 0.5 份（＝姓；只沾姓、不沾名，所以算半份——它在能量里，只是不占整份）」，对比表那一节也改名「天格与其余关系点（各 0.5 份）」。份数没动、分数没动，只是把它从看不见的地方搬到看得见的地方。<b>② 「孩子与其朋友」其实算得了</b>：上一版写「要孩子属相，本系统没有」——<b>这句话是错的</b>。孩子属相不用另外问，它就是你在输入端填的出生日期算出来的生肖（`zodiac_num`，与灵格、总格用的是同一个数）。所以这一项＝孩子属相＋自己字，<b>照算、0.5 份</b>；它不需要父母信息，所以没填父姓母姓时也进分母。<b>③ 「自己与孩子」按你的要求删掉</b>：它要看孙辈属相，一般拿不到，留着只会白占一格。删掉后总数仍是 <b>23</b> 个格、总份数仍是 16.0——因为删掉的那 0.5 份正好被「孩子与其朋友」补回来。<b>④ 分母因此只在一个地方变</b>：不填父母姓时，可算的格从 7 个变成 8 个（多出「孩子与其朋友」），总份数 6.5→7.0，这类名字的能量会小幅变化；填了父母姓的名字是 23 个格、16.0 份，与上一版同分母，但因为「孩子与其朋友」替换了「自己与孩子」，两者算式相同（都是＋自己字），<b>实际数值也相同</b>——所以填了父母信息的分数一分不动。<b>边界</b>：孩子属相取的是出生年的地支序数（1—12），与灵格同一口径；若你改出生日期，这一项跟着变。</span><br>
     <b>171. 计算内核改成随站点同源发出（pyhost/），冷缓存访客不再卡在「准备计算内核」。</b><span class="mini" style="color:#8b95a6"><b>① 修的是什么</b>：P179 收尾实测发现 <code>registry.npmmirror.com</code> 的 <code>python_stdlib.zip</code>（2.29MB）已被 CORS 拒绝，浏览器侧报 <code>Failed to fetch</code>（不是以前那种 HTTP 451）；唯一还能取到它的 jsDelivr 同一份文件时快时慢（同一次测试里 <b>1.9 秒到 88 秒</b>）。结果是第一次打开站点的人点「生成」，可能几十秒不出东西、甚至一直停着。<b>② 第一版做法没成，写在前面</b>：先试的是「只把那两个小文件放站内、用 fetch 分流器改写地址」，上线后实测<b>一次都没生效</b>——puppeteer 抓到的 <code>python_stdlib.zip</code> 请求仍然是 npmmirror 直连。原因是 pyodide 取内核不走页面的 <code>window.fetch</code>，改写地址这条路对它无效。<b>③ 现在的做法</b>：把 <code>pyhost/</code> 直接当成内核的 indexURL（<code>pyodide.js / pyodide.asm.js / pyodide.asm.wasm / pyodide-lock.json / python_stdlib.zip / tzdata-2024.1…whl</code> 共 13MB 全在站内），同源、不吃任何跨域限制；公网镜像降为兜底，仍可用 <code>?src=cdn1</code> 手动切过去。<b>④ 版本对不对得上</b>：<code>tzdata-2024.1-py2.py3-none-any.whl</code> 的 sha256 与 lock 里那条 <code>ba5912f6…</code> 逐字一致，<code>python_stdlib.zip</code> 2,341,872 字节与官方包同尺寸，内核仍是 0.26.4，与仓库里那份 <code>lib/pyodide</code> 同一份文件拷过去。<b>⑤ 交换代价</b>：首次要把 13MB 从 Pages 拉下来（实测同源 2.3MB 约 1.5—2.5 秒），换来「可预期的十几秒」，而不再是「有时 6 秒、有时一直转圈」；缓存过之后二次打开仍是 1 秒级。站点因此比上一版多出 13MB 静态文件。<b>⑥ 另外顺手做的</b>：取源失败过一次的「源＋文件名」本页不再重试（403/404/451 与连接失败都记），pyodide 反复要标准库时不会每次都空等一轮超时。<b>⑦ 上线后又抓到第三个错</b>：第一版分流器会把「已经从站内取的请求」再改道去公网镜像，于是 indexURL 明明是 pyhost、wasm 却被送去 npmmirror，而那边 stdlib 正被 CORS 拒——实测线上卡在「加载计算内核」100 秒、页面始终不出候选。现在<b>同源请求一律原样放行</b>，分流器只对公网镜像生效。<b>⑧ 顺序试了两版，最后选了「站内打头」</b>：先按「快源先试」（jsDelivr→fastly→站内）上线实测——<b>jsDelivr 那一源 60 秒整没起来</b>（文件本身 2 秒就下完了，卡在内核初始化），然后换 fastly 继续等；而站内打头的上一版是 <b>66 秒成</b>。所以最终顺序改成 站内 pyhost → jsDelivr → fastly → npmmirror/bootcdn（后者 .zip 被 CORS 拒、只作尾巴），<b>站内 150 秒、公网源 60 秒</b>没成就换下一个。<b>⑨ 真话：首次打开要等几十秒</b>：13MB 从 Pages 下来，境外机房实测 66 秒、国内家用宽带可能更久；缓存过之后二次打开 1 秒级。想更快：在地址后加 <code>?src=cdn1</code>／<code>?src=cdn2</code> 走公网镜像，成不成看你当时的网络。<b>⑩ 最后找到一条更快的路</b>：Pages 慢是 Pages 的事，同样的文件走 <b>jsDelivr 的仓库镜像</b>（<code>cdn.jsdelivr.net/gh/george351419-sys/name@kernel/naming-report-site/pyhost/</code>）——实测 <code>pyodide.asm.wasm</code> 10MB <b>4.3 秒</b>、<code>python_stdlib.zip</code> 2.3 秒，内容还是我们自己仓库里那一份，只是换了条更快的路。所以首选源改成它，站内 <code>pyhost/</code> 退成兜底，公网官方包排最后。用的是固定 tag <code>@kernel</code>（一次打好、永不移动）而不是每次发版的新 tag：pyhost 里全是 pyodide 0.26.4 的固定文件、不随版本变，这样这行字永远不用跟着发版改；顺带说一句，<code>@gh-pages</code> 这种分支写法 jsDelivr 会回 404，实测过了。<b>验证</b>：本地与线上各用全新浏览器配置（无缓存）跑一遍，记录点击到出候选的秒数、候选行数，并逐行比对两边的候选与分数。</span><br>
+<b>172. 首访从 100 秒压到 8 秒：找到的是「选错源」，不是「13MB 太大」；顺手抓出四处「页面写着 A、代码算着 B」。</b><span class="mini" style="color:#8b95a6"><b>① 上一轮判断错在哪</b>：P180 以为慢是因为 13MB 从 Pages 下来，于是把首选源换成 jsDelivr 镜像——结果 jsDelivr 对 gh 的 <code>.zip</code>／<code>.whl</code> 会<b>301 到 raw.githubusercontent.com</b>，而那条路在浏览器里 <code>python_stdlib.zip</code> 直接 <code>ERR_FAILED</code>、<code>tzdata.whl</code> 拖 54—135 秒。<b>② 分流器从来没生效过</b>：那版 <code>BASES</code> 里没放 <code>SELF_CDN</code>，<code>hit</code> 永远是 undefined、一路 <code>return orig</code>；加上 pyodide 会把 <b>Request 对象</b>传进 fetch、<code>input.url</code> 取到空串，「按 URL 前缀判断」这条路整体失效。现在改成<b>按文件名判断</b>，与 URL 形态无关。<b>③ 真凶其实是 wasm</b>：逐文件量（ResourceTiming）——stdlib 43ms、tzdata 29ms、py_src 22ms，而 <code>pyodide.asm.wasm</code> 从 jsDelivr 传了 <b>51.5 秒</b>。所以「哪个源快」不能写死，得当场量：站内／本站镜像／npmmirror／jsDelivr／bootcdn／fastly 六源并行取 wasm 头 512KB，2.5 秒定胜负，赢的做 indexURL、其余兜底；zip／whl 固定站内（只有它们会被 301）。<b>实测</b>：改前 100.1／104.6／115.6／136.8 秒，改后 <b>8.0 秒</b>（选中 npmmirror）、<b>8.4 秒</b>（选中站内），都是 49 行、与本地逐行一致。<b>④ 顺手修四处口径错漏</b>：卦象表还留着<b>小凶 0.35／凶 0.15</b>（P176 只改了 81 数理那张）→ 0.4／0.2；拆分层「害＝小凶」还写 <b>0.3</b> → 0.4；<b>X 层份数与能量层正好反着</b>（天格 1 份、财帛宫／配偶／事业宫 0.5 份）→ 按 24 点表统一成整份 1／半份 0.5；X 分说明里「核心点 2 份」是 P147 的残留 → 逐项列出。<b>⑤ 新增两条自检</b>：吉凶折分「只有一把尺子」、两层份数「逐点对比」——以后谁单独改一处立刻红。<b>真话边界</b>：测速只代表那一刻的网络，选到镜像也可能随后变慢；首次仍可能几十秒（13MB＋无缓存），缓存后才是 1 秒级；X 层份数动了，<b>X 分与推荐带会变</b>，这是口径统一不是调参，历史分享码里的数不跟着重算。</span><br>
+
 </div>
     </details>
   </div>
@@ -914,7 +916,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-86/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-87/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = isLocal ? "" : CDN;
@@ -1263,7 +1265,7 @@ window.__bandPreview = function () {
   const ms = (($("msurname") || {}).value || "").trim();
   const nt = $("fsnote");
   if (nt) nt.innerHTML = (!!fs !== !!ms)
-    ? "<b style=\"color:#a2540a\">父母姓只填了一个——两个都填才会把 6 个关系点按 0.5 份算进 X 层；现在等于没填。</b> "
+    ? "<b style=\"color:#a2540a\">父母姓只填了一个——两个都填才会把「配偶／财帛宫／事业宫（各 1 份）」与「长辈／异性缘／情人（各 0.5 份）」这 6 个点算进 X 层；现在等于没填。</b> "
     : FS_NOTE_DEFAULT;
   const one = (($("namelen") || {}).value === "1");
   if (one) { syncSingle(); return; }
@@ -1622,7 +1624,7 @@ $("go").onclick = () => {
     const bi = list.band;
     const MODE_CN = { off: "关（不按笔画筛）", prefer: "带内优先（只排序）", only: "开（只看带内）" };
     const cmp = `${list.length} 个里带内 ${bi.hitPicked == null ? 0 : bi.hitPicked} 个`;
-    const tail = "扫描层只用 7 个能量点里的 6 个核心点（地格不参与，它要拆到名/字才有），核心点与关系点统一按 1 份／0.5 份加权并叠九星轴 0.2（P178）。";
+    const tail = "扫描层用 6 个能量点（地格不参与，它要拆到名/字才有），份数与单名详情逐项一致：人格/财格/灵格/总格/机缘宫与财帛宫/配偶/事业宫各 1 份，天格与长辈/异性缘/情人各 0.5 份，再叠九星轴 0.2（P181 起两层同一张份数表）。";
     if (bi.pairs && bi.pairs.length) {
       /* P144：带子细化到「名几画＋字几画」，直接把这一串写在开关下面 */
       $("bandnote").innerHTML = `本次推荐带：<b>${bi.pairs.map(p => `名 ${p[0]}＋字 ${p[1]}（X=${p[0] + p[1]}）`).join("、")}</b>；` +
@@ -1841,7 +1843,7 @@ $("go").onclick = () => {
       <thead><tr><th style="width:28px">选</th><th>#</th><th>姓名</th>
         <th class="thax" data-tip="名＋字总笔画，拆分层的入口数（P156 起单独一列）">笔画 X</th>
         <th class="thax" data-tip="每个字的五行 + 踩没踩中你的喜用：✓＝喜用（深色为首用、浅色为次用／第三）、✗慎＝慎用、✗＝忌、无标记＝中性；姓不在名池时按康熙笔画数理">五行·喜用</th>
-        <th class="thax sortable" data-sort="xs" title="点这里按 X 分排（6 个核心点各 1 份＋6 个关系点各 0.5 份＋九星轴 0.2）">X 分<span class="caret"></span></th>
+        <th class="thax sortable" data-sort="xs" title="点这里按 X 分排（人格/财格/灵格/总格/机缘宫与财帛宫/配偶/事业宫各 1 份，天格与长辈/异性缘/情人各 0.5 份，再叠九星轴 0.2）">X 分<span class="caret"></span></th>
         <th class="thax sortable" data-sort="di" title="点这里按地格排（地格＝名末字笔画，与人格比合冲；全表唯一随怎么拆而变的格）">地格<span class="caret"></span></th>
         <th class="thax sortable" data-sort="pl" title="点这里按梅花排（本卦→互卦→变卦，7 成体用生克＋3 成卦象）">梅花<span class="caret"></span></th>
         <th class="thax" data-tip="喜用契合（五行）／雅度（字义）／顺口（音韵）——这三项是真正能拉开差距的">喜用·雅·顺</th>
@@ -2512,9 +2514,10 @@ function axBlock(s, axis) {
         <span>X 分 <b>${r.score.toFixed(3)}</b></span>
         <span>五行加权 <b>${r.w5.toFixed(3)}</b></span><span>九星轴 <b>${r.nine.toFixed(3)}</b></span>
       </div>
-      <div class="mini" style="margin-bottom:6px">X 分＝0.8×（6 个核心点各 1 份＋6 个关系点各 0.5 份的加权平均）＋0.2×（九星吉凶平均）。
+      <div class="mini" style="margin-bottom:6px">X 分＝0.8×（下面这些点按份数加权平均）＋0.2×（九星吉凶平均）。
         吉凶档换算：大吉 1.0／吉 0.8／小吉 0.6／小凶 0.4／凶 0.2／大凶 0——<b>这套换算是本仓库补的，原算法只给吉凶档、没给分</b>。
-        「份」这一列就是权重：核心点 2、关系点 0.5（关系点要父母姓笔画才算）。</div>
+        「份」这一列就是权重，与单名详情里那张逐格表<b>逐项一致</b>（P181 起两层同一张表）：人格／财格／灵格／总格／机缘宫／财帛宫／配偶／事业宫各 1 份，天格／长辈／异性缘／情人各 0.5 份。
+        财帛宫／配偶／事业宫要父母姓笔画才算，没填就不进分母。</div>
       <table><thead><tr><th>点</th><th>数</th><th>吉凶</th><th>份</th><th>九星</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="mini" style="margin-top:6px">同一个 X 的名字，这里<b>所有行的「数」完全一样</b>——它不是用来分辨名字的，是用来判断「这组笔画本身好不好」。真正随名字变的是<b>地格</b>（名末字笔画）和<b>梅花</b>（怎么拆）。</div>`;
   }
