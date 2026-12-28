@@ -359,12 +359,12 @@ def energy_points(surname_strokes: int, name_strokes: int, second_char_strokes: 
     # P176：算式一律按用户给的那张「关系点计算表」写，前端同名函数逐字一致。
     items = [
         ("人格", "中年运势，六亲关系中代表自己", name_strokes, W_PT_CORE, "core", "名＋字"),
-        ("地格", "晚年运势", second_char_strokes, W_PT_CORE, "core", "第二字（＝自己字）"),
+        ("地格", "晚年运势", second_char_strokes, W_PT_CORE, "core", "字（＝第二字）"),
         ("财格", "自己的财运", surname_strokes + name_strokes, W_PT_CORE, "core", "姓＋名＋字"),
-        ("灵格", "与外界总体关系", zodiac_num, W_PT_CORE, "core", "出生年份（本版取出生年地支序数）"),
-        ("总格", "总体运势", surname_strokes + name_strokes + zodiac_num, W_PT_CORE, "core", "姓＋名＋自己属相"),
+        ("灵格", "与外界总体关系", zodiac_num, W_PT_CORE, "core", "出生年份（取出生年地支序数 1—12）"),
+        ("总格", "总体运势", surname_strokes + name_strokes + zodiac_num, W_PT_CORE, "core", "姓＋名＋字＋属相"),
         ("机缘宫", "自己的机遇情况", zodiac_num + name_strokes, W_PT_CORE, "core", "属相＋名＋字"),
-        ("天格", "早年运势（只沾姓，算半份）", surname_strokes, W_PT_HALF, "half", "姓（＋1 的写法不用）"),
+        ("天格", "早年运势（只沾姓，算半份）", surname_strokes, W_PT_HALF, "half", "姓"),
     ]
     if fs_n and ms_n:
         items += [
