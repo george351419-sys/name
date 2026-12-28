@@ -585,7 +585,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
     const st = (ne.stages || []).map(g => `${esc(g.hex == null ? "卦名待补" : g.hex)} ${FT_TXT(g.f)}`).join("／");
     return `<div>字形（五格·梅花，NameEvaluation 口径）：${pts}　→ 能量 ${ne.energy.toFixed(3)}`
       + `　·　梅花：上${esc(gh[0] || "")}下${esc(gh[1] || "")} 动爻第 ${ne.moving} 爻，${st} → ${ne.plum.toFixed(3)}`
-      + `　·　合计 ${ne.score.toFixed(3)}<span class="mini">（吉凶→分数换算 大吉1／吉0.8／小吉0.6／小凶0.3／大凶0 是本仓库补的，原仓库只给吉凶档；每个数字都是「这个字段的笔画数」直接查表，不是五行相生推的）</span></div>`;
+      + `　·　合计 ${ne.score.toFixed(3)}<span class="mini">（吉凶→分数换算 大吉1／吉0.8／小吉0.6／小凶0.4／凶0.2／大凶0 是本仓库补的，原仓库只给吉凶档；每个数字都是「这个字段的笔画数」直接查表，不是五行相生推的）</span></div>`;
   }
   /* P140：笔画带——这个名的 x（名＋字总笔画）在不在推荐带里。带子优先用生成页算好的（ctx.bandInfo），
      分享页没有就当场按姓名笔画 + 年柱生肖重算（与引擎 recommend() 同一份代码路径）。 */
