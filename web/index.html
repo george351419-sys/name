@@ -916,11 +916,12 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-88/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-89/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
-  var B = isLocal ? "" : CDN;
+  var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
   window.__BASE = B;
+  window.__CDN = CDN;   /* P181：同源失败时的镜像兜底 */
   ["quick.js", "data.js", "nameeval.js", "ya_names.js", "app.js", "report.js", "kernel.js"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
@@ -937,8 +938,10 @@ window.addEventListener("load", function () {
   if (typeof window.QUICK === "undefined") miss.push("quick.js");
   if (typeof window.YA_NAMES === "undefined") miss.push("ya_names.js");
   if (miss.length) {
+    /* P181：主路径已经同源，所以这一步是「同源挂了再走 jsDelivr 镜像」 */
+    var CDN2 = window.__CDN || "";
     document.write(miss.map(function (f) {
-      return '<script src="' + f + '"><\/script>';
+      return '<script src="' + CDN2 + f + '"><\/script>';
     }).join(""));
   }
 })();
