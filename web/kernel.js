@@ -251,7 +251,7 @@ def _run(q):
     const forced = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
     const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
       location.protocol === "file:";
-    let cands = isLocal ? [LOCAL_BASE, SELF_IDX].concat(FAST) : FAST.concat([SELF_IDX], SLOW, [LOCAL_BASE]);
+    let cands = isLocal ? [LOCAL_BASE, SELF_IDX].concat(FAST, SLOW) : [SELF_IDX].concat(FAST, SLOW, [LOCAL_BASE]);
     if (forced === "cdn1") cands = [REMOTE[0], SELF_IDX, LOCAL_BASE].concat(REMOTE.slice(1));
     if (forced === "cdn2") cands = [REMOTE[1], SELF_IDX, LOCAL_BASE].concat([REMOTE[0], REMOTE[2]]);
     if (forced === "local") cands = [LOCAL_BASE, SELF_IDX].concat(REMOTE);
