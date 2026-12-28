@@ -80,11 +80,12 @@ body.hasbar{padding-bottom:150px}
    静态托管对同一 IP 的并发请求会随机 503，而这些脚本加起来 700KB，
    一次页面加载要连要三个，撞上的概率不低。本地打开时仍读同目录。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-88/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-89/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
-  var B = isLocal ? "" : CDN;
+  var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
   window.__BASE = B;
+  window.__CDN = CDN;   /* P181：同源失败时的镜像兜底 */
   ["data.js?v=2.31.37", "app.js?v=2.31.37", "report.js?v=2.31.37"].forEach(function (f) {
     document.write('<script src="' + B + f + '"><\/script>');
   });
@@ -97,7 +98,8 @@ body.hasbar{padding-bottom:150px}
   if (typeof window.APP === "undefined") miss.push("app.js?v=2.31.37");
   if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.31.37");
   if (miss.length) {
-    document.write(miss.map(function (f) { return '<script src="' + f + '"><\/script>'; }).join(""));
+    var CDN2 = window.__CDN || "";   /* P181：主路径已同源，这一步走镜像 */
+    document.write(miss.map(function (f) { return '<script src="' + CDN2 + f + '"><\/script>'; }).join(""));
   }
 })();
 </script>
