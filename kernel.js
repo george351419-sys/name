@@ -123,25 +123,55 @@ def _run(q):
   ];
   const REMOTE = MIRRORS;
   const REROUTE = /(pyodide\.m?js|pyodide\.asm\.js|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json|\.whl)$/;
-  /* 装一个 fetch 分流器：任何指向某个镜像的 core 文件请求，按 MIRRORS 顺序重试，
+  /* P180：两个小文件改自托管，不再指望任何公网镜像。
+     为什么：P179 收尾时实测 npmmirror 的 python_stdlib.zip(2.29MB) 已被 CORS 拒
+     （浏览器侧 Failed to fetch，不是以前的 HTTP 451），而唯一能取到的 jsDelivr 同一份
+     文件时快时慢（1.9s 到 88s），冷缓存访客点「生成」就可能一直转圈。
+     现在：python_stdlib.zip 与 tzdata 的 .whl 跟着站点一起发（pyhost/，共 2.9MB，
+     同源、可被 Pages CDN 缓存），pyodide.asm.wasm 这种大文件仍走 npmmirror(实测 835ms)。
+     版本必须与 lib/pyodide 一致：tzdata 的 sha256 已与 lock 里那条对上。 */
+  const SELF_BASE = (() => {
+    try { return new URL("pyhost/", location.href).href; } catch (e) { return ""; }
+  })();
+  const LOCAL_ABS = (() => {
+    try { return new URL(LOCAL_BASE, location.href).href; } catch (e) { return ""; }
+  })();
+  /* 只有这两类文件自托管；lock 与 wasm/js 仍从镜像取（本地 lib/pyodide 里就有 lock） */
+  const SELF_FILES = /^(python_stdlib\.zip|[^/]+\.whl)$/;
+  /* P180：失败过的「源＋文件名」本页不再重试。
+     以前每遇到一个 CORS 拒绝都要空等一次超时（2.3MB 的请求能干等到 8 秒），
+     同一个会话里 pyodide 会反复要 stdlib，累加起来就是「转圈转到用户关页面」。 */
+  const deadSrc = new Set();
+  function basesFor(name) {
+    const remote = MIRRORS.slice();
+    if (!SELF_BASE) return remote;
+    return SELF_FILES.test(name) ? [SELF_BASE].concat(remote) : remote.concat([SELF_BASE]);
+  }
+  /* 装一个 fetch 分流器：任何指向某个镜像的 core 文件请求，按 basesFor(name) 的顺序重试，
      第一个 ok 的返回。这样 indexURL 只决定「用哪份 lock」，具体字节从最快的源取。 */
   function installMirrorShim() {
     if (global.__pyShim) return;
     global.__pyShim = 1;
     const orig = global.fetch.bind(global);
+    const BASES = MIRRORS.concat([SELF_BASE, LOCAL_ABS].filter(Boolean));
     global.fetch = async function (input, init) {
       const u = typeof input === "string" ? input : (input && input.url) || "";
-      const hit = MIRRORS.find(b => u.startsWith(b));
+      const hit = BASES.find(b => u.startsWith(b));
       if (!hit || !REROUTE.test(u)) return orig(input, init);
       const name = u.slice(hit.length).split("?")[0];
       let last = null;
-      for (const b of MIRRORS) {
+      for (const b of basesFor(name)) {
+        if (deadSrc.has(b + "|" + name)) continue;
         try {
           const r = await orig(b + name, init);
           if (r.ok || r.status === 206) return r;
           last = new Error("HTTP " + r.status + "：" + b + name);
-          if (r.status === 451 || r.status === 404) continue;
-        } catch (e) { last = e; }
+          if (r.status === 404 || r.status === 451 || r.status === 403) deadSrc.add(b + "|" + name);
+        } catch (e) {
+          last = e;
+          /* 连不上 / CORS 拒绝：同一个源这一页别再试，省掉一次超时空等 */
+          deadSrc.add(b + "|" + name);
+        }
       }
       throw last || new Error("取不到 " + name);
     };
