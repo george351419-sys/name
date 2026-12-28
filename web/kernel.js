@@ -238,6 +238,12 @@ def _run(q):
       try { await test(b); return { b: b, ms: Date.now() - t }; } catch (e) { return { b: b, ms: 1e9 }; }
     }));
     scored.sort((x, y) => x.ms - y.ms);
+    /* P181 第二刀：512KB 的头 512KB 测速**测不出** 10MB 的真实吞吐——线上实测出现过
+       bootcdn 的头 512KB 最快（<1s），可 10MB wasm 从它那里拖到 60 秒；反过来站内
+       （GitHub Pages）实测 10MB 只要 2.4—4.4 秒。所以规则改成：
+       **站内只要 2.5 秒内能回（没超时）就用站内**，站内不行才用测得最快的镜像。 */
+    const self = scored.find(x => x.b === SELF_BASE);
+    if (self && self.ms < 1e9) { PICK_BASE = SELF_BASE; return scored; }
     if (scored[0] && scored[0].ms < 1e9) { PICK_BASE = scored[0].b; return scored; }
     return scored;
   }

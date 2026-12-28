@@ -916,7 +916,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-89/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-90/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -927,7 +927,10 @@ window.addEventListener("load", function () {
 })();
 </script>
 <script>
-/* 兜底：上面哪个没成，就从本目录再要一次（同源），不让页面停在半死状态 */
+/* P181：这里的兜底原来用 document.write 再写一遍脚本——解析器已经走完时，
+   document.write 会把整页清空（线上实测出现过 body 只剩 91 字符的白屏）。
+   现在改成「同步补一次 + 失败就明说」：用 appendChild 补 <script>（不再 document.write），
+   补不上就把话说清楚，不再让后面那段 inline 在 undefined 上报错。 */
 (function () {
   var miss = [];
   if (typeof window.DATA === "undefined") miss.push("data.js");
@@ -937,15 +940,23 @@ window.addEventListener("load", function () {
   if (typeof window.KERNEL === "undefined") miss.push("kernel.js");
   if (typeof window.QUICK === "undefined") miss.push("quick.js");
   if (typeof window.YA_NAMES === "undefined") miss.push("ya_names.js");
+  window.__MISSING = miss;
   if (miss.length) {
-    /* P181：主路径已经同源，所以这一步是「同源挂了再走 jsDelivr 镜像」 */
     var CDN2 = window.__CDN || "";
-    document.write(miss.map(function (f) {
-      return '<script src="' + CDN2 + f + '"><\/script>';
-    }).join(""));
+    miss.forEach(function (f) {
+      var el = document.createElement("script");
+      el.src = CDN2 + f;
+      el.async = false;
+      document.head.appendChild(el);
+    });
+    var box = document.createElement("div");
+    box.id = "scriptMiss";
+    box.style.cssText = "margin:16px auto;max-width:680px;padding:14px 16px;border:1px solid #e6b8b8;border-radius:10px;background:#fff7f7;font:14px/1.7 system-ui,sans-serif;color:#3a2a2a";
+    box.innerHTML = "<b>有脚本没加载到：" + miss.join("、") + "</b><br>页面正在从备用源再取一次；若一直这样，刷新一下即可（同源偶发限流，不影响你的数据——本页全部在浏览器里算）。";
+    document.addEventListener("DOMContentLoaded", function () { if (document.body && !document.getElementById("scriptMiss")) document.body.insertBefore(box, document.body.firstChild); });
+    if (document.body && document.readyState !== "loading") document.body.insertBefore(box, document.body.firstChild);
   }
-})();
-</script>
+})();</script>
 <div id="moMask" class="momask" hidden><div class="mobox" role="dialog" aria-modal="true">
   <div class="mohead"><b id="moTitle"></b><button id="moX">关闭</button></div>
   <div id="moBody" class="mobody"></div>
