@@ -926,7 +926,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-104/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-105/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -1979,6 +1979,26 @@ $("go").onclick = () => {
                 <td>${cell(r.g["韵母"])}<div class="mini" style="color:#8b95a6">小计 ${sum(r.g["韵母"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["韵母"])).toFixed(2)}</div></td>
                 <td class="mini" style="white-space:nowrap;min-width:40px">${r.wuyin ? "五音同类 −0.05" : "五音不同类 ±0.00"}<div style="color:#8b95a6;white-space:nowrap">0.60 ${sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"])).toFixed(2)} ${r.wuyin ? "−0.05 " : ""}＝ <b>${r.ph.toFixed(2)}</b></div></td>
               </tr>`).join("");
+              /* P186b：390 宽时表格只能横向滑，关键的「对账」「韵母」被推到屏外——
+                 所以窄屏换成卡片：名字＋得分＋四组各一行＋对账一行，全部不用滑。 */
+              const gsum = r => sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"]);
+              const grpLine = (r, k) => {
+                const arr = r.g[k];
+                const tot = sum(arr);
+                const t = arr.length
+                  ? arr.map(([l, d]) => `<span style="display:inline-block;margin:1px 4px 1px 0;padding:0 4px;border-radius:3px;background:${d >= 0 ? "#eef7ee" : "#fdeeee"};color:${d >= 0 ? "#14532d" : "#a13a2f"}">${l} ${(d >= 0 ? "+" : "−") + Math.abs(d).toFixed(2)}</span>`).join("")
+                  : `<span style="color:#9aa4b4">无</span>`;
+                const totTxt = arr.length ? `小计 ${tot >= 0 ? "+" : "−"}${Math.abs(tot).toFixed(2)}` : "小计 0.00";
+                return `<div style="margin:3px 0 0;font-size:12px;line-height:1.7"><b style="color:#41506a">${k}</b> ${t} <span class="mini" style="color:#8b95a6">${totTxt}</span></div>`;
+              };
+              const cards3 = rows3.map(r => `<div class="p186c" style="border:1px solid #e6e3da;border-radius:8px;padding:8px 10px;margin:6px 0;background:#fffdf7">
+                  <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:15px">${r.n}</b>
+                    <span class="mini" style="color:#9aa4b4">${r.tag} · ${r.pat}</span>
+                    <span style="margin-left:auto;font-weight:700;color:#1f6feb">顺口 ${r.ph.toFixed(2)}</span></div>
+                  ${grpLine(r, "声调型")}${grpLine(r, "声母")}${grpLine(r, "韵母")}
+                  <div class="mini" style="margin:4px 0 0;color:#41506a;border-top:1px dashed #e6e3da;padding-top:4px">
+                    ${r.wuyin ? "五音同类 −0.05" : "五音不同类 ±0.00"}　0.60 ${gsum(r) >= 0 ? "+" : "−"}${Math.abs(gsum(r)).toFixed(2)}${r.wuyin ? " −0.05" : ""} ＝ <b>${r.ph.toFixed(2)}</b></div>
+                </div>`).join("");
               /* 点名最吃亏的一组：按「负得最多的一项」排序，取前两条 */
               const bad = [];
               rows3.forEach(r => { ["声调型", "声母", "韵母"].forEach(k => { const v = sum(r.g[k]); if (v < -0.02) bad.push([r.n, k, v]); }); });
@@ -1986,7 +2006,9 @@ $("go").onclick = () => {
               const worstLine = bad.slice(0, 3).map(([n, k, v]) => `「${n}」的<b>${k}</b> ${(v).toFixed(2)}`).join("、");
               return `<details style="margin:8px 0"><summary class="mini" style="color:#41506a;cursor:pointer">顺口这一栏是怎么算的——四组加减项逐条摊开（0.60 起算）</summary>`
                 + `<div class="mini" style="margin:6px 0 4px;color:#8b95a6">顺口不是评出来的，是<b>从 0.60 起逐条加减</b>：声调型（平仄是否交替、相邻同调、上声连读、末字声调）／声母（双声、同音节重复）／韵母（叠韵、开口与鼻音收尾、全名鼻音连缀）／连读（五音同类再 −0.05）。表里每条都写着加减多少，小计相加再夹在 0—1 之间就是这一项的得分。</div>`
-                + `<div style="overflow:auto"><table class="tbl" style="min-width:960px"><thead><tr><th style="width:112px">名字</th><th style="width:74px">顺口得分</th><th>声调型</th><th style="width:92px">声母</th><th>韵母</th><th style="width:158px">连读·对账</th></tr></thead><tbody>${body3}</tbody></table></div>`
+                + `<style>@media(max-width:640px){.p186t{display:none}.p186c{display:block}}@media(min-width:641px){.p186c{display:none}}</style>`
+                + `<div class="p186t" style="overflow:auto"><table class="tbl" style="min-width:960px"><thead><tr><th style="width:112px">名字</th><th style="width:74px">顺口得分</th><th>声调型</th><th style="width:92px">声母</th><th>韵母</th><th style="width:158px">连读·对账</th></tr></thead><tbody>${body3}</tbody></table></div>`
+                + `<div class="p186w">${cards3}</div>`
                 + (worstLine ? `<div class="mini" style="margin:6px 0 0;color:#a13a2f">这一盘负得最多的三格：${worstLine}。</div>` : "")
                 + (() => {
                     /* 这一盘的平仄型分布：说明「全平」不是个别名字的毛病，而是这个姓的结构性代价 */
