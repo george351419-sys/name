@@ -80,16 +80,16 @@ body.hasbar{padding-bottom:150px}
    静态托管对同一 IP 的并发请求会随机 503，而这些脚本加起来 700KB，
    一次页面加载要连要三个，撞上的概率不低。本地打开时仍读同目录。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-94/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-96/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
   window.__BASE = B;
   window.__CDN = CDN;   /* P181：同源失败时的镜像兜底 */
-  /* P183：缓存键跟页面钉的 tag 走（原来写死 2.26.0，等于永远不换键，边缘缓存会一直吐旧脚本） */
-  var VQ = (CDN.match(/@(site-[0-9]+)\//) || [])[1] || "";
-  ["data.js", "app.js", "report.js"].forEach(function (f) {
-    document.write('<script src="' + B + f + (VQ ? "?v=" + VQ : "") + '"><\/script>');
+  /* P183：缓存键 = 当前引擎版本号（原来写死 2.26.0，等于永远不换键，边缘缓存一直吐旧脚本）；
+     sync_site 每次同步会统一改成 naming.__version__，源文件和站点副本一起改 */
+  ["data.js?v=2.31.38", "app.js?v=2.31.38", "report.js?v=2.31.38"].forEach(function (f) {
+    document.write('<script src="' + B + f + '"><\/script>');
   });
 })();
 </script>
@@ -98,8 +98,8 @@ body.hasbar{padding-bottom:150px}
    改成 appendChild 补脚本；补不上只提示，不静默半死。 */
 (function () {
   var miss = [];
-  if (typeof window.DATA === "undefined") miss.push("data.js");
-  if (typeof window.APP === "undefined") miss.push("app.js");
+  if (typeof window.DATA === "undefined") miss.push("data.js?v=2.31.38");
+  if (typeof window.APP === "undefined") miss.push("app.js?v=2.31.38");
   if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.31.38");
   window.__MISSING = miss;
   if (!miss.length) return;
