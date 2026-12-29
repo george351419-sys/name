@@ -1902,18 +1902,21 @@
       const have = new Set(out.map(x => x.given));
       /* P163：把「卡在哪一步」也记下来——用户提这条的期待是「库里的好名字能直接用上」，
          如果一条都没用上，页面必须说清是字不在池、撞谐音、还是五行不过门槛，而不是整块消失。 */
-      const st = { lib: global.YA_NAMES.names.length, outPool: 0, homo: 0, gate: 0, ok: 0 };
+      /* P183：每条到底卡在哪一步——原来只有汇总数，用户问「望舒为什么进不来」页面答不出。
+         现在逐条记原因（最多留 60 条），界面上直接点名。 */
+      const st = { lib: global.YA_NAMES.names.length, outPool: 0, homo: 0, gate: 0, ok: 0, blk: [] };
+      const _mark = (n, why) => { if (st.blk.length < 400) st.blk.push({ n: n, why: why }); };
       let yaAdd = 0;
       for (const y of global.YA_NAMES.names) {
         if (!y.n || y.n.length !== 2 || have.has(y.n)) continue;
         const a = CH[y.n[0]], b = CH[y.n[1]];
-        if (!a || !b || !inPool.has(a.c) || !inPool.has(b.c)) { st.outPool++; continue; }
-        if (homophone(sBase + a._b + b._b)) { st.homo++; continue; }
+        if (!a || !b || !inPool.has(a.c) || !inPool.has(b.c)) { st.outPool++; _mark(y.n, '字不在本次名池'); continue; }
+        if (homophone(sBase + a._b + b._b)) { st.homo++; _mark(y.n, '连读撞谐音'); continue; }
         /* 门槛也得过——雅名库不是「免检通道」。原来这一处漏了判，于是「依依」（两字都是无定向、
            整名走忌）照样进了候选，0.309 还能排进前 40；枚举出来的名字是被这道门槛拦住的，
            成品名更不该例外，否则「人挑过的名字」就变成了「绕开规则的捷径」。 */
         const rawYa = c => c.w === "无定向" ? UNDIRECT_W : Math.max(-0.4, Math.min(1, 0.3 + 0.7 * (wmap[c.w] || 0)));
-        if ((rawYa(a) + rawYa(b)) / 2 < GATE) { st.gate++; continue; }
+        if ((rawYa(a) + rawYa(b)) / 2 < GATE) { st.gate++; _mark(y.n, '五行不过门槛（整名走忌）'); continue; }
         const s2 = mk(a, b);
         if (!s2) { st.gate++; continue; }
         s2.fromYa = { k: y.k || "", c: y.c === "douyin" ? "抖音·起名号公开文案" : (y.c || "") };
@@ -1923,6 +1926,7 @@
       }
       out.yaAdded = yaAdd;
       out.yaStat = st;
+      global.__yaBlk = st.blk;      // P183：验收/追问用——「这条为什么进不来」能逐条取到
     }
     /* P154「换一批」：把已经给过的那批名字排掉再排序。剩不到 3 个就不排（宁可重复，不给空名单）。 */
     if (opt.exclude && opt.exclude.length) {

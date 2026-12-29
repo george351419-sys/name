@@ -11,8 +11,8 @@ from .charlib import NO_DIR
 def t_lib():
     lib = get_lib()
     s = lib.stats()
-    # P42：V1.5 = V1.4 3,590 + 批7 13 字 = 3,603；P166 扩池再并批9 29 字 = 3,632
-    assert s["total"] == 3632, s
+    # P42：V1.5 = V1.4 3,590 + 批7 13 字 = 3,603；P166 扩池再并批9 29 字 = 3,632；P183 扩池再并批10 5 字 = 3,637
+    assert s["total"] == 3637, s
     assert s["usable"] >= 1200, s
     # pending / 禁用字 不入池
     for c in lib.chars:
@@ -405,7 +405,7 @@ def t_semclass():
     lib = get_lib()
     _rows = list(_csv.DictReader(open(_os.path.join(_os.path.dirname(__file__), "data", "semclass.csv"),
                                      encoding="utf-8-sig")))
-    assert len(_rows) == 1286, len(_rows)
+    assert len(_rows) == 1294, len(_rows)
     assert not [r for r in _rows if not r["义类"]], "义类有空值"
     # 同一部首下必须真的分出了不同义类（否则等于没做）
     water = {r["义类"] for r in _rows if r["部首"] == "水"}
@@ -870,7 +870,7 @@ def t_dual_check():
     path = _os.path.join(root, "data", "yinyun_dual_check.csv")
     assert _os.path.exists(path), "缺 data/yinyun_dual_check.csv（跑 work/p76/sample_check.py）"
     rows = list(_csv.DictReader(open(path, encoding="utf-8-sig")))
-    assert len(rows) == 97, len(rows)     # P77 全量；P166 扩池后新增 9 个可疑字（97）
+    assert len(rows) == 98, len(rows)     # P77 全量；P166 扩池后新增 9 个可疑字（97）；P183 扩池再新增 1 个（扶，98）
     pool = {r["字"] for r in _csv.DictReader(open(_os.path.join(root, "data", "taste.csv"), encoding="utf-8-sig"))}
     yin = list(_csv.DictReader(open(_os.path.join(root, "data", "yinyun.csv"), encoding="utf-8-sig")))
     sus = {r["字"] for r in yin
@@ -1145,7 +1145,7 @@ def t_pool_no_ghost():
     import csv as _csv, os as _os
     pool = {r["字"] for r in _csv.DictReader(
         open(_os.path.join(_os.path.dirname(__file__), "data", "taste.csv"), encoding="utf-8-sig"))}
-    assert len(lib.chars) == 3632, len(lib.chars)
+    assert len(lib.chars) == 3637, len(lib.chars)
     ghost = sorted(pool - set(lib.by_ch))
     assert not ghost, f"名池有字但引擎里没有：{''.join(ghost)}"
     zero = [c for c in pool if strokes(c, "kx") <= 0 or strokes(c, "cn") <= 0]
@@ -1319,29 +1319,31 @@ def t_band_modes():
     # P144：默认放开「双主用」后不带筛选的基准榜首位换成了宥泽（原为沐高），这一条只钉「off＝不受带影响」
     # P174：字形默认 5%→15%、五行默认 10%→0 之后，同一盘的首位换成墨泽——这条只用来钉「off 态不受带影响」，
     # 榜首是谁会随权重口径变，不是它的判据。
-    assert ps["off"][1][0].given == "墨泽", ps["off"][1][0].given
+    # P183：字池并入 铄/琰/桢 等 8 字后，同一盘首位再换成铄泽——这条只钉「off 态不受带影响」，
+    # 榜首是谁会随字池与权重口径变，不是它的判据。
+    assert ps["off"][1][0].given == "铄泽", ps["off"][1][0].given
     assert ps["prefer"][1][0].score <= ps["off"][1][0].score          # 带内优先会让最高分下降
 
 
 def t_band_span():
     """P142：可达性刻度钉住四个数——池 1,041 字、两字组合 541,320 组、x＝17 有 21,523、x＝5 只有 8。
-    P166 扩池后（S 池 374→408、T1/T2 并入 34 个新字）这四个数整体上移，改动见 P166 说明。"""
+    P166 扩池后（S 池 374→408）四个数上移；P183 再并入 8 字（S 池 408→415）后整体再上移。"""
     from .bandreach import pool_span, band_points
     from .service import get_lib
     lib = get_lib()
     sp = pool_span([c for c in lib.chars if c.usable], "kx")
-    assert sp["n"] == 1041, sp["n"]
-    assert sp["total"] == 541320, sp["total"]
-    assert sp["byX"].get(17) == 21523, sp["byX"].get(17)
+    assert sp["n"] == 1049, sp["n"]
+    assert sp["total"] == 549676, sp["total"]
+    assert sp["byX"].get(17) == 21846, sp["byX"].get(17)
     assert sp["byX"].get(5) == 8, sp["byX"].get(5)
     assert not sp["byX"].get(2), "x＝2 一组都不该有"
     bp = band_points(sp, [17, 5])
     assert [p["x"] for p in bp["points"]] == [17, 5], "按组数从多到少排"
     assert bp["points"][1]["thin"] is True and bp["points"][1]["n"] == 8
-    assert bp["points"][0]["thin"] is False and round(bp["points"][0]["pct"], 2) == 3.98
+    assert bp["points"][0]["thin"] is False and round(bp["points"][0]["pct"], 2) == 3.97
     # 简体口径只换笔画，不改池子
     spc = pool_span([c for c in lib.chars if c.usable], "cn")
-    assert spc["n"] == 1041 and spc["total"] == 541320
+    assert spc["n"] == 1049 and spc["total"] == 549676
 
 
 def t_band_funnel():
@@ -1354,8 +1356,9 @@ def t_band_funnel():
     f = band_funnel(p, get_lib(), surname="林", sex="male", mode="kx",
                     dialect_w=0.05, gate=0.5, band=p.band["x"])
     # P154：带子从「5 组笔画」放宽到「前 10 组」（X 扩了三档），试算级数随之变大
-    assert f == {"pool": 1041, "sexed": 899, "gated": 90279,
-                 "elem": 53242, "homo": 53219, "tab": 52584}, f
+    # P183：字池 1,294（可用 1,049）后六个级数整体上移，见第 174 条
+    assert f == {"pool": 1049, "sexed": 907, "gated": 91841,
+                 "elem": 53876, "homo": 53852, "tab": 53217}, f
     assert f["pool"] >= f["sexed"] >= 0
     assert f["gated"] >= f["elem"] >= f["homo"] >= f["tab"], "四道闸只能越拦越少"
     # 方言权重 0 ＝ 不看方言，最后一级不该再减
