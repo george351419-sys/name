@@ -927,7 +927,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-107/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-108/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -3166,7 +3166,7 @@ window.p187run = function (btn) {
     });
     h.push("</tbody></table></div>");
     /* P187b：390 宽时表格只露四列，「同位／馨彤名次／变动」全在屏外——窄屏改成分档卡片 */
-    h.push('<style>@media(max-width:640px){.p187t{display:none}.p187c{display:block}}@media(min-width:641px){.p187c{display:none}}</style>');
+    h.push('<style>@media(max-width:640px){#p187out .tbl{display:none}.p187c{display:block}}@media(min-width:641px){.p187c{display:none}}</style>');
     const cards = rows.map(function (r) {
       let same = 0; const movers = [];
       for (let k = 0; k < 10; k++) { if (r.top[k] === base.top[k]) same++; else movers.push("第" + (k + 1) + "位 " + base.top[k] + "→" + (r.top[k] || "—")); }
