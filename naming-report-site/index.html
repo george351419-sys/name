@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">176 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">177 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -887,6 +887,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>174. 字池 1,286 → 1,294 字：把上一轮点名挡住的 8 个字（望 扶 桢 琰 琚 窈 呦 铄）真并进引擎，「望舒」「扶苏」「维桢」这类典籍名第一次能在页面里算出来；雅名库随之上到 313 条。</b><span class="mini" style="color:#8b95a6"><b>① 加了什么</b>：8 个字按项目原有口径逐项补齐——康熙笔画（玉部 5 画：玫 9／琚 13 同一把尺，所以 琰、琚 都是 13；手部 4 画：扶 8；木部 4 画：桢 13；金部 8 画：铄＝繁體 鑠 23；穴 5：窈 10；口 3：呦 8）、五行（玉部→金、木部→木、金部→金；抽象义与拟声判<b>无定向</b>，共 望/扶/窈/呦 四字）、部首、义类、五音、同音密度、雅度层与名感层（望/扶/桢/琰/琚/窈/铄 进 T1，呦 进 T2）。<b>② 为什么望/扶/琚 只补层</b>：它们本来就在成品表主表里（望、扶 为无定向 D，琚 为金 A），一直卡在「不在宜名字表」这一步——所以前端枚举永远见不到它们，引擎从没算过。<b>③ 连锁的数</b>：字库这一轮 +5 字、名池 1,286 → <b>1,294</b>（S 408 → 415、A 452 → 453）、可用名池 1,041 → <b>1,049</b> 字、两字组合 541,320 → <b>549,676</b> 组、x＝17 由 21,523 → 21,846。单测里的这串锚点、口径页、页脚胶囊、报告页脚全部同步改，数字户口本 22 项对账重跑通过。<b>④ 雅名库 305 → 313</b>：把这一轮「字终于全在池里」的 8 条放回库——望舒（楚辞·离骚）、扶苏（诗经·郑风·山有扶苏）、维桢（诗经·大雅·文王）、琬琰（楚辞·远游）、琼琚（诗经·卫风·木瓜）、舒窈（诗经·陈风·月出）、呦呦（诗经·小雅·鹿鸣）、铄言（新生花名册）。仍被挡的（骏惠、孔阳、炜彤、琇莹、渥丹、陆离、正则、自清…）留给下一批扩字，不假装收进来。<b>真话边界</b>：① 五行按<b>本项目的字形部首口径</b>定，不照抄外部起名站——外站多写「望属水、琰属火、窈属火、呦属土」，与本项目已标注的 玫/瑶/琪 会互相打脸；要换成外站口径我就整批改，但要连 玫/瑶/琪 一起改。② 望/扶/窈/呦 是无定向，进名后按 0.15 中性值参与，<b>不占喜用额度也不会撑起喜用覆盖</b>，所以「望舒」能不能进榜取决于舒的五行踩没踩中，而不是因为望好听。③ 铄 的康熙 23 画是按繁體 鑠 计的，按简体 10 画算时五格与数理吉凶都会变——这是双口径问题，不是新 bug。</span><br>
 <b>175. 同一个网站，桌面说雅名库 313 条、手机说 305 条——不是数据坏了，是缓存在吐上一版的脚本。</b><span class="mini" style="color:#8b95a6"><b>① 怎么发现的</b>：发完版同时拍桌面 1440 与手机 390 两张验收图，桌面 313、手机 305，两台设备看同一个网址却各说各话。<b>② 真因</b>：<code>index.html</code> 串加载 7 个脚本，<code>ya_names.js</code>、<code>data.js</code> 是裸文件名，没有 <code>?v=</code>，GitHub Pages 的边缘缓存按 URL 命中，发版后继续吐旧文件；<code>share.html</code> 更写着 <code>?v=2.26.0</code>，等于钉死在四个版本之前。<b>③ 修法</b>：7＋3 个脚本一律带 <code>?v=当前引擎版本</code>，由 <code>work/p64/sync_site.sh</code> 每次同步统一改写（源文件与站点副本一起改，不靠手写），冒烟里那条「脚本带版本缓存键」恢复为严格断言。<b>真话边界</b>：缓存键只解决「同一版本被不同设备看到不同结果」，管不了已经躺在用户浏览器里的旧缓存——那要等过期或强刷。</span><br>
 <b>176. 「差多少」写进页面 ＋ 开一个「无定向 0.15／0.35／0.45」的三档实验台；顺带实测否掉了我自己上一轮提的那条 S＋A 建议。</b><span class="mini" style="color:#8b95a6"><b>① 门槛不再只说「不过」</b>：43 条被门槛挡住的雅名，现在每条带两个数——现值与差额（如「书瑶 0.475·差 0.025」「妍心 0.150·差 0.350」），并把三条可核对的事实摆在块头：这 43 条里 <b>43 条全含「无定向」字</b>（19 条两字都无定向，0.15＋0.15 数学上必挂）、只有 <b>11 条</b>差 ≤0.05、把无定向抬到 0.35 会有 <b>24 条</b>过线。口径是纯算术：门槛要求两字均值 ≥0.50，一个 0.15 的字要配 ≥0.85 的另一字才压线。<b>② 三档实验台（按钮，不默认开启）</b>：同一张盘、同一批参数，只把无定向换 0.15／0.35／0.45 各重算一次，并列给出「过门槛几条／雅名进表几条／前十与 0.15 重合几名／谁新进前十」。引擎默认仍是 0.15，与 Python <code>_char_weight</code> 同口径——要改默认必须两边一起改。<b>③ 我自己那条建议被实测否掉</b>：上一轮我建议「默认档从 S 改成 S＋A」，理由是字不在池占 222 条。这一轮真跑了三档：S 档 雅名进表 <b>4</b> 条（过门槛 47），切 S＋A 后反而只剩 <b>1</b> 条（过门槛 71）——因为枚举出来的对手也一起变多，雅名不加分就排不上。于是<b>默认档回退成 S</b>，页面里那条「放宽字库」的建议也改成实测口径，不留下一个没验证过的推荐。<b>④ 抬无定向的真实收益也很小</b>：S 档 0.15→0.35，门槛挡从 43 降到 19、过门槛 47→71、雅名进表 4→<b>6</b>，但<b>前十名一个都没变</b>（榜首仍是芷瑶 0.898）。说明门槛只是「准入」，名次由 X 分／字形／雅度／顺口决定，动这个常数换不来更好的推荐榜。<b>真话边界</b>：三档只改 JS 这一处，Python 引擎仍是 0.15，所以实验台的数字不能当「线上引擎已验证」；实验档只在点按钮时现算，不落库、不影响分享码。</span><br>
+<b>177. 名次差拆解上线：「为什么好名字上不去」第一次有了逐格答案，而答案不是五行。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块多一块「五条逐项拆开」——取这一盘的榜首、前三条雅名、以及门槛外最接近的那一条，按九项逐格给出「得分 × 权重 ＝ 贡献」，并在下面用一句话算出「与榜首差多少、差在哪三栏」。<b>② 实测（陶／陈／王／虎／牛·女）</b>：榜首 芷瑶 <b>0.902</b>；馨彤 0.782 差 0.120，拆开是 <b>顺口 −0.072、字形 −0.032、雅度 −0.025</b>；嘉信 0.782 差 0.120，是 <b>雅度 −0.050、字形 −0.037、顺口 −0.022</b>；门槛外的书瑶 0.637 差 0.265，是 <b>喜用覆盖 −0.120、顺口 −0.072、中立惩罚 −0.050</b>。<b>③ 结论</b>：在雅名这一档，真正决定名次的是<b>顺口（0.20）与字形（0.20）</b>这两栏，五行契合只值 0.00（默认不进分），所以「抬无定向」不可能改变榜单——上一轮三档实验里前十名一个没动，这里给出了逐格原因。<b>④ 顺手证实一条</b>：卡门槛的名字会被扣两次——先被门槛挡住，进来时还吃 0.5×(−0.10) 的中立惩罚贡献 −0.050。<b>真话边界</b>：拆解里的「总分」是按同一把尺硬算的参考分，含爆款降权与中立惩罚；门槛外的名字本来不是候选，它的名次「如果」放进来并不等于会进榜单，因为配额与排序还要再过一轮。权重合计 0.90（1.00 减去五行与方言的 0.10），表头有写，不是漏算。</span><br>
+
 
 
 
@@ -923,7 +925,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-97/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-98/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -933,8 +935,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.39", "data.js?v=2.31.39", "nameeval.js?v=2.31.39", "ya_names.js?v=2.31.39",
-   "app.js?v=2.31.39", "report.js?v=2.31.39", "kernel.js?v=2.31.39"]
+  ["quick.js?v=2.31.40", "data.js?v=2.31.40", "nameeval.js?v=2.31.40", "ya_names.js?v=2.31.40",
+   "app.js?v=2.31.40", "report.js?v=2.31.40", "kernel.js?v=2.31.40"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -1853,6 +1855,60 @@ $("go").onclick = () => {
         + why + blkLine + gapLine
         + `<details class="yagloss" style="margin:2px 0 4px"><summary class="mini" style="color:#41506a;cursor:pointer">吉数列怎么读 · 为什么有的名字没进主表（点开看）</summary><div class="mini" style="margin:6px 0 2px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；<b>「吉数」是什么</b>：按你的姓与生辰，五格数理能推出几个"更顺"的总笔画和（这一盘叫推荐笔画带），名字总笔画正好落进去写 <b style="color:#14532d">✓ 吉数</b>，落在外写「不占」——<b>不扣分</b>，只在同分时排后面。最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div></details>`
         + `<div style="max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch"><table class="tbl yatbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th title="这个名的总笔画（康熙）落没落在按你的姓算出来的推荐笔画和里">笔画吉数</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        + (() => {
+            /* P185：名次差拆解——同一张盘、五条名字（榜首／三条雅名／一条卡门槛最接近的），
+               逐项给出「得分 × 权重 ＝ 贡献」，并算出它们与榜首的差落在哪几栏。
+               这是回答「为什么好名字上不去」的正解：看差分，不看常数。 */
+            try {
+              const ctx2 = APP.mkCtx(CURRENT.surname, CURRENT.prof, window.__LASTOPT || {});
+              const w = ctx2.Wt || {};
+              const SIG = [["coverage","喜用覆盖"],["phonetic","顺口"],["quality","字质"],["shape","字形"],
+                           ["taste","雅度"],["rarity","稀缺舒适"],["colloc","搭配"],["element","五行契合"],["dialect","方言"]];
+              const top1 = list[0];
+              const ya3 = list.filter(x => x.fromYa).slice(0, 3);
+              const cand = [];
+              if (top1) cand.push({ n: top1.given, c: "榜首" });
+              ya3.forEach(x => { if (!cand.some(q => q.n === x.given)) cand.push({ n: x.given, c: x.fromYa ? "雅名" : "" }); });
+              const gblk = (st.blk || []).filter(b => b && b.gap != null).sort((a, b) => a.gap - b.gap)[0];
+              if (gblk) cand.push({ n: gblk.n, c: "卡门槛·差" + gblk.gap.toFixed(3), avg: gblk.avg });
+              if (cand.length < 2) return "";
+              const rows2 = cand.map(q => {
+                const a = APP.CH[q.n[0]], b = APP.CH[q.n[1]];
+                if (!a || !b) return null;
+                const sc = APP.scoreOne(CURRENT.surname, a, b, ctx2);
+                const con = {};
+                SIG.forEach(([k]) => { con[k] = (w[k] || 0) * (sc.parts[k] || 0); });
+                con.neutral = (w.neutral || 0) * (sc.parts.neutral || 0);
+                con.dupPen = -(sc.parts.dupPen || 0);
+                return { n: q.n, tag: q.c, s: sc, con };
+              }).filter(Boolean);
+              if (!rows2.length) return "";
+              const base = rows2[0];
+              const fmt = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
+              const head = `<tr><th>名字</th><th>总分</th>` + SIG.map(([, t]) => `<th>${t}</th>`).join("") + `<th>中立</th><th>爆款</th></tr>`;
+              const body = rows2.map(r => `<tr><td><b>${r.n}</b><div class="mini" style="color:#9aa4b4">${r.tag || ""}</div></td>
+                <td class="sc"><b>${r.s.total.toFixed(3)}</b></td>` +
+                SIG.map(([k]) => `<td class="mini">${(r.s.parts[k] || 0).toFixed(2)}<div style="color:#9aa4b4">${fmt(r.con[k])}</div></td>`).join("") +
+                `<td class="mini">${(r.s.parts.neutral || 0).toFixed(2)}<div style="color:#9aa4b4">${fmt(r.con.neutral)}</div></td>
+                 <td class="mini">${(r.s.parts.dupPen || 0).toFixed(3)}<div style="color:#9aa4b4">${fmt(r.con.dupPen)}</div></td></tr>`).join("");
+              /* 差分解：只对非榜首的几条，列出差得最多的三栏 */
+              const diag = rows2.slice(1).map(r => {
+                const d = SIG.map(([k, t]) => [t, r.con[k] - base.con[k]]).concat([["中立", r.con.neutral - base.con.neutral], ["爆款", r.con.dupPen - base.con.dupPen]]);
+                d.sort((x, y) => x[1] - y[1]);
+                const worst = d.slice(0, 3).filter(x => x[1] < -0.004);
+                return `<div style="margin:3px 0">「${r.n}」总分 ${r.s.total.toFixed(3)}，与榜首差 <b>${(base.s.total - r.s.total).toFixed(3)}</b> 分：`
+                  + (worst.length ? worst.map(x => `${x[0]} ${fmt(x[1])}`).join("、") : "各栏都接近，差在零头")
+                  + (r.tag && r.tag.indexOf("卡门槛") === 0 ? `　（它 ${r.s.elementRaw} <b>低于门槛 0.50</b>，本来连候选都不是，这里是拿同一把尺硬算出来的参考分）` : "")
+                  + `</div>`;
+              }).join("");
+              const wsum = SIG.reduce((a, [k]) => a + (w[k] || 0), 0) + (w.neutral || 0);
+              return `<details style="margin:10px 0"><summary class="mini" style="color:#41506a;cursor:pointer">为什么它排第 1、它排在后头——五条逐项拆开（得分 × 权重 ＝ 贡献）</summary>`
+                + `<div class="mini" style="margin:6px 0 4px;color:#8b95a6">同一张盘、同一套权重（合计 ${wsum.toFixed(2)}）。每格上面是这一项的得分（0—1），下面是它乘上权重后的贡献；项目按你的默认权重排序：喜用覆盖 ${(w.coverage||0).toFixed(2)}／顺口 ${(w.phonetic||0).toFixed(2)}／字质 ${(w.quality||0).toFixed(2)}／字形 ${(w.shape||0).toFixed(2)}／雅度 ${(w.taste||0).toFixed(2)}／稀缺 ${(w.rarity||0).toFixed(2)}／搭配 ${(w.colloc||0).toFixed(2)}／五行 ${(w.element||0).toFixed(2)}／方言 ${(w.dialect||0).toFixed(2)}；中立惩罚 ${(w.neutral||0).toFixed(2)}、爆款降权单列。</div>`
+                + `<div style="overflow:auto"><table class="tbl" style="min-width:900px"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
+                + `<div class="mini" style="margin:6px 0 0;color:#5b4a1f">${diag}</div>`
+                + `<div class="mini" style="margin:4px 0 0;color:#8b95a6">读法：贡献是「得分×权重」，把所有贡献加起来就是总分（差 0.001 以内是四舍五入）。所以「差在哪一栏」= 两行同一列的差最大的那几格。</div></details>`;
+            } catch (e) { return ""; }
+          })()
         + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：①「字库范围」放宽会多进字、但不一定多进成品名——P184 实测：S 档雅名进表 4 条，切 S＋A 后只剩 1 条（枚举出来的对手也变多了，雅名不加分就排不上）；②「字形筛选」从「只看带内」换成「带内优先」；③ 换一张"吉数"更宽的盘（换个姓或生辰）——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
         + `</details>`;
     })()}
