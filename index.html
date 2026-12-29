@@ -928,7 +928,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-109/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-110/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -1935,8 +1935,6 @@ $("go").onclick = () => {
                 + `<div class="mini" style="margin:6px 0 4px;color:#8b95a6">同一张盘、同一套权重（合计 ${wsum.toFixed(2)}）。每格上面是这一项的得分（0—1），下面是它乘上权重后的贡献；项目按你的默认权重排序：喜用覆盖 ${(w.coverage||0).toFixed(2)}／顺口 ${(w.phonetic||0).toFixed(2)}／字质 ${(w.quality||0).toFixed(2)}／字形 ${(w.shape||0).toFixed(2)}／雅度 ${(w.taste||0).toFixed(2)}／稀缺 ${(w.rarity||0).toFixed(2)}／搭配 ${(w.colloc||0).toFixed(2)}／五行 ${(w.element||0).toFixed(2)}／方言 ${(w.dialect||0).toFixed(2)}；中立惩罚 ${(w.neutral||0).toFixed(2)}、爆款降权单列。</div>`
                 + `<div style="overflow:auto"><table class="tbl" style="min-width:900px"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
                 + `<div class="mini" style="margin:6px 0 0;color:#5b4a1f">${diag}</div>`
-                + `<div style="margin:10px 0 0"><button class="btn2" onclick="p188run(this)">算这一盘的换字方案（同笔画·同五行，只换读音）</button></div>`
-                + `<div id="p188out" class="mini" style="margin:6px 0 0;color:#41506a"></div>`
                 + `<div class="mini" style="margin:4px 0 0;color:#8b95a6">读法：贡献是「得分×权重」，把所有贡献加起来就是总分（差 0.001 以内是四舍五入）。所以「差在哪一栏」= 两行同一列的差最大的那几格。</div></details>`;
             } catch (e) { return ""; }
           })()
@@ -2038,6 +2036,8 @@ $("go").onclick = () => {
                         + `。全平那一档的分天然压在 0.5 以下，<b>不是名字难听，是这个姓＋两个字都取平声的结构代价</b>。</div>`;
                     } catch (e) { return ""; }
                   })()
+                + `<div style="margin:10px 0 0"><button class="btn2" onclick="p188run(this)">算这一盘的换字方案（同笔画·同五行，只换读音）</button></div>`
+                + `<div id="p188out" class="mini" style="margin:6px 0 0;color:#41506a"></div>`
                 + `<div class="mini" style="margin:4px 0 0;color:#8b95a6">读法：同一列上下比，谁的小计更负，谁就在这一栏吃亏。这些项都是<b>规则判定</b>（如「相邻同调 −0.07」），不是品味打分——把「陶＋双阳平」判成 −0.07 是这套规则的明确口径，可以不同意，但它不是随机数。</div></details>`;
             } catch (e) { return ""; }
           })()
