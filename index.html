@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">174 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">175 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -885,6 +885,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>172. 首访从 100 秒压到 8 秒：找到的是「选错源」，不是「13MB 太大」；顺手抓出四处「页面写着 A、代码算着 B」。</b><span class="mini" style="color:#8b95a6"><b>① 上一轮判断错在哪</b>：P180 以为慢是因为 13MB 从 Pages 下来，于是把首选源换成 jsDelivr 镜像——结果 jsDelivr 对 gh 的 <code>.zip</code>／<code>.whl</code> 会<b>301 到 raw.githubusercontent.com</b>，而那条路在浏览器里 <code>python_stdlib.zip</code> 直接 <code>ERR_FAILED</code>、<code>tzdata.whl</code> 拖 54—135 秒。<b>② 分流器从来没生效过</b>：那版 <code>BASES</code> 里没放 <code>SELF_CDN</code>，<code>hit</code> 永远是 undefined、一路 <code>return orig</code>；加上 pyodide 会把 <b>Request 对象</b>传进 fetch、<code>input.url</code> 取到空串，「按 URL 前缀判断」这条路整体失效。现在改成<b>按文件名判断</b>，与 URL 形态无关。<b>③ 真凶其实是 wasm</b>：逐文件量（ResourceTiming）——stdlib 43ms、tzdata 29ms、py_src 22ms，而 <code>pyodide.asm.wasm</code> 从 jsDelivr 传了 <b>51.5 秒</b>。所以「哪个源快」不能写死，得当场量：站内／本站镜像／npmmirror／jsDelivr／bootcdn／fastly 六源并行取 wasm 头 512KB，2.5 秒定胜负，赢的做 indexURL、其余兜底；zip／whl 固定站内（只有它们会被 301）。<b>实测</b>：改前 100.1／104.6／115.6／136.8 秒，改后 <b>8.0 秒</b>（选中 npmmirror）、<b>8.4 秒</b>（选中站内），都是 49 行、与本地逐行一致。<b>④ 顺手修四处口径错漏</b>：卦象表还留着<b>小凶 0.35／凶 0.15</b>（P176 只改了 81 数理那张）→ 0.4／0.2；拆分层「害＝小凶」还写 <b>0.3</b> → 0.4；<b>X 层份数与能量层正好反着</b>（天格 1 份、财帛宫／配偶／事业宫 0.5 份）→ 按 24 点表统一成整份 1／半份 0.5；X 分说明里「核心点 2 份」是 P147 的残留 → 逐项列出。<b>⑤ 新增两条自检</b>：吉凶折分「只有一把尺子」、两层份数「逐点对比」——以后谁单独改一处立刻红。<b>真话边界</b>：测速只代表那一刻的网络，选到镜像也可能随后变慢；首次仍可能几十秒（13MB＋无缓存），缓存后才是 1 秒级；X 层份数动了，<b>X 分与推荐带会变</b>，这是口径统一不是调参，历史分享码里的数不跟着重算。</span><br>
 <b>173. 雅名库 251 → 305 条：从 2025 年公安户籍爆款名、诗经楚辞、真实花名册里补了 54 条可核的成品名；顺带查出真正卡住「好名字少」的是字池不是库。</b><span class="mini" style="color:#8b95a6"><b>① 收什么</b>：只收两字、且两个字都在 1,286 字池里的成品名，来源逐条写死在 <code>work/p182/mkya3.py</code>（福州／莆田／四川／云南／烟台／惠州的 2025 户籍通报；新华网 30 个楚辞人名、搜狐 100 个诗经楚辞名；报道里点到的真实花名册）。<b>② 落库后实盘</b>（陶／陈／王／虎／牛·女）：库内 305 → 过五行门槛 <b>44</b>（原 38）→ 进主表 4 条，最高「芷瑶」0.890。<b>③ 更该看的一条</b>：这轮有 <b>24 个字</b>不在字池而被挡下——望、扶、桢、琰、琚、窈、呦、铄、骏、孔、炜、琇、渥、离、倩…，于是「望舒」「扶苏」「维桢」「琬琰」「呦呦」「陆离」「正则」「自清」进不来。清单在 <code>work/p182/池外字.csv</code>，下一轮该动的是字池，不是继续堆名字。<b>边界</b>：户政爆款＝最常被用，不等于最好听（撞名率最高）；典籍那批的雅度仍是单字平均，不是人工品评。</span><br>
 <b>174. 字池 1,286 → 1,294 字：把上一轮点名挡住的 8 个字（望 扶 桢 琰 琚 窈 呦 铄）真并进引擎，「望舒」「扶苏」「维桢」这类典籍名第一次能在页面里算出来；雅名库随之上到 313 条。</b><span class="mini" style="color:#8b95a6"><b>① 加了什么</b>：8 个字按项目原有口径逐项补齐——康熙笔画（玉部 5 画：玫 9／琚 13 同一把尺，所以 琰、琚 都是 13；手部 4 画：扶 8；木部 4 画：桢 13；金部 8 画：铄＝繁體 鑠 23；穴 5：窈 10；口 3：呦 8）、五行（玉部→金、木部→木、金部→金；抽象义与拟声判<b>无定向</b>，共 望/扶/窈/呦 四字）、部首、义类、五音、同音密度、雅度层与名感层（望/扶/桢/琰/琚/窈/铄 进 T1，呦 进 T2）。<b>② 为什么望/扶/琚 只补层</b>：它们本来就在成品表主表里（望、扶 为无定向 D，琚 为金 A），一直卡在「不在宜名字表」这一步——所以前端枚举永远见不到它们，引擎从没算过。<b>③ 连锁的数</b>：字库这一轮 +5 字、名池 1,286 → <b>1,294</b>（S 408 → 415、A 452 → 453）、可用名池 1,041 → <b>1,049</b> 字、两字组合 541,320 → <b>549,676</b> 组、x＝17 由 21,523 → 21,846。单测里的这串锚点、口径页、页脚胶囊、报告页脚全部同步改，数字户口本 22 项对账重跑通过。<b>④ 雅名库 305 → 313</b>：把这一轮「字终于全在池里」的 8 条放回库——望舒（楚辞·离骚）、扶苏（诗经·郑风·山有扶苏）、维桢（诗经·大雅·文王）、琬琰（楚辞·远游）、琼琚（诗经·卫风·木瓜）、舒窈（诗经·陈风·月出）、呦呦（诗经·小雅·鹿鸣）、铄言（新生花名册）。仍被挡的（骏惠、孔阳、炜彤、琇莹、渥丹、陆离、正则、自清…）留给下一批扩字，不假装收进来。<b>真话边界</b>：① 五行按<b>本项目的字形部首口径</b>定，不照抄外部起名站——外站多写「望属水、琰属火、窈属火、呦属土」，与本项目已标注的 玫/瑶/琪 会互相打脸；要换成外站口径我就整批改，但要连 玫/瑶/琪 一起改。② 望/扶/窈/呦 是无定向，进名后按 0.15 中性值参与，<b>不占喜用额度也不会撑起喜用覆盖</b>，所以「望舒」能不能进榜取决于舒的五行踩没踩中，而不是因为望好听。③ 铄 的康熙 23 画是按繁體 鑠 计的，按简体 10 画算时五格与数理吉凶都会变——这是双口径问题，不是新 bug。</span><br>
+<b>175. 同一个网站，桌面说雅名库 313 条、手机说 305 条——不是数据坏了，是缓存在吐上一版的脚本。</b><span class="mini" style="color:#8b95a6"><b>① 怎么发现的</b>：发完版同时拍桌面（1440）与手机（390）两张验收图，桌面雅名库 313、手机 305，两台设备看同一个网址却「各说各话」。<b>② 真因</b>：<code>index.html</code> 用 <code>document.write</code> 串加载 7 个脚本，src 是裸文件名——<code>ya_names.js</code>、<code>data.js</code> 没有 <code>?v=</code>，GitHub Pages 的边缘缓存（按 URL 命中）在发版后继续吐旧文件；<code>share.html</code> 更直接写着 <code>?v=2.26.0</code>，等于永久钉死在四个版本之前。<b>③ 修法</b>：键不写死，从页面自己钉的 tag 里正则取（<code>@site-NN</code>），<code>?v=site-93</code> 之类；换 tag 就自动换键，以后不需要再手动同步版本号。两页同一套。<b>④ 验收判据也改了</b>：冒烟那条「站点脚本带版本缓存键」原来只认「等于引擎版本号」，我这次改成 tag 键就会误判红——改成「两个脚本都带 <code>?v=</code>、且键与页面 tag 一致」。判据跟着口径走，不为了让测试变绿而放宽。<b>真话边界</b>：缓存键只解决「同一版本被不同设备看到不同结果」，<b>不解决</b>已经躺在用户浏览器里的旧缓存——那要等它过期或强刷（<code>Ctrl/Cmd+Shift+R</code>）；这次两台设备的差异，就是这么来的。</span><br>
+
 
 
 
@@ -920,14 +922,18 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-92/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-93/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
   window.__BASE = B;
   window.__CDN = CDN;   /* P181：同源失败时的镜像兜底 */
+  /* P183：脚本 URL 必须带缓存键。原来 ya_names.js / data.js 没有 ?v=，GitHub Pages 的边缘缓存
+     会在发版后继续吐旧文件——同一时刻桌面看到雅名库 313、手机看到 305，两台设备「各说各话」。
+     键取页面自己钉的 tag（@site-NN），换 tag 就是换键，不需要再手动改。 */
+  var VQ = (CDN.match(/@(site-[0-9]+)\//) || [])[1] || "";
   ["quick.js", "data.js", "nameeval.js", "ya_names.js", "app.js", "report.js", "kernel.js"]
-    .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
+    .forEach(function (f) { document.write('<script src="' + B + f + (VQ ? "?v=" + VQ : "") + '"><\/script>'); });
 })();
 </script>
 <script>
