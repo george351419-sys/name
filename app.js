@@ -1445,7 +1445,10 @@
   }
   // P45：五行权重统一到引擎那把尺（喜用 1.0/0.8/0.7、中立 0.30、慎用 −0.4、无定向 0），
   // 不再用「(权重−0.3)/0.7」居中版——居中版没有负数，走忌的字永远扣不到分。
-  const UNDIRECT_W = 0.15;       // 引擎 _char_weight：无定向字给 0.15（不是 0，也不是喜用）
+  /* P184：无定向值改为「可实验档」——默认仍是 0.15（与 Python 引擎 _char_weight 同口径），
+     opt.undirect 传 0.35／0.45 时只影响这一次运行，用来并排看名次会怎么变。
+     真要改默认，必须连 naming/ 里的引擎一起改，否则 JS 与 Python 两端口径会分叉。 */
+  let UNDIRECT_W = 0.15;         // 引擎 _char_weight：无定向字给 0.15（不是 0，也不是喜用）
   const rawWOf = (c, wmap) => (c.w === "无定向" ? UNDIRECT_W
     : Math.max(-0.4, Math.min(1, 0.3 + 0.7 * (wmap[c.w] || 0))));
   const ELEMENT_GATE = 0.5;      // 引擎硬门槛：整名平均权重 < 0.5（大致「两字都得是喜用」）不推荐
@@ -1599,6 +1602,8 @@
     opt = opt || {};
     const gateMode = opt.gate === "strict" ? "strict" : (opt.gate === "off" ? "off" : "auto");
     GATE = (opt.__relaxed || gateMode === "off") ? -1 : ELEMENT_GATE;
+    /* P184：这一次运行的无定向值（默认 0.15＝引擎口径；实验档才传 0.35／0.45） */
+    UNDIRECT_W = (opt.undirect == null || isNaN(Number(opt.undirect))) ? 0.15 : Number(opt.undirect);
     const mode = opt.mode || "kx", sex = opt.sex || "", tier = opt.tier || "s";
     const wmap = normWeights(prof);
     const wd = Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect));
@@ -1685,6 +1690,8 @@
     // P46：门槛三态交给用户——严格剔除／自动放宽（默认）／完全不筛
     const gateMode = opt.gate === "strict" ? "strict" : (opt.gate === "off" ? "off" : "auto");
     GATE = (opt.__relaxed || gateMode === "off") ? -1 : ELEMENT_GATE;   // P49：__relaxed 进来的那一遍才真的不筛
+    /* P184：这一次运行的无定向值（默认 0.15＝引擎口径；实验档才传 0.35／0.45） */
+    UNDIRECT_W = (opt.undirect == null || isNaN(Number(opt.undirect))) ? 0.15 : Number(opt.undirect);
     const mode = opt.mode || "kx";
     const sex = opt.sex || "";
     const tier = opt.tier || "s";
@@ -1905,7 +1912,7 @@
       /* P183：每条到底卡在哪一步——原来只有汇总数，用户问「望舒为什么进不来」页面答不出。
          现在逐条记原因（最多留 60 条），界面上直接点名。 */
       const st = { lib: global.YA_NAMES.names.length, outPool: 0, homo: 0, gate: 0, ok: 0, blk: [] };
-      const _mark = (n, why) => { if (st.blk.length < 400) st.blk.push({ n: n, why: why }); };
+      const _mark = (n, why, add) => { if (st.blk.length < 400) st.blk.push(Object.assign({ n: n, why: why }, add || {})); };
       let yaAdd = 0;
       for (const y of global.YA_NAMES.names) {
         if (!y.n || y.n.length !== 2 || have.has(y.n)) continue;
@@ -1916,7 +1923,23 @@
            整名走忌）照样进了候选，0.309 还能排进前 40；枚举出来的名字是被这道门槛拦住的，
            成品名更不该例外，否则「人挑过的名字」就变成了「绕开规则的捷径」。 */
         const rawYa = c => c.w === "无定向" ? UNDIRECT_W : Math.max(-0.4, Math.min(1, 0.3 + 0.7 * (wmap[c.w] || 0)));
-        if ((rawYa(a) + rawYa(b)) / 2 < GATE) { st.gate++; _mark(y.n, '五行不过门槛（整名走忌）'); continue; }
+        /* P184：门槛失败也要写清「差多少」——原来只有一句「不过门槛」，用户看不出是差 0.005 还是 0.3。
+           同时把三件可核对的事记下来：这条里有没有无定向字（含几个）、无定向按 0.35／0.45 会不会过线。 */
+        const _avg0 = (rawYa(a) + rawYa(b)) / 2;
+        if (_avg0 < GATE) {
+          st.gate++;
+          const _uA = a.w === "无定向", _uB = b.w === "无定向";
+          if (_uA || _uB) st.gateUnd = (st.gateUnd || 0) + 1;
+          if (_uA && _uB) st.gateBoth = (st.gateBoth || 0) + 1;
+          const _wOf = c => c.w === "无定向" ? UNDIRECT_W : rawYa(c);
+          const _at = uv => { const r = c => c.w === "无定向" ? uv : rawYa(c); return (r(a) + r(b)) / 2; };
+          if (_at(0.35) >= GATE) st.un035 = (st.un035 || 0) + 1;
+          if (_at(0.45) >= GATE) st.un045 = (st.un045 || 0) + 1;
+          if (GATE - _avg0 <= 0.05) st.gateNear = (st.gateNear || 0) + 1;
+          _mark(y.n, '五行不过门槛（整名走忌）', { avg: +_avg0.toFixed(3), gap: +(GATE - _avg0).toFixed(3),
+            und: (_uA ? 1 : 0) + (_uB ? 1 : 0), at35: +_at(0.35).toFixed(3), at45: +_at(0.45).toFixed(3) });
+          continue;
+        }
         const s2 = mk(a, b);
         if (!s2) { st.gate++; continue; }
         s2.fromYa = { k: y.k || "", c: y.c === "douyin" ? "抖音·起名号公开文案" : (y.c || "") };
