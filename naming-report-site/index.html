@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">180 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">181 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -891,6 +891,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>178. 顺口下钻到加减项：一个 0.48 不是一个「差评」，是一笔一笔算出来的。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块再加一块「顺口这一栏是怎么算的」——顺口不是四项打分，是从 0.60 起逐条加减；这块把每条加减按四组（声调型／声母／韵母／连读·五音）摊开，并给「0.60 ＋各项 ＝ 得分」的对账列，最后统计这一盘的平仄型分布。<b>② 实测（陶／陈／王／虎／牛·女）</b>：芷瑶 0.84＝平仄全交替 +0.16、开口收尾 +0.08；嘉信 0.73＝平仄一处相同 +0.06、去声收尾 +0.06、鼻音收尾 +0.01；馨彤与书瑶都是 0.48＝<b>全名同平或同仄 −0.20</b>、开口 +0.08。这一盘 46 个候选里，平仄平 27 条（0.73—0.84）、平平仄 12 条（0.62—0.80）、平平仄仄各 3 条、<b>平平平只有 4 条且全部落在 0.30—0.48</b>。<b>③ 结论</b>：馨彤、书瑶排不上去，<b>不是名字难听，是「陶」属平声、名字两个字也都取平声</b>，规则给的是结构性扣分；这不是随机数，是口径。<b>④ 顺带说明</b>：那些加减项都是明确规则（如「全名同平或同仄 −0.20」「相邻同调 −0.07」），你可以不同意这条规则，但界面不能说「这条规矩查不到」。<b>真话边界</b>：本块只摊开展示，没有改顺口规则本身；「全平 −0.20 对单姓双名是否过严、是否该按姓的声调先行扣减」仍是待定项，改规则要另开一轮并重算全池。<b>⑤ 顺手修的一处真问题</b>：发这一版时线上第一次加载卡在「有脚本没加载到：ya_names.js」——同源被 Pages 限流、而兜底只有 jsDelivr 一路，新 tag 上它偏偏拒取（site-98、site-102 各复现一次），于是两路都空。现已把兜底改成<b>同源重试 → jsDelivr → raw.githubusercontent</b> 三路接力，取到就自动放行、并把提示框撤掉；三路都空才留红字说清楚。</span><br>
 <b>179. 上轮那条建议，被这一轮自己的实测否掉了：「全平扣分」怎么调都动不了名次。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：把「全名同平或同仄」这一条的扣分做成四档开关（<b>0 现状 −0.20 一律</b>／<b>1 按姓分档：姓属平声 −0.12、姓仄仍 −0.20</b>／<b>2 统一 −0.12</b>／<b>3 假设不扣，只用来量上限</b>），雅名区块加了「四档并排重算这一盘」按钮，同时把引擎与页面两端锁死在同一个数上（陶馨彤 0.48／0.56／0.56／0.68，李玉树 0.27／0.27／0.35／0.47，已进自检）。<b>② 实测（6 张盘 × 4 档，全池重算）</b>：<b>十名的顺序一张盘都没动，6 张盘全部 10/10 同位</b>，榜首也没换过（陶·女 芷瑶 0.898、王·女 璐梅 0.889、李·女 瑶菡 0.912、赵·女 秀珍 0.860、陶·男 采昊 0.887）。边界上的变化只有三处：陶·女条数 46→47、馨彤 第 31→20 名；陈·女雅名进表 4→6、馨彤从「不在表内」到第 18 名；赵·女到第 3 档才多进 1 条。就连<b>第 4 档「整个不扣」</b>，也只有李·女在第 6—10 位内互相换位 5 处，榜首依然不动。<b>③ 结论</b>：这条扣分<b>到顶也就值 0.08×0.20＝0.016 总分</b>，而前十与第 20 名的差距在 0.05 以上，所以「按姓分档」这个改法不解决问题——<b>本轮不改默认，仍是一律 −0.20</b>。上轮我提的建议方向错了：想让「陶＋平平」这类名字有出路，要动的是<b>顺口的权重</b>或<b>直接给换字建议</b>，不是调这一条扣分的数值。<b>④ 一个反直觉的实测</b>：王·女在第 4 档时雅名从 5 条掉到 4 条——放宽扣分并不等于多进成品名，非雅名的候选也会一起涨分，把柜位抢走。<b>真话边界</b>：四档只重算、不写回任何配置，默认仍是 0 档；第 3 档是反事实上限，不是候选口径，界面里标了「只量上限」。这一轮的「建议被否」按照老规矩写在这里，没有悄悄改成「已优化」。</span><br>
 <b>180. 换一个字能多多少：给了可执行的改法，也量出这个改法大多改不动。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：顺口块里加「算这一盘的换字方案」——对每个「全平/全仄」候选，只换<b>同康熙笔画 + 同五行 + 不同声调</b>的字（同笔画则五格与梅花一字不动，同五行则五行分与喜用覆盖一字不动），并逐行写出两笔账：<b>顺口差×权重</b>与<b>其余项（字质·雅度·舒适）的变化</b>，不把功劳全算给顺口。<b>② 实测（6 张盘）</b>：一共只有 <b>6 条</b>全平候选，其中 <b>4 条一个可用替字都没有</b>（书瑶在陶／陈／王三张盘、怀瑾在陶·男），能换的只有 2 条：陶馨彤 0.48→<b>陶继彤 0.84</b>（顺口 +0.072、其余项 −0.041、<b>总分 +0.031</b>）；陶轩诚 0.48→<b>陶芷诚 0.79</b>（<b>总分 +0.064</b>）。<b>③ 结论</b>：「同笔画同五行」这个条件几乎把字池掐空——所以多数全平名字<b>根本换不动</b>；能换的那两条也只 +0.031／+0.064，仍进不了前十（前十门槛 0.876 以上）。这条建议比上一轮「调扣分」有用，但<b>不是万能钥匙</b>，这一点写在这里。<b>④ 顺带纠正一处我自己先说错的口径</b>：初版文案写「差全部来自读音」，实测不对——馨彤换成继彤后顺口涨 0.072，总分只涨 0.031，差额 −0.041 来自字质·雅度·舒适（这三项是逐字算的）。文案已改成两笔账分开写。<b>真话边界</b>：候选只取当前字库档（默认 S）里性别可用的字，不是全字库穷举；换了会「整名走忌」的已剔除；字后标的男女字只作「可用」筛选，不判断好不好听。本轮没改任何公式，换字方案调用的就是线上同一个 scoreOne，所以不存在两端分叉；但 Python 侧没有复刻这个枚举（它是纯前端交互），这一块没有两端口径对账——这是本轮缺的那一块。</span><br>
+<b>181. 上一轮那条「放宽换字」建议：解不了新的，但把能解的放大三倍，而且我上一轮说错了一半。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：换字块加一档选择——<b>严格</b>（同康熙笔画，五格一字不动）／<b>放宽</b>（康熙笔画 ±1，五格会动）。放宽档每一行都列出<b>哪一格变了、从什么变到什么、变好还是变坏</b>（大吉1／吉0.8／小吉0.6／小凶0.4／凶0.2／大凶0，折成格分给净变化），只要出现「五格净变差而总分变好」就单独标红警告。<b>② 11 张盘实测</b>：全平候选 9 条。严格档解 <b>2 条</b>（陈馨彤 +0.031、周馨彤 +0.045）；放宽档<b>还是 2 条</b>，但收益放大：陈馨彤→<b>陈馨昊 +0.100</b>（顺口 0.48→0.75，地格 7小凶→8小吉、财格 43小凶→44小吉、总格 50小吉→51大吉、机缘宫 34大凶→35小吉，<b>净 +1.4 格分</b>，前三格全往好里走）、周馨彤→<b>周蕾彤 +0.107</b>（净 +0.8，其中财格 35小吉→34小凶 −0.2）。<b>没有一条</b>「五格净变差却总分变好」——放宽的代价这一盘是正的，但它是运气不是保证，所以要逐格列出来。<b>③ 我上一轮说错的一半</b>：上轮说「零替字是因为同笔画同五行把字池掐空」——<b>9 条里 7 条根本不是字池问题</b>，是这条名<b>自己就在五行门槛下</b>（两字平均权重 0.48 &lt; 0.5，已经是「整名走忌」；书瑶在陶／陈／王／周／吴 5 张盘、怀瑾在陶男／王男 2 张盘）。放宽档 273 个替字里 <b>247 个被这道门槛整批拦死</b>：同五行换字改不动平均权重，所以放宽笔画对他们<b>一点用都没有</b>。界面已改：这类名不再显示「没有替字」，改成直说「不是字池没字，是自己就在门槛下，换读音救不了，只能换五行或放宽门槛」。<b>④ 结论</b>：放宽这档<b>值得留</b>——它把「能换的那条」从 +0.03 提到 +0.10，五格里三格一起变好；但它<b>不是给所有全平名用的</b>，对走忌名无效。口径一个数没动：权重、门槛、扣分全照旧。<b>真话边界</b>：样本 11 盘、9 条全平候选，全部用固定生日（2026-12-21 10:00）＋精挑 S 档；换字仍是前端枚举，Python 侧未复刻，这一块没有两端口径对账；「格分」是我按 大吉1／吉0.8／…／大凶0 折的展示口径（与页面既有吉凶折分同一张表），不是新增评分项。</span><br>
 
 
 
@@ -928,7 +929,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-110/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-111/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -938,8 +939,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.43", "data.js?v=2.31.43", "nameeval.js?v=2.31.43", "ya_names.js?v=2.31.43",
-   "app.js?v=2.31.43", "report.js?v=2.31.43", "kernel.js?v=2.31.43"]
+  ["quick.js?v=2.31.44", "data.js?v=2.31.44", "nameeval.js?v=2.31.44", "ya_names.js?v=2.31.44",
+   "app.js?v=2.31.44", "report.js?v=2.31.44", "kernel.js?v=2.31.44"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -2036,7 +2037,7 @@ $("go").onclick = () => {
                         + `。全平那一档的分天然压在 0.5 以下，<b>不是名字难听，是这个姓＋两个字都取平声的结构代价</b>。</div>`;
                     } catch (e) { return ""; }
                   })()
-                + `<div style="margin:10px 0 0"><button class="btn2" onclick="p188run(this)">算这一盘的换字方案（同笔画·同五行，只换读音）</button></div>`
+                + `<div style="margin:10px 0 0"><select id="p188mode" class="mini" style="margin-right:6px"><option value="strict" selected>严格：同笔画（五格一字不动）</option><option value="relax">放宽：笔画 ±1（五格会变，逐格标出）</option></select><button class="btn2" onclick="p188run(this)">算这一盘的换字方案（同五行，只换读音）</button></div>`
                 + `<div id="p188out" class="mini" style="margin:6px 0 0;color:#41506a"></div>`
                 + `<div class="mini" style="margin:4px 0 0;color:#8b95a6">读法：同一列上下比，谁的小计更负，谁就在这一栏吃亏。这些项都是<b>规则判定</b>（如「相邻同调 −0.07」），不是品味打分——把「陶＋双阳平」判成 −0.07 是这套规则的明确口径，可以不同意，但它不是随机数。</div></details>`;
             } catch (e) { return ""; }
@@ -3204,6 +3205,24 @@ window.p188run = function (btn) {
   const fem = new Set(DATA.fem || []), masc = new Set(DATA.masc || []);
   const allow = ch => (sex === "female" ? fem.has(ch) : masc.has(ch)) || (!fem.has(ch) && !masc.has(ch));
   const tier = String(opt.tier || "s").toUpperCase();
+  const SEL = document.getElementById("p188mode");
+  const MODE = (SEL && SEL.value) === "relax" ? "relax" : "strict";
+  const FS = { "大吉": 1.0, "吉": 0.8, "小吉": 0.6, "小凶": 0.4, "凶": 0.2, "大凶": 0.0 };
+  const GEO = ["天格", "人格", "地格", "财格", "灵格", "总格", "机缘宫"];
+  /* P189：逐格比吉凶——只比两次都算得出来的格；天格只跟姓有关，一般不动，照实列出来 */
+  const geoCmp = (a, b) => {
+    const A = {}, B = {};
+    ((a && a.shapeNE && a.shapeNE.pts) || []).forEach(x => { if (x && x.k) A[x.k] = x; });
+    ((b && b.shapeNE && b.shapeNE.pts) || []).forEach(x => { if (x && x.k) B[x.k] = x; });
+    const out = [];
+    GEO.forEach(k => {
+      const x = A[k], y = B[k];
+      if (!x || !y || x.v === y.v) return;
+      const d = +((FS[y.f] != null ? FS[y.f] : 0) - (FS[x.f] != null ? FS[x.f] : 0)).toFixed(1);
+      out.push({ k: k, from: x.v + "·" + x.f, to: y.v + "·" + y.f, d: d });
+    });
+    return out;
+  };
   const flat = S.rows.filter(r => r.ph < 0.60);
   if (!flat.length) { out.innerHTML = "这一盘没有「全平/全仄」的候选，没有可换的——<b>不用换</b>。"; return; }
   btn.disabled = true;
@@ -3212,13 +3231,14 @@ window.p188run = function (btn) {
     const g1 = r.n.slice(0, 1), g2 = r.n.slice(1);
     const A0 = APP.CH[g1], B0 = APP.CH[g2];
     if (!A0 || !B0) return;
-    let base = 0;
-    try { base = APP.scoreOne(S.surname, A0, B0, ctx).total; } catch (e) { return; }
+    let base = 0, baseSc = null;
+    try { baseSc = APP.scoreOne(S.surname, A0, B0, ctx); base = baseSc.total; } catch (e) { return; }
     const picks = [];
     [[0, A0, g1], [1, B0, g2]].forEach(([pos, orig, origname]) => {
       const cands = (DATA.chars || []).filter(x =>
         String(x.l || "").toUpperCase() === tier && x.c &&
-        (x.kx === orig.kx) && (x.w === orig.w) && (x._tone !== orig._tone) &&
+        (MODE === "relax" ? Math.abs(x.kx - orig.kx) <= 1 : x.kx === orig.kx) &&
+        (x.w === orig.w) && (x._tone !== orig._tone) &&
         x.c !== g1 && x.c !== g2 && allow(x));
       cands.forEach(x => {
         const a = pos === 0 ? x : A0, b = pos === 0 ? B0 : x;
@@ -3227,14 +3247,21 @@ window.p188run = function (btn) {
         if (!sc || sc.gated) return;                 // 换了会走忌的不算「能换的」
         picks.push({ pos: pos === 0 ? 1 : 2, ch: x.c, tone: x._tone, name: S.surname + a.c + b.c,
           ph: sc.parts.phonetic, d: +(sc.total - base).toFixed(3), old: origname,
-          g: fem.has(x) ? "女字" : (masc.has(x) ? "男字" : "中性") });
+          g: fem.has(x) ? "女字" : (masc.has(x) ? "男字" : "中性"),
+          geo: geoCmp(baseSc, sc), shape: +(sc.parts.shape - baseSc.parts.shape).toFixed(3) });
       });
     });
     picks.sort((x, y) => y.d - x.d);
     const best = picks.slice(0, 3);
     const TONEN = { 1: "阴平", 2: "阳平", 3: "上声", 4: "去声" };
     if (!best.length) {
-      lines.push(`<div style="margin:4px 0"><b>${r.n}</b>（顺口 ${r.ph.toFixed(2)}）——库内同笔画同五行的字里，<b>一个可用的替字都没有</b>，这一条只能靠换笔画带或放宽字库来解。</div>`);
+      if (baseSc && baseSc.gated) {
+        /* P189：真因是这个名自己就在五行门槛下——同五行换字 raw 不变，永远救不动，必须说清 */
+        const raw = +((baseSc.elementRaw || 0)).toFixed(2);
+        lines.push(`<div style="margin:4px 0"><b>${r.n}</b>（顺口 ${r.ph.toFixed(2)}）——<b>不是字池里没有字，是这条名自己就在门槛下</b>：两字平均权重 ${raw} &lt; 0.5，已经算「整名走忌」。换字要求同五行，平均权重<b>只有两个字换来换去才可能变</b>，同五行换法永远还是 ${raw}，所以替字再换也是走忌。要救这条只能<b>换五行（换喜用字）或放宽门槛</b>，换读音救不了。</div>`);
+        return;
+      }
+      lines.push(`<div style="margin:4px 0"><b>${r.n}</b>（顺口 ${r.ph.toFixed(2)}）——库内${MODE === "relax" ? "笔画 ±1 且同五行" : "同笔画同五行"}的字里，<b>一个可用的替字都没有</b>，这一条只能靠换笔画带${MODE === "relax" ? "更宽" : "（切到「放宽」再试一次）"}或放宽字库来解。</div>`);
       return;
     }
     if (best[0].d <= 0) {
@@ -3247,11 +3274,18 @@ window.p188run = function (btn) {
       const dph = +(p.ph - r.ph).toFixed(2);
       const dphW = +(ctx.Wt.phonetic * dph).toFixed(3);
       const rest = +(p.d - dphW).toFixed(3);
-      lines.push(`<div style="margin:2px 0 0;padding-left:10px">→ 换第 ${p.pos} 字「${p.old}」为「<b>${p.ch}</b>」（${TONEN[p.tone] || p.tone + "声"}·${p.g}）：<b>${p.name}</b>　顺口 ${r.ph.toFixed(2)}→<b>${p.ph.toFixed(2)}</b>（×${(ctx.Wt.phonetic * 100).toFixed(0)}%＝<b>${dphW > 0 ? "+" : ""}${dphW.toFixed(3)}</b>）　其余项 ${rest > 0 ? "+" : ""}${rest.toFixed(3)}　<span style="color:${p.d > 0 ? "#14532d" : "#a13a2f"}">总分 ${p.d > 0 ? "+" : ""}${p.d.toFixed(3)}</span></div>`);
+      /* P189：五格逐格摊开——只有真变了的格才列，净变化写成一个数 */
+      const gnet = +((p.geo || []).reduce((t, x) => t + x.d, 0)).toFixed(1);
+      const gtxt = (p.geo && p.geo.length)
+        ? (p.geo.map(x => `${x.k} ${x.from}→${x.to}（${x.d > 0 ? "+" : ""}${x.d}）`).join("；") + `　净 ${gnet > 0 ? "+" : ""}${gnet} 格分`)
+        : "五格无变化";
+      const gcolor = gnet < 0 ? "#a13a2f" : (gnet > 0 ? "#14532d" : "#5b6472");
+      const warnG = (gnet < 0 && p.d > 0) ? `<span class="mini" style="color:#a13a2f">　⚠ 五格变差但总分变好</span>` : "";
+      lines.push(`<div style="margin:2px 0 0;padding-left:10px">→ 换第 ${p.pos} 字「${p.old}」为「<b>${p.ch}</b>」（${TONEN[p.tone] || p.tone + "声"}·${p.g}）：<b>${p.name}</b>　顺口 ${r.ph.toFixed(2)}→<b>${p.ph.toFixed(2)}</b>（×${(ctx.Wt.phonetic * 100).toFixed(0)}%＝<b>${dphW > 0 ? "+" : ""}${dphW.toFixed(3)}</b>）　其余项 ${rest > 0 ? "+" : ""}${rest.toFixed(3)}　<span style="color:${p.d > 0 ? "#14532d" : "#a13a2f"}">总分 ${p.d > 0 ? "+" : ""}${p.d.toFixed(3)}</span>${warnG}<div class="mini" style="margin:1px 0 0 12px;color:${gcolor}">格：${gtxt}${p.shape ? `　字形分 ${p.shape > 0 ? "+" : ""}${p.shape.toFixed(3)}` : ""}</div></div>`);
     });
   });
   out.innerHTML = lines.join("") +
-    `<div style="margin:8px 0 0;color:#7a6a2f">口径：只换<b>同康熙笔画、同五行、不同声调</b>的字。同笔画 ⇒ 五格与梅花<b>一字不动</b>；同五行 ⇒ 五行分与喜用覆盖<b>一字不动</b>。但<b>字质、雅度、舒适是逐字算的，换字就变</b>——所以总分差＝顺口差×权重（上面第一笔）＋这些项的变化（第二笔），两笔都在行里写明了，不把功劳全算给顺口。候选只取当前字库档（${tier}）里性别可用的字，不是把整个字库翻一遍；换了会「整名走忌」的已剔掉。字后面标的「女字／男字／中性」只是字库的性别归属，<b>不判断好不好听</b>。</div>`;
+    `<div style="margin:8px 0 0;color:#7a6a2f">口径（<b>${MODE === "relax" ? "放宽" : "严格"}</b>）：只换<b>${MODE === "relax" ? "康熙笔画 ±1、同五行、不同声调" : "同康熙笔画、同五行、不同声调"}</b>的字。${MODE === "relax" ? "笔画差 1 ⇒ <b>五格会动、梅花也会动</b>（每行都列出了哪一格变了、变好还是变坏，按大吉1／吉0.8／小吉0.6／小凶0.4／凶0.2／大凶0 折成「格分」）；" : "同笔画 ⇒ 五格与梅花<b>一字不动</b>；"}同五行 ⇒ 五行分与喜用覆盖<b>一字不动</b>——<b>这一条同时也是「同五行换字救不了走忌名」的原因</b>：平均权重只由两字五行决定，同五行换字必定还是原来的数。但<b>字质、雅度、舒适是逐字算的，换字就变</b>——所以总分差＝顺口差×权重（上面第一笔）＋这些项的变化（第二笔），两笔都在行里写明了，不把功劳全算给顺口。候选只取当前字库档（${tier}）里性别可用的字，不是把整个字库翻一遍；换了会「整名走忌」的已剔掉。字后面标的「女字／男字／中性」只是字库的性别归属，<b>不判断好不好听</b>。</div>`;
   btn.disabled = false;
 };
 window.yaTry3 = function (btn) {
