@@ -892,6 +892,11 @@
      只吃声母/韵母/声调：平仄曲线、同调、上声连读、收尾声调、双声叠韵、开口度、鼻音连缀 */
   const EU_BASE = 0.60, EU_OPEN = /[aoe]/;
   const _pz = t => (t === 1 || t === 2 ? 1 : 0);
+  /* P187 实验开关（默认 0 = 现状）：全平/全仄扣多少。
+     0 −0.20 一律；1 姓平 −0.12（姓仄仍 −0.20）；2 一律 −0.12。与 naming/euphony.py 的 FLAT_MODE 同口径。 */
+  let FLAT_MODE = 0;
+  /* 第 4 档（3）＝ 假设这条扣分整个取消，只用来量「这条规则最多还能动多少」，不作为候选口径 */
+  const _flatPen = T => (FLAT_MODE === 3 ? 0 : FLAT_MODE === 2 ? -0.12 : (FLAT_MODE === 1 ? (_pz(T[0] || 0) === 1 ? -0.12 : -0.20) : -0.20));
   function euphN(T, I, F, n, notes, sn) {
     const surN = (sn == null ? 1 : sn);
     const items = [];
@@ -905,9 +910,9 @@
     if (pairs.length) {
       let ch = 0;
       pairs.forEach(([x, y]) => { if (_pz(x) !== _pz(y)) ch++; });
-      if (pairs.length === 2) add(ch === 2 ? 0.16 : (ch === 1 ? 0.06 : -0.20),
+      if (pairs.length === 2) add(ch === 2 ? 0.16 : (ch === 1 ? 0.06 : _flatPen(T)),
         ch === 2 ? "平仄全交替" : (ch === 1 ? "平仄一处相同" : "全名同平或同仄"));
-      else if (pairs.length === 3) add(ch === 3 ? 0.16 : ch === 2 ? 0.10 : ch === 1 ? 0.04 : -0.20,
+      else if (pairs.length === 3) add(ch === 3 ? 0.16 : ch === 2 ? 0.10 : ch === 1 ? 0.04 : _flatPen(T),
         ch === 3 ? "平仄全交替" : ch === 2 ? "平仄两处交替" : ch === 1 ? "平仄一处交替" : "全名同平或同仄");
       else add(ch ? 0.04 : -0.10, ch ? "平仄相间" : "平仄相同");
     }
@@ -1604,6 +1609,8 @@
     GATE = (opt.__relaxed || gateMode === "off") ? -1 : ELEMENT_GATE;
     /* P184：这一次运行的无定向值（默认 0.15＝引擎口径；实验档才传 0.35／0.45） */
     UNDIRECT_W = (opt.undirect == null || isNaN(Number(opt.undirect))) ? 0.15 : Number(opt.undirect);
+    /* P187：全平/全仄扣分的实验档（0 现状／1 按姓分档／2 一律 0.12），默认 0，与 Python NAMING_FLAT_MODE 同口径 */
+    FLAT_MODE = (opt.flatTone == null || isNaN(Number(opt.flatTone))) ? 0 : Number(opt.flatTone);
     const mode = opt.mode || "kx", sex = opt.sex || "", tier = opt.tier || "s";
     const wmap = normWeights(prof);
     const wd = Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect));
@@ -1692,6 +1699,8 @@
     GATE = (opt.__relaxed || gateMode === "off") ? -1 : ELEMENT_GATE;   // P49：__relaxed 进来的那一遍才真的不筛
     /* P184：这一次运行的无定向值（默认 0.15＝引擎口径；实验档才传 0.35／0.45） */
     UNDIRECT_W = (opt.undirect == null || isNaN(Number(opt.undirect))) ? 0.15 : Number(opt.undirect);
+    /* P187：全平/全仄扣分的实验档（0 现状／1 按姓分档／2 一律 0.12），默认 0，与 Python NAMING_FLAT_MODE 同口径 */
+    FLAT_MODE = (opt.flatTone == null || isNaN(Number(opt.flatTone))) ? 0 : Number(opt.flatTone);
     const mode = opt.mode || "kx";
     const sex = opt.sex || "";
     const tier = opt.tier || "s";
