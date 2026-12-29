@@ -926,7 +926,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-103/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-104/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -1977,7 +1977,7 @@ $("go").onclick = () => {
                 <td>${cell(r.g["声调型"])}<div class="mini" style="color:#8b95a6">小计 ${sum(r.g["声调型"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["声调型"])).toFixed(2)}</div></td>
                 <td>${cell(r.g["声母"])}<div class="mini" style="color:#8b95a6">小计 ${sum(r.g["声母"]) === 0 ? "0.00" : (sum(r.g["声母"]) > 0 ? "+" : "−") + Math.abs(sum(r.g["声母"])).toFixed(2)}</div></td>
                 <td>${cell(r.g["韵母"])}<div class="mini" style="color:#8b95a6">小计 ${sum(r.g["韵母"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["韵母"])).toFixed(2)}</div></td>
-                <td class="mini">${r.wuyin ? "五音同类 −0.05" : "五音不同类 ±0.00"}<div style="color:#8b95a6">0.60 ${sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"])).toFixed(2)} ${r.wuyin ? "−0.05 " : ""}→ ${r.ph.toFixed(2)}</div></td>
+                <td class="mini" style="white-space:nowrap;min-width:40px">${r.wuyin ? "五音同类 −0.05" : "五音不同类 ±0.00"}<div style="color:#8b95a6;white-space:nowrap">0.60 ${sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"])).toFixed(2)} ${r.wuyin ? "−0.05 " : ""}＝ <b>${r.ph.toFixed(2)}</b></div></td>
               </tr>`).join("");
               /* 点名最吃亏的一组：按「负得最多的一项」排序，取前两条 */
               const bad = [];
@@ -1986,7 +1986,7 @@ $("go").onclick = () => {
               const worstLine = bad.slice(0, 3).map(([n, k, v]) => `「${n}」的<b>${k}</b> ${(v).toFixed(2)}`).join("、");
               return `<details style="margin:8px 0"><summary class="mini" style="color:#41506a;cursor:pointer">顺口这一栏是怎么算的——四组加减项逐条摊开（0.60 起算）</summary>`
                 + `<div class="mini" style="margin:6px 0 4px;color:#8b95a6">顺口不是评出来的，是<b>从 0.60 起逐条加减</b>：声调型（平仄是否交替、相邻同调、上声连读、末字声调）／声母（双声、同音节重复）／韵母（叠韵、开口与鼻音收尾、全名鼻音连缀）／连读（五音同类再 −0.05）。表里每条都写着加减多少，小计相加再夹在 0—1 之间就是这一项的得分。</div>`
-                + `<div style="overflow:auto"><table class="tbl" style="min-width:900px"><thead><tr><th>名字</th><th>顺口得分</th><th>声调型</th><th>声母</th><th>韵母</th><th>连读·对账</th></tr></thead><tbody>${body3}</tbody></table></div>`
+                + `<div style="overflow:auto"><table class="tbl" style="min-width:960px"><thead><tr><th style="width:112px">名字</th><th style="width:74px">顺口得分</th><th>声调型</th><th style="width:92px">声母</th><th>韵母</th><th style="width:158px">连读·对账</th></tr></thead><tbody>${body3}</tbody></table></div>`
                 + (worstLine ? `<div class="mini" style="margin:6px 0 0;color:#a13a2f">这一盘负得最多的三格：${worstLine}。</div>` : "")
                 + (() => {
                     /* 这一盘的平仄型分布：说明「全平」不是个别名字的毛病，而是这个姓的结构性代价 */
