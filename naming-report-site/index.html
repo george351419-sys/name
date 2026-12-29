@@ -888,7 +888,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>175. 同一个网站，桌面说雅名库 313 条、手机说 305 条——不是数据坏了，是缓存在吐上一版的脚本。</b><span class="mini" style="color:#8b95a6"><b>① 怎么发现的</b>：发完版同时拍桌面 1440 与手机 390 两张验收图，桌面 313、手机 305，两台设备看同一个网址却各说各话。<b>② 真因</b>：<code>index.html</code> 串加载 7 个脚本，<code>ya_names.js</code>、<code>data.js</code> 是裸文件名，没有 <code>?v=</code>，GitHub Pages 的边缘缓存按 URL 命中，发版后继续吐旧文件；<code>share.html</code> 更写着 <code>?v=2.26.0</code>，等于钉死在四个版本之前。<b>③ 修法</b>：7＋3 个脚本一律带 <code>?v=当前引擎版本</code>，由 <code>work/p64/sync_site.sh</code> 每次同步统一改写（源文件与站点副本一起改，不靠手写），冒烟里那条「脚本带版本缓存键」恢复为严格断言。<b>真话边界</b>：缓存键只解决「同一版本被不同设备看到不同结果」，管不了已经躺在用户浏览器里的旧缓存——那要等过期或强刷。</span><br>
 <b>176. 「差多少」写进页面 ＋ 开一个「无定向 0.15／0.35／0.45」的三档实验台；顺带实测否掉了我自己上一轮提的那条 S＋A 建议。</b><span class="mini" style="color:#8b95a6"><b>① 门槛不再只说「不过」</b>：43 条被门槛挡住的雅名，现在每条带两个数——现值与差额（如「书瑶 0.475·差 0.025」「妍心 0.150·差 0.350」），并把三条可核对的事实摆在块头：这 43 条里 <b>43 条全含「无定向」字</b>（19 条两字都无定向，0.15＋0.15 数学上必挂）、只有 <b>11 条</b>差 ≤0.05、把无定向抬到 0.35 会有 <b>24 条</b>过线。口径是纯算术：门槛要求两字均值 ≥0.50，一个 0.15 的字要配 ≥0.85 的另一字才压线。<b>② 三档实验台（按钮，不默认开启）</b>：同一张盘、同一批参数，只把无定向换 0.15／0.35／0.45 各重算一次，并列给出「过门槛几条／雅名进表几条／前十与 0.15 重合几名／谁新进前十」。引擎默认仍是 0.15，与 Python <code>_char_weight</code> 同口径——要改默认必须两边一起改。<b>③ 我自己那条建议被实测否掉</b>：上一轮我建议「默认档从 S 改成 S＋A」，理由是字不在池占 222 条。这一轮真跑了三档：S 档 雅名进表 <b>4</b> 条（过门槛 47），切 S＋A 后反而只剩 <b>1</b> 条（过门槛 71）——因为枚举出来的对手也一起变多，雅名不加分就排不上。于是<b>默认档回退成 S</b>，页面里那条「放宽字库」的建议也改成实测口径，不留下一个没验证过的推荐。<b>④ 抬无定向的真实收益也很小</b>：S 档 0.15→0.35，门槛挡从 43 降到 19、过门槛 47→71、雅名进表 4→<b>6</b>，但<b>前十名一个都没变</b>（榜首仍是芷瑶 0.898）。说明门槛只是「准入」，名次由 X 分／字形／雅度／顺口决定，动这个常数换不来更好的推荐榜。<b>真话边界</b>：三档只改 JS 这一处，Python 引擎仍是 0.15，所以实验台的数字不能当「线上引擎已验证」；实验档只在点按钮时现算，不落库、不影响分享码。</span><br>
 <b>177. 名次差拆解上线：「为什么好名字上不去」第一次有了逐格答案，而答案不是五行。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块多一块「五条逐项拆开」——取这一盘的榜首、前三条雅名、以及门槛外最接近的那一条，按九项逐格给出「得分 × 权重 ＝ 贡献」，并在下面用一句话算出「与榜首差多少、差在哪三栏」。<b>② 实测（陶／陈／王／虎／牛·女）</b>：榜首 芷瑶 <b>0.902</b>；馨彤 0.782 差 0.120，拆开是 <b>顺口 −0.072、字形 −0.032、雅度 −0.025</b>；嘉信 0.782 差 0.120，是 <b>雅度 −0.050、字形 −0.037、顺口 −0.022</b>；门槛外的书瑶 0.637 差 0.265，是 <b>喜用覆盖 −0.120、顺口 −0.072、中立惩罚 −0.050</b>。<b>③ 结论</b>：在雅名这一档，真正决定名次的是<b>顺口（0.20）与字形（0.20）</b>这两栏，五行契合只值 0.00（默认不进分），所以「抬无定向」不可能改变榜单——上一轮三档实验里前十名一个没动，这里给出了逐格原因。<b>④ 顺手证实一条</b>：卡门槛的名字会被扣两次——先被门槛挡住，进来时还吃 0.5×(−0.10) 的中立惩罚贡献 −0.050。<b>真话边界</b>：拆解里的「总分」是按同一把尺硬算的参考分，含爆款降权与中立惩罚；门槛外的名字本来不是候选，它的名次「如果」放进来并不等于会进榜单，因为配额与排序还要再过一轮。权重合计 0.90（1.00 减去五行与方言的 0.10），表头有写，不是漏算。</span><br>
-<b>178. 顺口下钻到加减项：一个 0.48 不是一个「差评」，是一笔一笔算出来的。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块再加一块「顺口这一栏是怎么算的」——顺口不是四项打分，是从 0.60 起逐条加减；这块把每条加减按四组（声调型／声母／韵母／连读·五音）摊开，并给「0.60 ＋各项 ＝ 得分」的对账列，最后统计这一盘的平仄型分布。<b>② 实测（陶／陈／王／虎／牛·女）</b>：芷瑶 0.84＝平仄全交替 +0.16、开口收尾 +0.08；嘉信 0.73＝平仄一处相同 +0.06、去声收尾 +0.06、鼻音收尾 +0.01；馨彤与书瑶都是 0.48＝<b>全名同平或同仄 −0.20</b>、开口 +0.08。这一盘 46 个候选里，平仄平 27 条（0.73—0.84）、平平仄 12 条（0.62—0.80）、平平仄仄各 3 条、<b>平平平只有 4 条且全部落在 0.30—0.48</b>。<b>③ 结论</b>：馨彤、书瑶排不上去，<b>不是名字难听，是「陶」属平声、名字两个字也都取平声</b>，规则给的是结构性扣分；这不是随机数，是口径。<b>④ 顺带说明</b>：那些加减项都是明确规则（如「全名同平或同仄 −0.20」「相邻同调 −0.07」），你可以不同意这条规则，但界面不能说「这条规矩查不到」。<b>真话边界</b>：本块只摊开展示，没有改顺口规则本身；「全平 −0.20 对单姓双名是否过严、是否该按姓的声调先行扣减」仍是待定项，改规则要另开一轮并重算全池。</span><br>
+<b>178. 顺口下钻到加减项：一个 0.48 不是一个「差评」，是一笔一笔算出来的。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块再加一块「顺口这一栏是怎么算的」——顺口不是四项打分，是从 0.60 起逐条加减；这块把每条加减按四组（声调型／声母／韵母／连读·五音）摊开，并给「0.60 ＋各项 ＝ 得分」的对账列，最后统计这一盘的平仄型分布。<b>② 实测（陶／陈／王／虎／牛·女）</b>：芷瑶 0.84＝平仄全交替 +0.16、开口收尾 +0.08；嘉信 0.73＝平仄一处相同 +0.06、去声收尾 +0.06、鼻音收尾 +0.01；馨彤与书瑶都是 0.48＝<b>全名同平或同仄 −0.20</b>、开口 +0.08。这一盘 46 个候选里，平仄平 27 条（0.73—0.84）、平平仄 12 条（0.62—0.80）、平平仄仄各 3 条、<b>平平平只有 4 条且全部落在 0.30—0.48</b>。<b>③ 结论</b>：馨彤、书瑶排不上去，<b>不是名字难听，是「陶」属平声、名字两个字也都取平声</b>，规则给的是结构性扣分；这不是随机数，是口径。<b>④ 顺带说明</b>：那些加减项都是明确规则（如「全名同平或同仄 −0.20」「相邻同调 −0.07」），你可以不同意这条规则，但界面不能说「这条规矩查不到」。<b>真话边界</b>：本块只摊开展示，没有改顺口规则本身；「全平 −0.20 对单姓双名是否过严、是否该按姓的声调先行扣减」仍是待定项，改规则要另开一轮并重算全池。<b>⑤ 顺手修的一处真问题</b>：发这一版时线上第一次加载卡在「有脚本没加载到：ya_names.js」——同源被 Pages 限流、而兜底只有 jsDelivr 一路，新 tag 上它偏偏拒取（site-98、site-102 各复现一次），于是两路都空。现已把兜底改成<b>同源重试 → jsDelivr → raw.githubusercontent</b> 三路接力，取到就自动放行、并把提示框撤掉；三路都空才留红字说清楚。</span><br>
 
 
 
@@ -926,7 +926,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-102/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-103/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -942,36 +942,62 @@ window.addEventListener("load", function () {
 })();
 </script>
 <script>
-/* P181：这里的兜底原来用 document.write 再写一遍脚本——解析器已经走完时，
-   document.write 会把整页清空（线上实测出现过 body 只剩 91 字符的白屏）。
-   现在改成「同步补一次 + 失败就明说」：用 appendChild 补 <script>（不再 document.write），
-   补不上就把话说清楚，不再让后面那段 inline 在 undefined 上报错。 */
+/* P186：兜底顺序改成「同源重试 → jsDelivr → raw.githubusercontent」。
+   起因（本轮实测）：新 tag 刚推上去时 jsDelivr 对同名文件返 403（site-98、site-102 各复现一次），
+   而原来只有 jsDelivr 一路兜底，于是「同源偶发 503 ＋ CDN 403」就白屏。raw 那条路同一刻是 200。 */
 (function () {
+  var MAP = [["data.js", "DATA"], ["nameeval.js", "NAME_EVAL"], ["app.js", "APP"],
+             ["report.js", "REPORT"], ["kernel.js", "KERNEL"], ["quick.js", "QUICK"],
+             ["ya_names.js", "YA_NAMES"]];
   var miss = [];
-  if (typeof window.DATA === "undefined") miss.push("data.js");
-  if (typeof window.NAME_EVAL === "undefined") miss.push("nameeval.js");
-  if (typeof window.APP === "undefined") miss.push("app.js");
-  if (typeof window.REPORT === "undefined") miss.push("report.js");
-  if (typeof window.KERNEL === "undefined") miss.push("kernel.js");
-  if (typeof window.QUICK === "undefined") miss.push("quick.js");
-  if (typeof window.YA_NAMES === "undefined") miss.push("ya_names.js");
+  MAP.forEach(function (p) { if (typeof window[p[1]] === "undefined") miss.push(p[0]); });
   window.__MISSING = miss;
-  if (miss.length) {
-    var CDN2 = window.__CDN || "";
-    miss.forEach(function (f) {
-      var el = document.createElement("script");
-      el.src = CDN2 + f;
-      el.async = false;
-      document.head.appendChild(el);
-    });
-    var box = document.createElement("div");
-    box.id = "scriptMiss";
-    box.style.cssText = "margin:16px auto;max-width:680px;padding:14px 16px;border:1px solid #e6b8b8;border-radius:10px;background:#fff7f7;font:14px/1.7 system-ui,sans-serif;color:#3a2a2a";
-    box.innerHTML = "<b>有脚本没加载到：" + miss.join("、") + "</b><br>页面正在从备用源再取一次；若一直这样，刷新一下即可（同源偶发限流，不影响你的数据——本页全部在浏览器里算）。";
-    document.addEventListener("DOMContentLoaded", function () { if (document.body && !document.getElementById("scriptMiss")) document.body.insertBefore(box, document.body.firstChild); });
-    if (document.body && document.readyState !== "loading") document.body.insertBefore(box, document.body.firstChild);
+  if (!miss.length) return;
+  var V = (window.DATA && DATA.meta && DATA.meta.engine) || "";
+  var cdn = window.__CDN || "";
+  var raw = cdn.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^@]+)@([^/]+)\/.*$/,
+    "https://raw.githubusercontent.com/$1/$2/");
+  var bases = ["", cdn, /^https:\/\//.test(raw) ? raw : ""].filter(function (x, i, a) {
+    return x !== "" || i === 0;
+  });
+  var box = document.createElement("div");
+  box.id = "scriptMiss";
+  box.style.cssText = "margin:16px auto;max-width:680px;padding:14px 16px;border:1px solid #e6b8b8;border-radius:10px;background:#fff7f7;font:14px/1.7 system-ui,sans-serif;color:#3a2a2a";
+  box.innerHTML = "<b>有脚本没加载到：" + miss.join("、") + "</b><br>正在换源重取（同源 → jsDelivr → raw），取到就自动放行；本页全部在浏览器里算，你的输入不会丢。";
+  function place() {
+    if (!document.body) return;
+    if (!document.getElementById("scriptMiss")) document.body.insertBefore(box, document.body.firstChild);
   }
-})();</script>
+  if (document.body && document.readyState !== "loading") place();
+  document.addEventListener("DOMContentLoaded", place);
+  var pending = miss.length;
+  miss.forEach(function (f) {
+    var i = 0;
+    (function next() {
+      if (i >= bases.length) { pending--; done(); return; }
+      var el = document.createElement("script");
+      el.src = bases[i++] + f + "?v=" + encodeURIComponent(V) + "&r=" + (i);
+      el.async = false;
+      el.onload = function () { pending--; done(); };
+      el.onerror = next;
+      document.head.appendChild(el);
+    })();
+  });
+  function done() {
+    if (pending > 0) return;
+    var left = [];
+    MAP.forEach(function (p) { if (typeof window[p[1]] === "undefined") left.push(p[0]); });
+    if (!left.length) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      try { location.reload; } catch (e) {}
+      var ev = document.createEvent && document.createEvent("Event");
+      if (ev) { ev.initEvent("scripts-ready", true, true); document.dispatchEvent(ev); }
+    } else {
+      box.innerHTML = "<b>还差这几支：" + left.join("、") + "</b><br>三路来源都没取到，刷新一次通常就好；若持续如此，说明这一版的文件在站点上没同步全。";
+    }
+  }
+})();
+</script>
 <div id="moMask" class="momask" hidden><div class="mobox" role="dialog" aria-modal="true">
   <div class="mohead"><b id="moTitle"></b><button id="moX">关闭</button></div>
   <div id="moBody" class="mobody"></div>
