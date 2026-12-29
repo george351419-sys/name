@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">178 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">179 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -889,6 +889,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>176. 「差多少」写进页面 ＋ 开一个「无定向 0.15／0.35／0.45」的三档实验台；顺带实测否掉了我自己上一轮提的那条 S＋A 建议。</b><span class="mini" style="color:#8b95a6"><b>① 门槛不再只说「不过」</b>：43 条被门槛挡住的雅名，现在每条带两个数——现值与差额（如「书瑶 0.475·差 0.025」「妍心 0.150·差 0.350」），并把三条可核对的事实摆在块头：这 43 条里 <b>43 条全含「无定向」字</b>（19 条两字都无定向，0.15＋0.15 数学上必挂）、只有 <b>11 条</b>差 ≤0.05、把无定向抬到 0.35 会有 <b>24 条</b>过线。口径是纯算术：门槛要求两字均值 ≥0.50，一个 0.15 的字要配 ≥0.85 的另一字才压线。<b>② 三档实验台（按钮，不默认开启）</b>：同一张盘、同一批参数，只把无定向换 0.15／0.35／0.45 各重算一次，并列给出「过门槛几条／雅名进表几条／前十与 0.15 重合几名／谁新进前十」。引擎默认仍是 0.15，与 Python <code>_char_weight</code> 同口径——要改默认必须两边一起改。<b>③ 我自己那条建议被实测否掉</b>：上一轮我建议「默认档从 S 改成 S＋A」，理由是字不在池占 222 条。这一轮真跑了三档：S 档 雅名进表 <b>4</b> 条（过门槛 47），切 S＋A 后反而只剩 <b>1</b> 条（过门槛 71）——因为枚举出来的对手也一起变多，雅名不加分就排不上。于是<b>默认档回退成 S</b>，页面里那条「放宽字库」的建议也改成实测口径，不留下一个没验证过的推荐。<b>④ 抬无定向的真实收益也很小</b>：S 档 0.15→0.35，门槛挡从 43 降到 19、过门槛 47→71、雅名进表 4→<b>6</b>，但<b>前十名一个都没变</b>（榜首仍是芷瑶 0.898）。说明门槛只是「准入」，名次由 X 分／字形／雅度／顺口决定，动这个常数换不来更好的推荐榜。<b>真话边界</b>：三档只改 JS 这一处，Python 引擎仍是 0.15，所以实验台的数字不能当「线上引擎已验证」；实验档只在点按钮时现算，不落库、不影响分享码。</span><br>
 <b>177. 名次差拆解上线：「为什么好名字上不去」第一次有了逐格答案，而答案不是五行。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块多一块「五条逐项拆开」——取这一盘的榜首、前三条雅名、以及门槛外最接近的那一条，按九项逐格给出「得分 × 权重 ＝ 贡献」，并在下面用一句话算出「与榜首差多少、差在哪三栏」。<b>② 实测（陶／陈／王／虎／牛·女）</b>：榜首 芷瑶 <b>0.902</b>；馨彤 0.782 差 0.120，拆开是 <b>顺口 −0.072、字形 −0.032、雅度 −0.025</b>；嘉信 0.782 差 0.120，是 <b>雅度 −0.050、字形 −0.037、顺口 −0.022</b>；门槛外的书瑶 0.637 差 0.265，是 <b>喜用覆盖 −0.120、顺口 −0.072、中立惩罚 −0.050</b>。<b>③ 结论</b>：在雅名这一档，真正决定名次的是<b>顺口（0.20）与字形（0.20）</b>这两栏，五行契合只值 0.00（默认不进分），所以「抬无定向」不可能改变榜单——上一轮三档实验里前十名一个没动，这里给出了逐格原因。<b>④ 顺手证实一条</b>：卡门槛的名字会被扣两次——先被门槛挡住，进来时还吃 0.5×(−0.10) 的中立惩罚贡献 −0.050。<b>真话边界</b>：拆解里的「总分」是按同一把尺硬算的参考分，含爆款降权与中立惩罚；门槛外的名字本来不是候选，它的名次「如果」放进来并不等于会进榜单，因为配额与排序还要再过一轮。权重合计 0.90（1.00 减去五行与方言的 0.10），表头有写，不是漏算。</span><br>
 <b>178. 顺口下钻到加减项：一个 0.48 不是一个「差评」，是一笔一笔算出来的。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块再加一块「顺口这一栏是怎么算的」——顺口不是四项打分，是从 0.60 起逐条加减；这块把每条加减按四组（声调型／声母／韵母／连读·五音）摊开，并给「0.60 ＋各项 ＝ 得分」的对账列，最后统计这一盘的平仄型分布。<b>② 实测（陶／陈／王／虎／牛·女）</b>：芷瑶 0.84＝平仄全交替 +0.16、开口收尾 +0.08；嘉信 0.73＝平仄一处相同 +0.06、去声收尾 +0.06、鼻音收尾 +0.01；馨彤与书瑶都是 0.48＝<b>全名同平或同仄 −0.20</b>、开口 +0.08。这一盘 46 个候选里，平仄平 27 条（0.73—0.84）、平平仄 12 条（0.62—0.80）、平平仄仄各 3 条、<b>平平平只有 4 条且全部落在 0.30—0.48</b>。<b>③ 结论</b>：馨彤、书瑶排不上去，<b>不是名字难听，是「陶」属平声、名字两个字也都取平声</b>，规则给的是结构性扣分；这不是随机数，是口径。<b>④ 顺带说明</b>：那些加减项都是明确规则（如「全名同平或同仄 −0.20」「相邻同调 −0.07」），你可以不同意这条规则，但界面不能说「这条规矩查不到」。<b>真话边界</b>：本块只摊开展示，没有改顺口规则本身；「全平 −0.20 对单姓双名是否过严、是否该按姓的声调先行扣减」仍是待定项，改规则要另开一轮并重算全池。<b>⑤ 顺手修的一处真问题</b>：发这一版时线上第一次加载卡在「有脚本没加载到：ya_names.js」——同源被 Pages 限流、而兜底只有 jsDelivr 一路，新 tag 上它偏偏拒取（site-98、site-102 各复现一次），于是两路都空。现已把兜底改成<b>同源重试 → jsDelivr → raw.githubusercontent</b> 三路接力，取到就自动放行、并把提示框撤掉；三路都空才留红字说清楚。</span><br>
+<b>179. 上轮那条建议，被这一轮自己的实测否掉了：「全平扣分」怎么调都动不了名次。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：把「全名同平或同仄」这一条的扣分做成四档开关（<b>0 现状 −0.20 一律</b>／<b>1 按姓分档：姓属平声 −0.12、姓仄仍 −0.20</b>／<b>2 统一 −0.12</b>／<b>3 假设不扣，只用来量上限</b>），雅名区块加了「四档并排重算这一盘」按钮，同时把引擎与页面两端锁死在同一个数上（陶馨彤 0.48／0.56／0.56／0.68，李玉树 0.27／0.27／0.35／0.47，已进自检）。<b>② 实测（6 张盘 × 4 档，全池重算）</b>：<b>十名的顺序一张盘都没动，6 张盘全部 10/10 同位</b>，榜首也没换过（陶·女 芷瑶 0.898、王·女 璐梅 0.889、李·女 瑶菡 0.912、赵·女 秀珍 0.860、陶·男 采昊 0.887）。边界上的变化只有三处：陶·女条数 46→47、馨彤 第 31→20 名；陈·女雅名进表 4→6、馨彤从「不在表内」到第 18 名；赵·女到第 3 档才多进 1 条。就连<b>第 4 档「整个不扣」</b>，也只有李·女在第 6—10 位内互相换位 5 处，榜首依然不动。<b>③ 结论</b>：这条扣分<b>到顶也就值 0.08×0.20＝0.016 总分</b>，而前十与第 20 名的差距在 0.05 以上，所以「按姓分档」这个改法不解决问题——<b>本轮不改默认，仍是一律 −0.20</b>。上轮我提的建议方向错了：想让「陶＋平平」这类名字有出路，要动的是<b>顺口的权重</b>或<b>直接给换字建议</b>，不是调这一条扣分的数值。<b>④ 一个反直觉的实测</b>：王·女在第 4 档时雅名从 5 条掉到 4 条——放宽扣分并不等于多进成品名，非雅名的候选也会一起涨分，把柜位抢走。<b>真话边界</b>：四档只重算、不写回任何配置，默认仍是 0 档；第 3 档是反事实上限，不是候选口径，界面里标了「只量上限」。这一轮的「建议被否」按照老规矩写在这里，没有悄悄改成「已优化」。</span><br>
 
 
 
@@ -926,7 +927,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-105/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-106/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -936,8 +937,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.41", "data.js?v=2.31.41", "nameeval.js?v=2.31.41", "ya_names.js?v=2.31.41",
-   "app.js?v=2.31.41", "report.js?v=2.31.41", "kernel.js?v=2.31.41"]
+  ["quick.js?v=2.31.42", "data.js?v=2.31.42", "nameeval.js?v=2.31.42", "ya_names.js?v=2.31.42",
+   "app.js?v=2.31.42", "report.js?v=2.31.42", "kernel.js?v=2.31.42"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -2035,6 +2036,10 @@ $("go").onclick = () => {
                 + `<div class="mini" style="margin:4px 0 0;color:#8b95a6">读法：同一列上下比，谁的小计更负，谁就在这一栏吃亏。这些项都是<b>规则判定</b>（如「相邻同调 −0.07」），不是品味打分——把「陶＋双阳平」判成 −0.07 是这套规则的明确口径，可以不同意，但它不是随机数。</div></details>`;
             } catch (e) { return ""; }
           })()
+        + `<details style="margin:8px 0" id="p187blk"><summary class="mini" style="color:#41506a;cursor:pointer">「全平/全仄」到底该扣多少——四档并排重算这一盘（实验，不改默认）</summary>`
+                  + `<div class="mini" style="margin:6px 0 4px;color:#8b95a6">现在这条是<b>一律 −0.20</b>。下面四档只是重算一遍给你看代价：<b>①现状</b> −0.20 一律／<b>②按姓分档</b> 姓属平声时 −0.12（姓仄仍 −0.20）／<b>③统一放宽</b> 一律 −0.12／<b>④假设不扣</b>（<i>只用来量「这条规则最多还能动多少」，不是候选口径</i>）。点击会重算四次全池，约 5—15 秒。</div>`
+                  + `<button class="btn2" onclick="p187run(this)">四档并排重算这一盘</button>`
+                  + `<div id="p187out" class="mini" style="margin:6px 0 0;color:#41506a"></div></details>`
         + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：①「字库范围」放宽会多进字、但不一定多进成品名——P184 实测：S 档雅名进表 4 条，切 S＋A 后只剩 1 条（枚举出来的对手也变多了，雅名不加分就排不上）；②「字形筛选」从「只看带内」换成「带内优先」；③ 换一张"吉数"更宽的盘（换个姓或生辰）——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
         + `</details>`;
     })()}
@@ -3125,6 +3130,46 @@ function showDetail(i, axis) {
 /* P184：三档并排——同一张盘、同一批参数，只把「无定向」从 0.15 换到 0.35／0.45，
    看①过门槛几条②雅名进主表几条③前十名换掉几个。默认值不动（引擎仍是 0.15），
    这里只是「先把代价摆出来」的实验台。 */
+/* P187：全平/全仄扣分四档并排重算（实验）。只重算、不改默认，也不写回任何配置。 */
+window.p187run = function (btn) {
+  const out = document.getElementById("p187out");
+  if (!out) return;
+  if (!window.CURRENT || !CURRENT.prof) { out.textContent = "先在上面填好四柱并生成一次，再点这里。"; return; }
+  const MODES = [[0, "现状 −0.20 一律"], [1, "按姓分档（姓平 −0.12）"], [2, "统一放宽 −0.12"], [3, "假设不扣（只量上限）"]];
+  const YA = new Set(((window.YA_NAMES && YA_NAMES.names) || []).map(o => o && o.n).filter(Boolean));
+  const rows = [];
+  const step = i => {
+    if (i >= MODES.length) { btn.disabled = false; btn.textContent = "四档并排重算这一盘"; render(); return; }
+    const m = MODES[i][0], lab = MODES[i][1];
+    let L = [];
+    try { L = APP.generate(CURRENT.surname, CURRENT.prof, Object.assign({}, window.__LASTOPT || {}, { flatTone: m })); } catch (e) { L = []; }
+    const flat = L.filter(x => x.parts && x.parts.phonetic < 0.60);
+    rows.push({
+      m: m, lab: lab, n: L.length,
+      ya: L.filter(x => YA.has(x.given)).length,
+      top: L.slice(0, 10).map(x => x.given),
+      top1: L.length ? [L[0].given, +L[0].total.toFixed(3)] : ["—", 0],
+      flatMax: flat.length ? Math.max.apply(null, flat.map(x => x.parts.phonetic)) : 0,
+      xin: (function () { const k = L.findIndex(x => x.given === "馨彤"); return k < 0 ? -1 : k + 1; })()
+    });
+    out.textContent = "已算 " + rows.length + "/4 …";
+    setTimeout(function () { step(i + 1); }, 30);
+  };
+  const render = function () {
+    if (!rows.length) { out.textContent = "没算出来：页面的候选生成没返回结果。"; return; }
+    const base = rows[0];
+    const h = ['<div style="overflow:auto"><table class="tbl" style="min-width:780px"><thead><tr><th>档</th><th>条数</th><th>雅名进表</th><th>榜首</th><th>前十与现状同位</th><th>全平档最高顺口</th><th>馨彤名次</th><th>前十具体变动</th></tr></thead><tbody>'];
+    rows.forEach(function (r) {
+      let same = 0; const movers = [];
+      for (let k = 0; k < 10; k++) { if (r.top[k] === base.top[k]) same++; else movers.push("第" + (k + 1) + "位 " + base.top[k] + "→" + (r.top[k] || "—")); }
+      h.push("<tr><td>" + r.lab + "</td><td>" + r.n + "</td><td>" + r.ya + "</td><td><b>" + r.top1[0] + "</b> " + r.top1[1] + "</td><td>" + same + "/10</td><td>" + r.flatMax.toFixed(2) + "</td><td>" + (r.xin < 0 ? "不在表内" : "第 " + r.xin + " 名") + "</td><td class=\"mini\">" + (movers.length ? movers.join("；") : "无") + "</td></tr>");
+    });
+    h.push("</tbody></table></div>");
+    h.push('<div class="mini" style="margin:6px 0 0;color:#7a6a2f">读法：<b>「前十同位」是 10/10，就说明这一档对名次没有实际影响</b>——改了等于没改。真正值得看的是「雅名进表」「全平档最高顺口」「馨彤名次」三列：它们反映边界上多进几条、后排挪几位，不是榜首换人。</div>');
+    out.innerHTML = h.join("");
+  };
+  step(0);
+};
 window.yaTry3 = function (btn) {
   const out = document.getElementById("yaTry3out");
   if (!out) return;
