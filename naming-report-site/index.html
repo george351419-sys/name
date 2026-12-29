@@ -676,7 +676,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">177 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">178 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -888,6 +888,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>175. 同一个网站，桌面说雅名库 313 条、手机说 305 条——不是数据坏了，是缓存在吐上一版的脚本。</b><span class="mini" style="color:#8b95a6"><b>① 怎么发现的</b>：发完版同时拍桌面 1440 与手机 390 两张验收图，桌面 313、手机 305，两台设备看同一个网址却各说各话。<b>② 真因</b>：<code>index.html</code> 串加载 7 个脚本，<code>ya_names.js</code>、<code>data.js</code> 是裸文件名，没有 <code>?v=</code>，GitHub Pages 的边缘缓存按 URL 命中，发版后继续吐旧文件；<code>share.html</code> 更写着 <code>?v=2.26.0</code>，等于钉死在四个版本之前。<b>③ 修法</b>：7＋3 个脚本一律带 <code>?v=当前引擎版本</code>，由 <code>work/p64/sync_site.sh</code> 每次同步统一改写（源文件与站点副本一起改，不靠手写），冒烟里那条「脚本带版本缓存键」恢复为严格断言。<b>真话边界</b>：缓存键只解决「同一版本被不同设备看到不同结果」，管不了已经躺在用户浏览器里的旧缓存——那要等过期或强刷。</span><br>
 <b>176. 「差多少」写进页面 ＋ 开一个「无定向 0.15／0.35／0.45」的三档实验台；顺带实测否掉了我自己上一轮提的那条 S＋A 建议。</b><span class="mini" style="color:#8b95a6"><b>① 门槛不再只说「不过」</b>：43 条被门槛挡住的雅名，现在每条带两个数——现值与差额（如「书瑶 0.475·差 0.025」「妍心 0.150·差 0.350」），并把三条可核对的事实摆在块头：这 43 条里 <b>43 条全含「无定向」字</b>（19 条两字都无定向，0.15＋0.15 数学上必挂）、只有 <b>11 条</b>差 ≤0.05、把无定向抬到 0.35 会有 <b>24 条</b>过线。口径是纯算术：门槛要求两字均值 ≥0.50，一个 0.15 的字要配 ≥0.85 的另一字才压线。<b>② 三档实验台（按钮，不默认开启）</b>：同一张盘、同一批参数，只把无定向换 0.15／0.35／0.45 各重算一次，并列给出「过门槛几条／雅名进表几条／前十与 0.15 重合几名／谁新进前十」。引擎默认仍是 0.15，与 Python <code>_char_weight</code> 同口径——要改默认必须两边一起改。<b>③ 我自己那条建议被实测否掉</b>：上一轮我建议「默认档从 S 改成 S＋A」，理由是字不在池占 222 条。这一轮真跑了三档：S 档 雅名进表 <b>4</b> 条（过门槛 47），切 S＋A 后反而只剩 <b>1</b> 条（过门槛 71）——因为枚举出来的对手也一起变多，雅名不加分就排不上。于是<b>默认档回退成 S</b>，页面里那条「放宽字库」的建议也改成实测口径，不留下一个没验证过的推荐。<b>④ 抬无定向的真实收益也很小</b>：S 档 0.15→0.35，门槛挡从 43 降到 19、过门槛 47→71、雅名进表 4→<b>6</b>，但<b>前十名一个都没变</b>（榜首仍是芷瑶 0.898）。说明门槛只是「准入」，名次由 X 分／字形／雅度／顺口决定，动这个常数换不来更好的推荐榜。<b>真话边界</b>：三档只改 JS 这一处，Python 引擎仍是 0.15，所以实验台的数字不能当「线上引擎已验证」；实验档只在点按钮时现算，不落库、不影响分享码。</span><br>
 <b>177. 名次差拆解上线：「为什么好名字上不去」第一次有了逐格答案，而答案不是五行。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块多一块「五条逐项拆开」——取这一盘的榜首、前三条雅名、以及门槛外最接近的那一条，按九项逐格给出「得分 × 权重 ＝ 贡献」，并在下面用一句话算出「与榜首差多少、差在哪三栏」。<b>② 实测（陶／陈／王／虎／牛·女）</b>：榜首 芷瑶 <b>0.902</b>；馨彤 0.782 差 0.120，拆开是 <b>顺口 −0.072、字形 −0.032、雅度 −0.025</b>；嘉信 0.782 差 0.120，是 <b>雅度 −0.050、字形 −0.037、顺口 −0.022</b>；门槛外的书瑶 0.637 差 0.265，是 <b>喜用覆盖 −0.120、顺口 −0.072、中立惩罚 −0.050</b>。<b>③ 结论</b>：在雅名这一档，真正决定名次的是<b>顺口（0.20）与字形（0.20）</b>这两栏，五行契合只值 0.00（默认不进分），所以「抬无定向」不可能改变榜单——上一轮三档实验里前十名一个没动，这里给出了逐格原因。<b>④ 顺手证实一条</b>：卡门槛的名字会被扣两次——先被门槛挡住，进来时还吃 0.5×(−0.10) 的中立惩罚贡献 −0.050。<b>真话边界</b>：拆解里的「总分」是按同一把尺硬算的参考分，含爆款降权与中立惩罚；门槛外的名字本来不是候选，它的名次「如果」放进来并不等于会进榜单，因为配额与排序还要再过一轮。权重合计 0.90（1.00 减去五行与方言的 0.10），表头有写，不是漏算。</span><br>
+<b>178. 顺口下钻到加减项：一个 0.48 不是一个「差评」，是一笔一笔算出来的。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：雅名区块再加一块「顺口这一栏是怎么算的」——顺口不是四项打分，是从 0.60 起逐条加减；这块把每条加减按四组（声调型／声母／韵母／连读·五音）摊开，并给「0.60 ＋各项 ＝ 得分」的对账列，最后统计这一盘的平仄型分布。<b>② 实测（陶／陈／王／虎／牛·女）</b>：芷瑶 0.84＝平仄全交替 +0.16、开口收尾 +0.08；嘉信 0.73＝平仄一处相同 +0.06、去声收尾 +0.06、鼻音收尾 +0.01；馨彤与书瑶都是 0.48＝<b>全名同平或同仄 −0.20</b>、开口 +0.08。这一盘 46 个候选里，平仄平 27 条（0.73—0.84）、平平仄 12 条（0.62—0.80）、平平仄仄各 3 条、<b>平平平只有 4 条且全部落在 0.30—0.48</b>。<b>③ 结论</b>：馨彤、书瑶排不上去，<b>不是名字难听，是「陶」属平声、名字两个字也都取平声</b>，规则给的是结构性扣分；这不是随机数，是口径。<b>④ 顺带说明</b>：那些加减项都是明确规则（如「全名同平或同仄 −0.20」「相邻同调 −0.07」），你可以不同意这条规则，但界面不能说「这条规矩查不到」。<b>真话边界</b>：本块只摊开展示，没有改顺口规则本身；「全平 −0.20 对单姓双名是否过严、是否该按姓的声调先行扣减」仍是待定项，改规则要另开一轮并重算全池。</span><br>
 
 
 
@@ -935,8 +936,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.40", "data.js?v=2.31.40", "nameeval.js?v=2.31.40", "ya_names.js?v=2.31.40",
-   "app.js?v=2.31.40", "report.js?v=2.31.40", "kernel.js?v=2.31.40"]
+  ["quick.js?v=2.31.41", "data.js?v=2.31.41", "nameeval.js?v=2.31.41", "ya_names.js?v=2.31.41",
+   "app.js?v=2.31.41", "report.js?v=2.31.41", "kernel.js?v=2.31.41"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -1907,6 +1908,83 @@ $("go").onclick = () => {
                 + `<div style="overflow:auto"><table class="tbl" style="min-width:900px"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
                 + `<div class="mini" style="margin:6px 0 0;color:#5b4a1f">${diag}</div>`
                 + `<div class="mini" style="margin:4px 0 0;color:#8b95a6">读法：贡献是「得分×权重」，把所有贡献加起来就是总分（差 0.001 以内是四舍五入）。所以「差在哪一栏」= 两行同一列的差最大的那几格。</div></details>`;
+            } catch (e) { return ""; }
+          })()
+        + (() => {
+            /* P186：把「顺口」这一栏下钻——它权重 0.20、是名次差的主要来源，可页面原先只说得出一个 0.48。
+               euphN 本来就逐条记了加减项（平仄／同调／双声／叠韵／开口度／鼻音…），这里只是把它们
+               按「声调型／声母／韵母／连读（五音）」四组归拢，并逐条列出加减多少，最后与 ph 对账。 */
+            try {
+              const cand2 = [];
+              const top1b = list[0];
+              if (top1b) cand2.push({ n: top1b.given, c: "榜首" });
+              list.filter(x => x.fromYa).slice(0, 3).forEach(x => { if (!cand2.some(q => q.n === x.given)) cand2.push({ n: x.given, c: "雅名" }); });
+              const gb = (st.blk || []).filter(b => b && b.gap != null).sort((a, b) => a.gap - b.gap)[0];
+              if (gb) cand2.push({ n: gb.n, c: "门槛外" });
+              if (!cand2.length) return "";
+              const grp = lab => /平仄|同调|同平|同仄|上声|声收尾|三字|四字/.test(lab) ? "声调型"
+                : /双声|同音节/.test(lab) ? "声母"
+                : /叠韵|开口|鼻音|细音/.test(lab) ? "韵母" : "其他";
+              const rows3 = cand2.map(q => {
+                const a = APP.CH[q.n[0]], b = APP.CH[q.n[1]];
+                if (!a || !b) return null;
+                const cx = APP.mkCtx(CURRENT.surname, CURRENT.prof, window.__LASTOPT || {});
+                const o2 = cx.nSyl - 2;
+                cx.ET[o2] = a._tone; cx.EI[o2] = a._ini; cx.EF[o2] = a._fin;
+                cx.ET[o2 + 1] = b._tone; cx.EI[o2 + 1] = b._ini; cx.EF[o2 + 1] = b._fin;
+                const eu = APP.euphN(cx.ET, cx.EI, cx.EF, cx.nSyl, true, cx.ssyl ? cx.ssyl.length : 1);
+                const g = { "声调型": [], "声母": [], "韵母": [], "其他": [] };
+                eu.items.forEach(([lab, d]) => g[grp(lab)].push([lab, d]));
+                const wu = (a.v || "").split("·")[0], wu2 = (b.v || "").split("·")[0];
+                const wuyin = (wu && wu === wu2) ? -0.05 : 0;
+                const phF = Math.max(0, Math.min(1, eu.score + wuyin));
+                return { n: q.n, tag: q.c, pat: eu.pattern, base: 0.60, g, wuyin, eu: eu.score, ph: phF };
+              }).filter(Boolean);
+              if (!rows3.length) return "";
+              const cell = arr => arr.length
+                ? arr.map(([l, d]) => `<span style="display:inline-block;margin:1px 3px 1px 0;padding:0 4px;border-radius:3px;background:${d >= 0 ? "#eef7ee" : "#fdeeee"};color:${d >= 0 ? "#14532d" : "#a13a2f"}">${l} ${(d >= 0 ? "+" : "−") + Math.abs(d).toFixed(2)}</span>`).join("")
+                : `<span style="color:#9aa4b4">无</span>`;
+              const sum = arr => arr.reduce((x, [, d]) => x + d, 0);
+              const body3 = rows3.map(r => `<tr>
+                <td><b>${r.n}</b><div class="mini" style="color:#9aa4b4">${r.tag} · ${r.pat}</div></td>
+                <td class="sc"><b>${r.ph.toFixed(2)}</b></td>
+                <td>${cell(r.g["声调型"])}<div class="mini" style="color:#8b95a6">小计 ${sum(r.g["声调型"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["声调型"])).toFixed(2)}</div></td>
+                <td>${cell(r.g["声母"])}<div class="mini" style="color:#8b95a6">小计 ${sum(r.g["声母"]) === 0 ? "0.00" : (sum(r.g["声母"]) > 0 ? "+" : "−") + Math.abs(sum(r.g["声母"])).toFixed(2)}</div></td>
+                <td>${cell(r.g["韵母"])}<div class="mini" style="color:#8b95a6">小计 ${sum(r.g["韵母"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["韵母"])).toFixed(2)}</div></td>
+                <td class="mini">${r.wuyin ? "五音同类 −0.05" : "五音不同类 ±0.00"}<div style="color:#8b95a6">0.60 ${sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"]) >= 0 ? "+" : "−"}${Math.abs(sum(r.g["声调型"]) + sum(r.g["声母"]) + sum(r.g["韵母"]) + sum(r.g["其他"])).toFixed(2)} ${r.wuyin ? "−0.05 " : ""}→ ${r.ph.toFixed(2)}</div></td>
+              </tr>`).join("");
+              /* 点名最吃亏的一组：按「负得最多的一项」排序，取前两条 */
+              const bad = [];
+              rows3.forEach(r => { ["声调型", "声母", "韵母"].forEach(k => { const v = sum(r.g[k]); if (v < -0.02) bad.push([r.n, k, v]); }); });
+              bad.sort((x, y) => x[2] - y[2]);
+              const worstLine = bad.slice(0, 3).map(([n, k, v]) => `「${n}」的<b>${k}</b> ${(v).toFixed(2)}`).join("、");
+              return `<details style="margin:8px 0"><summary class="mini" style="color:#41506a;cursor:pointer">顺口这一栏是怎么算的——四组加减项逐条摊开（0.60 起算）</summary>`
+                + `<div class="mini" style="margin:6px 0 4px;color:#8b95a6">顺口不是评出来的，是<b>从 0.60 起逐条加减</b>：声调型（平仄是否交替、相邻同调、上声连读、末字声调）／声母（双声、同音节重复）／韵母（叠韵、开口与鼻音收尾、全名鼻音连缀）／连读（五音同类再 −0.05）。表里每条都写着加减多少，小计相加再夹在 0—1 之间就是这一项的得分。</div>`
+                + `<div style="overflow:auto"><table class="tbl" style="min-width:900px"><thead><tr><th>名字</th><th>顺口得分</th><th>声调型</th><th>声母</th><th>韵母</th><th>连读·对账</th></tr></thead><tbody>${body3}</tbody></table></div>`
+                + (worstLine ? `<div class="mini" style="margin:6px 0 0;color:#a13a2f">这一盘负得最多的三格：${worstLine}。</div>` : "")
+                + (() => {
+                    /* 这一盘的平仄型分布：说明「全平」不是个别名字的毛病，而是这个姓的结构性代价 */
+                    try {
+                      const d = {};
+                      list.forEach(x => {
+                        const a = APP.CH[x.given[0]], b = APP.CH[x.given[1]];
+                        if (!a || !b) return;
+                        const cx = APP.mkCtx(CURRENT.surname, CURRENT.prof, window.__LASTOPT || {});
+                        const o2 = cx.nSyl - 2;
+                        cx.ET[o2] = a._tone; cx.EI[o2] = a._ini; cx.EF[o2] = a._fin;
+                        cx.ET[o2 + 1] = b._tone; cx.EI[o2 + 1] = b._ini; cx.EF[o2 + 1] = b._fin;
+                        const eu = APP.euphN(cx.ET, cx.EI, cx.EF, cx.nSyl, true, cx.ssyl ? cx.ssyl.length : 1);
+                        const k = eu.pattern;
+                        (d[k] = d[k] || { n: 0, lo: 1, hi: 0 }); d[k].n++; d[k].lo = Math.min(d[k].lo, eu.score); d[k].hi = Math.max(d[k].hi, eu.score);
+                      });
+                      const ks = Object.keys(d).sort((x, y) => d[y].n - d[x].n);
+                      if (!ks.length) return "";
+                      return `<div class="mini" style="margin:6px 0 0;color:#5b4a1f">这一盘 ${list.length} 个候选的平仄型分布：`
+                        + ks.map(k => `<b>${k}</b> ${d[k].n} 条（顺口 ${d[k].lo.toFixed(2)}—${d[k].hi.toFixed(2)}）`).join("、")
+                        + `。全平那一档的分天然压在 0.5 以下，<b>不是名字难听，是这个姓＋两个字都取平声的结构代价</b>。</div>`;
+                    } catch (e) { return ""; }
+                  })()
+                + `<div class="mini" style="margin:4px 0 0;color:#8b95a6">读法：同一列上下比，谁的小计更负，谁就在这一栏吃亏。这些项都是<b>规则判定</b>（如「相邻同调 −0.07」），不是品味打分——把「陶＋双阳平」判成 −0.07 是这套规则的明确口径，可以不同意，但它不是随机数。</div></details>`;
             } catch (e) { return ""; }
           })()
         + `<div class="mini" style="margin:6px 0 0;color:#7a6a2f">要让它真起作用，三条路：①「字库范围」放宽会多进字、但不一定多进成品名——P184 实测：S 档雅名进表 4 条，切 S＋A 后只剩 1 条（枚举出来的对手也变多了，雅名不加分就排不上）；②「字形筛选」从「只看带内」换成「带内优先」；③ 换一张"吉数"更宽的盘（换个姓或生辰）——这一项救不了五行，五行对不上，加多少条也进不了前排。</div>`
