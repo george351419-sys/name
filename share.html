@@ -88,7 +88,7 @@ body.hasbar{padding-bottom:150px}
   window.__CDN = CDN;   /* P181：同源失败时的镜像兜底 */
   /* P183：缓存键 = 当前引擎版本号（原来写死 2.26.0，等于永远不换键，边缘缓存一直吐旧脚本）；
      sync_site 每次同步会统一改成 naming.__version__，源文件和站点副本一起改 */
-  ["data.js?v=2.31.48", "app.js?v=2.31.48", "report.js?v=2.31.48"].forEach(function (f) {
+  ["data.js?v=2.31.49", "app.js?v=2.31.49", "report.js?v=2.31.49"].forEach(function (f) {
     document.write('<script src="' + B + f + '"><\/script>');
   });
 })();
@@ -98,9 +98,9 @@ body.hasbar{padding-bottom:150px}
    改成 appendChild 补脚本；补不上只提示，不静默半死。 */
 (function () {
   var miss = [];
-  if (typeof window.DATA === "undefined") miss.push("data.js?v=2.31.48");
-  if (typeof window.APP === "undefined") miss.push("app.js?v=2.31.48");
-  if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.31.48");
+  if (typeof window.DATA === "undefined") miss.push("data.js?v=2.31.49");
+  if (typeof window.APP === "undefined") miss.push("app.js?v=2.31.49");
+  if (typeof window.REPORT === "undefined") miss.push("report.js?v=2.31.49");
   window.__MISSING = miss;
   if (!miss.length) return;
   var CDN2 = window.__CDN || "";
