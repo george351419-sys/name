@@ -701,7 +701,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">188 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">189 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -923,7 +923,8 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>185. 那条「走忌 → 换X」现在能点了：点一下就把名字换掉，全盘一次换完还会重排名次。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：候选行里的小标从「只能看」变成按钮——<b>点一下</b>就把这个名字换成建议名，姓名格下面留一条绿色回执「<b>已换 · 原「语彤」0.669 → 0.877 · +0.208</b>」并带<b>撤销</b>；表头上再给一个「<b>把走忌名一次换掉（10／10 个能救）</b>」把整盘一次换完。<b>② 换完不是贴一行字</b>：换了哪几个记成一张清单，<b>重跑一次生成</b>再按新分排序——所以名次、并列、五格、同名、对比表全部由原来那套渲染出来，不存在两套口径；换完会<b>落回你刚点的那一行所在的页</b>，不把人扔回第 1 页（陈语彤换完升到第 4 名 → 落到第 1 页；陈雅宁换完升到第 23 名 → 停在第 3 页）。<b>③ 顺手修掉一个对账漏洞</b>：以前所有「现算一个名字」的地方（换字建议、放宽对照、分享页）重算出来的分比表上<b>少 0.003—0.011</b>，差异全落在「字形（五格·梅花）」一项——原因是<b>父格／母格没跟着 ctx 走</b>，只有生成那一处事后补了。现在补齐，同一个名字重算＝表上那个数：陈语彤 0.669、陈菡彤 0.877、差 +0.208，三个数对得上。<b>④ 边界</b>：换法仍只一种（同康熙笔画＋五行换喜用，五格与梅花不动），改不了平均权重仍然不到 0.5 的名字；<b>你自己再点「生成」「换一批」或改配额／门槛，已换的会回到原样</b>（换字只对「刚才那一下」有效，不做隐式记忆）；Python 侧仍未复刻这块枚举，只有前端能算。</span><br>
 <b>186. 雅名库从 313 条补到 390 条：多搜了 8 份年度好名清单，新增 77 条，实测只有 3 条挤进主表。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：把网上每年在推的「好听名字」逐份收进雅名库——搜狐「2026 最旺宝宝 TOP10」（男：景珩 沐岑 宥安 知尧 亦诚 昭越 松辞 彦泽；女：清禾 允舒 令窈 若柠 诗冉 知茉 书晚 希桐 温窈）、起名研究会两篇（知遥 砚清 时雨；清辞 亦棠 照棠 简宁 君澈 念禾 予澄 岑月 言榛）、微博「30 个女孩名」（云汐 晚棠 云舒 若瑶 书昀 语宁 明玥 安仪 楚瑶 文舒 若初 星遥 芷宁 沐禾 亦舒 乐瑶 夏柠 允溪 思恬 芊语）、新浪「小众诗意名」（允棠 清沅 晚柠 砚川 临舟 时珩 望安 知屿 亦杉 归遥 清砚 予川）、户政 2025 爆款（惠州：瑞泽 泽霖 铭浩 钧泽 诗瑶 钰淇 思妍 诗妍；淮安：宥泽 璟泽 璟宸 星辰 锦泽 亦可 乐伊 梦瑶）。每条都算清雅度均／五行／康熙·简体笔画和／声调，出处写进条目里；<b>22 个候选名本来就在库</b>（云舟 知夏 念安 清妍 锦禾 静姝 知禾 铭泽 予安 昕玥 沐宸 浩宇 瑞霖 宇轩 浩然 雨桐 诗涵 语桐 沐辰 沐瑶 沐妍 锦汐）——不重复收；另有 <b>21 个含池外字</b>（书屹 望榆 安苓 知序 栖迟 疏桐 砚微 聆汐 语迟 南栖 苏郁 知微 听澜 灵溪 星眠 若荞 叙白 叙然 栖川 知叙 云荞）先记下、这轮不收。<b>② 实测（陈·女／2026-12-21／S 档）</b>：库 390 → 字不在本次名池 <b>276</b> → 门槛挡 <b>55</b> → 够线 <b>58</b>（扩库前 44）→ 主表 35 名里雅名 11 条。新增 77 条的去向：<b>54 条字不在名池、12 条整名走忌、11 条够线</b>，真正进表 <b>3 条</b>——夏柠 0.844（第 9）、简宁 0.674（第 31）、临舟 0.582（第 35）。陶·男盘：名池外 312／门槛 41／够线 36，新名进表 2 条（简宁、临舟）；把档位放宽到「不筛」后，陈·女新名够线的从 11 条升到 20 条、进表还是这 3 条。<b>③ 前排没被挤乱</b>：陈·女 top3 仍是 芷瑶 0.895／琰荷 0.885／琰桢 0.881，扩库只往下补人、不动头名。<b>④ 边界（不粉饰）</b>：① 楚瑶 0.853 明明够线却没进表——被多样性配额挡了（同字≤2，和第 1 名芷瑶撞「瑶」），不是分数不够；② 户政爆款里 璟泽／星辰／锦泽／梦瑶 这批<b>基本进不来</b>：多数卡在「名池」这一关——名字里至少有一个字不在<b>这一盘可用的名池</b>（名池随档位、性别、方言设定变，S 档只放 415 字），连分数都不算；剩下的卡在整名走忌。这也回答了「为什么好名衰减这么快」：<b>名池那一关比五行门槛更狠</b>（390 条里 276 条根本没进过评分）；③ 新增的都是<b>名字条目</b>，没有为此扩字池，所以带生僻新字的名（书屹、望榆 等）这轮仍进不来。<b>Python 侧未复刻雅名库。</b></span>
 <b>187. 扩字池：只补进 9 个字（库 1,294 → 1,303、雅名库 390 → 405），默认 S 档 0 条新名进池（P194）</b><span class="mini" style="color:#8b95a6">先拆上轮那句「54 条死在字不在名池」——实为 档位 117／性别 64／五行不在喜用 95／真缺字 0，所以扩字救不了那 276 条，真正缺字的只有上轮被整条排掉的 21 个名字（涉及 15 个字）。15 字里只补进 9 个（叙 听 序 微 栖 灵 疏 眠 迟：本在 V1.5 主表、缺雅度层，五行沿用主表，8 个无定向＋栖属木；S 给 1 个灵、A 给 3 个叙微栖、B 给 5 个序听疏迟眠）；另 6 个（屹 榆 聆 苓 荞 郁）康熙/简体笔画已从汉典逐字核到，但缺中古音韵（声母未核），按「没依据不进池」挂起，清单留 work/p194。线上实测（陈·女·2026-12-21 10:00、父陈母林）：默认 S 档库内 405 → 这一盘过五行门槛 59 → 进主表 8、候选 41（可用字 293）；S＋A 档 92／11、候选 44（583 字）；全库三档 95／14、候选 46（850 字）；三档最高都还是芷瑶 0.895，新补的 7 个可用字一个都没把新名顶进主表。这里要改一句话：上一版草稿写的「南栖 #33 0.667／栖迟 #40 0.514 进表」是没填父母姓时的数——P156 起父姓母姓必填，关系点进分后候选集合变了，这两个名在填了父母姓的这盘里压根不在名单上。所以扩池这轮的真结论只有一句：补的 9 个字不改变默认档的名单。仍挡 6 条（书屹 望榆 安苓 聆汐 苏郁 若荞）——要的正是挂起的字。副作用：档位放开前排重排（S+A top3 琰荷 0.885 → 琬荷 0.894），与新字无关。结论：瓶颈在「S 档只放 416 字」与五行暖池，不在缺字；Python 侧未复刻雅名库与暖池。</span><br>
-<b>188. 默认档从「精挑 S」改成「S＋A」：多 3 条雅名进表，前十只换 1 个（P195）</b><span class="mini" style="color:#8b95a6">① 改了什么：页面下拉默认 S＋A（872 字），「精挑 S（416 字）」保留成「只要最稳的」一键切回；Python 侧 service／generator／cli 的 pool_mode 默认同步改成 sa——否则同一句话在两端默认不同就是分叉。顺手把「差 0.001＝并列」那条例固定回 S 档（默认一改，案例页印的那对 0.968/0.968 就复现不出来）。② 实测（陈·女·2026-12-21 10:00、父陈母林）：S 档 候选 41、雅名 405→过五行门槛 59→进主表 8；S＋A 档 候选 44、92→11；前十重合 9 名，新进「琬荷 0.882」直接排到第 3，把「璐蔚」挤出前十；榜首仍是芷瑶 0.895，没有换人。③ 和 P176 那条旧结论的关系：P176 说「默认改 S＋A 被实测否掉」（当时雅名进表 4→1），那是雅名库只有 251 条时的账；库扩到 405 条后重测，方向反了——进表 8→11。所以这次采纳，但 S 档留着一键切回，不满意随时退回。④ 不粉饰：「琬荷」两个字（琬、荷）都在 S 档，不是靠 A/B 弱字顶进来的；可它在 S 档里没进前十，是配额（义类≤3／部首≤4）在大池子里重排的结果——这一点我没再往下拆，先记在这。代价也写清：枚举 86k→339k 组。</span>
+<b>188. 默认档从「精挑 S」改成「S＋A」：多 3 条雅名进表，前十只换 1 个（P195）</b><span class="mini" style="color:#8b95a6">① 改了什么：页面下拉默认 S＋A（872 字），「精挑 S（416 字）」保留成「只要最稳的」一键切回；Python 侧 service／generator／cli 的 pool_mode 默认同步改成 sa——否则同一句话在两端默认不同就是分叉。顺手把「差 0.001＝并列」那条例固定回 S 档（默认一改，案例页印的那对 0.968/0.968 就复现不出来）。② 实测（陈·女·2026-12-21 10:00、父陈母林）：S 档 候选 41、雅名 405→过五行门槛 59→进主表 8；S＋A 档 候选 44、92→11；前十重合 9 名，新进「琬荷 0.882」直接排到第 3，把「璐蔚」挤出前十；榜首仍是芷瑶 0.895，没有换人。③ 和 P176 那条旧结论的关系：P176 说「默认改 S＋A 被实测否掉」（当时雅名进表 4→1），那是雅名库只有 251 条时的账；库扩到 405 条后重测，方向反了——进表 8→11。所以这次采纳，但 S 档留着一键切回，不满意随时退回。④ 不粉饰：「琬荷」两个字（琬、荷）都在 S 档，不是靠 A/B 弱字顶进来的；可它在 S 档里没进前十，是配额（义类≤3／部首≤4）在大池子里重排的结果——这一点我没再往下拆，先记在这。代价也写清：枚举 86k→339k 组。</span><br>
+<b>189. S＋A 多进来的 3 条雅名查清了：全是「字不在 S 池」，不是分数竞争（P196）</b><span class="mini" style="color:#8b95a6">① 加了什么：雅名库那块加一个按钮「算一下：这些雅名在「精挑 S」里进不进」——点一下用同一张盘重跑一次 S 档，逐条给出「进 S 档第几名／字不在 S 池（点名哪个字）／分不够（差多少）／分数够但被配额挡」，并单独点出「只在 S＋A 进」的那几条。不点不占生成时间。② 实测（陈·女·2026-12-21 10:00、父陈母林）：S＋A 进主表 11 条雅名里，<b>8 条在 S 档也进</b>（芷瑶 #1、夏柠 #10、馨彤 #20、嘉信 #26、韵初 #38、念初 #39、维舟 #40、临舟 #41），<b>3 条只在 S＋A 进</b>：南栖 0.678（栖不在 S 池）、齐光 0.649（齐不在 S 池）、思齐 0.521（齐不在 S 池）。S 档那一盘第 40 名是 0.629 分。③ 结论（比上一轮猜的准）：上一轮我把「前十换 1 个」归因到配额重排，其实那是枚举侧的事；这次查的是雅名库那 3 条——它们不是「分数赢不了」，是<b>用字压根不在精挑 S 池</b>（栖、齐都是 A 档字）。换句话说：默认档改 S＋A 换来的东西很具体——3 个含 A 档字的成品名，分数 0.52—0.68，名次都在 30 名开外，前排一个没动。④ 不粉饰：这 3 条对「挑名字」的实际帮助接近 0（南栖 0.678 已是最高的，也进不了前 30）；真正决定前排的还是 S 池里那 8 条。要不要为这 3 条把可用字从 293 翻到 583、枚举从 86k 涨到 339k，下一轮该用「首屏耗时」来定，不该由「进表多 3 条」定。</span>
 
 
 
@@ -961,7 +962,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-120/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-121/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -971,8 +972,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.51", "data.js?v=2.31.51", "nameeval.js?v=2.31.51", "ya_names.js?v=2.31.51",
-   "app.js?v=2.31.51", "report.js?v=2.31.51", "kernel.js?v=2.31.51"]
+  ["quick.js?v=2.31.52", "data.js?v=2.31.52", "nameeval.js?v=2.31.52", "ya_names.js?v=2.31.52",
+   "app.js?v=2.31.52", "report.js?v=2.31.52", "kernel.js?v=2.31.52"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -2001,6 +2002,9 @@ $("go").onclick = () => {
       const gapLine = yi.added
         ? `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘主表第 ${cutIdx + 1} 名是「${cutName}」<b>${cut.toFixed(3)}</b> 分。库里最高的是「${yi.bestName}」${yi.best != null ? yi.best.toFixed(3) : "—"}${yi.best != null && yi.best < cut ? `，<b>差 ${(cut - yi.best).toFixed(3)} 分</b>，差在「X 分」那一项（总笔画没落在你这盘的吉数里）` : `，<b>已经够到</b>，现排第 ${(() => { const k = list.findIndex(q => q.given === yi.bestName); return k < 0 ? "（被配额挡住）" : (k + 1); })()} 名`}。另有 <b>${_blkOk}</b> 条分数也够、但被多样性配额挡在主表外（下面「主表」列写了是被哪一条挡的）；库内还有 <b>${_outBand}</b> 条总笔画不在吉数里——不扣分、只在同分时排后面。</div>`
         : `<div class="mini" style="margin:2px 0 4px;color:#7a6a2f">这一盘<b>一条都没进来</b>：不是门槛卡住（${st.ok || 0} 条已经过了门槛），是<b>分数不够</b>——而前 ${list.length} 名的分都在 ${cut.toFixed(3)} 以上。</div>`;
+      /* P196：问的是「这条在 S 档进不进」——S＋A 进表 8→11 之后，得能点名多的是哪 3 条、
+         它们在精挑 S 里到底差在哪。算一次 S 档才答得出，所以做成按钮（不点不占生成时间）。 */
+      const sLine = `<div class="mini" style="margin:2px 0 4px"><button class="sumchip ok" onclick="yaSCompare(this)">算一下：这 ${inMain} 条在「精挑 S」里进不进（约 1—2 秒）</button><span id="yaSout" style="margin-left:6px"></span></div>`;
       const rows = all.map(a => `<tr>
         <td style="width:26px"><input type="checkbox" class="cky" data-n="${a.n}" style="margin:0;cursor:pointer"></td>
         <td><b>${a.n}</b></td>
@@ -2018,7 +2022,7 @@ $("go").onclick = () => {
           : "−" + (cut - a.s).toFixed(3)}</td>
       </tr>`).join("");
       return `<details class="cal" style="margin:8px 0"><summary>雅名库：库内 <b>${yi.lib || all.length}</b> 条 → 这一盘<b>过五行门槛 ${st.ok != null ? st.ok : all.length}</b> 条 → <b>进了主表 ${inMain}</b> 条${yi.best != null ? `（最高「${yi.bestName}」${yi.best.toFixed(3)}）` : ""} · 点开看每条卡在哪（连表都进不来的也点名）、可直接勾进对比</summary>`
-        + why + blkLine + gapLine
+        + why + blkLine + gapLine + sLine
         + `<details class="yagloss" style="margin:2px 0 4px"><summary class="mini" style="color:#41506a;cursor:pointer">吉数列怎么读 · 为什么有的名字没进主表（点开看）</summary><div class="mini" style="margin:6px 0 2px;color:#8b95a6">表里 <b>全是这一盘已经过了五行门槛的</b>（${all.length} 条）；<b>「吉数」是什么</b>：按你的姓与生辰，五格数理能推出几个"更顺"的总笔画和（这一盘叫推荐笔画带），名字总笔画正好落进去写 <b style="color:#14532d">✓ 吉数</b>，落在外写「不占」——<b>不扣分</b>，只在同分时排后面。最后一列是「离第 ${cutIdx + 1} 名的线还差多少分」。<b>勾选可直接拉进下面的对比表</b>——它们通常排在主表外面，主表里勾不到。</div></details>`
         + `<div style="max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch"><table class="tbl yatbl" style="margin-top:6px"><thead><tr><th></th><th>成品名</th><th>字义五行</th><th>康熙和</th><th>简体和</th><th title="这个名的总笔画（康熙）落没落在按你的姓算出来的推荐笔画和里">笔画吉数</th><th>分</th><th>主表</th><th>差第 ${cutIdx + 1} 名</th></tr></thead><tbody>${rows}</tbody></table></div>`
         + (() => {
@@ -3531,6 +3535,41 @@ window.yaTry3 = function (btn) {
     out.innerHTML = `<div style="margin:4px 0 0;padding:6px 8px;background:#fffdf5;border:1px solid #eadfc4;border-radius:6px;color:#5b4a1f">`
       + `<div class="mini" style="color:#8b95a6">同一张盘（${CURRENT.surname}姓），只换无定向这一个数；引擎默认仍是 0.15，这一版没有改默认。</div>`
       + lines.join("") + `</div>`;
+    btn.disabled = true;
+  }, 30);
+};
+
+window.yaSCompare = function (btn) {
+  const out = document.getElementById("yaSout");
+  if (!out) return;
+  if (!window.__LASTOPT || !window.CURRENT) { out.textContent = "先点一次「生成」；S 档要在同一张盘上比。"; return; }
+  out.textContent = "重算 S 档…";
+  setTimeout(() => {
+    const base = window.__LASTOPT;
+    const cur = window.CURRENT.list;
+    const Ls = APP.generate(CURRENT.surname, CURRENT.prof, Object.assign({}, base, { tier: "s", exclude: null }));
+    const idx = {}; Ls.forEach((x, i) => { idx[x.name || x.given] = i + 1; });
+    const cutS = Ls.length ? Number(Ls[Math.min(Ls.length, 40) - 1].total) : 0;
+    const tierOf = ch => { const c = (DATA.chars || []).find(z => z.c === ch); return c ? c.l : "?"; };
+    const nowIn = cur.filter(x => x.fromYa);
+    const rows = nowIn.map(x => {
+      const nm = x.name || x.given;
+      const chars = Array.from(nm).slice(-2);
+      const notS = chars.filter(ch => tierOf(ch) !== "S");
+      let verdict;
+      if (idx[nm]) verdict = '<b style="color:#14532d">进（第 ' + idx[nm] + ' 名）</b>';
+      else if (notS.length) verdict = '<span style="color:#a2540a">字不在 S 池（' + notS.join("、") + '）</span>';
+      else if (Number(x.total) < cutS) verdict = '<span style="color:#9aa4b4">分不够（差 ' + (cutS - Number(x.total)).toFixed(3) + '）</span>';
+      else verdict = '<span style="color:#a2540a">分数够、被配额挡</span>';
+      return { nm: nm, sc: Number(x.total), v: verdict, inS: !!idx[nm] };
+    });
+    const extra = rows.filter(r => !r.inS);
+    out.innerHTML = '<div style="margin:4px 0 0;padding:6px 8px;background:#fffdf5;border:1px solid #eadfc4;border-radius:6px;color:#5b4a1f">'
+      + '<div class="mini" style="color:#8b95a6">同一张盘（' + CURRENT.surname + '姓），只把字库档从 S＋A 换成精挑 S；S 档这一盘主表第 40 名是 ' + cutS.toFixed(3) + ' 分。</div>'
+      + '<div class="mini" style="margin:3px 0">现在进了主表的雅名 <b>' + rows.length + '</b> 条，其中 <b>' + (rows.length - extra.length) + '</b> 条在 S 档也进、<b>' + extra.length + '</b> 条只在 S＋A 进。'
+      + (extra.length ? '只在 S＋A 进的：<b>' + extra.map(r => r.nm + ' ' + r.sc.toFixed(3)).join('、') + '</b>。' : '换回 S 档不会掉任何一条雅名。') + '</div>'
+      + rows.map(r => '<div class="mini" style="margin:1px 0">' + r.nm + ' <b>' + r.sc.toFixed(3) + '</b>　S 档：' + r.v + '</div>').join('')
+      + '</div>';
     btn.disabled = true;
   }, 30);
 };
