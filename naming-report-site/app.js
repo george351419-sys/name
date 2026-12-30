@@ -1437,6 +1437,19 @@
     // P137：姓氏按字占位——单姓 1 位、复姓 2 位（此前复姓只算 1 位且读音还取不到）。
     // 两位姓 + 两字名＝4 位；单姓两字名＝3 位；单字名再减 1。
     ctx.ssyl = surnameSyls(surname);
+    /* P192：父格／母格必须跟着 ctx 走。以前只有 generate 里那个 ctx 事后补了 fsN/msN，
+       其它「现算一个名字」的地方（换字建议、放宽对照、分享页）都没带这两格，
+       于是同一个名字重算出来比表上少 0.003—0.011，差异全落在「字形（五格·梅花）」一项。
+       口径与 generate 的 preFs/preMs 同一段算式：父母姓各自笔画和 + 该亲生肖的地支序数，缺一个就两边都不算。 */
+    try {
+      const _stP = ch => ((MAP[ch] && MAP[ch][ctx.mode === "kx" ? "_kx" : "_cn"]) || 0);
+      let _fsN = Array.from(String(opt.fs || "")).reduce((a, ch) => a + _stP(ch), 0);
+      let _msN = Array.from(String(opt.ms || "")).reduce((a, ch) => a + _stP(ch), 0);
+      if (_fsN) _fsN += (ZOD_N[String(opt.fz || "").trim()] || 0);
+      if (_msN) _msN += (ZOD_N[String(opt.mz || "").trim()] || 0);
+      ctx.fsN = (_fsN && _msN) ? _fsN : 0;
+      ctx.msN = (_fsN && _msN) ? _msN : 0;
+    } catch (e) { ctx.fsN = 0; ctx.msN = 0; }
     ctx.nSyl = ctx.ssyl.length + ctx.glen;
     ctx.ET = new Array(ctx.nSyl).fill(0);
     ctx.EI = new Array(ctx.nSyl).fill("");
