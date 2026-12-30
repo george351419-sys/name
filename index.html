@@ -22,6 +22,12 @@
     .wfix .wfixundo{display:inline-block;width:auto;min-width:0;height:auto;margin:0 0 0 5px;padding:0 6px;
       border-radius:4px;font:inherit;font-size:10.5px;line-height:1.7;background:#fff;color:#1a4fa0;
       border:1px solid #c9d6ef;cursor:pointer;vertical-align:baseline}
+    /* P192：表头上那颗「一次换掉」——是工具条上的按钮，不是整块蓝条 */
+    #fixAll{display:inline-block;width:auto;min-width:0;height:auto;margin:6px 0 0;padding:5px 13px;
+      border:1px solid #a9d3a2;border-radius:8px;background:#f2f9f0;color:#174d1c;font:inherit;font-size:12.5px;
+      line-height:1.6;cursor:pointer}
+    #fixAll:hover{background:#e6f5e2;border-color:#7cbf70}
+    #fixAll:disabled{opacity:.55;cursor:default}
     @media (max-width:640px){
       #mainTbl tbody td[data-l="姓名"] .wfix{display:block;margin:6px 0 0;padding:4px 7px;white-space:normal;line-height:1.6}
       #mainTbl tbody td[data-l="姓名"] .wfix .wfixundo{display:block;width:auto;max-width:110px;margin:5px 0 0;padding:1px 8px;text-align:center}
@@ -952,7 +958,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-116/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-117/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
