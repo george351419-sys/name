@@ -9,6 +9,13 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <style>
+    .wfix{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:5px;font-size:11px;line-height:1.5;
+      background:#eef7ee;border:1px solid #bfe0bf;color:#1c5a1c;white-space:normal}
+    .wfix.bad{background:#fdf2f2;border-color:#f0cccc;color:#8a2b2b}
+    @media (max-width:640px){
+      #mainTbl tbody td[data-l="姓名"] .wfix{display:block;margin:6px 0 0;padding:4px 7px;white-space:normal;line-height:1.6}
+      #mainTbl tbody td[data-l="姓名"]{grid-column:1/-1}
+    }
   :root{--ink:#1b2433;--sub:#5b6675;--line:#e3e8ef;--brand:#133c9a;--bg:#f6f8fb}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -676,7 +683,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">183 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">184 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -894,6 +901,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>181. 上一轮那条「放宽换字」建议：解不了新的，但把能解的放大三倍，而且我上一轮说错了一半。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：换字块加一档选择——<b>严格</b>（同康熙笔画，五格一字不动）／<b>放宽</b>（康熙笔画 ±1，五格会动）。放宽档每一行都列出<b>哪一格变了、从什么变到什么、变好还是变坏</b>（大吉1／吉0.8／小吉0.6／小凶0.4／凶0.2／大凶0，折成格分给净变化），只要出现「五格净变差而总分变好」就单独标红警告。<b>② 11 张盘实测</b>：全平候选 9 条。严格档解 <b>2 条</b>（陈馨彤 +0.031、周馨彤 +0.045）；放宽档<b>还是 2 条</b>，但收益放大：陈馨彤→<b>陈馨昊 +0.100</b>（顺口 0.48→0.75，地格 7小凶→8小吉、财格 43小凶→44小吉、总格 50小吉→51大吉、机缘宫 34大凶→35小吉，<b>净 +1.4 格分</b>，前三格全往好里走）、周馨彤→<b>周蕾彤 +0.107</b>（净 +0.8，其中财格 35小吉→34小凶 −0.2）。<b>没有一条</b>「五格净变差却总分变好」——放宽的代价这一盘是正的，但它是运气不是保证，所以要逐格列出来。<b>③ 我上一轮说错的一半</b>：上轮说「零替字是因为同笔画同五行把字池掐空」——<b>9 条里 7 条根本不是字池问题</b>，是这条名<b>自己就在五行门槛下</b>（两字平均权重 0.48 &lt; 0.5，已经是「整名走忌」；书瑶在陶／陈／王／周／吴 5 张盘、怀瑾在陶男／王男 2 张盘）。放宽档 273 个替字里 <b>247 个被这道门槛整批拦死</b>：同五行换字改不动平均权重，所以放宽笔画对他们<b>一点用都没有</b>。界面已改：这类名不再显示「没有替字」，改成直说「不是字池没字，是自己就在门槛下，换读音救不了，只能换五行或放宽门槛」。<b>④ 结论</b>：放宽这档<b>值得留</b>——它把「能换的那条」从 +0.03 提到 +0.10，五格里三格一起变好；但它<b>不是给所有全平名用的</b>，对走忌名无效。口径一个数没动：权重、门槛、扣分全照旧。<b>真话边界</b>：样本 11 盘、9 条全平候选，全部用固定生日（2026-12-21 10:00）＋精挑 S 档；换字仍是前端枚举，Python 侧未复刻，这一块没有两端口径对账；「格分」是我按 大吉1／吉0.8／…／大凶0 折的展示口径（与页面既有吉凶折分同一张表），不是新增评分项。</span><br>
 <b>182. 上轮那条「把放宽换到五行上」的建议：一档就把 7 条走忌全救活了。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：换字块加第三档「换五行」——<b>同康熙笔画、五行换成喜用（在喜用列表里的五行）、读音不同</b>。同笔画 ⇒ 五格与梅花<b>仍一字不动</b>；变的只有「两字平均权重」，而这正是卡住走忌名的那一个数。每行都写出 <b>权重 0.48→0.9（门槛 0.5：过／仍没过）</b>。<b>② 11 张盘、9 条全平候选实测</b>：上一轮「换不动」的 <b>7 条自己就在门槛下的名，全部救活</b>——书瑶在陶／陈／王／周／吴 5 张盘全部 → <b>芷瑶</b>（0.48→0.9，总分 <b>+0.261～+0.283</b>，顺口 0.48→0.84）；怀瑾在陶男／王男 → <b>佩瑾</b>（0.48→0.9，总分 <b>+0.18</b>，顺口 0.55→0.62）。走忌名各自有 13／18 个同笔画换五行替字，其中 12／15 个过门槛，只有 1／3 个换了还是走忌。三档合起来：<b>9 条全平候选全部有解</b>。<b>③ 代价</b>：换五行会改「喜用覆盖」这一项（权重 20%），所以 +0.18～+0.28 里大头是这项回升，<b>不是顺口赚的</b>；而且名字的五行属性真的变了，语义也变了。所以这一档只当「救走忌名」的工具，<b>不当默认</b>——默认仍是严格档，要自己在下拉里选。<b>④ 上一轮判断被证实</b>：堵点是五行门槛、不是字池也不是笔画——这轮反证成功：放宽笔画（±1）解 0 条新的，放宽五行解 7 条。<b>真话边界</b>：样本 11 盘、9 条，固定生日 2026-12-21 10:00＋精挑 S 档；换字仍是前端枚举，Python 侧未复刻，没有两端口径对账；「过门槛」按 elementRaw ≥ 0.5 判，就是页面既有那条门槛，没有新造判据。</span><br>
 <b>183. 改完立刻被自己的截图抓到一个线上 bug：姓被印成 [object Object]。</b><span class="mini" style="color:#8b95a6"><b>① 现象</b>：P190 上线后拍验收截图，换字结果标题变成「[object Object]飞扬」——姓没了，只剩一团对象。只有线上复现，<b>本地同一份代码跑不出来</b>。<b>② 原因</b>：换字块把 <code>S.surname</code> 直接拼进名字，而这个字段在线上走内核那条路时是对象（{ch,py}），不是字符串；本地直连生成时是字符串，所以测不出。<b>③ 修法</b>：写 <code>window.__P188</code> 时先把姓归一成字符串（依次取 ch／raw／s），换字块里改用归一后的 SUR 拼名；不再有对象参与字符串拼接。<b>④ 这条留在这儿的原因</b>：这是「本地绿、线上红」的一次实例——说明上线后的截图验收不能省，也说明凡是把「用户输入」直接拼进文案的地方都得先当它是脏数据。<b>边界</b>：只改了显示用的姓，评分与候选一点没动（同一批盘的名次、总分完全不变）。</span><br>
+<b>184. 把「救走忌」从实验按钮搬到每一行上：10 条走忌名，行内直接写出该怎么改。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：候选表里凡是<b>整名走忌</b>的名字，姓名格里直接挂一条小标：<b>走忌 →「书」换芷＝陈芷瑶 · 权重 0.48→0.90 · 总分 +0.267</b>。换法就是上一轮验过的「同康熙笔画、五行换成喜用」——五格与梅花不动；<b>只推一条</b>（过门槛且总分最高的那个），不给三条让人自己挑；真救不动就写红标「同笔画换喜用也救不动」，不留空。<b>② 实测（陈·女·2026-12-21，门槛「完全不筛」，42 名里 10 条走忌）</b>：10/10 都给出了建议——陈语彤 0.669→<b>陈菡彤 0.855</b>（权重 0.43→0.85，<b>+0.208</b>）、陈紫妍 0.644→陈紫芊（+0.169）、陈铄言 0.641→陈铄秀（0.48→0.90，+0.171）、陈雅宁 0.564→陈茜宁（0.15→0.57，+0.177）、陈婉如 0.547→陈婉舟（+0.187）、陈南乔 0.501→陈南舟（+0.193）。<b>③ 手机上是另一回事</b>：小标挤在姓名行里会被右侧总分压住，后半句根本看不见——现在窄屏下它<b>单独占一行</b>、可折行，390 宽无横向溢出（截图验过）。<b>④ 边界</b>：只在「门槛放宽／完全不筛」时名单里才出现走忌名，严格档看不到这条标；建议是<b>展示层现算</b>（字库档＝当前档、性别可用、非对手字），不动任何评分与排序；Python 侧未复刻这块枚举。</span><br>
 
 
 
@@ -931,7 +939,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-113/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-114/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -941,8 +949,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.46", "data.js?v=2.31.46", "nameeval.js?v=2.31.46", "ya_names.js?v=2.31.46",
-   "app.js?v=2.31.46", "report.js?v=2.31.46", "kernel.js?v=2.31.46"]
+  ["quick.js?v=2.31.47", "data.js?v=2.31.47", "nameeval.js?v=2.31.47", "ya_names.js?v=2.31.47",
+   "app.js?v=2.31.47", "report.js?v=2.31.47", "kernel.js?v=2.31.47"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -2159,10 +2167,54 @@ $("go").onclick = () => {
         const _msSt = () => { const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
           return [...(CURRENT.motherS || "")].reduce((a2, c) => a2 + ((APP.MAP[c] || {})[m] || 0), 0); };
         const _zn = () => { try { return NAME_EVAL.zodiacOf(String((CURRENT.prof || {}).bazi || "").split(/\s+/)[0]); } catch (e) { return null; } };
+        /* P191：整名走忌的候选，行内直接给一条「换成喜用五行」的建议——
+           只在 gated 行算，同康熙笔画 ⟹ 五格与梅花不动；只推「过门槛且总分最高」的那一个，不给三条让人挑。 */
+        const _GW_CACHE = (window.__GW_CACHE || (window.__GW_CACHE = {}));
+        const _fixWx = s => {
+          if (!s.gated || !s.given || s.given.length < 2) return "";
+          if (_GW_CACHE[s.name] !== undefined) return _GW_CACHE[s.name];
+          let out = "";
+          try {
+            const ctx = APP.mkCtx(CURRENT.surname, CURRENT.prof, Object.assign({}, window.__LASTOPT || {}));
+            const tier = String((CURRENT.tier || "s")).toUpperCase();
+            const fav = (ctx.favored || []).map(String);
+            const sex = (window.__LASTOPT || {}).sex || "female";
+            const fem = new Set(DATA.fem || []), mas = new Set(DATA.masc || []);
+            const ok = ch => (sex === "female" ? fem.has(ch) : mas.has(ch)) || (!fem.has(ch) && !mas.has(ch));
+            const g1 = s.given.slice(0, 1), g2 = s.given.slice(1);
+            const A0 = APP.CH[g1], B0 = APP.CH[g2];
+            if (!A0 || !B0) { _GW_CACHE[s.name] = ""; return ""; }
+            const base = APP.scoreOne(CURRENT.surname, A0, B0, ctx);
+            let best = null;
+            [[0, A0, g1], [1, B0, g2]].forEach(([pos, orig]) => {
+              (DATA.chars || []).filter(x => String(x.l || "").toUpperCase() === tier && x.c
+                && x.kx === orig.kx && x.w !== orig.w && fav.indexOf(x.w) >= 0
+                && x._tone !== orig._tone && x.c !== g1 && x.c !== g2 && ok(x))
+                .forEach(x => {
+                  const a = pos === 0 ? x : A0, b = pos === 0 ? B0 : x;
+                  let sc = null; try { sc = APP.scoreOne(CURRENT.surname, a, b, ctx); } catch (e) { return; }
+                  if (!sc || sc.gated) return;
+                  const d = sc.total - base.total;
+                  if (d > 0.001 && (!best || sc.total > best.tot)) {
+                    best = { name: CURRENT.surname + a.c + b.c, ch: x.c, pos: pos + 1, old: pos === 0 ? g1 : g2,
+                      rawA: base.elementRaw, rawB: sc.elementRaw, tot: sc.total, d: d };
+                  }
+                });
+            });
+            if (best) {
+              out = `<span class="wfix" title="同康熙笔画换五行：五格与梅花不变，只把两字平均权重从 ${best.rawA.toFixed(2)} 抬到 ${best.rawB.toFixed(2)}（门槛 0.5）。换完是「${best.name}」，总分 ${best.tot.toFixed(3)}">`
+                + `走忌 →「${best.old}」换<b>${best.ch}</b>＝${best.name} · 权重 ${best.rawA.toFixed(2)}→<b>${best.rawB.toFixed(2)}</b> · 总分 <b>+${best.d.toFixed(3)}</b></span>`;
+            } else {
+              out = `<span class="wfix bad" title="同康熙笔画、五行换成喜用的字里，没有一个能让平均权重过 0.5 且总分更高">走忌 → 同笔画换喜用也救不动</span>`;
+            }
+          } catch (e) { out = ""; }
+          _GW_CACHE[s.name] = out;
+          return out;
+        };
         const _ti = APP.tieIndex(list); return list.map((s, i) => `
         <tr class="row" data-i="${i}">
           <td data-l="选"><input type="checkbox" class="ckn" data-i="${i}" style="margin:0;cursor:pointer"></td>
-          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b>${s.fromYa ? `<span class="yab" title="这个名字来自雅名库：${s.fromYa.k || "公开整理页"}${s.fromYa.c ? "·" + s.fromYa.c : ""}。不是系统拼的，是人挑过的成品名；能不能进前十仍由五行／笔画／顺口决定">雅</span>` : ""}</span>${_clip(s)}${_weak(s)}</td>
+          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b>${s.fromYa ? `<span class="yab" title="这个名字来自雅名库：${s.fromYa.k || "公开整理页"}${s.fromYa.c ? "·" + s.fromYa.c : ""}。不是系统拼的，是人挑过的成品名；能不能进前十仍由五行／笔画／顺口决定">雅</span>` : ""}</span>${_clip(s)}${_weak(s)}${_fixWx(s)}</td>
           <td class="mini ax" data-l="笔画" data-axis="x" data-i="${i}" title="点开看这 12 个点各自的值、吉凶与九星">${_axX(s)}</td>
           <td class="mini ax" data-l="五行" title="每字的五行；点字看它按哪一路取的">${_axWx(s)}</td>
           <td class="mini ax" data-l="X 分" data-axis="x" data-i="${i}" title="点开看这个分怎么来的">${_axXS(s)}</td>
