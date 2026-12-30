@@ -12,8 +12,20 @@
     .wfix{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:5px;font-size:11px;line-height:1.5;
       background:#eef7ee;border:1px solid #bfe0bf;color:#1c5a1c;white-space:normal}
     .wfix.bad{background:#fdf2f2;border-color:#f0cccc;color:#8a2b2b}
+    /* P192：建议从「只能看」变成「能点」——绿框是一个按钮，点一下就把名字换掉 */
+    .wfix.go{font:inherit;font-size:11px;text-align:left;cursor:pointer;display:inline-block;
+      width:auto;min-width:0;height:auto;margin:0 0 0 5px;padding:1px 6px;border-radius:5px;
+      background:#f2f9f0;border:1px solid #a9d3a2;color:#174d1c;white-space:normal;line-height:1.5}
+    .wfix.go:hover{background:#e6f5e2;border-color:#7cbf70}
+    .wfixdo{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#174d1c;color:#fff;font-size:10px;line-height:1.55}
+    .wfix.done{background:#e9f6e6;border-color:#9fd094;color:#14501c}
+    .wfix .wfixundo{display:inline-block;width:auto;min-width:0;height:auto;margin:0 0 0 5px;padding:0 6px;
+      border-radius:4px;font:inherit;font-size:10.5px;line-height:1.7;background:#fff;color:#1a4fa0;
+      border:1px solid #c9d6ef;cursor:pointer;vertical-align:baseline}
     @media (max-width:640px){
       #mainTbl tbody td[data-l="姓名"] .wfix{display:block;margin:6px 0 0;padding:4px 7px;white-space:normal;line-height:1.6}
+      #mainTbl tbody td[data-l="姓名"] .wfix .wfixundo{display:block;width:auto;max-width:110px;margin:5px 0 0;padding:1px 8px;text-align:center}
+      #mainTbl tbody td[data-l="姓名"] .wfix .wfixdo{display:inline-block;margin:4px 0 0}
       #mainTbl tbody td[data-l="姓名"]{grid-column:1/-1}
     }
   :root{--ink:#1b2433;--sub:#5b6675;--line:#e3e8ef;--brand:#133c9a;--bg:#f6f8fb}
@@ -683,7 +695,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">184 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">185 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -902,6 +914,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>182. 上轮那条「把放宽换到五行上」的建议：一档就把 7 条走忌全救活了。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：换字块加第三档「换五行」——<b>同康熙笔画、五行换成喜用（在喜用列表里的五行）、读音不同</b>。同笔画 ⇒ 五格与梅花<b>仍一字不动</b>；变的只有「两字平均权重」，而这正是卡住走忌名的那一个数。每行都写出 <b>权重 0.48→0.9（门槛 0.5：过／仍没过）</b>。<b>② 11 张盘、9 条全平候选实测</b>：上一轮「换不动」的 <b>7 条自己就在门槛下的名，全部救活</b>——书瑶在陶／陈／王／周／吴 5 张盘全部 → <b>芷瑶</b>（0.48→0.9，总分 <b>+0.261～+0.283</b>，顺口 0.48→0.84）；怀瑾在陶男／王男 → <b>佩瑾</b>（0.48→0.9，总分 <b>+0.18</b>，顺口 0.55→0.62）。走忌名各自有 13／18 个同笔画换五行替字，其中 12／15 个过门槛，只有 1／3 个换了还是走忌。三档合起来：<b>9 条全平候选全部有解</b>。<b>③ 代价</b>：换五行会改「喜用覆盖」这一项（权重 20%），所以 +0.18～+0.28 里大头是这项回升，<b>不是顺口赚的</b>；而且名字的五行属性真的变了，语义也变了。所以这一档只当「救走忌名」的工具，<b>不当默认</b>——默认仍是严格档，要自己在下拉里选。<b>④ 上一轮判断被证实</b>：堵点是五行门槛、不是字池也不是笔画——这轮反证成功：放宽笔画（±1）解 0 条新的，放宽五行解 7 条。<b>真话边界</b>：样本 11 盘、9 条，固定生日 2026-12-21 10:00＋精挑 S 档；换字仍是前端枚举，Python 侧未复刻，没有两端口径对账；「过门槛」按 elementRaw ≥ 0.5 判，就是页面既有那条门槛，没有新造判据。</span><br>
 <b>183. 改完立刻被自己的截图抓到一个线上 bug：姓被印成 [object Object]。</b><span class="mini" style="color:#8b95a6"><b>① 现象</b>：P190 上线后拍验收截图，换字结果标题变成「[object Object]飞扬」——姓没了，只剩一团对象。只有线上复现，<b>本地同一份代码跑不出来</b>。<b>② 原因</b>：换字块把 <code>S.surname</code> 直接拼进名字，而这个字段在线上走内核那条路时是对象（{ch,py}），不是字符串；本地直连生成时是字符串，所以测不出。<b>③ 修法</b>：写 <code>window.__P188</code> 时先把姓归一成字符串（依次取 ch／raw／s），换字块里改用归一后的 SUR 拼名；不再有对象参与字符串拼接。<b>④ 这条留在这儿的原因</b>：这是「本地绿、线上红」的一次实例——说明上线后的截图验收不能省，也说明凡是把「用户输入」直接拼进文案的地方都得先当它是脏数据。<b>边界</b>：只改了显示用的姓，评分与候选一点没动（同一批盘的名次、总分完全不变）。</span><br>
 <b>184. 把「救走忌」从实验按钮搬到每一行上：10 条走忌名，行内直接写出该怎么改。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：候选表里凡是<b>整名走忌</b>的名字，姓名格里直接挂一条小标：<b>走忌 →「书」换芷＝陈芷瑶 · 权重 0.48→0.90 · 总分 +0.267</b>。换法就是上一轮验过的「同康熙笔画、五行换成喜用」——五格与梅花不动；<b>只推一条</b>（过门槛且总分最高的那个），不给三条让人自己挑；真救不动就写红标「同笔画换喜用也救不动」，不留空。<b>② 实测（陈·女·2026-12-21，门槛「完全不筛」，42 名里 10 条走忌）</b>：10/10 都给出了建议——陈语彤 0.669→<b>陈菡彤 0.855</b>（权重 0.43→0.85，<b>+0.208</b>）、陈紫妍 0.644→陈紫芊（+0.169）、陈铄言 0.641→陈铄秀（0.48→0.90，+0.171）、陈雅宁 0.564→陈茜宁（0.15→0.57，+0.177）、陈婉如 0.547→陈婉舟（+0.187）、陈南乔 0.501→陈南舟（+0.193）。<b>③ 手机上是另一回事</b>：小标挤在姓名行里会被右侧总分压住，后半句根本看不见——现在窄屏下它<b>单独占一行</b>、可折行，390 宽无横向溢出（截图验过）。<b>④ 边界</b>：只在「门槛放宽／完全不筛」时名单里才出现走忌名，严格档看不到这条标；建议是<b>展示层现算</b>（字库档＝当前档、性别可用、非对手字），不动任何评分与排序；Python 侧未复刻这块枚举。</span><br>
+<b>185. 那条「走忌 → 换X」现在能点了：点一下就把名字换掉，全盘一次换完还会重排名次。</b><span class="mini" style="color:#8b95a6"><b>① 做了什么</b>：候选行里的小标从「只能看」变成按钮——<b>点一下</b>就把这个名字换成建议名，姓名格下面留一条绿色回执「<b>已换 · 原「语彤」0.669 → 0.877 · +0.208</b>」并带<b>撤销</b>；表头上再给一个「<b>把走忌名一次换掉（10／10 个能救）</b>」把整盘一次换完。<b>② 换完不是贴一行字</b>：换了哪几个记成一张清单，<b>重跑一次生成</b>再按新分排序——所以名次、并列、五格、同名、对比表全部由原来那套渲染出来，不存在两套口径；换完会<b>落回你刚点的那一行所在的页</b>，不把人扔回第 1 页（陈语彤换完升到第 4 名 → 落到第 1 页；陈雅宁换完升到第 23 名 → 停在第 3 页）。<b>③ 顺手修掉一个对账漏洞</b>：以前所有「现算一个名字」的地方（换字建议、放宽对照、分享页）重算出来的分比表上<b>少 0.003—0.011</b>，差异全落在「字形（五格·梅花）」一项——原因是<b>父格／母格没跟着 ctx 走</b>，只有生成那一处事后补了。现在补齐，同一个名字重算＝表上那个数：陈语彤 0.669、陈菡彤 0.877、差 +0.208，三个数对得上。<b>④ 边界</b>：换法仍只一种（同康熙笔画＋五行换喜用，五格与梅花不动），改不了平均权重仍然不到 0.5 的名字；<b>你自己再点「生成」「换一批」或改配额／门槛，已换的会回到原样</b>（换字只对「刚才那一下」有效，不做隐式记忆）；Python 侧仍未复刻这块枚举，只有前端能算。</span><br>
 
 
 
@@ -939,7 +952,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-114/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-116/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -949,8 +962,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.47", "data.js?v=2.31.47", "nameeval.js?v=2.31.47", "ya_names.js?v=2.31.47",
-   "app.js?v=2.31.47", "report.js?v=2.31.47", "kernel.js?v=2.31.47"]
+  ["quick.js?v=2.31.48", "data.js?v=2.31.48", "nameeval.js?v=2.31.48", "ya_names.js?v=2.31.48",
+   "app.js?v=2.31.48", "report.js?v=2.31.48", "kernel.js?v=2.31.48"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -1542,6 +1555,80 @@ function cmpPrevLine() {
   return `<div class="warn" style="margin-bottom:6px;background:#eef4ff;border-color:#b9cdf5;color:#123">对照上一版：配额 ${qtxt(qa)} 出 <b>${a.length}</b> 名 → 这一版 ${qtxt(qb)} 出 <b>${b.length}</b> 名；两版重合 <b>${keep}</b> 名，旧版有 <b>${a.length - keep}</b> 名掉出、新版多 <b>${b.length - keep}</b> 名${pTxt}。<button id="backPrev" style="margin-left:8px;font-size:12px;padding:1px 8px;width:auto;min-width:0">回到上一版</button></div>`;
 }
 
+/* P192：「换哪个字」只在这一个地方算——行内小标、点一下就换、一次换掉、撤销，全用同一份建议。
+   换法仍是「同康熙笔画 + 五行换成喜用」，所以五格与梅花一字不动，动的只有两字平均权重（门槛卡的就是它）。
+   换完不是就地改一行字，而是把「换了哪几个」记成 pin，重跑一次生成再按新分排序——
+   这样名次、并列、五格、同名、对比表全部由原来那套渲染出来，不存在两套口径。 */
+const P192 = window.__P192 = (function () {
+  const CACHE = window.__GW_CACHE || (window.__GW_CACHE = {});
+  const surOf = () => { const s = CURRENT && CURRENT.surname;
+    return typeof s === "string" ? s : String((s && (s.ch || s.raw || s.s)) || ""); };
+  function best(s) {
+    if (!s || !s.gated || !s.given || s.given.length < 2) return null;
+    const key = "b|" + s.name;
+    if (CACHE[key] !== undefined) return CACHE[key];
+    let r = null;
+    try {
+      const sur = surOf();
+      const ctx = APP.mkCtx(sur, CURRENT.prof, Object.assign({}, window.__LASTOPT || {}));
+      const tier = String((CURRENT.tier || "s")).toUpperCase();
+      const fav = (ctx.favored || []).map(String);
+      const fem = new Set(DATA.fem || []), mas = new Set(DATA.masc || []);
+      const sex = (window.__LASTOPT || {}).sex || "female";
+      const ok = ch => (sex === "female" ? fem.has(ch) : mas.has(ch)) || (!fem.has(ch) && !mas.has(ch));
+      const g1 = s.given.slice(0, 1), g2 = s.given.slice(1);
+      const A0 = APP.CH[g1], B0 = APP.CH[g2];
+      if (!A0 || !B0) { CACHE[key] = null; return null; }
+      const base = APP.scoreOne(sur, A0, B0, ctx);
+      let bst = null;
+      [[0, A0, g1], [1, B0, g2]].forEach(([pos, orig]) => {
+        (DATA.chars || []).filter(x => String(x.l || "").toUpperCase() === tier && x.c
+          && x.kx === orig.kx && x.w !== orig.w && fav.indexOf(x.w) >= 0
+          && x._tone !== orig._tone && x.c !== g1 && x.c !== g2 && ok(x))
+          .forEach(x => {
+            const a = pos === 0 ? x : A0, b = pos === 0 ? B0 : x;
+            let sc = null; try { sc = APP.scoreOne(sur, a, b, ctx); } catch (e) { return; }
+            if (!sc || sc.gated) return;
+            /* 基准一律用「这一行显示的分」，不是重算的分：表上那个数才是用户看见的 */
+            const d = sc.total - s.total;
+            if (d > 0.001 && (!bst || sc.total > bst.tot)) {
+              bst = { name: sur + a.c + b.c, given: a.c + b.c, ch: x.c, pos: pos + 1, old: pos === 0 ? g1 : g2,
+                rawA: base.elementRaw, rawB: sc.elementRaw, tot: sc.total, d: sc.total - s.total,
+                from: s.name, fromTotal: s.total };   // 基准用「这一行显示的分」，不是重算的分
+            }
+          });
+      });
+      r = bst;
+    } catch (e) { r = null; }
+    CACHE[key] = r;
+    return r;
+  }
+  const pins = () => (window.__PIN = window.__PIN || []);
+  function addPin(b) {
+    window.__PIN = pins().filter(p => p.orig !== b.from);
+    window.__PIN.push({ sur: surOf(), orig: b.from, given: b.given, to: b.name, tot: b.tot, fromTotal: b.fromTotal });
+  }
+  function dropPin(orig) { window.__PIN = pins().filter(p => p.orig !== orig); }
+  /* 重跑一次生成：pin 要活下来（__KEEP_PIN），并记住换完要落回哪一行 */
+  function rerun(anchor) { window.__KEEP_PIN = true; window.__KEEP_PAGE_AT = anchor || null; $("go").click(); }
+  function swapOne(i) {
+    const s = (CURRENT.list || [])[i]; if (!s) return;
+    const b = best(s); if (!b) return;
+    addPin(b); rerun(b.name);
+  }
+  function undo(to) {
+    const p = pins().find(x => x.to === to || x.orig === to); if (!p) return;
+    dropPin(p.orig); rerun(p.orig);
+  }
+  function swapAll() {
+    const g = (CURRENT.list || []).filter(s => s.gated && !s._sw);
+    let n = 0;
+    g.forEach(s => { const b = best(s); if (b) { addPin(b); n++; } });
+    if (!n) return;
+    rerun(null);
+  }
+  return { best, swapOne, undo, swapAll, pins };
+})();
 $("go").onclick = () => {
   /* P152：点生成时才确保内核（首次可能要几十秒，进度摆在原来的位置） */
   if (!KERNEL.ready) {
@@ -1550,6 +1637,8 @@ $("go").onclick = () => {
     return;
   }
   const _rqO = RADQ_OV, _sqO = SEMQ_OV; RADQ_OV = null; SEMQ_OV = null;   // 覆盖只生效一次
+  /* P192：换字 pin 只对「刚刚换的这一下」有效——用户自己再点生成、或改配额/门槛/换一批，pin 一律清掉 */
+  if (!window.__KEEP_PIN) { window.__PIN = []; } else { window.__KEEP_PIN = false; }
   const surname = ($("surname").value || "").trim();
   const [y, m, d] = $("date").value.split("-").map(Number);
   const [hh, mm] = $("time").value.split(":").map(Number);
@@ -1620,6 +1709,25 @@ $("go").onclick = () => {
                          nat: _nt == null ? 1 : Number(_nt),
                          diFilter: diFilter };
     list = APP.generate(surname, prof, window.__LASTOPT);
+    /* P192：把「已换」的名字塞回去——只做替换，其它候选一个不重算，分数仍用同一个 scoreOne；
+       然后按新分重排，所以换完的名次是真的名次，不是贴上去的。 */
+    try {
+      const _pin = (window.__PIN || []).filter(p => p.sur === surname);
+      if (_pin.length) {
+        const _c0 = APP.mkCtx(surname, prof, Object.assign({}, window.__LASTOPT || {}));
+        _pin.forEach(p => {
+          if (list.some(x => x.name === p.to)) return;              // 建议名本来就在表里：不重复插
+          const _i = list.findIndex(x => x.name === p.orig);
+          const _a = APP.CH[p.given.slice(0, 1)], _b = APP.CH[p.given.slice(1)];
+          if (_i < 0 || !_a || !_b) return;
+          let _sc = null; try { _sc = APP.scoreOne(surname, _a, _b, _c0); } catch (e) { return; }
+          if (!_sc) return;
+          _sc._sw = { from: p.orig, fromGiven: p.orig.slice(surname.length), fromTotal: list[_i].total };
+          list.splice(_i, 1, _sc);
+        });
+        list.sort((x, y) => y.total - x.total);
+      }
+    } catch (e) {}
   } catch (e) {
     $("bazi").style.display = "block";
     $("bazi").innerHTML = `<div class="warn err">${e.message}</div>`;
@@ -1800,6 +1908,15 @@ $("go").onclick = () => {
       <span class="mini" id="pageNavTop"></span>
       <span class="mini" id="pickNote"></span>
       <span class="gstar" id="gateStar" title="整名走忌是什么？点开看">*</span>
+      ${(() => {
+        /* P192：这一盘有几个走忌名能救——数字写在按钮上，不点也能看见代价 */
+        const _g = list.filter(s2 => s2.gated && !s2._sw).length;
+        if (!_g) return "";
+        const _ok = list.filter(s2 => s2.gated && !s2._sw && window.__P192 && window.__P192.best(s2)).length;
+        return _ok
+          ? `<button class="pbtn" id="fixAll" title="把这一盘里所有「整名走忌」的名字一次换成同笔画、五行换成喜用的写法（五格与梅花不变），换完按新分重排名次；随时可逐个撤销">把走忌名一次换掉（${_ok}／${_g} 个能救）</button>`
+          : `<span class="mini" style="color:#8a2b2b">${_g} 个走忌名，同笔画换喜用一个也救不动</span>`;
+      })()}
     </div>
     <div class="gpop" id="gatePop" style="display:none"><b>「整名走忌」是什么</b>：每个字先有一个五行权重——喜用 1.0／次喜用 0.8／第三喜用 0.7／中立 0.30／慎用 −0.4／无定向 0.15；名字两个字取平均，<b>低于 0.5 就不进候选</b>。0.5 的意思大致是「两个字不能都只是中立，至少一个字得踩在喜用上」。它<b>不看五行权重滑杆</b>：滑杆拖到 0%，五行这一项贡献 0.000，但这道门照样拦——门管的是「别推荐明显不对的名字」，不是打分。名额凑不够时会自动放宽，放宽出来的名字带「整名偏忌」标记。想改口径去高级设置里的「走忌的名字（门槛）」。</div>
     <div class="mini" style="margin-top:2px">从 ${list.poolSize} 个可用字里枚举 ${(list.scanned / 1000).toFixed(0)}k 组、按综合分排序，点一行看分项；<b>前面的方框勾两个以上，下面会出一张对比表</b></div>
@@ -2167,54 +2284,28 @@ $("go").onclick = () => {
         const _msSt = () => { const m = CURRENT.mode === "kx" ? "_kx" : "_cn";
           return [...(CURRENT.motherS || "")].reduce((a2, c) => a2 + ((APP.MAP[c] || {})[m] || 0), 0); };
         const _zn = () => { try { return NAME_EVAL.zodiacOf(String((CURRENT.prof || {}).bazi || "").split(/\s+/)[0]); } catch (e) { return null; } };
-        /* P191：整名走忌的候选，行内直接给一条「换成喜用五行」的建议——
-           只在 gated 行算，同康熙笔画 ⟹ 五格与梅花不动；只推「过门槛且总分最高」的那一个，不给三条让人挑。 */
-        const _GW_CACHE = (window.__GW_CACHE || (window.__GW_CACHE = {}));
-        const _fixWx = s => {
-          if (!s.gated || !s.given || s.given.length < 2) return "";
-          if (_GW_CACHE[s.name] !== undefined) return _GW_CACHE[s.name];
-          let out = "";
-          try {
-            const ctx = APP.mkCtx(CURRENT.surname, CURRENT.prof, Object.assign({}, window.__LASTOPT || {}));
-            const tier = String((CURRENT.tier || "s")).toUpperCase();
-            const fav = (ctx.favored || []).map(String);
-            const sex = (window.__LASTOPT || {}).sex || "female";
-            const fem = new Set(DATA.fem || []), mas = new Set(DATA.masc || []);
-            const ok = ch => (sex === "female" ? fem.has(ch) : mas.has(ch)) || (!fem.has(ch) && !mas.has(ch));
-            const g1 = s.given.slice(0, 1), g2 = s.given.slice(1);
-            const A0 = APP.CH[g1], B0 = APP.CH[g2];
-            if (!A0 || !B0) { _GW_CACHE[s.name] = ""; return ""; }
-            const base = APP.scoreOne(CURRENT.surname, A0, B0, ctx);
-            let best = null;
-            [[0, A0, g1], [1, B0, g2]].forEach(([pos, orig]) => {
-              (DATA.chars || []).filter(x => String(x.l || "").toUpperCase() === tier && x.c
-                && x.kx === orig.kx && x.w !== orig.w && fav.indexOf(x.w) >= 0
-                && x._tone !== orig._tone && x.c !== g1 && x.c !== g2 && ok(x))
-                .forEach(x => {
-                  const a = pos === 0 ? x : A0, b = pos === 0 ? B0 : x;
-                  let sc = null; try { sc = APP.scoreOne(CURRENT.surname, a, b, ctx); } catch (e) { return; }
-                  if (!sc || sc.gated) return;
-                  const d = sc.total - base.total;
-                  if (d > 0.001 && (!best || sc.total > best.tot)) {
-                    best = { name: CURRENT.surname + a.c + b.c, ch: x.c, pos: pos + 1, old: pos === 0 ? g1 : g2,
-                      rawA: base.elementRaw, rawB: sc.elementRaw, tot: sc.total, d: d };
-                  }
-                });
-            });
-            if (best) {
-              out = `<span class="wfix" title="同康熙笔画换五行：五格与梅花不变，只把两字平均权重从 ${best.rawA.toFixed(2)} 抬到 ${best.rawB.toFixed(2)}（门槛 0.5）。换完是「${best.name}」，总分 ${best.tot.toFixed(3)}">`
-                + `走忌 →「${best.old}」换<b>${best.ch}</b>＝${best.name} · 权重 ${best.rawA.toFixed(2)}→<b>${best.rawB.toFixed(2)}</b> · 总分 <b>+${best.d.toFixed(3)}</b></span>`;
-            } else {
-              out = `<span class="wfix bad" title="同康熙笔画、五行换成喜用的字里，没有一个能让平均权重过 0.5 且总分更高">走忌 → 同笔画换喜用也救不动</span>`;
-            }
-          } catch (e) { out = ""; }
-          _GW_CACHE[s.name] = out;
-          return out;
+        /* P192：整名走忌的候选，行内给一条「点一下就换」的建议。
+           换了之后这一行留绿色回执（原分→新分、可撤销）；建议本身由 window.__P192 算，全站只此一份。 */
+        const _fixWx = (s, i) => {
+          if (s && s._sw) {
+            const w = s._sw;
+            return `<span class="wfix done" title="这个名字是从「${w.from}」换过来的：同康熙笔画、五行换成喜用，所以五格与梅花没变，只有两字平均权重与总分变了">`
+              + `已换 · 原「${w.fromGiven}」${w.fromTotal.toFixed(3)} → <b>${s.total.toFixed(3)}</b> · +${(s.total - w.fromTotal).toFixed(3)}`
+              + `<button class="wfixundo" data-undo="${w.from}" title="换回原来的名字，名次也跟着回去">撤销</button></span>`;
+          }
+          if (!s || !s.gated || !s.given || s.given.length < 2) return "";
+          let b = null; try { b = window.__P192 ? window.__P192.best(s) : null; } catch (e) { b = null; }
+          if (!b) {
+            return `<span class="wfix bad" title="同康熙笔画、五行换成喜用的字里，没有一个能让平均权重过 0.5 且总分更高">走忌 → 同笔画换喜用也救不动</span>`;
+          }
+          return `<button class="wfix go" data-swap="${i}" title="点一下就把这个名字换掉：同康熙笔画 ⟹ 五格与梅花不变，只把两字平均权重从 ${b.rawA.toFixed(2)} 抬到 ${b.rawB.toFixed(2)}（门槛 0.5）。换完是「${b.name}」，总分 ${b.tot.toFixed(3)}，名次会重排">`
+            + `走忌 →「${b.old}」换<b>${b.ch}</b>＝${b.name} · 权重 ${b.rawA.toFixed(2)}→<b>${b.rawB.toFixed(2)}</b> · 总分 <b>+${b.d.toFixed(3)}</b>`
+            + `<span class="wfixdo">点一下换掉</span></button>`;
         };
         const _ti = APP.tieIndex(list); return list.map((s, i) => `
         <tr class="row" data-i="${i}">
           <td data-l="选"><input type="checkbox" class="ckn" data-i="${i}" style="margin:0;cursor:pointer"></td>
-          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b>${s.fromYa ? `<span class="yab" title="这个名字来自雅名库：${s.fromYa.k || "公开整理页"}${s.fromYa.c ? "·" + s.fromYa.c : ""}。不是系统拼的，是人挑过的成品名；能不能进前十仍由五行／笔画／顺口决定">雅</span>` : ""}</span>${_clip(s)}${_weak(s)}${_fixWx(s)}</td>
+          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b>${s.fromYa ? `<span class="yab" title="这个名字来自雅名库：${s.fromYa.k || "公开整理页"}${s.fromYa.c ? "·" + s.fromYa.c : ""}。不是系统拼的，是人挑过的成品名；能不能进前十仍由五行／笔画／顺口决定">雅</span>` : ""}</span>${_clip(s)}${_weak(s)}${_fixWx(s, i)}</td>
           <td class="mini ax" data-l="笔画" data-axis="x" data-i="${i}" title="点开看这 12 个点各自的值、吉凶与九星">${_axX(s)}</td>
           <td class="mini ax" data-l="五行" title="每字的五行；点字看它按哪一路取的">${_axWx(s)}</td>
           <td class="mini ax" data-l="X 分" data-axis="x" data-i="${i}" title="点开看这个分怎么来的">${_axXS(s)}</td>
@@ -2544,6 +2635,30 @@ $("go").onclick = () => {
   document.querySelectorAll("input.ckn").forEach(ck => { ck.onchange = _cmpDraw; });
   document.querySelectorAll("input.cky").forEach(ck => { ck.onchange = _cmpDraw; });   // P165：雅名库表也能勾进对比
 
+  /* P192：小标从「只能看」改成「能点」——点一下换掉、撤销、以及一次换掉整盘 */
+  document.querySelectorAll(".wfix[data-swap]").forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      const i = parseInt(btn.dataset.swap, 10);
+      if (!window.__P192) return;
+      btn.disabled = true; btn.innerHTML = "正在换…";
+      window.__P192.swapOne(i);
+    };
+  });
+  document.querySelectorAll(".wfixundo").forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      if (!window.__P192) return;
+      btn.disabled = true; btn.textContent = "正在换回…";
+      window.__P192.undo(btn.dataset.undo);
+    };
+  });
+  if ($("fixAll")) $("fixAll").onclick = ev => {
+    ev.stopPropagation();
+    const b = $("fixAll"); b.disabled = true; b.textContent = "正在一次换掉…";
+    if (window.__P192) window.__P192.swapAll();
+  };
+
   /* P163：翻页。一次算 N 名（默认 50），每页 10 名——「下一页」只切显示，不重算、不清勾选。
      排名、序号、并列比较全部按整份名单算，所以翻到第 3 页看到的仍是「第 21—30 名」，
      而不是「新一批的第 1—10 名」。 */
@@ -2573,6 +2688,17 @@ $("go").onclick = () => {
       _pickNote();
     };
     window.__applyPage = _applyPage;
+    window.__setPage = n => { PAGE = Math.max(0, n | 0); _applyPage(); };
+    /* P192：换完重跑会重画整页——把用户落回他刚点的那一行所在的页，不要把人扔回第 1 页 */
+    if (window.__KEEP_PAGE_AT) {
+      const nm = window.__KEEP_PAGE_AT; window.__KEEP_PAGE_AT = null;
+      const k = (CURRENT.list || []).findIndex(x => x.name === nm || (x._sw && x._sw.from === nm));
+      if (k >= 0) {
+        PAGE = Math.floor(k / PER); _applyPage();
+        const tr = document.querySelectorAll("tr.row")[k];
+        if (tr) { try { tr.scrollIntoView({ block: "center" }); } catch (e) {} }
+      }
+    }
     /* P163：那块记录里的「就地调配额」下拉——改完同步到高级设置的值再重算，只动这一处入口 */
   const hq = $("histQuota");
   if (hq) hq.onchange = () => {
