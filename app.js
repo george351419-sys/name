@@ -1624,7 +1624,7 @@
     UNDIRECT_W = (opt.undirect == null || isNaN(Number(opt.undirect))) ? 0.15 : Number(opt.undirect);
     /* P187：全平/全仄扣分的实验档（0 现状／1 按姓分档／2 一律 0.12），默认 0，与 Python NAMING_FLAT_MODE 同口径 */
     FLAT_MODE = (opt.flatTone == null || isNaN(Number(opt.flatTone))) ? 0 : Number(opt.flatTone);
-    const mode = opt.mode || "kx", sex = opt.sex || "", tier = opt.tier || "s";
+    const mode = opt.mode || "kx", sex = opt.sex || "", tier = opt.tier || "sa";
     const wmap = normWeights(prof);
     const wd = Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect));
     const fem = new Set(DATA.fem), masc = new Set(DATA.masc);
@@ -1716,7 +1716,7 @@
     FLAT_MODE = (opt.flatTone == null || isNaN(Number(opt.flatTone))) ? 0 : Number(opt.flatTone);
     const mode = opt.mode || "kx";
     const sex = opt.sex || "";
-    const tier = opt.tier || "s";
+    const tier = opt.tier || "sa";
     const wmap = normWeights(prof);
     const favored = prof.favored || [];
     const wd = Math.max(0, Math.min(W_MAX_DIALECT, opt.dialect === undefined ? W_DEFAULT_DIALECT : opt.dialect));
