@@ -1097,7 +1097,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   function whyBlock(st, strict, futile) {
     if (!st) return "";
     var rows = [];
-    rows.push("引擎字库 1,294 字；下面这些数是本次按档位／性别／避讳筛过之后剩下的。");
+    rows.push("引擎字库 1,303 字；下面这些数是本次按档位／性别／避讳筛过之后剩下的。");
     rows.push("字库漏斗：" + fmtK(st.all) + " 字名池 → 档位筛后 " + fmtK(st.tier) + " → 性别筛后 " + fmtK(st.sex)
       + " → 去避讳后 " + fmtK(st.avoid) + "；暖字集（喜用五行优先）" + fmtK(st.warm) + " 字"
       + (st.warmUsed ? "，本次用它组合" : "（不足 12 字，退回整池）") + "，实际参与 " + fmtK(st.used) + " 字");
@@ -1881,7 +1881,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
 
     h += credCard(ctx);
 
-    h += `<div class="foot">由「起名助手 · 精算版」生成　·　${stamp}　·　字库 1,294 字（S/A/B 三层）　·　引擎 ${esc(prof.version || "")}　·　辩证参考，最终由家长决定</div>`;
+    h += `<div class="foot">由「起名助手 · 精算版」生成　·　${stamp}　·　字库 1,303 字（S/A/B 三层）　·　引擎 ${esc(prof.version || "")}　·　辩证参考，最终由家长决定</div>`;
     return h;
   }
 
@@ -2251,7 +2251,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     <div class="p">赠${pron}：${esc(pr)}</div>
     <div class="note">赠言依「${esc(given)}」二字字义自动拼句，可按下笔时的心里话自行改写</div>
   </div>
-  <div class="foot">盘 ${esc(prof.version || "")}　·　本页 ${esc(pageVer())}　·　字库 1,294 字　·　辩证参考，最终由家长决定　·　本卡为 A4 一页，打印后可直接存档</div>
+  <div class="foot">盘 ${esc(prof.version || "")}　·　本页 ${esc(pageVer())}　·　字库 1,303 字　·　辩证参考，最终由家长决定　·　本卡为 A4 一页，打印后可直接存档</div>
 </div></body></html>`;
   }
 
