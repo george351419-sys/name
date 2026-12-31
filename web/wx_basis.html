@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一个字为什么算这个五行 · v2.31.53</title>
+<title>一个字为什么算这个五行 · v2.31.55</title>
 <style>
 body{margin:0;background:#f6f7f9;color:#1f2430;font:15px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
@@ -18,26 +18,26 @@ a{color:#2b6cf6;text-decoration:none}
 .note{background:#fffbe8;border:1px solid #f2e2b0;border-radius:8px;padding:10px 12px;font-size:13px;color:#6b5a1f;margin:10px 0}
 </style></head><body><div class="wrap">
 <h1>一个字为什么算这个五行</h1>
-<div class="sub">引擎 2.31.53 · 这一页由 <code>work/p101/mkwx.py</code> 从 <code>web/data.js</code> 现算 · 名池 1303 字</div>
+<div class="sub">引擎 2.31.55 · 这一页由 <code>work/p101/mkwx.py</code> 从 <code>web/data.js</code> 现算 · 名池 1324 字</div>
 
 <div class="card"><b>一句话：</b>同一个字，三条路常常给出三个不同的五行。名字的五行打分只认<b>字义路</b>，
 不是因为偏好，而是因为另外两条路根本不看字是什么意思——这一页把三条路都摊开，你自己判断。</div>
 
 <h2>一、三条路各给什么（全库）</h2>
 <div class="card"><table><thead><tr><th>三条路的关系</th><th>字数</th><th>占比</th></tr></thead><tbody>
-<tr><td>三路给出<b>三个都不同</b>的五行</td><td class="big">488</td><td>37.5%</td></tr>
-<tr><td>恰有两条相同、一条不同</td><td>511</td><td>39.2%</td></tr>
-<tr><td>三条路完全一致</td><td>32</td><td>2.5%</td></tr>
-<tr><td>字义路<b>弃权</b>（标「无定向」）</td><td>272</td><td>20.9%</td></tr>
+<tr><td>三路给出<b>三个都不同</b>的五行</td><td class="big">490</td><td>37.0%</td></tr>
+<tr><td>恰有两条相同、一条不同</td><td>519</td><td>39.2%</td></tr>
+<tr><td>三条路完全一致</td><td>34</td><td>2.6%</td></tr>
+<tr><td>字义路<b>弃权</b>（标「无定向」）</td><td>281</td><td>21.2%</td></tr>
 </tbody></table>
 <div class="mini" style="margin-top:8px">三条路＝字义路（<code>五行值</code>，计分用）／字形路（数理五行，取康熙口径）／音韵路（中古五音五行）。
-只算三条路都在场、且字义路没弃权的 1031 字，其中三路全同只有 <b>32 字（3.1%）</b>——所以上面 2.5% 与这里 3.1% 都是真的，分母不同。
-另外：字义路与字形路不同的有 812 字，与音韵路不同的有 858 字。</div></div>
+只算三条路都在场、且字义路没弃权的 1043 字，其中三路全同只有 <b>34 字（3.3%）</b>——所以上面 2.5% 与这里 3.1% 都是真的，分母不同。
+另外：字义路与字形路不同的有 822 字，与音韵路不同的有 861 字。</div></div>
 
 <h2>二、字形路（数理五行）为什么不能当依据</h2>
-<div class="card"><table><thead><tr><th>康熙笔画尾数</th><th>数理五行</th><th>名池字数</th></tr></thead><tbody><tr><td>0</td><td><b>水</b></td><td>152</td></tr><tr><td>1</td><td><b>木</b></td><td>139</td></tr><tr><td>2</td><td><b>木</b></td><td>130</td></tr><tr><td>3</td><td><b>火</b></td><td>111</td></tr><tr><td>4</td><td><b>火</b></td><td>131</td></tr><tr><td>5</td><td><b>土</b></td><td>134</td></tr><tr><td>6</td><td><b>土</b></td><td>119</td></tr><tr><td>7</td><td><b>金</b></td><td>108</td></tr><tr><td>8</td><td><b>金</b></td><td>146</td></tr><tr><td>9</td><td><b>水</b></td><td>133</td></tr></tbody></table>
+<div class="card"><table><thead><tr><th>康熙笔画尾数</th><th>数理五行</th><th>名池字数</th></tr></thead><tbody><tr><td>0</td><td><b>水</b></td><td>153</td></tr><tr><td>1</td><td><b>木</b></td><td>140</td></tr><tr><td>2</td><td><b>木</b></td><td>134</td></tr><tr><td>3</td><td><b>火</b></td><td>112</td></tr><tr><td>4</td><td><b>火</b></td><td>133</td></tr><tr><td>5</td><td><b>土</b></td><td>135</td></tr><tr><td>6</td><td><b>土</b></td><td>122</td></tr><tr><td>7</td><td><b>金</b></td><td>111</td></tr><tr><td>8</td><td><b>金</b></td><td>147</td></tr><tr><td>9</td><td><b>水</b></td><td>137</td></tr></tbody></table>
 <div class="mini" style="margin-top:8px">规则是「笔画尾数 → 五行」（1/2 木、3/4 火、5/6 土、7/8 金、9/0 水）。
-<b>名池 1303 字按尾数只落进 10 组，每组五行恒定、无一例外</b>——它不会算错，因为它根本没看字义。
+<b>名池 1324 字按尾数只落进 10 组，每组五行恒定、无一例外</b>——它不会算错，因为它根本没看字义。
 同一个道理也是本系统把 81 数理权重设为 0 的原因：8 画的字必属金，「和」「雨」「明」在它眼里是同一个五行。</div></div>
 
 <h2>三、音韵路为什么只作旁证</h2>
@@ -48,9 +48,9 @@ a{color:#2b6cf6;text-decoration:none}
 
 <h2>四、字义路凭什么算</h2>
 <div class="card">每字一条可复核依据（出自《说文》等字书的人工判读），并给置信档：
-<b>A 550</b>／<b>B 388</b>／<b>C 95</b>／<b>D 270</b>。D 档 270 字全部是「无定向」，没有一个是「有定向但不确定」。
-<div class="mini" style="margin-top:8px">最能说明问题的一条：<b>只有字义路会说「不知道」</b>——272 字标了「无定向」，按中性 0.15 计、不占喜用额度。
-另外两路对全部 1303 字都给了确定值，<b>一个「不知道」都没有</b>（实测：两路里出现「无定向」的字数＝0）。
+<b>A 552</b>／<b>B 389</b>／<b>C 95</b>／<b>D 288</b>。D 档 288 字全部是「无定向」，没有一个是「有定向但不确定」。
+<div class="mini" style="margin-top:8px">最能说明问题的一条：<b>只有字义路会说「不知道」</b>——281 字标了「无定向」，按中性 0.15 计、不占喜用额度。
+另外两路对全部 1324 字都给了确定值，<b>一个「不知道」都没有</b>（实测：两路里出现「无定向」的字数＝0）。
 全给答案的那两路，是过度自信，不是更可靠。
 <br>还有 24 条依据自己就带「？」或「存疑」——这些留在表里没抹掉，因为抹掉才是假的。</div></div>
 

@@ -28,7 +28,7 @@ def main(argv=None):
     ap.add_argument("--sem-quota", type=int, default=3,
                     help="同义类候选配额（默认 3，0＝不限；义类见 naming/data/semclass.csv）")
     ap.add_argument("--rad-quota", type=int, default=4,
-                    help="同部首候选配额（默认 4，0＝不限）")
+                    help="同部首候选配额（默认 10，0＝不限）")
     ap.add_argument("--dup-weight", type=float, default=0.03,
                     help="爆款降权：同名越多扣越多（默认 0.03，0＝关）")
     ap.add_argument("--gen-pos", type=int, default=0, choices=[0, 1, 2],
@@ -36,7 +36,7 @@ def main(argv=None):
     ap.add_argument("--report", help='为指定单名出报告，如 "松婉"')
     ap.add_argument("--report-top", type=int, default=0, help="为前 N 个候选生成报告")
     ap.add_argument("--out", help="报告输出路径（.md）")
-    ap.add_argument("--tiers", choices=["s","sa","all"], default="s",
+    ap.add_argument("--tiers", choices=["s","sa","all"], default="sa",
                     help="名池层级：s 精挑（默认）/ sa 加次选 / all 全部可用")
     ap.add_argument("--stroke", choices=["kx","cn"], default="kx",
                     help="字形路笔画口径：kx 康熙（默认） / cn 现代简体")

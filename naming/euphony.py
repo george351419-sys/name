@@ -13,10 +13,17 @@
 """
 from __future__ import annotations
 import math
+import os
 import re
 from typing import Dict, List
 
 BASE = 0.60
+# P187 实验开关：全平/全仄该扣多少。
+#   0 = 现状（不论姓的平仄，一律 −0.20；线上默认）
+#   1 = 按姓分档（姓属平声 −0.12，姓属仄声仍 −0.20）
+#   2 = 统一放宽（一律 −0.12）
+# 默认 0，环境变量 NAMING_FLAT_MODE 可覆盖，仅供回测；页面侧同名开关在 web/app.js 的 FLAT_MODE。
+FLAT_MODE = int(os.environ.get("NAMING_FLAT_MODE", "0") or 0)
 _OPEN = re.compile(r"[aoe]")
 
 
@@ -28,7 +35,19 @@ def _r2(x: float) -> float:
     return math.floor(x * 100 + 0.5) / 100
 
 
-def euphony(syls: List[Dict], surname_n: int = 1) -> Dict:
+def _flat_pen(tones: List[int], mode: int | None = None) -> float:
+    """全平/全仄这一条的扣分。mode=0 → −0.20；1 → 姓平 −0.12；2 → 一律 −0.12。"""
+    m = FLAT_MODE if mode is None else int(mode)
+    if m == 3:
+        return 0.0
+    if m == 2:
+        return -0.12
+    if m == 1:
+        return -0.12 if _pz(tones[0] or 0) == 1 else -0.20
+    return -0.20
+
+
+def euphony(syls: List[Dict], surname_n: int = 1, flat_mode: int | None = None) -> Dict:
     """syls: [{"ini","fin","tone","ch"}]，按 姓→名 顺序；姓可缺（长度 2）。
 
     surname_n: 姓氏占几个音节（单姓 1、复姓 2）。只影响两处文案（「姓与首字」怎么标），
@@ -55,10 +74,10 @@ def euphony(syls: List[Dict], surname_n: int = 1) -> Dict:
     if pairs:
         changes = sum(1 for a, b in pairs if _pz(a) != _pz(b))
         if len(pairs) == 2:                       # 三音节（单姓双名）
-            add(0.16 if changes == 2 else (0.06 if changes == 1 else -0.20),
+            add(0.16 if changes == 2 else (0.06 if changes == 1 else _flat_pen(tones, flat_mode)),
                 "平仄全交替" if changes == 2 else ("平仄一处相同" if changes == 1 else "全名同平或同仄"))
         elif len(pairs) == 3:                     # 四音节（复姓双名，P137）
-            add((0.16 if changes == 3 else 0.10 if changes == 2 else 0.04 if changes == 1 else -0.20),
+            add((0.16 if changes == 3 else 0.10 if changes == 2 else 0.04 if changes == 1 else _flat_pen(tones, flat_mode)),
                 "平仄全交替" if changes == 3 else
                 ("平仄两处交替" if changes == 2 else
                  ("平仄一处交替" if changes == 1 else "全名同平或同仄")))

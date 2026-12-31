@@ -36,6 +36,13 @@ const alive = () => new Promise(res => {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/* P176：姓名格里会带「雅」这类徽标，取名字只取格里的 <b>，别把徽标当名字的一部分。 */
+const nameOf = td => {
+  if (!td) return "";
+  const b = td.querySelector("b");
+  return (b ? b.textContent : td.textContent.replace(/^[\d.、\s]+/, "")).trim();
+};
+
 (async () => {
   let server = null;
   if (!(await alive())) {
@@ -217,7 +224,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await cli.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dlDir });
         const nm = await safeEval(() => {
           const td = document.querySelector('#mainTb tr.row td[data-l="姓名"]');
-          return td ? td.textContent.replace(/^[\d.、\s]+/, "").trim() : "";
+          const b = td && td.querySelector("b"); return (b ? b.textContent : (td ? td.textContent.replace(/^[\d.、\s]+/, "") : "")).trim();
         }, "");
         topName = nm;
         await page.click("#expHtml");
@@ -288,7 +295,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
       /* ④ 点「换一批」→ 新一批与上一批零重叠、且说明行承认「已排掉 N 个」 */
       const before = await safeEval(() => [...document.querySelectorAll('#mainTb tr.row td[data-l="姓名"]')]
-        .map(td => td.textContent.replace(/^[\d.、\s]+/, "").trim()), []);
+        .map(td => { const b = td && td.querySelector("b"); return (b ? b.textContent : (td ? td.textContent.replace(/^[\d.、\s]+/, "") : "")).trim(); }), []);
       await safeEval(() => { const b = document.getElementById("btnShuffle"); if (b) b.click(); });
       let shuffOk = false, overlap = -1, seenN = 0, shNote = "";
       const tSh = Date.now();
@@ -296,7 +303,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         if (crashed) break;
         const cur = await safeEval(() => ({
           names: [...document.querySelectorAll('#mainTb tr.row td[data-l="姓名"]')]
-            .map(td => td.textContent.replace(/^[\d.、\s]+/, "").trim()),
+            .map(td => { const b = td && td.querySelector("b"); return (b ? b.textContent : (td ? td.textContent.replace(/^[\d.、\s]+/, "") : "")).trim(); }),
           seen: (window.__SEEN && window.__SEEN.size) || 0,
           note: (document.getElementById("shuffleNote") || {}).textContent || "",
         }), null);

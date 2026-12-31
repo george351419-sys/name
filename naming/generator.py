@@ -17,9 +17,9 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
              min_element: float = 0.5, style: str | None = None,
              avoid: str = "", require: str = "",
              stroke_mode: str = "kx", use_shape: bool = True,
-             pool_mode: str = "s", gen: str = "", gen_pos: int = 0,
+             pool_mode: str = "sa", gen: str = "", gen_pos: int = 0,
              dup_w: float = 0.03, dup_mode: str = "char",
-             dup_prov: str | None = None, rad_q: int = 4, sem_q: int = 3,
+             dup_prov: str | None = None, rad_q: int = 10, sem_q: int = 3,
              dual: str = "off", shape_w: float | None = None, dialect_w: float = 0.0,
              element_w: float | None = None,
              band: str = "off", band_x=None,
@@ -53,6 +53,11 @@ def generate(p: BaziProfile, lib: CharLib, surname: str = "", length: int = 2,
         o_pool += _pool_for(w, lib, pool_size)
     if allow_neutral:
         o_pool += lib.neutral_pool(pool_size)
+    # P198：中性五行（原始权重正好 0.3、归一后为 0，例如这一盘的水）原来整批不进池。
+    # 与前端 idealWarm 同步：进池，但五行分按 0 算，排序自然压在喜用字后面。
+    for _w in ("木", "火", "土", "金", "水"):
+        if abs(p.weight_of(_w) - 0.3) < 1e-9 and _w not in p.favored:
+            o_pool += _pool_for(_w, lib, pool_size)
     if dual == "allow":
         o_pool += p_pool      # P138：第二个字也允许取首用池（双补水／双补土…）
     if dual == "only":
@@ -340,6 +345,9 @@ def generate_grouped(p: BaziProfile, lib: CharLib, surname: str = "", length: in
     buckets = {w: lib.pool(w, pool_size) for w in p.favored}
     if allow_neutral:
         buckets["○"] = lib.neutral_pool(pool_size)
+    for _w in ("木", "火", "土", "金", "水"):          # P198：中性五行也进分组，五行分按 0 算
+        if abs(p.weight_of(_w) - 0.3) < 1e-9 and _w not in p.favored:
+            buckets[_w] = lib.pool(_w, pool_size)
     av = set(avoid or "")
     if av:
         for k in list(buckets):

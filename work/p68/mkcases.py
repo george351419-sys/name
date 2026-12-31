@@ -140,8 +140,9 @@ def case_tie():
     """差 0.001 = 并列：差得比模型自己的分辨率还小。"""
     # P144：默认值改成「带筛选开／双主用放开／字形 5%」之后，原来那对并列会被这三项推开，
     # 所以这一例固定关掉它们，只看「分数分辨率」这件事本身（并列是分辨率问题，不是参数问题）。
+    # P195：默认档改 S＋A 后，这一例固定用 S 档——案例页印的那一对并列必须仍能复现。
     p, c = service.run("李", birth="2026-12-21 10:00", sex="female", top=3,
-                       band="off", dual="off", shape_w=0.0)
+                       band="off", dual="off", shape_w=0.0, pool_mode="s")
     a, b = c[0], c[1]
     gap = a.score - b.score
     return {

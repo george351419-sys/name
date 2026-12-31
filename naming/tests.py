@@ -12,7 +12,9 @@ def t_lib():
     lib = get_lib()
     s = lib.stats()
     # P42：V1.5 = V1.4 3,590 + 批7 13 字 = 3,603；P166 扩池再并批9 29 字 = 3,632；P183 扩池再并批10 5 字 = 3,637
-    assert s["total"] == 3637, s
+    # P194 扩池只补了 9 个字的雅度层（9 字本在 V1.5 主表，不增行）；另 6 字缺音韵依据未并，总数仍 3,637
+    # P198b：按用户要求把 9 个「依据不全」的字也并进（批12），总数 3,637 → 3,646
+    assert s["total"] == 3646, s
     assert s["usable"] >= 1200, s
     # pending / 禁用字 不入池
     for c in lib.chars:
@@ -310,6 +312,22 @@ def t_euphony():
         assert len(r["notes"]) == len(r["items"])
     print("顺口度:", [(x, e("陈", x)["score"]) for x in ("芷萱", "子涵", "菡蕊")])
 
+    # P187：全平/全仄四档开关（0 现状／1 按姓分档／2 统一 −0.12／3 假设不扣）。
+    # 锁死这四个数，是为了让页面（web/app.js 的 FLAT_MODE）与引擎逐例同值——
+    # 页面实测同一组数：陶馨彤 0.48/0.56/0.56/0.68、李玉树 0.27/0.27/0.35/0.47。
+    def e2(surname, given, mode):
+        sc = lib.get(surname[-1])
+        syl = [{"ini": sc.initial, "fin": sc.final, "tone": sc.tone}]
+        syl += [{"ini": lib.get(c).initial, "fin": lib.get(c).final, "tone": lib.get(c).tone} for c in given]
+        return euphony(syl, flat_mode=mode)["score"]
+    got_tao = [round(e2("陶", "馨彤", m), 2) for m in (0, 1, 2, 3)]
+    got_li = [round(e2("李", "玉树", m), 2) for m in (0, 1, 2, 3)]
+    assert got_tao == [0.48, 0.56, 0.56, 0.68], got_tao
+    assert got_li == [0.27, 0.27, 0.35, 0.47], got_li
+    # 默认（不传 flat_mode）必须还是 0 档，线上口径不变
+    assert round(e2("陶", "馨彤", 0), 2) == 0.48
+    print("顺口四档:", got_tao, got_li)
+
 
 def t_gen_char():
     """辈分字（P19）：位置固定、只在指定位置出现；不填时行为与原来完全一致。"""
@@ -405,7 +423,7 @@ def t_semclass():
     lib = get_lib()
     _rows = list(_csv.DictReader(open(_os.path.join(_os.path.dirname(__file__), "data", "semclass.csv"),
                                      encoding="utf-8-sig")))
-    assert len(_rows) == 1294, len(_rows)
+    assert len(_rows) == 1324, len(_rows)
     assert not [r for r in _rows if not r["义类"]], "义类有空值"
     # 同一部首下必须真的分出了不同义类（否则等于没做）
     water = {r["义类"] for r in _rows if r["部首"] == "水"}
@@ -641,9 +659,9 @@ def t_sound_iv():
     from .duplication import estimate, sound_prob_iv, miss_mass, T3_CAP, ALL_SYL_N, _FAM
     assert len(ALL_SYL_N) >= 400, len(ALL_SYL_N)
     assert abs(T3_CAP - 0.0008) < 1e-12
-    #  族规模与漏字质量：han 池内 6 / 全表 15 → 漏 9 字
-    assert len(_FAM["han"]) == 6 and ALL_SYL_N["han"] == 15
-    assert abs(miss_mass("han") - 9 * T3_CAP) < 1e-12
+    #  族规模与漏字质量：han 池内 7 / 全表 15 → 漏 8 字（P198 把「含」并进名池，池内 6→7）
+    assert len(_FAM["han"]) == 7 and ALL_SYL_N["han"] == 15
+    assert abs(miss_mass("han") - 8 * T3_CAP) < 1e-12
     #  上界必须包住下界，且严格有序
     for nm in ("陈子涵", "陈一诺", "陈仁馥", "陈沐宸", "陈清越"):
         r = estimate(nm, "陈")
@@ -1085,7 +1103,7 @@ def t_caliber_cases():
     # P144：这一条校验的是「案例页那一对并列」——口径必须与 case_tie 完全一致（关带、关双路、字形 0），
     # 否则默认值一动，验的就不是案例页上印的那两个数了。
     p, c = _S.run("李", birth="2026-12-21 10:00", sex="female", top=3,
-                  band="off", dual="off", shape_w=0.0)
+                  band="off", dual="off", shape_w=0.0, pool_mode="s")
     assert 0 < c[0].score - c[1].score < 0.01, (c[0].score, c[1].score)
     print("反例集:", 6, "例 / 生成器校验通过 / 数字反向核对通过")
 def t_print_page():
@@ -1327,23 +1345,23 @@ def t_band_modes():
 
 def t_band_span():
     """P142：可达性刻度钉住四个数——池 1,041 字、两字组合 541,320 组、x＝17 有 21,523、x＝5 只有 8。
-    P166 扩池后（S 池 374→408）四个数上移；P183 再并入 8 字（S 池 408→415）后整体再上移。"""
+    P166 扩池后（S 池 374→408）四个数上移；P183 再并入 8 字（S 池 408→415）后整体上移；P198b 中性五行进暖池（可用字 1,314→1,324 里的笔画可达 1,056 组）后再上移一档。"""
     from .bandreach import pool_span, band_points
     from .service import get_lib
     lib = get_lib()
     sp = pool_span([c for c in lib.chars if c.usable], "kx")
-    assert sp["n"] == 1049, sp["n"]
-    assert sp["total"] == 549676, sp["total"]
-    assert sp["byX"].get(17) == 21846, sp["byX"].get(17)
+    assert sp["n"] == 1056, sp["n"]
+    assert sp["total"] == 557040, sp["total"]
+    assert sp["byX"].get(17) == 22186, sp["byX"].get(17)
     assert sp["byX"].get(5) == 8, sp["byX"].get(5)
     assert not sp["byX"].get(2), "x＝2 一组都不该有"
     bp = band_points(sp, [17, 5])
     assert [p["x"] for p in bp["points"]] == [17, 5], "按组数从多到少排"
     assert bp["points"][1]["thin"] is True and bp["points"][1]["n"] == 8
-    assert bp["points"][0]["thin"] is False and round(bp["points"][0]["pct"], 2) == 3.97
+    assert bp["points"][0]["thin"] is False and round(bp["points"][0]["pct"], 2) == 3.98
     # 简体口径只换笔画，不改池子
     spc = pool_span([c for c in lib.chars if c.usable], "cn")
-    assert spc["n"] == 1049 and spc["total"] == 549676
+    assert spc["n"] == 1056 and spc["total"] == 557040
 
 
 def t_band_funnel():
@@ -1357,8 +1375,9 @@ def t_band_funnel():
                     dialect_w=0.05, gate=0.5, band=p.band["x"])
     # P154：带子从「5 组笔画」放宽到「前 10 组」（X 扩了三档），试算级数随之变大
     # P183：字池 1,294（可用 1,049）后六个级数整体上移，见第 174 条
-    assert f == {"pool": 1049, "sexed": 907, "gated": 91841,
-                 "elem": 53876, "homo": 53852, "tab": 53217}, f
+    # P198b：中性五行进暖池后可用字 1,314 → 1,324，六个级数再上移一档
+    assert f == {"pool": 1056, "sexed": 913, "gated": 92951,
+                 "elem": 54347, "homo": 54323, "tab": 53686}, f
     assert f["pool"] >= f["sexed"] >= 0
     assert f["gated"] >= f["elem"] >= f["homo"] >= f["tab"], "四道闸只能越拦越少"
     # 方言权重 0 ＝ 不看方言，最后一级不该再减

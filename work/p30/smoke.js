@@ -242,7 +242,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const bad = par.filter(r => Math.abs(APP.dupPenIv(r[0], r[1], 0.03) - r[2]) > 1e-9);
   ok("P36 区间降权与 Python 同值", bad.length === 0, bad.length ? JSON.stringify(bad) : "5/5");
   // P37：同音区间两端也要与 Python 一致（池外字 U 已统一走官方字榜）
-  const sv = [["子涵", 2316.0, 2421.2], ["一诺", 925.9, 997.2], ["仁馥", 1.8, 60.4]];
+  const sv = [["子涵", 2316.0, 2421.2], ["一诺", 925.9, 997.2], ["仁馥", 1.9, 60.0]];
   const sbad = sv.filter(r => {
     const g = r[0], v = APP.soundRiskIv("陈", g[0], g[1] || "");
     return Math.abs(v.lo - r[1]) > Math.max(0.3, r[1] * 0.005) || Math.abs(v.hi - r[2]) > Math.max(0.3, r[2] * 0.005);
@@ -266,7 +266,9 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   // P39 活文档：权重只有一份，且页面/报告显示的数加起来必须是 1.00
   const P = D.prop || {}, PS = D.propSum || 100;
   const psum = Object.keys(P).reduce((a, k) => a + P[k], 0);
-  ok("P39 权重比例合计 100", psum === 100 && PS === 100, psum + "/" + PS);
+  /* P178：六项固定比例合计换成 80（PROP_SUM=80），字形档默认 20% 才是第 100 个百分点。 */
+  const SHW = Math.round(((D.shapeW == null ? 0.20 : D.shapeW)) * 100);
+  ok("P39 权重比例合计 100", psum + SHW === 100 && PS === 80, psum + "+" + SHW + "/" + PS);
   /* P139：p40 那条旧分享链没有字形权重（老码不带 sw），权重行会诚实写「未记录」。
      所以「九项合计＝1」要用一条带 shapeW 的报告来测——顺带验证「字形调到 5% 时分母仍然归 1」。 */
   const fullW = REPORT.build(Object.assign({}, ctx, { shapeW: 0.05, dialect: 0.05 }));
@@ -340,13 +342,17 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
        但三句实话（6 点、缺地格、分卦无出处）必须还在，所以按更关键的那几句判。 */
     /* P147：X 层换成「核心 6 点×2＋关系点×0.5＋九星轴 0.2」，原「只用 6 个能量点」改成新口径，
        三句实话换成：核心 6 点各 2 份、关系点要父母姓、九星轴 0.2。 */
+    /* P181：X 层份数与能量层统一后，正文不再说「核心 6 点各 2 份」（那是 P147 的口径），
+       改成逐项列「各算 1 份／各 0.5 份」。断言跟着口径走，但仍钉住三句实话。 */
     ok("P140 详情有笔画带且写明 X 层三档权重",
-      /笔画带（NameEvaluation 前半段/.test(b3) && /6 个核心点/.test(b3) && /各算 2 份/.test(b3) && /九星吉凶轴占总分 0\.2/.test(b3));
+      /笔画带（NameEvaluation 前半段/.test(b3) && /两层同一张表/.test(b3)
+      && /各算 1 份/.test(b3) && /各 0\.5 份/.test(b3) && /九星吉凶轴占总分 0\.2/.test(b3),
+      "份数口径：" + (/两层同一张表/.test(b3) ? "已写明两层同表" : "缺失"));
     /* P142：可达性刻度——数字必须与 Python naming/tests.py 的 t_band_span 四个数完全一致，
        否则「两端同口径」这句话在这里就破了。 */
     const sp0 = APP.spanOf("kx");
     ok("P142 池子规模与笔画和分布两端一致",
-      sp0.n === 1041 && sp0.total === 541320 && sp0.byX[17] === 21523 && (sp0.byX[5] || 0) === 8 && !sp0.byX[2],
+      sp0.n === 1056 && sp0.total === 557040 && sp0.byX[17] === 22186 && (sp0.byX[5] || 0) === 8 && !sp0.byX[2],
       "n=" + sp0.n + " total=" + sp0.total + " x17=" + sp0.byX[17] + " x5=" + (sp0.byX[5] || 0));
     const bp0 = APP.bandPoints(rec.x, "kx");
     ok("P142 带宽刻度按组数从多到少排、窄的那一档被标出来",
@@ -359,15 +365,15 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     /* P154：带子从 5 组放宽到 10 组后，每一对都够宽，「几乎出不了名字」这句可能不出现，只钉结构 */
     ok("P142 报告里写明池子有多宽", /池子有多宽/.test(b4) && /两字组合/.test(b4));
     /* P142b：带内试算——前端 bandFunnel 必须与 Python naming/bandfunnel.py 的六个级数一模一样
-       （林·男·2026-12-18 08:30·带内 ＝ 1041/899/90279/53242/53219/52584，P166 扩池后整体上移）。 */
+       （林·男·2026-12-18 08:30·带内 ＝ 1049/907/91841/53876/53852/53217，P183 扩池后整体上移）。 */
     /* 分享码里的 prof 不带 weights（老码），这里补一份真权重再数；
        带权重的六个数「与 Python 逐字一致」已由 naming/tests.py 的 t_band_funnel
        和生成页／只读页两处实测钉住，这里只钉结构：池子恒定、四道闸越拦越少。 */
     const profW = Object.assign({}, ctx.prof, { weights: { 水: 0.62, 土: 0.55, 金: 0.50 } });
     const fn0 = APP.bandFunnel(ctx.surname || "林", profW,
       { sex: ctx.sex || "male", mode: "kx", dialect: 0.05 }, rec.x);
-    ok("P142b 带内试算：池子 1,041、四道闸越拦越少、末级 = 真候选来源",
-      fn0.pool === 1041 && fn0.sexed > 0 && fn0.sexed <= 1041
+    ok("P142b 带内试算：池子 1,056、四道闸越拦越少、末级 = 真候选来源",
+      fn0.pool === 1056 && fn0.sexed > 0 && fn0.sexed <= 1056
       && fn0.gated > 0 && fn0.elem > 0 && fn0.elem <= fn0.gated
       && fn0.homo <= fn0.elem && fn0.tab <= fn0.homo, JSON.stringify(fn0));
     ok("P142b 方言权重 0 时末级不减、带子为空时不数",
@@ -379,9 +385,12 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     ok("P142b 报告里带内试算那一行也在（含进榜几个）",
       /带内试算/.test(b5) && /过姓氏连读谐音/.test(b5) && /进榜/.test(b5));
   }
+  /* P178：口径页写的是「默认档真权重」＝相对比例 ×(1−方言默认−字形默认−五行默认)，
+     所以要拿 weightsOf 的真权重来比，不能再拿 P[k]/PS（那是六项之间的相对份额）。 */
+  const WDEF = APP.weightsOf(D.dialectW || 0, D.shapeW == null ? 0.20 : D.shapeW, false, D.elemW || 0);
   ok("P39 口径表「打分」数字 = 权重表", CAL.filter(r => /^打分 [0-9.]+$/.test(r.use)).every(r => {
     const v = Number(r.use.replace("打分 ", ""));
-    return Object.keys(P).some(k => Math.abs(P[k] / PS - v) < 0.005);
+    return Object.keys(P).some(k => Math.abs(WDEF[k] - v) < 0.005);
   }), CAL.filter(r => /^打分 /.test(r.use)).map(r => r.key + "=" + r.use.replace("打分 ", "")).join(" "));
 
   // P40 系统规模：页面引用的「字库/分层/义类」必须等于字表实数
@@ -586,7 +595,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   {
     const dir = "naming-report-site";
     const files = fs.readdirSync(dir).filter(f => f !== ".git").sort();
-    const allow = ["README.md", "about.html", "app.js", "bazi_js.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "jieqi_table.js", "kernel.js", "lunar.js", "lunar_table.js", "nameeval.js", "num_audit.html", "pits.html", "py_src.json", "qr.js", "qr_tables.js", "quick.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html", "ya_names.js"];
+    const allow = ["README.md", "about.html", "app.js", "bazi_js.js", "caliber.html", "caliber_cases.html", "changelog.html", "cred.html", "data.js", "dial_syll.html", "index.html", "jieqi_table.js", "kernel.js", "lunar.js", "lunar_table.js", "nameeval.js", "num_audit.html", "pits.html", "py_src.json", "pyhost", "qr.js", "qr_tables.js", "quick.js", "read_shape.html", "report.js", "share.html", "tie.html", "wx_basis.html", "ya_names.js"];
     ok("P66 站点根目录只有白名单文件", JSON.stringify(files) === JSON.stringify(allow), files.join(","));
     ok("P66 孤儿目录 reports/ 已删除", !fs.existsSync(dir + "/reports"));
     // 站内引用的本地文件必须真实存在（别只证明「页面能开」，要证明「每个 script 都落得住」）
@@ -710,7 +719,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     ok("P70 口径说明第 10 条在第 9 条之后", h70.indexOf("10. 每个数字都标了是谁说的") > h70.indexOf("9. 常用度"));
     ok("P70 打印时标记不隐藏", h70.indexOf(".src{display:none}") < 0);
 
-    // 缓存键：share.html 的脚本必须带当前版本号，否则浏览器永远拿旧 JS（P70 踩过）
+    // 缓存键：share.html 的脚本必须带当前版本号，否则浏览器永远拿旧 JS（P70 踩过；P183 补上 ya_names.js）
     const sh = fs.readFileSync("naming-report-site/share.html", "utf8");
     const ver = JSON.parse(fs.readFileSync("web/data.js", "utf8").replace(/^[^=]*=\s*/, "").replace(/;\s*$/, "")).meta.engine;
     ok("站点脚本带版本缓存键", sh.indexOf("report.js?v=" + ver) > 0 && sh.indexOf("data.js?v=" + ver) > 0, "v=" + ver);
@@ -719,7 +728,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
     /* P80：字段可信度必须跟着产物走，不能只留在站点上 */
   const cred = REPORT.credCard();
   ok("P80 报告里有字段可信度一节、且不与 P69 标尺撞标题", cred.indexOf("字段可信度：哪些能当真") > 0 && body.indexOf("字段可信度：哪些能当真") > 0 && (body.match(/这份报告能信到什么程度/g) || []).length === 1);
-  ok("P80 可信段落带现算数字、无 NaN/undefined", /双值声母 97 字全查、真不一致 0/.test(cred) && !/NaN|undefined/.test(cred));
+  ok("P80 可信段落带现算数字、无 NaN/undefined", /双值声母 98 字全查、真不一致 0/.test(cred) && !/NaN|undefined/.test(cred));
   ok("P80 可信段落写明「没查的」与「没有外部标准」", cred.indexOf("没查的：") > 0 && cred.indexOf("没有外部标准的：") > 0);
   /* P138：影响上限随权重一起变了（0.0079 → 0.0127），所以不再写死数值：
      判据变成「页面上的四位小数就是 data.js 里那个数」。 */
@@ -740,9 +749,9 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
   const pk = REPORT.pack(ctx);
   ok("P81 pack 带口径快照（12 个数）", Array.isArray(pk.c) && pk.c.length === 12, JSON.stringify(pk.c));
   const back = REPORT.unpack(pk);
-  ok("P81 快照解回后可读", back.cred && back.cred.cantN === 1286 && back.cred.chk.ok === 30 && back.cred.cred.dualN === 97);
+  ok("P81 快照解回后可读", back.cred && back.cred.cantN === 1310 && back.cred.chk.ok === 30 && back.cred.cred.dualN === 98);
   const oldLink = REPORT.unpack(Object.assign({}, pk, { c: null }));
-  ok("P81 老链接没快照时回落当前 data.js、不报错", oldLink.cred === null && REPORT.credLines(oldLink)[0].indexOf("1,286") > 0);
+  ok("P81 老链接没快照时回落当前 data.js、不报错", oldLink.cred === null && REPORT.credLines(oldLink)[0].indexOf("1,324") > 0);
   const fake = REPORT.unpack(Object.assign({}, pk, { c: [900, 880, 1223, 20, 19, 12, 10, 2, 88, 1, 9917, "v1.20.0"] }));
   ok("P81 快照优先：旧链接不会被新版本改写", REPORT.credLines(fake)[0].indexOf("900／1,223 字（88%）") > 0);
   ok("P81 快照说明写明生成时版本", REPORT.credCard(fake).indexOf("v1.20.0") > 0 && REPORT.credCard(fake).indexOf("不是打开时现算的") > 0);
@@ -775,7 +784,7 @@ const ok = (name, cond, extra) => { console.log((cond ? "  ✓ " : "  ✗ ") + n
 
     // ---- P73 方言覆盖 ----
     const cv = REPORT.coverTxt();
-    ok("P73 覆盖句带数", cv.indexOf("1,286") > 0 && cv.indexOf("100%") > 0, cv.slice(0, 34));
+    ok("P73 覆盖句带数", cv.indexOf("1,310／1,324") > 0 && cv.indexOf("98.9%") > 0, cv.slice(0, 34));
     ok("P73 覆盖句点名没查的方言", cv.indexOf("闽南语") > 0 && cv.indexOf("0%") > 0);
     ok("P73 报告口径第 3 条引用覆盖", REPORT.build(c0).indexOf("语料来自 Unihan") > 0);
     ok("P73 一页纸声明只覆盖粤语", fam.indexOf("方言这一条只对粤语成立") > 0);

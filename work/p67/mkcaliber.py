@@ -242,7 +242,7 @@ def build() -> str:
   <span class="pill ok">表共 $NROWS 行</span>
   <span class="pill">$NSCORE 行参与打分</span>
   <span class="pill">$NHINT 行只作说明（权重恒 0）</span>
-  <span class="pill">名池 $POOL 字（S $S／A $A／B $B）</span>
+  <span class="pill">名池 $POOL 字（S 精挑 $S 字／A $A／B $B）</span>
   <span class="pill">$SEM 个义类</span>
   $CHK
 </div>

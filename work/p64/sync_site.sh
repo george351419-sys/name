@@ -23,6 +23,19 @@ for f in lunar.js jieqi_table.js lunar_table.js bazi_js.js quick.js; do
   [ -s "naming-report-site/$f" ] || { echo "站点缺少 $f"; exit 1; }
 done
 cp web/index.html web/report.js web/app.js web/data.js web/kernel.js web/nameeval.js web/share.html web/caliber.html web/caliber_cases.html web/cred.html web/changelog.html web/num_audit.html web/pits.html web/dial_syll.html web/wx_basis.html web/read_shape.html web/tie.html web/qr.js web/qr_tables.js web/ya_names.js naming-report-site/
+# P180：内核的两个小文件（python_stdlib.zip 2.29MB + tzdata.whl 0.65MB）随站点同源发出。
+#       线上原先只有公网镜像一条路，npmmirror 的 .zip 已被 CORS 拒，冷缓存访客会长时间转圈。
+mkdir -p naming-report-site/pyhost
+cp -f web/pyhost/python_stdlib.zip web/pyhost/tzdata-2024.1-py2.py3-none-any.whl naming-report-site/pyhost/
+# P180 第二刀：pyhost 要能当 indexURL 用，所以除了 stdlib/whl，还得有核心四件
+cp -f web/lib/pyodide/pyodide.js web/lib/pyodide/pyodide.asm.js web/lib/pyodide/pyodide.asm.wasm web/lib/pyodide/pyodide-lock.json naming-report-site/pyhost/
+for f in pyodide.js pyodide.asm.js pyodide.asm.wasm pyodide-lock.json; do
+  [ -s "naming-report-site/pyhost/$f" ] || { echo "pyhost 缺 $f（站内内核起不来）"; exit 1; }
+done
+
+[ -s naming-report-site/pyhost/python_stdlib.zip ] || { echo "pyhost 缺 python_stdlib.zip"; exit 1; }
+[ -s naming-report-site/pyhost/tzdata-2024.1-py2.py3-none-any.whl ] || { echo "pyhost 缺 tzdata whl"; exit 1; }
+
 python3 - "$VER" <<'PY'
 import sys
 ver = sys.argv[1]
@@ -47,11 +60,27 @@ for fn in ("share.html", "index.html", "about.html"):
     # P131：share.html/index.html 改成「加载器 + 缓存键」写法后，版本号在字符串里，
     # 不是 src="..." 的形式，上面那条正则抓不到。这里单独把 report.js?v= 换成当前版本，
     # 否则缓存键永远停在上一次的号上（P70 踩过）。
-    h2 = re.sub(r'(data|app|report)\.js\?v=[0-9.]+', lambda m: '%s.js?v=%s' % (m.group(1), ver), h2)
+    # P183：缓存键扩到全部 7 个脚本（quick/data/nameeval/ya_names/app/report/kernel），
+    # 漏掉的 ya_names.js 曾被边缘缓存钉在上一版，桌面 313、手机 305。
+    h2 = re.sub(r'(quick|data|nameeval|ya_names|app|report|kernel)\.js\?v=[0-9.]+',
+                lambda m: '%s.js?v=%s' % (m.group(1), ver), h2)
     if h2 != h:
         open(path, "w", encoding="utf-8").write(h2)
         print("脚本缓存键已更新：", fn)
 PY
+
+# P183：源文件也一起改 —— 否则 web/share.html 的 ?v= 停在旧号，check_site_tag 永远报「本地与 tag 不一致」
+python3 - "$VER" <<'PY2'
+import re, sys
+ver = sys.argv[1]
+for fn in ("web/share.html", "web/index.html"):
+    h = open(fn, encoding="utf-8").read()
+    h2 = re.sub(r'(quick|data|nameeval|ya_names|app|report|kernel)\.js\?v=[0-9.]+',
+                lambda m: '%s.js?v=%s' % (m.group(1), ver), h)
+    if h2 != h:
+        open(fn, "w", encoding="utf-8").write(h2)
+        print("源文件缓存键已更新：", fn)
+PY2
 
 # 回念：脚本引用必须带当前版本号（否则又是「文件更新了、浏览器看旧的」）
 [ -s naming-report-site/py_src.json ] || { echo "py_src.json 没进站点（线上会报装源码失败）"; exit 1; }
@@ -71,7 +100,7 @@ grep -q "$VER" naming-report-site/about.html || { echo "about.html 里找不到�
 # P66：站里只该有「一个说明页 + 一个只读页」。早期 demo 快照冻结在旧口径、又没人链，
 # 被人翻到会当成现在的产品——已整体删除。这里设个守卫，谁再往里放就直接报错。
 [ -d naming-report-site/reports ] && { echo "站点里又出现 reports/ 目录：那批孤儿 demo 页已按 P66 删除，别再放回来"; exit 1; }
-EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|ya_names\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|py_src\.json|lunar\.js|jieqi_table\.js|lunar_table\.js|bazi_js\.js|quick\.js|README\.md)$' || true)
+EXTRA=$(ls naming-report-site | grep -v -E '^(index\.html|about\.html|share\.html|caliber\.html|caliber_cases\.html|cred\.html|changelog\.html|num_audit\.html|pits\.html|dial_syll\.html|wx_basis\.html|read_shape\.html|tie\.html|qr\.js|qr_tables\.js|ya_names\.js|report\.js|app\.js|data\.js|nameeval\.js|kernel\.js|py_src\.json|lunar\.js|jieqi_table\.js|lunar_table\.js|bazi_js\.js|quick\.js|pyhost|README\.md)$' || true)
 [ -n "$EXTRA" ] && { echo "站点根目录出现预期外文件：$EXTRA"; exit 1; }
 
 # 站内引用的本地文件必须真实存在（防止某个脚本被改名后线上 404）
@@ -100,6 +129,20 @@ if bad:
     print("站内引用了不存在的文件：", bad)
     sys.exit(1)
 PY2
+
+
+# 回念：自托管那份必须与 lock 里的 sha256 对得上（对不上就是「下错了一个包」）
+python3 - <<'PY3'
+import hashlib
+want = "ba5912f62fbfede2437bc535a3d48dd4a28eee190b988d2efa34da96b1020813"
+got = hashlib.sha256(open("naming-report-site/pyhost/tzdata-2024.1-py2.py3-none-any.whl", "rb").read()).hexdigest()
+if got != want:
+    raise SystemExit("tzdata whl 的 sha256 对不上：%s != %s" % (got, want))
+n = len(open("naming-report-site/pyhost/python_stdlib.zip", "rb").read())
+if n != 2341872:
+    raise SystemExit("python_stdlib.zip 大小不对：%d != 2341872" % n)
+print("自托管内核文件校验通过：tzdata sha256 一致、stdlib 2,341,872 字节")
+PY3
 
 echo "同步完成：report.js app.js data.js share.html caliber.html caliber_cases.html cred.html changelog.html num_audit.html pits.html dial_syll.html wx_basis.html read_shape.html tie.html qr.js qr_tables.js ya_names.js + 说明页(index.html, v$VER)"
 echo "站点根 index.html = 生成器（web/index.html 原样同步）；说明页 = about.html。"

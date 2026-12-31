@@ -1006,6 +1006,9 @@
 
   function idealWarm(wmap, c) {
     if (c.w === "无定向") return true;
+    /* P198：中性五行（归一权重正好 0，例如这一盘的水 0.3）原来被整批踢出暖池——
+       它们既不加分、也不该被禁。现在放进暖池，只是五行分按 0 算、排序自然压在喜用字后面。 */
+    if ((wmap[c.w] || 0) === 0) return true;
     return (wmap[c.w] || 0) > 0;
   }
 
@@ -1653,7 +1656,7 @@
     }
     out.sort((x, y) => y.total - x.total || x.given.localeCompare(y.given));
     const picked = [], seen = {}, seenRad = {}, seenSem = {};
-    const radQ = opt.radQ == null ? 4 : opt.radQ, semQ = opt.semQ == null ? 3 : opt.semQ;
+    const radQ = opt.radQ == null ? 10 : opt.radQ, semQ = opt.semQ == null ? 3 : opt.semQ;   // P198：4→10
     let quotaBlocked = 0;
     for (const s of out) {
       const ch = s.given, m = MAP[ch];
@@ -2053,7 +2056,7 @@
     const genC = out.genChar ? out.genChar.ch : "";
     /* P138：only 专榜整批都是同一个部首（都是氵），按 rad_q=4 限部首等于只给 4 个名额，
        所以只在这一态把它关掉（与引擎 generator 里 dual=="only" → rad_q=0 同一条理由）。 */
-    const radQ = (both === "only") ? 0 : (opt.radQ == null ? 4 : opt.radQ);      // P22：同部首候选配额（0＝不限）
+    const radQ = (both === "only") ? 0 : (opt.radQ == null ? 10 : opt.radQ);      // P22：同部首候选配额（0＝不限）；P198 默认 4→10
     const semQ = (both === "only") ? 0 : (opt.semQ == null ? 3 : opt.semQ);      // P23：同义类候选配额（0＝不限）
     /* P160/P161：地格硬筛，两档。skipMode＝""（不筛）／"bad"（只拦大凶）／"badwarn"（大凶＋小凶）。
        勾上之后在**挑选时**跳过不吉的候选——跳过不是降权：被跳过的不占配额（同字≤2／同部首／同义类），
@@ -2164,7 +2167,7 @@
     picked.yaAdded = out.yaAdded || 0;                           // P163：这一批里有几个来自雅名库
     picked.yaStat = out.yaStat || null;                          // P164：漏斗各档（库内／字在池／谐音／过门槛）
     picked.yaInfo = out.yaInfo || null;                          // P163：雅名库这批里最好的是谁、整池第几
-    /* P165：雅名「明明够线却没进主表」必须说清是被谁挡的——多样性配额（同字≤2／同部首≤4／同义类≤3）
+    /* P165：雅名「明明够线却没进主表」必须说清是被谁挡的——多样性配额（同字≤2／同部首≤10／同义类≤3）
        才是真正的原因，原来页面笼统写「分不够」，那是假的。 */
     if (picked.yaInfo && out.yaBlk) {
       const blk = out.yaBlk;
