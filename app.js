@@ -385,6 +385,39 @@
     return { py: py, tone: toneOf(py), ini: sp.ini, fin: sp.fin, hit: hit, user: false,
              why: hit ? "整名含「" + hit + "」→ 读 " + py : "名用读 " + py };
   }
+  /* ---------- P207：把「按规则读」的分数也留一份 ----------
+     分享链接／导出报告要能说清「因为把朝改成 cháo，这一名才从 0.708 变成 0.665」，
+     所以必须在离开生成页之前把「不覆盖时它是多少」算出来带上。
+     做法不是另写一套公式：临时清空 POLYOV，用同一把 scoreOne／scoreOne1 重算一遍再还原，
+     所以它必然与「点全部还原」看到的分一致（差 0.003 以内）。 */
+  let LASTRUN = null;            // 最近一次生成：{ surname, ctx }
+  function ruleTotals(names) {
+    const out = {};
+    if (!LASTRUN || !LASTRUN.ctx) return out;
+    const sur = LASTRUN.surname, ctx = LASTRUN.ctx;
+    const saved = Object.assign({}, POLYOV);
+    (names || []).forEach(nm => {
+      if (typeof nm !== 'string' || nm.indexOf(sur) !== 0) return;
+      const g = nm.slice(sur.length).split('');
+      if (!g.length) return;
+      /* 没有多音字的候选不必重算——它本来就没有「另读」 */
+      if (!g.some(c => DUOYIN[c])) { out[nm] = null; return; }
+      Object.keys(POLYOV).forEach(k => delete POLYOV[k]);
+      try {
+        const s = g.length === 1 ? scoreOne1(sur, CH[g[0]], ctx) : scoreOne(sur, CH[g[0]], CH[g[1]], ctx);
+        out[nm] = s && s.total != null ? s.total : null;
+      } catch (e) { out[nm] = null; }
+      finally { Object.assign(POLYOV, saved); }
+    });
+    return out;
+  }
+  /* P207：这一盘里「顺口度」实际占多少权重。
+     不能写死 20%——按位定向五行一开，喜用覆盖那一路被拿掉，权重按比例摊，
+     实测这一盘顺口度是 26.67%，所以「改了读音差多少」必须按当次权重解释。 */
+  function rulePhonWeight() {
+    return (LASTRUN && LASTRUN.ctx && LASTRUN.ctx.Wt && LASTRUN.ctx.Wt.phonetic != null)
+      ? Math.round(LASTRUN.ctx.Wt.phonetic * 1000) / 1000 : null;
+  }
   function enrich(c) {
     c._b = basePinyin(c.p);
     const sp = splitBase(c._b);
@@ -1691,6 +1724,7 @@
     const P = warm.length >= 12 ? warm : pool;
     const sBase = surnameBase(surname);
     const ctx = mkCtx(surname, prof, Object.assign({}, opt, { len: 1 }));
+    LASTRUN = { surname: surname, ctx: ctx };      // P207：留给「按规则读应为多少分」
     const out = [];
     let blocked = 0, gateBlocked = 0;
     for (const c of P) {
@@ -1935,6 +1969,7 @@
     const out = [];
     /* 一对字 → 一个完整候选：热循环只做粗算，精确分走 scoreOne（P44 抽出，便于对账） */
     const ctx = mkCtx(surname, prof, opt);
+    LASTRUN = { surname: surname, ctx: ctx };      // P207：留给「按规则读应为多少分」
     /* P175：父格／母格给计分用（上面算笔画带时已经算好，缺一个就是 0） */
     ctx.fsN = preFs; ctx.msN = preMs;
     const mk = (a, b) => scoreOne(surname, a, b, ctx);
@@ -2278,5 +2313,5 @@
     /* P205：把多音字解析暴露出去——对账脚本要能逐名比较 Python 与浏览器给出的读音 */
     polyResolve, DUOYIN,
     /* P206：读音覆盖（用户指定读）——页面点一下即切换，重算顺口度与名次 */
-    polyReads, setPolyOv, getPolyOv };
+    polyReads, setPolyOv, getPolyOv, ruleTotals, rulePhonWeight };
 })(typeof window !== "undefined" ? window : globalThis);
