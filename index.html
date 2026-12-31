@@ -536,7 +536,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
   <h1>起名助手 · 精算版 <span id="verno" class="mini" style="font-weight:400;color:#8b95a6"></span></h1>
   <div class="lead">
     <span class="pill ok">喜用＝bazi_core 三派仲裁</span>
-    <span class="pill" title="Q：① 池外扩进的 9 个字（卉 倩 茵 洵 炜 猗 琇 菀 骁）已按《康熙字典》核过康熙笔画、按《廣韻》／《唐韻》核过反切上字，置信档 B，库里已没有「推定」字。② 全库 1,324 个字的现代拼音（顺口度真正在用的声母／韵母／声调）已逐字对账：1,319 个与常用读完全一致、5 个是「多音字取另一读」（媛 yuán／yuàn、晟 shèng／chéng、子 zǐ／zi、玟 mín／wén、峤 qiáo／jiào，都是名里常用的那一读）、真不一致 0。③ 另有 4 个字两本字典的主读排序相反（朝 cháo／zhāo、予 yǔ／yú、遂 suì／suí、媛），所以「主读」不能当错误判据，另读已写进备值列。对账表见 data/pinyin_check_P203_S416.csv（精挑 416 字）与 pinyin_check_P204_全库.csv（全库 1,324 字）。">字库 1,324<span style="color:#8b95a6;margin-left:4px">（拼音全核 · 多音 9）</span></span>
+    <span class="pill" title="Q：① 池外扩进的 9 个字（卉 倩 茵 洵 炜 猗 琇 菀 骁）已按《康熙字典》核过康熙笔画、按《廣韻》／《唐韻》核过反切上字，置信档 B，库里已没有「推定」字。② 全库 1,324 个字的现代拼音（顺口度真正在用的声母／韵母／声调）已逐字对账：1,319 个与常用读完全一致、5 个是「多音字取另一读」（媛 yuán／yuàn、晟 shèng／chéng、子 zǐ／zi、玟 mín／wén、峤 qiáo／jiào，都是名里常用的那一读）、真不一致 0。③ 另有 4 个字两本字典的主读排序相反（朝 cháo／zhāo、予 yǔ／yú、遂 suì／suí、媛），所以「主读」不能当错误判据，另读已写进备值列。对账表见 data/pinyin_check_P203_S416.csv（精挑 416 字）与 pinyin_check_P204_全库.csv（全库 1,324 字）。④ 多音字现在按名字里的语境取读：默认取名用读，整名出现「朝代／名媛／予取」这类固定词形才改读（规则表 data/duoyin.csv，八个字，逐字写了词典依据）；引擎和页面用同一份规则，32 个用例逐名对账 32/32 一致。所以同一盘里「朝阳」的朝读 zhāo、「朝代」的朝读 cháo，顺口度的调型会跟着变。">字库 1,324<span style="color:#8b95a6;margin-left:4px">（拼音全核 · 多音 9）</span></span>
     <span class="pill">浏览器本地计算</span>
     <span class="pill">不上传出生信息</span>
   </div>
@@ -701,7 +701,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 
   <div class="card foot">
     <details id="footmore">
-    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">198 条改动，点开看</span></summary>
+    <summary><b>这一版和上一版的区别</b><span class="mini" style="display:inline;margin-left:8px">199 条改动，点开看</span></summary>
     <div style="margin-top:10px">
     1. <b>排盘与喜用</b>：直接运行你仓库里的 <code>bazi_core</code>（10,634 行源码，原样塞进浏览器的 CPython/WASM 运行时），不做任何近似。从格、化气、格局、调候、三派仲裁全部沿用 Python 结果，与命令行<code>python -m naming.cli</code>同源同值。<br>
     2. <b>候选生成</b>：五行/音韵/字形/雅度/稀缺打分与谐音拦截仍在浏览器 JS 里做，单次 100—300ms。<br>
@@ -934,6 +934,7 @@ details.adv[open]>summary:before{transform:rotate(90deg)}
 <b>196. <b>上一轮那条建议本身是错的：顺口度根本不用中古韵母与声调，它只看现代普通话四声</b><span class="mini" style="color:#8b95a6">核完才发现要核的是「现代读音」而不是《廣韻》；9 个字现代音全对，中古韵目／调类已逐字补进留档，顺口口径文案也改成明写「现代普通话」（P202）</b>：① 错在哪：我上轮写「把这 9 个字的韵母与声调核完，让顺口度进已核」——查代码后确认 <b>顺口度（naming/euphony.py）只用现代拼音的四声</b>：`_pz()` 把 1、2 声判平、3、4 声判仄，而《廣韻》的中古四声（平／上／去／入）从头到尾没进过打分。<b>中古音只做一件事：用反切上字定五音（喉→宫→土、齿→商→金、牙→角→木…），也就是五行。</b>所以「核中古韵母让顺口度进已核」这句话是把两条口径混成一条，作废。② 真正该核的两半都核了：<b>（a）现代读音</b>——顺口度真正在用的：9 个字按汉典读音逐字对，<b>9/9 全对</b>（huì／qiàn／yīn／xún／wěi／yī／xiù／wǎn／xiāo），声调也对（4 声、1 声、1 声、2 声、3 声、1 声、4 声、3 声、1 声）；<b>（b）中古韵目与调类</b>——虽然不参与打分，但《廣韻》条目是这张表的底：卉 尾韻·上聲（又未韻·去聲）、倩 勁韻·去聲（又霰韻·去聲）、茵 眞韻·平聲、洵 諄韻·平聲（心／邪二读，都是平）、炜 尾韻·上聲、猗 支韻·平聲（又紙韻·上聲）、琇 宥韻·去聲、菀 阮韻·上聲（<b>又物韻·入聲</b>）、骁 蕭韻·平聲。③ 顺手挖出来的一条真事实：<b>菀有入声一读</b>（物韻·紆物切，今读 yù），而名里用的是 wǎn（上聲）这一读——本表取常用读 wǎn 合理，但「只有一个音」这话不成立，已写进留档。④ 界面与文案：口径页「顺口」那一行原来写「音韵（平仄/声调/开口）」，看的人会以为是中古四声，现改成 <b>「音韵（现代普通话：声母／韵母／四声；1、2 声为平、3、4 声为仄）」</b>，并加一句「中古《廣韻》音只用来定五音归类，不参与顺口度」。⑤ 不粉饰：这一轮真正动手改的东西不多，<b>主要产出是「发现自己上一条建议指错了地方」</b>；9 个字的现代音本来就对，所以候选与分数依旧一个没动（芷瑶 0.895 起）。</span><br>
 <b>197. <b>S 档 416 个字的现代拼音也核了一遍：412 个完全对，4 个是多音字，真不一致 0</b><span class="mini" style="color:#8b95a6">顺口度 20% 全靠这个字段，而它建库到现在从没被单独核过；这轮逐字对汉典，并把 4 个多音字的另读记进「备值」（P203）</b>：① 为什么核这个：`naming/euphony.py` 的平仄、同调、双声叠韵全部吃 `tone/ini/fin`，这三项来自 拼音 列——顺口度 20% 就是它。而这一列此前只做过「有没有填」，没做过「填得对不对」。② 怎么核的：精挑 S 档 416 字，逐字抓汉典（zdic.net）的注音，把声调符号换算成调号再比基形——<b>412 个完全一致、4 个多音、真不一致 0</b>。其中 386 个字来自主成品表 V1.5，26 个字只存在于「批12 池外字」这类补标小表（主表里根本没有它们，拼音一直是补标时手填的）——这 26 个也全对。③ 4 个多音字（不是错，是「一个格子放不下两个音」）：<b>媛</b> yuán／yuàn、<b>朝</b> cháo／zhāo、<b>予</b> yǔ／yú、<b>遂</b> suì／suí。表内取的分别是 yuán、cháo、yǔ、suì；另读已写进成品表的「备值」列并在口径标记里写明。④ 这件事的真实影响：多音字的调号直接决定平仄——予 yǔ（3 声＝仄）与 yú（2 声＝平）就差一档；媛 yuán（平）／yuàn（仄）同理。所以「名里读哪个音」不是细节，它会真的改动顺口度。⑤ 界面：字库那颗 pill 从「已核 9 / 待核 0」改成 <b>「已核 9 · 多音 4」</b>，悬停里把 4 个字和它们的另读、以及这张对账表的数字一起写清。⑥ 不粉饰：4 个多音字仍按单一读音计分，没有按名字语境自动选读——系统不知道「朝」在这个名里该读 zhāo 还是 cháo。</span><br>
 <b>198. 全库 1,324 个字的拼音也核完了，1,319 个一致、5 个多音字、真错 0</b>：① 这轮怎么核的：先用 pypinyin 0.55.0 拿每个字的全部现代读音（heteronym），逐字比库里的 拼音——<b>1,319 个字与首选读完全一致、5 个字取的是该字的另一读、库内读音不在该字任何读音里的 0 个</b>。② 那 5 个（都是名里常见的读法，不是错）：<b>媛</b> yuán（另读 yuàn）、<b>晟</b> shèng（另读 chéng）、<b>子</b> zǐ（另读轻声 zi）、<b>玟</b> mín（另读 wén）、<b>峤</b> qiáo（另读 jiào）。另读已写进成品表「备值」列，口径标记里逐字写明。③ 一条比「核完」更该记住的发现：<b>「哪个是主读」两本字典不一致</b>——汉典（zdic）给 朝=zhāo、予=yú、遂=suí、峤=jiào、媛=yuàn 作主读，pypinyin 恰好相反。所以「与主读不同」<b>不能当错误判据</b>；真正的判据只能是「这个名里读哪个音」，而那件事系统现在还不知道。④ 数据面的真问题：<b>拼音有两个来源</b>——主成品表 V1.5（有校验）和「字义路补标_批*」小表（手填、无校验）。S 轮已发现 26 个字只存在于批表；这轮全库核对下来两套都干净，但「两套来源」本身是隐患。⑤ 界面：字库 pill 改成 <b>「字库 1,324（拼音全核 · 多音 9）」</b>——9＝S 轮那 4 个（媛 朝 予 遂）＋这轮 4 个（晟 子 玟 峤）去重。⑥ 不粉饰：多音字仍按库内单一读音计分，没有按语境选读；pypinyin 是算法库不是字典，个别生僻字的读音它自己也会错，所以本轮的「0 真错」只是「与 pypinyin 一致」，不等于「绝对正确」。<br>
+<b>199. 多音字改成「按名字里的语境取读」：8 个字逐条定语境规则，顺口度终于不按字典那一个音硬算了，Python 与页面逐名对账 32/32 一致</b><span class="mini" style="color:#8b95a6">上轮结论是「主读不是可用判据」，剩下的唯一判据只能是「这个名里读哪个音」；顺口度 20% 全看声调，一个字的平仄差一档，名次就差一截（P205）</b>：① 改了什么：顺口度在算之前，先把多音字按名字语境解析一遍——默认取「名用读」，只有当整名里出现固定词形才改读。八个字逐条写着（行内是例子，规则表在 data/duoyin.csv，每条都注了《新华字典》／《现代汉语词典》／《广韵》的依据）：<b>朝</b> zhāo（朝阳／朝气）｜整名含「朝代·朝廷·朝堂·朝见…」→ cháo；<b>予</b> yǔ（给予）｜含「予取·予求」→ yú；<b>遂</b> suì（顺遂）；<b>媛</b> yuán（婵媛）｜整名正好是「名媛」→ yuàn；<b>峤</b> qiáo（山尖）；<b>子</b> zǐ（子女）；<b>玟</b> mín（玉名）；<b>晟</b> shèng（兴盛）。② 实测变了什么：同一盘同一档，「陈朝阳」的调型从 阳平·阳平 变成 <b>阴平·阳平</b>——库里原写 cháo，按名用读 zhāo 后声调从第 2 声变第 1 声，平仄那一项不变（都是平），但「相邻同调」这一项变了；「陈朝代」这种整名撞固定词形的，就改回 cháo。③ 两端怎么保证不各说各话：规则表只有一份（naming/data/duoyin.csv），引擎读它、页面通过导出读同一份；另配 32 个用例（八个字各覆盖「名用读／触发词／同字出现两次」）逐名比两端给出的读音——<b>32 行全一致</b>，留档在 data/duoyin_check_P205.csv，测试里也有断言，两端一旦分叉就跑挂。④ 界面上看得见：含多音字且读法与字库不同的名字，在名字旁挂「读 朝 zhāo」小标（悬停说明改的是顺口度的哪几项）；单名详情「顺口」那一行写明「读音先按名字语境取：…」，并给出解析后的四声。⑤ 不粉饰：这套规则是「词形触发」，不是真正的分词语境——名字里没有固定词形的，一律回落到名用读，而名用读本身是我按词典义项挑的（朝取 zhāo、媛取 yuán），不是统计出来的；所以它比「一个音硬算」准，但仍是规则，不是语料模型。另外触发词表目前每个字只有 1—10 个词，长尾的名组合不会命中（这就是回落到名用读）。</span><br>
 
 
 
@@ -971,7 +972,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-133/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-134/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -981,8 +982,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.63", "data.js?v=2.31.63", "nameeval.js?v=2.31.63", "ya_names.js?v=2.31.63",
-   "app.js?v=2.31.63", "report.js?v=2.31.63", "kernel.js?v=2.31.63"]
+  ["quick.js?v=2.31.64", "data.js?v=2.31.64", "nameeval.js?v=2.31.64", "ya_names.js?v=2.31.64",
+   "app.js?v=2.31.64", "report.js?v=2.31.64", "kernel.js?v=2.31.64"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -1430,6 +1431,23 @@ function _weak(s) {
   const low = [...(s.given || "")].filter(ch => M[ch] && (M[ch].l || "") !== "S");
   if (!low.length) return "";
   return `<span class="wtag" title="含非精挑字（A/B 层补位）：${low.join("、")}">补位</span>`;
+}
+
+/* P205：多音字按名字语境取读的标记。
+   只在「解析出来的读音 ≠ 字库里那个读音」时打标——不然每个含多音字的名字都挂一个标签，等于噪音。 */
+function _poly(s) {
+  const list = (s && s.poly) || [];
+  if (!list.length) return "";
+  const M = APP.MAP || {};
+  const diff = list.filter(p => {
+    const c = M[p.c] || {};
+    const base = APP.basePinyin ? APP.basePinyin(c.p || "") : (c.p || "");
+    const py = APP.basePinyin ? APP.basePinyin(p.py || "") : (p.py || "");
+    return base && py && base !== py;
+  });
+  if (!diff.length) return "";
+  const tip = diff.map(p => "「" + p.c + "」" + p.why + "（字库原写 " + ((M[p.c] || {}).p || "—") + "）").join("；");
+  return `<span class="ptag" title="${tip} 读音改的是顺口度：平仄、同调、双声叠韵都跟着变。">读 ${diff.map(p => p.c + " " + p.py).join("、")}</span>`;
 }
 
 // P52：「用这一档重排」——一次性配额覆盖 + 上一版留档（不改 CURRENT 的历史，只换新对象）
@@ -2328,7 +2346,7 @@ $("go").onclick = () => {
         const _ti = APP.tieIndex(list); return list.map((s, i) => `
         <tr class="row" data-i="${i}">
           <td data-l="选"><input type="checkbox" class="ckn" data-i="${i}" style="margin:0;cursor:pointer"></td>
-          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b>${(() => { const hit = [s.given[0], s.given[1]].filter(c => (((APP.MAP[c] || {}).sf) || "").indexOf("推定") >= 0); return hit.length ? `<span style="color:#a2540a;font-size:11px;margin-left:3px;cursor:help" title="这个字（${hit.join("、")}）的康熙笔画／中古声母是按部首画数与《广韵》反切上字推定的，未核实；分数照算，置信档 D">†推定</span>` : ""; })()}${s.fromYa ? `<span class="yab" title="这个名字来自雅名库：${s.fromYa.k || "公开整理页"}${s.fromYa.c ? "·" + s.fromYa.c : ""}。不是系统拼的，是人挑过的成品名；能不能进前十仍由五行／笔画／顺口决定">雅</span>` : ""}</span>${_clip(s)}${_weak(s)}${_fixWx(s, i)}</td>
+          <td data-l="#">${_ti[i].rank}${_ti[i].tieN > 1 ? `<button class="tiebtn" data-tie="${i}" style="display:block;margin-top:2px;font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid #c9d6ef;border-radius:5px;background:#fff;color:#1a4fa0;cursor:pointer;white-space:nowrap">并列${_ti[i].tieN}·比一比</button>` : ""}</td><td data-l="姓名"><span><span class="rk">${_ti[i].rank}.</span><b>${s.name}</b>${(() => { const hit = [s.given[0], s.given[1]].filter(c => (((APP.MAP[c] || {}).sf) || "").indexOf("推定") >= 0); return hit.length ? `<span style="color:#a2540a;font-size:11px;margin-left:3px;cursor:help" title="这个字（${hit.join("、")}）的康熙笔画／中古声母是按部首画数与《广韵》反切上字推定的，未核实；分数照算，置信档 D">†推定</span>` : ""; })()}${s.fromYa ? `<span class="yab" title="这个名字来自雅名库：${s.fromYa.k || "公开整理页"}${s.fromYa.c ? "·" + s.fromYa.c : ""}。不是系统拼的，是人挑过的成品名；能不能进前十仍由五行／笔画／顺口决定">雅</span>` : ""}</span>${_clip(s)}${_weak(s)}${_poly(s)}${_fixWx(s, i)}</td>
           <td class="mini ax" data-l="笔画" data-axis="x" data-i="${i}" title="点开看这 12 个点各自的值、吉凶与九星">${_axX(s)}</td>
           <td class="mini ax" data-l="五行" title="每字的五行；点字看它按哪一路取的">${_axWx(s)}</td>
           <td class="mini ax" data-l="X 分" data-axis="x" data-i="${i}" title="点开看这个分怎么来的">${_axXS(s)}</td>
@@ -2384,7 +2402,8 @@ $("go").onclick = () => {
     .gstar{display:inline-block;margin-left:3px;color:#c0392b;font-weight:700;cursor:pointer;font-size:13px;line-height:1}
     .listhead .gstar{margin-left:auto;font-size:15px}
     .gpop{margin:0 0 10px;padding:9px 11px;background:#fdf6f5;border:1px solid #f0d6d2;border-radius:8px;font-size:12.5px;line-height:1.7;color:#5b3a35}
-    .listhead .lh-n{font-size:15px;color:#1a2b45}
+    .ptag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:5px;background:#eef2fb;color:#2b4a86;font-size:11px;border:1px solid #d3ddf0;cursor:help}
+.listhead .lh-n{font-size:15px;color:#1a2b45}
     .listhead .lh-n b{font-weight:700}
     .pagebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px;background:linear-gradient(180deg,#fbfcff,#f4f7fe);border:1px solid #e3eaf6;border-radius:12px}
     .pagebar .pbgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -3205,7 +3224,11 @@ function scoreBreakHTML(s) {
       const toneChars = [...s.name].map(ch => { const m = APP.MAP[ch] || {}; return (m.p || ch); });
       pi = (s.euph && s.euph.pattern) ? `（${s.euph.pattern}：${s.euph.pattern.length} 个音节）` : "";
     } catch (e) { }
-    rows += R("顺口", "phonetic", p.phonetic, `逐条加减：${notes}${pi}`);
+    /* P205：多音字先按名字语境取读，再算平仄——这一步必须写在顺口那一行里，
+       否则用户看到的调型（s.euph.pattern）和字库里那个拼音对不上。 */
+    const _pl = (s.poly || []).map(x => `「${x.c}」${x.why}`).join("；");
+    const _ptag = (s.tones && s.tones.length) ? `　调型按此读：${s.tones.map(t => ({ 1: "阴平", 2: "阳平", 3: "上声", 4: "去声" }[t] || (t + "声"))).join("·")}` : "";
+    rows += R("顺口", "phonetic", p.phonetic, `逐条加减：${notes}${pi}${_ptag}${_pl ? `　读音先按名字语境取：${_pl}（字库原读音见名字旁「读 X」标签）` : ""}`);
   }
   if (p.quality != null && W.quality) {
     rows += R("字质", "quality", p.quality,
