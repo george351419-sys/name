@@ -967,7 +967,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-126/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-127/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -977,8 +977,8 @@ window.addEventListener("load", function () {
      发版后继续吐旧文件——同一时刻桌面雅名库 313、手机 305，两台设备「各说各话」。
      这里写的是当前引擎版本号，不是手写常量：work/p64/sync_site.sh 每次同步会把 7 个脚本的 ?v=
      统一改成 naming.__version__，源文件与站点副本一起改。 */
-  ["quick.js?v=2.31.58", "data.js?v=2.31.58", "nameeval.js?v=2.31.58", "ya_names.js?v=2.31.58",
-   "app.js?v=2.31.58", "report.js?v=2.31.58", "kernel.js?v=2.31.58"]
+  ["quick.js?v=2.31.59", "data.js?v=2.31.59", "nameeval.js?v=2.31.59", "ya_names.js?v=2.31.59",
+   "app.js?v=2.31.59", "report.js?v=2.31.59", "kernel.js?v=2.31.59"]
     .forEach(function (f) { document.write('<script src="' + B + f + '"><\/script>'); });
 })();
 </script>
@@ -1979,7 +1979,7 @@ $("go").onclick = () => {
         + (st.homo ? `，去掉连读撞谐音的 <b>${st.homo}</b> 条` : "")
         + `；五行过门槛 <b>${st.ok || 0}</b> 条`
         + (st.gate ? `（<b>${st.gate}</b> 条卡在「整名走忌」门槛）` : "")
-        + `；<b>实际进了主表 ${inMain} 条</b>。雅名库<b>不额外加分</b>，进不进前 ${list.length} 名先比分数，再比多样性配额。所以「没进主表」有两种，表里逐条写清：<b>分不够</b>（最后一列给出差多少），或<b>分够但被配额挡住</b>（同字≤2／同部首≤10／同义类≤3 —— 雅名再多，一个「芷」也只能带两个字）。它们仍在下面这张表里，能勾、能比。</div>`;
+        + `；<b>实际进了主表 ${inMain} 条</b>。雅名库<b>不额外加分</b>，进不进前 ${list.length} 名先比分数，再比多样性配额。所以「没进主表」有两种，表里逐条写清：<b>分不够</b>（最后一列给出差多少），或<b>分够但被配额挡住</b>（同字≤2／同部首≤4／同义类≤3 —— 雅名再多，一个「芷」也只能带两个字）。它们仍在下面这张表里，能勾、能比。</div>`;
       /* P183：被挡在「进表之前」的那批要能点名——汇总数说不出「望舒为什么进不来」 */
       const _blkList = (st.blk || []);
       const _blkG = {};
