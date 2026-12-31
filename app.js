@@ -357,13 +357,32 @@
      由 work/p11/export_web2.py 导出成 DATA.duoyin，与 Python 侧共用一份。
      口径：默认取「名用读」；整名出现固定词形（朝代／名媛／予取…）才改取触发读。 */
   const DUOYIN = DATA.duoyin || {};
+  /* P206：读音覆盖表 {"字":"读音"}——用户自己指定的读法，优先于规则表。
+     口径：只接受该字规则表里真实出现过的读法（polyReads 给的清单），
+     别的一律忽略并回落规则，不让人把「朝」指定成一个不存在的音。 */
+  let POLYOV = {};
+  function polyReads(ch) {
+    const t = DUOYIN[ch];
+    if (!t) return [];
+    const out = [t[0]];
+    for (const [, rd] of (t[1] || [])) if (rd && out.indexOf(rd) < 0) out.push(rd);
+    return out;
+  }
+  function setPolyOv(m) { POLYOV = {}; Object.keys(m || {}).forEach(k => { if (polyReads(k).indexOf(m[k]) >= 0) POLYOV[k] = m[k]; }); }
+  function getPolyOv() { return Object.assign({}, POLYOV); }
   function polyResolve(full, ch) {
     const t = DUOYIN[ch];
     if (!t) return null;
+    const ask = POLYOV[ch];
+    if (ask && polyReads(ch).indexOf(ask) >= 0) {
+      const sp0 = splitBase(basePinyin(ask));
+      return { py: ask, tone: toneOf(ask), ini: sp0.ini, fin: sp0.fin, hit: "", user: true,
+               why: "你指定读 " + ask };
+    }
     let py = t[0], hit = "";
     for (const [w, rd] of (t[1] || [])) if (w && full.indexOf(w) >= 0) { py = rd; hit = w; break; }
     const sp = splitBase(basePinyin(py));
-    return { py: py, tone: toneOf(py), ini: sp.ini, fin: sp.fin, hit: hit,
+    return { py: py, tone: toneOf(py), ini: sp.ini, fin: sp.fin, hit: hit, user: false,
              why: hit ? "整名含「" + hit + "」→ 读 " + py : "名用读 " + py };
   }
   function enrich(c) {
@@ -1505,8 +1524,8 @@
     ctx.ET[o2] = _pa ? _pa.tone : a._tone; ctx.EI[o2] = _pa ? _pa.ini : a._ini; ctx.EF[o2] = _pa ? _pa.fin : a._fin;
     ctx.ET[o2 + 1] = _pb ? _pb.tone : b._tone; ctx.EI[o2 + 1] = _pb ? _pb.ini : b._ini; ctx.EF[o2 + 1] = _pb ? _pb.fin : b._fin;
     const _poly = [];
-    if (_pa) _poly.push({ c: a.c, py: _pa.py, why: _pa.why });
-    if (_pb) _poly.push({ c: b.c, py: _pb.py, why: _pb.why });
+    if (_pa) _poly.push({ c: a.c, py: _pa.py, why: _pa.why, user: !!_pa.user });
+    if (_pb) _poly.push({ c: b.c, py: _pb.py, why: _pb.why, user: !!_pb.user });
     const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true, ctx.ssyl ? ctx.ssyl.length : 1);
     let ph = eu.score;
     const wa2 = (a.v || "").split("·")[0], wb2 = (b.v || "").split("·")[0];
@@ -2257,5 +2276,7 @@
     knownPit, pitCount, spanOf, bandPoints, bandFunnel, pairSpan,
     get Q_SINGLE() { return Q_SINGLE; },
     /* P205：把多音字解析暴露出去——对账脚本要能逐名比较 Python 与浏览器给出的读音 */
-    polyResolve, DUOYIN };
+    polyResolve, DUOYIN,
+    /* P206：读音覆盖（用户指定读）——页面点一下即切换，重算顺口度与名次 */
+    polyReads, setPolyOv, getPolyOv };
 })(typeof window !== "undefined" ? window : globalThis);
