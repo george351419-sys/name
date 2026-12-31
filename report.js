@@ -1667,6 +1667,75 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
 </div></body></html>`;
   }
 
+  /* ---------- P207 读音调整块 ----------
+     这一块只讲一件事：这一份报告里哪些读法是用户指定的、按规则读本来是多少。
+     它必须能对账——所以「按规则读应为」不是另写公式，而是生成页在打包之前用同一把
+     scoreOne 重算出来的（APP.ruleTotals，临时清空覆盖再还原），表里两列分直接相减就是差。 */
+  function polyBlock(ctx) {
+    var po = ctx.poly || null;
+    if (!po || !Object.keys(po).length) return "";
+    var chars = Object.keys(po);
+    var rows = (ctx.list || []).filter(function (s) { return s.or != null; });
+    var rd = function (ch) {
+      var t = (typeof APP !== "undefined" && APP.DUOYIN) ? APP.DUOYIN[ch] : null;
+      return t ? t[0] : "";
+    };
+    var pairs = function (given) {
+      return [...String(given || "")].filter(function (c) { return po[c]; })
+        .map(function (c) { return c + " " + (rd(c) || "—") + " → <b>" + po[c] + "</b>"; }).join("；");
+    };
+    var h = '<div class="card" style="border-color:#c9d6ef;background:#f7f9ff">'
+      + '<div style="font-weight:600;margin-bottom:4px">读音调整：这一份里有 ' + chars.length + ' 个字的读法是你指定的</div>'
+      + '<div class="mini" style="color:#5b6b8c;margin-bottom:6px">名字里的多音字本来按整名语境取读（规则表），你在生成页把它点成了另一读。'
+      + '下面把两版都摆出来——「按规则读应为」是同一把尺在不覆盖时算出的分，与「这份的分数」一减就是差。</div>';
+    if (!rows.length) {
+      h += '<div class="mini" style="color:#a2540a">你改了 ' + chars.map(function (c) { return "「" + c + "」读 " + po[c]; }).join("、")
+        + '，但这一批候选里没有名字用到这些字，所以这一份的分数与按规则读完全一样。</div></div>';
+      return h;
+    }
+    /* P207：这里不用 table.cand——手机端那张表会被压成「五格／三才／调型」的卡片，
+       列名对不上这张表（实测就是 0.708 顶着「五格」、差顶着「调型」）。
+       改成一行一条的 flex 块：名字与改的字一行，三个数一行，窄屏自动折行。 */
+    h += '<div style="margin:8px 0 2px">'
+      + rows.map(function (s, i) {
+        var d = s.total - s.or;
+        var ds = (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(3);
+        return '<div class="polyrow" style="padding:8px 0' + (i ? ';border-top:1px solid #e3e9f5' : '') + '">'
+          + '<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline">'
+          + '<b style="font-size:16px">' + esc(s.name) + '</b>'
+          + '<span class="mini">' + pairs(s.given) + '</span></div>'
+          + '<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:13px;color:#3a4252">'
+          + '<span>按规则读应为 <b>' + s.or.toFixed(3) + '</b></span>'
+          + '<span>这份的分数 <b>' + s.total.toFixed(3) + '</b></span>'
+          + '<span>差 <b style="color:' + (d < 0 ? "#a2540a" : "#2f6b3a") + '">' + ds + '</b></span>'
+          + '</div></div>';
+      }).join("") + '</div>'
+      + '<div class="mini" style="margin-top:6px;color:#5b6b8c">差只从<b>顺口度这一路</b>来（本次这一路权重 '
+      + (ctx.polyW == null ? '按当次权重' : (ctx.polyW * 100).toFixed(1) + '%') + '）：声调、声母、韵母变了，'
+      + '「相邻同调」「姓与首字双声」这些加减项跟着变；五行契合、字形、字质、雅度、稀缺舒适、搭配一条都没动。'
+      + '想让某个字回到规则读，回生成页点行首那条「全部还原」，或再点一次小标选「自动」，然后重新复制链接。</div>'
+      + '<div class="mini" style="margin-top:4px;color:#8b95a6">边界：只读页不能改读法——这份链接里的读法是生成时定死的，'
+      + '收到链接的人看到的是这里的两列数，改不了；P207 之前发出的老链接没有这一项，报告不会替你编一句「应为」。</div></div>';
+    return h;
+  }
+
+  /* 单名详情里的一行：这一名为什么和规则读不一样 */
+  function polyLine(s, ctx) {
+    var po = (ctx && ctx.poly) || null;
+    if (!po || s.or == null) return "";
+    var chars = [...String(s.given || "")].filter(function (c) { return po[c]; });
+    if (!chars.length) return "";
+    var rd = function (ch) {
+      var t = (typeof APP !== "undefined" && APP.DUOYIN) ? APP.DUOYIN[ch] : null;
+      return t ? t[0] : "";
+    };
+    var d = s.total - s.or;
+    return '<div>读音：这一名把' + chars.map(function (c) {
+      return "「" + esc(c) + "」指定读 <b>" + po[c] + "</b>（规则读 " + (rd(c) || "—") + "）";
+    }).join("、") + '；按规则读时这条是 <b>' + s.or.toFixed(3) + '</b>，现在是 <b>' + s.total.toFixed(3)
+      + '</b>（差 ' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(3) + '，只从顺口度这一路来）。</div>';
+  }
+
   function body(ctx) {
     const { surname, prof, list, mode, tier, dialect, dual, birth, sex, top } = ctx;
     const prov = ctx.prov || "";
@@ -1685,6 +1754,9 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
     // P62：先给推荐语，再进台账；P69：紧跟一条「这份报告能信到什么程度」
     h += recBlock(list, ctx);
     h += credBlock(list, ctx);
+    /* P207：读音改动放在最前面两节旁边——这是「这份报告和别人看到的不一样」的唯一来源，
+       藏在最后就等于不说。 */
+    h += polyBlock(ctx);
 
     // 八字
     h += `<h2>一、命盘与喜用</h2><div class="card">
@@ -1742,7 +1814,7 @@ ${diffLine(list, { dialect: dialect })}
     /* P139：主表的「五格」换成 NameEvaluation 口径（天／人／地／总），旧熊崎氏五格（含外格）挪到详情。
        没算出来的（单字名、缺笔画、无生辰）直接给「—」，不拿旧数冒充新数。 */
     list.forEach((s, i) => {
-      h += `<tr><td>${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b></td>
+      h += `<tr><td>${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${s.or == null ? "" : '<span class="mini" style="color:#3145a5"> 读音已调</span>'}</td>
 <td class="mini">${(() => { const w = neWu(s); return w ? `${w.tian}/${w.ren}/${w.di}/${w.zong}` : "—"; })()}</td>
 <td>${esc(s.sancai)}</td><td class="mini">${s.tones.join("-")}</td>
 <td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td></tr>`;
@@ -1821,6 +1893,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     <div>分项：五行契合 <b>${p.element}</b>　喜用覆盖 <b>${p.coverage}</b>　顺口 <b>${p.phonetic}</b>　字质 <b>${p.quality}</b>　字形 <b>${p.shape}</b>　雅度 <b>${((p.taste || 0) * 4 + 1).toFixed(1)}/5</b>　稀缺舒适 <b>${p.rarity}</b>　搭配 <b>${p.colloc == null ? 1 : p.colloc.toFixed(2)}</b>　粤语 <b>${p.dialect}</b>${(s.cl && s.cl.length) ? `　连读 <b>${s.cl.length > 1 ? "两处" : "提示"}</b>` : ""}　同名 <b>${fmtDup(s.dupChar != null ? s.dupChar : s.dup)}</b>·同音 <b>${fmtDup(s.dupSound != null ? s.dupSound : s.dup)}</b></div>
     ${dpLine(s, ctx)}
     ${s.euph ? `<div>顺口度 ${s.euph.pattern}：${esc(s.euph.notes.join("、")) || "无特别加减"}</div>` : ""}
+    ${polyLine(s, ctx)}
     <div>${ivTxt(s, ctx.surname)}</div>
     <div>${sivTxt(s, ctx.surname)}</div>
     <div>分年代（P33）：${ancTxt(s, ctx.surname)}</div>
@@ -1871,7 +1944,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       return t ? "<br><b>这一批到底查了多少：</b>" + t : "";
     })()}</div>
   <div><b>4. 音韵路只作旁证。</b>中古五音五行与字义五行同值才加 0.10×同值率；全库同值率仅 16.4%，所以绝不用它覆盖字义取值。</div>
-  <div><b>5. 顺口度是算出来的，不是感觉。</b>只吃声母／韵母／声调：三音节平仄全交替 +0.16、全同 −0.20；相邻同调 −0.07、上声连读 −0.06（要变调）；字间双声／叠韵各 −0.09、同音节 −0.25；去声收尾 +0.06、上声收尾 −0.05；末字韵母开口（含 a/o/e）+0.08、细音 −0.03；全名鼻音连缀 −0.05。基线 0.60，每条加减都在「逐个看」里列出来。</div>
+  <div><b>5. 顺口度是算出来的，不是感觉。</b>只吃声母／韵母／声调：三音节平仄全交替 +0.16、全同 −0.20；相邻同调 −0.07、上声连读 −0.06（要变调）；字间双声／叠韵各 −0.09、同音节 −0.25；去声收尾 +0.06、上声收尾 −0.05；末字韵母开口（含 a/o/e）+0.08、细音 −0.03；全名鼻音连缀 −0.05。基线 0.60，每条加减都在「逐个看」里列出来。名字里的多音字先按整名语境取读；家长也可以在生成页把它点成另一读，那时这一项重算，报告开头「读音调整」把改动前后两版并排列出。</div>
   <div><b>6. 同名人数只是量级。</b>「同名/年」＝同龄同名约几人（另有「同音族」＝听起来一样，子涵＝梓涵＝紫涵，按音节族求和、不分声调），用 2020 年公安部姓名报告的用字热度 + 百家姓人口占比估，误差约 ±2—3 倍；它只做提醒，不进总分。老名字（张伟、王芳这类）会被低估；「同音/年」按音节族求和，只算名池内的同音字，池外的同音字没算（偏低）。${prov ? `本次按 <b>${prov}</b> 省姓氏集中度调整过（省榜姓氏按省/国占比放大，榜外姓氏按剩余份额统一缩放），省级数据年份与口径见数据文件，量级参考。` : "默认全国口径。"}用字占比分三层：<b>官方字榜</b>（2020／2021 双年 50 字榜，2021 优先、只有 2020 上榜的名次 +10，共 54 字）→ <b>官方名字榜反推</b>（2020／2021 男女 top10 + 2020—2022 名字 top30，共 10 字，上界压在字榜榜尾以下）→ <b>其余按稀缺度估</b>并硬卡 0.08% 上界。全国公开的只有 top50 字榜与 top10／30 名字榜，没有 300+ 字榜，所以这里不铺假精度：查不到证据的字一律按「不会更热」处理。<br><b>分年代双口径（P33）：</b>新生儿榜只描述「这一代怎么起名」，管不到上一代，所以「张伟」「王芳」在旧模型里只有 0.1 人/年。现在把官方<b>全龄</b>数据并列成第二把尺：<b>表6／表8</b>（全国最多的 10 个单字名／双字名，附绝对人数：伟 323.6 万、秀英 216.9 万）直接给「全国同名总人数」；<b>表2</b>（全国姓名前 10）只有名次没有人数，只报「同档约 20—30 万人」；<b>表3</b>（全龄名字 50 字）只说明「整名都是老一代常用字、同龄口径会低估」。反过来，新生儿榜实测（2021 表2／表3：沐宸 22,958 人/年）直接替换模型值——<b>有实测就不用估</b>。两把尺单位不同（人/年 vs 人），本报告并列显示、各自标注口径，<b>不做加权合并</b>。<br><b>同音也分年代（P34）：</b>「同音/年」只在 1,223 字名池内求和，所以「秀英／秀兰」这种上一代的名字，同音会被算成很小；而这些字的读音（英 全龄第 1、秀 第 5、芳 第 20）恰恰是上一代超高频。本轮把全龄 50 字的同音节成员单独列出来，只做提示、<b>不乘系数</b>——两代人不共享同一张字表，硬凑一个中间口径只会两头都不真。<br><b>区间化（P35）：</b>把单点改成区间，但<b>两把尺各开各的、永不拼成一个数</b>。同龄尺（人/年）：走官方实测的（新生儿榜）误差只剩「姓与名独立」这一步，给 ×0.75—1.35；走模型的给 ×0.4—2.5（就是上面说的 ±2—3 倍）。全龄尺（人，不是每年）：官方人数本身是准的，偏低的是「按姓分摊」这一步，所以只向上开 ×1.0—1.35；只有名次没有人数时照抄官方档位 20—30 万人；只知是老一代常用字、没有名字级人数时<b>宁可不给上界</b>——缺数据不等于可以给个宽区间。所以你不会在这里看到「1.3 到 6 万」这种数：单位不同，加不起来。<br><b>同音也开区间（P37）：</b>「同音/年」的已知缺口是名池外的同音字没算（正文早说过「偏低」）。这一轮不再用系数拍，改成用 P32 已有的上界规则补出上界：<b>池外同音字一律按「无证据字的上界 0.08%」计入</b>，加在池内求和之上。于是区间宽度由「这个音节到底缺多少字」自动决定——han 族池内 6／全表 15（缺 9 字，区间 ×1.05），fu 族池内 11／全表 43（缺 32 字，区间 ×34）。上界是<b>规则允许的最大值</b>，不是「我们估计真有这么多」：池外字越多它越宽，这是「缺字」的代价，宁可宽也不假精确。顺带修掉一个前后端不一致的旧 bug：池外常用字（「一」）在浏览器里只拿到 0.0003 的兜底值，Python 侧却是 0.0068（官方字榜第 6 位），同音/年两边差了 20 倍以上；现在两端都先查字榜再兜底。</div>
   <div><b>7. 证据档位。</b>A 说文本义明确／B 通行字书本义明确／C 仅常用义可推／D 弃权（无定向）。D 档不参与五行契合的分子，只按 0.15 的中性值存在。</div>
   <div><b>8. 姓名连读只提示、不进分。</b>姓与名首字同音节（陈辰 chén chén、李丽 lǐ lì）、同声母同调、或全名三字同调，只在候选表打「连读」标、在详情说一句。不给权重有三个理由：顺口度里本来就有「同音节 −0.25」；粤语 陈 can4／辰 san4 根本不同音；叠字小名本身合法。与谐音踩雷分开——踩雷整名剔除，连读照常排名。</div>
@@ -1898,6 +1971,17 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
 
   function pack(ctx) {
     const chars = {};
+    /* P207：读音覆盖随码走，并且把「按规则读应为多少分」一起带上——
+       只读页没有多音规则表以外的能力，也算不了「如果不覆盖是多少」，
+       所以这个数必须在生成页算好放进码里，不能让收到链接的人自己去猜。 */
+    const _pov = (global.APP && APP.getPolyOv) ? APP.getPolyOv() : {};
+    const _po = {};
+    Object.keys(_pov).forEach(k => { if (_pov[k]) _po[k] = _pov[k]; });
+    let _ruleMap = {};
+    if (Object.keys(_po).length && global.APP && APP.ruleTotals) {
+      const _hitNames = ctx.list.filter(s => [...String(s.given || "")].some(c => _po[c])).map(s => s.name);
+      if (_hitNames.length) { try { _ruleMap = APP.ruleTotals(_hitNames) || {}; } catch (e) { _ruleMap = {}; } }
+    }
     const list = ctx.list.map(s => {
       [...s.given].forEach(c => {
         if (chars[c] || !(global.APP && global.APP.MAP)[c]) return;
@@ -1906,6 +1990,8 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
       });
       return {
         n: s.name, g: s.given, t: Math.round(s.total * 1000) / 1000,
+        /* P207：不覆盖时这一名是多少分（只在有覆盖、且这名用到了被改的字时才带） */
+        or: (_ruleMap[s.name] == null ? null : Math.round(_ruleMap[s.name] * 1000) / 1000),
         w: [s.wuge.天格, s.wuge.人格, s.wuge.地格, s.wuge.外格, s.wuge.总格],
         c: s.sancai, o: s.tones, r: s.renWx,
         p: { element: r2(s.parts.element), coverage: r2(s.parts.coverage), taste: s.parts.taste,
@@ -1932,6 +2018,10 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     return {
       /* P147：算法版本号随码走，只读页用它区分「这份分数是哪一版算的」 */
       av: (global.DATA && DATA.meta && (DATA.meta.engine || DATA.meta.ver)) || null,
+      /* P207：{"朝":"cháo"} —— 用户在这一盘里指定的读法（只收真实存在的读法） */
+      po: Object.keys(_po).length ? _po : null,
+      /* P207：这一盘顺口度实际权重——「差只从这一路来」这句话要能对上账，就不能写死 20% */
+      pw: (Object.keys(_po).length && global.APP && APP.rulePhonWeight) ? APP.rulePhonWeight() : null,
       v: 1, s: ctx.surname, b: ctx.birth, x: ctx.sex, m: ctx.mode, t: ctx.tier,
       dl: ctx.dialect, dw: ctx.dupW || 0, du: ctx.dual ? 1 : 0, cq: ctx.compare ? 1 : 0, pv: ctx.prov || "", dm: ctx.dupMode || "char",
       gt: ctx.gate || "auto",
@@ -1988,6 +2078,8 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     });
     const list = p.l.map(o => ({
       name: o.n, given: o.g, total: o.t,
+      /* P207：按规则读应为多少（老码没有这一项 → null → 报告不编一句「应为」） */
+      or: (o.or == null ? null : o.or),
       wuge: { 天格: o.w[0], 人格: o.w[1], 地格: o.w[2], 外格: o.w[3], 总格: o.w[4] },
       sancai: o.c, tones: o.o, renWx: o.r, parts: o.p,
       cant: o.k, cantHit: o.h, dualHit: o.d, dup: o.dp, dupChar: o.dc, dupSound: o.ds,
@@ -2007,6 +2099,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     list.blockedSample = (p.bl[1] || []).map(a => ({ name: a[0], word: a[1] }));
     var cred = p.c ? credFromSnap(p.c) : null;
     return { surname: p.s, birth: p.b, sex: p.x, mode: p.m, tier: p.t, dialect: p.dl, dual: !!p.du, prov: p.pv || "", dupMode: p.dm || "char", dupW: p.dw || 0,
+             poly: p.po || null, polyW: (p.pw == null ? null : p.pw),
              cred: cred,
              shapeW: p.sw == null ? null : p.sw,
              elementW: p.we == null ? 0 : p.we,
@@ -2778,5 +2871,5 @@ ${APP.tieSrc()}
     return { rows: rows, bad: bad };
   }
 
-  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable, cmpCells, cmpCard };
+  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable, cmpCells, cmpCard, polyBlock, polyLine };
 })(typeof window !== "undefined" ? window : globalThis);
