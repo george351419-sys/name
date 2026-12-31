@@ -350,6 +350,22 @@
     GENX[ch] = { c: ch, p: a[0], w: a[1], g: a[2], kx: a[3], cn: a[4], f: a[5], s: a[6],
                  y: a[7], v: a[8], j: a[9], b: a[10], t: a[11] == null ? 2 : a[11], l: "G", sh: a[12] };
   });
+  /* ---------- P205：多音字按名字语境取读 ----------
+     顺口度 20% 只看声调/声母/韵母，而多音字此前一律按字库里那一个读音算：
+     「朝阳」和「朝代」里的「朝」被当成同一个音。P204 已证明「主读」不是可用判据，
+     唯一判据只能落在「这个名里读哪个音」上——规则表在 naming/data/duoyin.csv，
+     由 work/p11/export_web2.py 导出成 DATA.duoyin，与 Python 侧共用一份。
+     口径：默认取「名用读」；整名出现固定词形（朝代／名媛／予取…）才改取触发读。 */
+  const DUOYIN = DATA.duoyin || {};
+  function polyResolve(full, ch) {
+    const t = DUOYIN[ch];
+    if (!t) return null;
+    let py = t[0], hit = "";
+    for (const [w, rd] of (t[1] || [])) if (w && full.indexOf(w) >= 0) { py = rd; hit = w; break; }
+    const sp = splitBase(basePinyin(py));
+    return { py: py, tone: toneOf(py), ini: sp.ini, fin: sp.fin, hit: hit,
+             why: hit ? "整名含「" + hit + "」→ 读 " + py : "名用读 " + py };
+  }
   function enrich(c) {
     c._b = basePinyin(c.p);
     const sp = splitBase(c._b);
@@ -1483,8 +1499,14 @@
     const gated = belowGate;
     const sh = shapeOf(surname, a, b, ctx.mode, ctx.favored, ctx.zodiac, ctx);
     const o2 = ctx.nSyl - 2;
-    ctx.ET[o2] = a._tone; ctx.EI[o2] = a._ini; ctx.EF[o2] = a._fin;
-    ctx.ET[o2 + 1] = b._tone; ctx.EI[o2 + 1] = b._ini; ctx.EF[o2 + 1] = b._fin;
+    /* P205：先按名字语境取读，再进顺口度——否则多音字永远只有字库里那一个音 */
+    const _full = surname + a.c + b.c;
+    const _pa = polyResolve(_full, a.c), _pb = polyResolve(_full, b.c);
+    ctx.ET[o2] = _pa ? _pa.tone : a._tone; ctx.EI[o2] = _pa ? _pa.ini : a._ini; ctx.EF[o2] = _pa ? _pa.fin : a._fin;
+    ctx.ET[o2 + 1] = _pb ? _pb.tone : b._tone; ctx.EI[o2 + 1] = _pb ? _pb.ini : b._ini; ctx.EF[o2 + 1] = _pb ? _pb.fin : b._fin;
+    const _poly = [];
+    if (_pa) _poly.push({ c: a.c, py: _pa.py, why: _pa.why });
+    if (_pb) _poly.push({ c: b.c, py: _pb.py, why: _pb.why });
     const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true, ctx.ssyl ? ctx.ssyl.length : 1);
     let ph = eu.score;
     const wa2 = (a.v || "").split("·")[0], wb2 = (b.v || "").split("·")[0];
@@ -1538,7 +1560,9 @@
       parts: { element: r3(element), elementRaw: r3(elementRaw), coverage: r3(coverage), phonetic: r3(ph), quality: r3(quality), shape: r3(shapeFin), taste: r3(taste), rarity: r3(comfort), dialect: r3(dial2), dual: r3(dualR2), dupPen: dPen, neutral: r3(neutralShare), colloc: r3(col.score), collocHits: col.hits },
       shapeNE: nevPack(sh.ne, sh),
       pens: pens,
-      wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx, tones: [a._tone, b._tone], tiers: a.l + b.l,
+      wuge: sh.w, sancai: sh.sancai, renWx: sh.renWx,
+      tones: [_pa ? _pa.tone : a._tone, _pb ? _pb.tone : b._tone], tiers: a.l + b.l,
+      poly: _poly,
       cant: [a._cs, b._cs], cantHit: [a._dhit, b._dhit].filter(Boolean).map(h => h.kind + h.word),
       dualHit: [a, b].map(c => c._dual === 1 ? "同" : (c._dual === 0 ? "异" : "—")),
       dup: dupE,
@@ -1568,7 +1592,8 @@
     const belowGate = elementRaw < ELEMENT_GATE;
     const sh = shapeOf(surname, a, null, ctx.mode, ctx.favored, ctx.zodiac, ctx);
     const o = ctx.nSyl - 1;
-    ctx.ET[o] = a._tone; ctx.EI[o] = a._ini; ctx.EF[o] = a._fin;
+    const _pa1 = polyResolve(surname + a.c, a.c);            // P205：单字名也按语境取读
+    ctx.ET[o] = _pa1 ? _pa1.tone : a._tone; ctx.EI[o] = _pa1 ? _pa1.ini : a._ini; ctx.EF[o] = _pa1 ? _pa1.fin : a._fin;
     const eu = euphN(ctx.ET, ctx.EI, ctx.EF, ctx.nSyl, true, ctx.ssyl ? ctx.ssyl.length : 1);
     const ph = Math.max(0, Math.min(1, eu.score));
     const isFav = w => w && w !== "无定向" && (ctx.wmap[w] || 0) > 0;
@@ -1596,6 +1621,7 @@
     return {
       name: surname + a.c, given: a.c,
       total: Math.round(total * 1000) / 1000,
+      poly: _pa1 ? [{ c: a.c, py: _pa1.py, why: _pa1.why }] : [],
       totalCore: Math.round((total + dPen) * 1000) / 1000,   // 不含降权的口径分
       gated: belowGate, belowGate: belowGate,
       elementRaw: r2(elementRaw),
@@ -2229,5 +2255,7 @@
     singleIv, Q_BAND, Q_LO, Q_HI, Q_DEFAULT, setSingleQ, getSingleQ, qNoteText,
     dialectHit, tabooReach, tabooDetail, dialEff, dialNoteText, DSENS, W_MAX_DIALECT, SURCANT, surCantNote, dialBlind, blindText,
     knownPit, pitCount, spanOf, bandPoints, bandFunnel, pairSpan,
-    get Q_SINGLE() { return Q_SINGLE; } };
+    get Q_SINGLE() { return Q_SINGLE; },
+    /* P205：把多音字解析暴露出去——对账脚本要能逐名比较 Python 与浏览器给出的读音 */
+    polyResolve, DUOYIN };
 })(typeof window !== "undefined" ? window : globalThis);
