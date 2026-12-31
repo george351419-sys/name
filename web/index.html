@@ -113,9 +113,12 @@
     #mainTbl tbody td[data-l="选"] input{width:22px;height:22px;margin:0;cursor:pointer;accent-color:#1a4bd8}
     #mainTbl tbody td[data-l="选"]::before{display:none!important}
     #mainTbl tbody td[data-l="#"]{display:none}
-    #mainTbl tbody td[data-l="姓名"]{grid-column:1 / span 2;grid-row:1;padding-right:44px;white-space:nowrap;overflow:visible}
+    #mainTbl tbody td[data-l="姓名"]{grid-column:1 / span 2;grid-row:1;padding-right:44px;white-space:normal;overflow:visible}
     #mainTbl tbody td[data-l="姓名"]::before{display:none!important}
     #mainTbl tbody td[data-l="姓名"] .rk{display:inline-block;margin-right:7px;font-size:12px;color:var(--sub);font-weight:400}
+    /* P206：手机上一行只有 390 宽，读音小标必须另起一行，否则会压住右侧总分 */
+    #mainTbl tbody td[data-l="姓名"] .ptagbtn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin:5px 0 0;max-width:100%;white-space:normal;line-height:1.5}
+    #mainTbl tbody td[data-l="姓名"] .ptagmore{display:none}
     #mainTbl tbody td.sc{grid-column:3;grid-row:1;font-size:19px;text-align:right;align-self:center;padding-right:38px}
     #mainTbl tbody td.sc::before{display:none!important}
     #mainTbl tbody td[data-l="笔画"]{grid-column:1;grid-row:2}
@@ -973,7 +976,7 @@ window.addEventListener("load", function () {
    两处来源是同一个仓库同一个 commit，文件逐字一致。
    本地启动（127.0.0.1 / file:）时仍全部读同目录，完全离线。 */
 (function () {
-  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-135/";
+  var CDN = "https://cdn.jsdelivr.net/gh/george351419-sys/name@site-136/";
   var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
   var B = "";   /* P181：一律同源（站点自己就有一份，HTTP/2 复用连接、串行也不慢，且不受 jsDelivr 限流白屏）*/
@@ -2014,7 +2017,7 @@ $("go").onclick = () => {
         const _ov = (APP.getPolyOv ? APP.getPolyOv() : {});
         const _ks = Object.keys(_ov);
         if (!_ks.length) return "";
-        return `<span class="polyov" title="这些字按你指定的读音算顺口度，不按规则表的自动判断。点「全部还原」回到自动">读音覆盖 ${_ks.length} 处（${_ks.map(k => k + " " + _ov[k]).join("、")}）<button class="polyreset" style="font:inherit;font-size:11px;margin-left:4px;padding:0 5px;border:1px solid #e8c79a;border-radius:5px;background:#fff8ee;color:#8a5a1e;cursor:pointer">全部还原</button></span>`;
+        return `<span class="polyov" title="这些字按你指定的读音算顺口度，不按规则表的自动判断。点「全部还原」回到自动">读音覆盖 ${_ks.length} 处（${_ks.map(k => k + " " + _ov[k]).join("、")}）<button class="polyreset">全部还原</button></span>`;
       })()}
       <span class="mini" id="pageNavTop"></span>
       <span class="mini" id="pickNote"></span>
@@ -2487,7 +2490,8 @@ $("go").onclick = () => {
 .polymenu button:hover{background:#eef2fb}
 .polymenu .pm-on{background:#e8f0ff;font-weight:600}
 .polymenu .pm-note{display:block;font-size:10.5px;color:#8b95a6}
-.polyov{font-size:11px;color:#8a5a1e;margin-left:6px}
+.polyov{font-size:11px;color:#8a5a1e;margin-left:6px;white-space:nowrap}
+.polyov button.polyreset{font:inherit;font-size:11px;line-height:1.4;padding:2px 8px;margin:0 0 0 4px;width:auto;min-width:0;height:auto;display:inline-block;border:1px solid #e8c79a;border-radius:5px;background:#fff8ee;color:#8a5a1e;cursor:pointer;white-space:nowrap;vertical-align:baseline}
 .listhead .lh-n{font-size:15px;color:#1a2b45}
     .listhead .lh-n b{font-weight:700}
     .pagebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px;background:linear-gradient(180deg,#fbfcff,#f4f7fe);border:1px solid #e3eaf6;border-radius:12px}
