@@ -2190,12 +2190,12 @@
      只在用户点按钮时跑（6 档 × 约 0.6 秒），不挂主流程；数字全部当场跑出来，不预估。 */
   function quotaProbe(surname, prof, opt) {
     const base = Object.assign({}, opt, { gate: "auto" });
-    const r0 = opt.radQ == null ? 4 : opt.radQ, s0 = opt.semQ == null ? 3 : opt.semQ;
+    const r0 = opt.radQ == null ? 10 : opt.radQ, s0 = opt.semQ == null ? 3 : opt.semQ;   // P199：默认 4→10
     const want = opt.top || 10;
     const combos = [
-      { lb: "严格", semQ: 2, radQ: 3 }, { lb: "默认", semQ: 3, radQ: 4 },
-      { lb: "宽松", semQ: 4, radQ: 5 }, { lb: "只放部首", semQ: 3, radQ: 6 },
-      { lb: "部首再放", semQ: 3, radQ: 8 }, { lb: "不限", semQ: 0, radQ: 0 }
+      { lb: "严格", semQ: 2, radQ: 5 }, { lb: "默认", semQ: 3, radQ: 10 },
+      { lb: "宽松", semQ: 4, radQ: 20 }, { lb: "只放部首", semQ: 3, radQ: 15 },
+      { lb: "部首再放", semQ: 3, radQ: 30 }, { lb: "不限", semQ: 0, radQ: 0 }
     ];
     const seen = {}, rows = [];
     const cur = generate(surname, prof, base);
