@@ -2167,7 +2167,7 @@
     picked.yaAdded = out.yaAdded || 0;                           // P163：这一批里有几个来自雅名库
     picked.yaStat = out.yaStat || null;                          // P164：漏斗各档（库内／字在池／谐音／过门槛）
     picked.yaInfo = out.yaInfo || null;                          // P163：雅名库这批里最好的是谁、整池第几
-    /* P165：雅名「明明够线却没进主表」必须说清是被谁挡的——多样性配额（同字≤2／同部首≤10／同义类≤3）
+    /* P165：雅名「明明够线却没进主表」必须说清是被谁挡的——多样性配额（同字≤2／同部首≤4／同义类≤3）
        才是真正的原因，原来页面笼统写「分不够」，那是假的。 */
     if (picked.yaInfo && out.yaBlk) {
       const blk = out.yaBlk;
