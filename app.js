@@ -1656,7 +1656,7 @@
     }
     out.sort((x, y) => y.total - x.total || x.given.localeCompare(y.given));
     const picked = [], seen = {}, seenRad = {}, seenSem = {};
-    const radQ = opt.radQ == null ? 10 : opt.radQ, semQ = opt.semQ == null ? 3 : opt.semQ;   // P198：4→10
+    const radQ = opt.radQ == null ? 4 : opt.radQ, semQ = opt.semQ == null ? 3 : opt.semQ;   // P201：10 实测退步，回退 4
     let quotaBlocked = 0;
     for (const s of out) {
       const ch = s.given, m = MAP[ch];
@@ -2056,7 +2056,7 @@
     const genC = out.genChar ? out.genChar.ch : "";
     /* P138：only 专榜整批都是同一个部首（都是氵），按 rad_q=4 限部首等于只给 4 个名额，
        所以只在这一态把它关掉（与引擎 generator 里 dual=="only" → rad_q=0 同一条理由）。 */
-    const radQ = (both === "only") ? 0 : (opt.radQ == null ? 10 : opt.radQ);      // P22：同部首候选配额（0＝不限）；P198 默认 4→10
+    const radQ = (both === "only") ? 0 : (opt.radQ == null ? 4 : opt.radQ);      // P22：同部首候选配额（0＝不限）；P201 回退 4
     const semQ = (both === "only") ? 0 : (opt.semQ == null ? 3 : opt.semQ);      // P23：同义类候选配额（0＝不限）
     /* P160/P161：地格硬筛，两档。skipMode＝""（不筛）／"bad"（只拦大凶）／"badwarn"（大凶＋小凶）。
        勾上之后在**挑选时**跳过不吉的候选——跳过不是降权：被跳过的不占配额（同字≤2／同部首／同义类），
@@ -2190,12 +2190,12 @@
      只在用户点按钮时跑（6 档 × 约 0.6 秒），不挂主流程；数字全部当场跑出来，不预估。 */
   function quotaProbe(surname, prof, opt) {
     const base = Object.assign({}, opt, { gate: "auto" });
-    const r0 = opt.radQ == null ? 10 : opt.radQ, s0 = opt.semQ == null ? 3 : opt.semQ;   // P199：默认 4→10
+    const r0 = opt.radQ == null ? 4 : opt.radQ, s0 = opt.semQ == null ? 3 : opt.semQ;
     const want = opt.top || 10;
     const combos = [
-      { lb: "严格", semQ: 2, radQ: 5 }, { lb: "默认", semQ: 3, radQ: 10 },
-      { lb: "宽松", semQ: 4, radQ: 20 }, { lb: "只放部首", semQ: 3, radQ: 15 },
-      { lb: "部首再放", semQ: 3, radQ: 30 }, { lb: "不限", semQ: 0, radQ: 0 }
+      { lb: "严格", semQ: 2, radQ: 3 }, { lb: "默认", semQ: 3, radQ: 4 },
+      { lb: "宽松", semQ: 4, radQ: 5 }, { lb: "只放部首", semQ: 3, radQ: 6 },
+      { lb: "部首再放", semQ: 3, radQ: 8 }, { lb: "不限", semQ: 0, radQ: 0 }
     ];
     const seen = {}, rows = [];
     const cur = generate(surname, prof, base);

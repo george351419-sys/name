@@ -28,7 +28,7 @@ def main(argv=None):
     ap.add_argument("--sem-quota", type=int, default=3,
                     help="同义类候选配额（默认 3，0＝不限；义类见 naming/data/semclass.csv）")
     ap.add_argument("--rad-quota", type=int, default=4,
-                    help="同部首候选配额（默认 10，0＝不限）")
+                    help="同部首候选配额（默认 4，0＝不限）")
     ap.add_argument("--dup-weight", type=float, default=0.03,
                     help="爆款降权：同名越多扣越多（默认 0.03，0＝关）")
     ap.add_argument("--gen-pos", type=int, default=0, choices=[0, 1, 2],
