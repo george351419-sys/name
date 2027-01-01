@@ -1719,6 +1719,84 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
     return h;
   }
 
+  /* ---------- P208：只读页的「看哪一版」开关 ----------
+     上一轮的边界是「只读页只能看两列数、不能切」。这一轮把它做成可切：
+     码里已经带了每条名的 or（按规则读应为多少分），所以重排是纯前端的事，不需要引擎。
+     三件必须做对：① 换的不只是数字，还有顺序与名次（否则「第 45 名」和「0.708」自相矛盾）；
+     ② 并列按分差 < 0.003 共享名次（与生成页同一套），不能变成「谁先谁后」；
+     ③ 报告其它段落（推荐语、口径块）仍是生成时那一版——必须写在开关旁边，不能让人以为整份都换了。 */
+  function polySwitch(ctx) {
+    var hit = (ctx.list || []).filter(function (s) { return s.or != null; });
+    if (!hit.length) return "";
+    var bst = 'font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid #c9d6ef;background:#fff;color:#1a4fa0;cursor:pointer';
+    return '<div id="pvSw" data-mode="total" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid #c9d6ef;border-radius:8px;background:#f7f9ff">'
+      + '<span style="font-size:12px;font-weight:600;color:#3145a5">看哪一版</span>'
+      + '<button type="button" data-m="total" style="background:#1a4fa0;color:#fff;' + bst + '">生成时那一版</button>'
+      + '<button type="button" data-m="or" style="' + bst + '">按规则读</button>'
+      + '<span id="pvNote" style="flex:1 1 240px;font-size:12px;color:#5b6b8c">现在是生成时那一版：'
+      + hit.length + ' 个名字按你指定的读音算，下面的顺序、名次、并列都按它。</span></div>';
+  }
+
+  /* 开关的绑定逻辑：写成自包含函数——
+     · 只读页（share.html）用 REPORT.polySwitchBind() 显式调（innerHTML 里的 script 不会执行）；
+     · 导出的报告是独立文件，build() 把这段函数源码内联成 <script>，照样能跑。 */
+  function polySwitchBind() {
+    var sw = document.getElementById('pvSw');
+    if (!sw) return false;
+    var body = document.getElementById('pvBody'), box = document.getElementById('pvCards');
+    if (!body) return false;
+    var rows = [].slice.call(body.querySelectorAll('tr.pvr'));
+    var cards = box ? [].slice.call(box.querySelectorAll('.pvd')) : [];
+    if (!rows.length) return false;
+    var note = document.getElementById('pvNote');
+    var mode = 'total';
+    function val(e) { return parseFloat(e.getAttribute(mode === 'or' ? 'data-or' : 'data-total')) || 0; }
+    function paint() {
+      [].slice.call(sw.querySelectorAll('button')).forEach(function (b) {
+        var on = b.getAttribute('data-m') === mode;
+        b.style.background = on ? '#1a4fa0' : '#fff';
+        b.style.color = on ? '#fff' : '#1a4fa0';
+        b.style.fontWeight = on ? '600' : '400';
+      });
+      sw.setAttribute('data-mode', mode);
+    }
+    function apply(m) {
+      mode = m;
+      var hit = rows.length;
+      /* 名次只从候选表算一遍：详情与表是同一批名、同一顺序，两边按各自排序后的位置对齐 */
+      var sr = rows.slice().sort(function (a, b) { return val(b) - val(a); });
+      /* 并列判断必须和引擎 tieIndex 一字不差：以「本档第一个值」为锚（anchor），
+         不是与上一个相邻值比谁差 0.003 以内。差别在链式相邻上会翻面：
+         0.835 / 0.835 / 0.833 / 0.831 这四名，按相邻比是一条链（全并成 9 并列4），
+         按引擎的锚算是 9 并列3 ＋ 12 单列——第一版我就写成了链式，实跑一对账就露了。 */
+      var ranks = [], anchor = null, r = 0;
+      sr.forEach(function (e, i) { var v = val(e); if (anchor === null || Math.abs(v - anchor) >= 0.003) { r = i + 1; anchor = v; } ranks.push(r); });
+      var cnt = {}; ranks.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
+      sr.forEach(function (e, i) {
+        var rk = e.querySelector('.rk'); if (rk) rk.textContent = ranks[i] + (cnt[ranks[i]] > 1 ? ' 并列' + cnt[ranks[i]] : '');
+        var sc = e.querySelector('td.sc'); if (sc) sc.textContent = val(e).toFixed(3);
+        body.appendChild(e);
+      });
+      if (box) {
+        var sca = cards.slice().sort(function (a, b) { return val(b) - val(a); });
+        sca.forEach(function (e, i) {
+          var rk = e.querySelector('.rk'); if (rk) rk.textContent = ranks[i] + '.';
+          var s2 = e.querySelector('.sc'); if (s2) s2.textContent = val(e).toFixed(3);
+          box.appendChild(e);
+        });
+      }
+      if (note) note.innerHTML = mode === 'or'
+        ? '现在按规则读重排：名次、并列、分数都换成「不覆盖」那一版（' + hit + ' 个名字用了指定读法，先全部还原）。<b>报告其它段落（推荐语、口径块、逐名里的顺口明细）仍是生成时那一版</b>，不跟着动。'
+        : '现在是生成时那一版：' + hit + ' 个名字按你指定的读音算，下面的顺序、名次、并列都按它。';
+      paint();
+    }
+    [].slice.call(sw.querySelectorAll('button')).forEach(function (b) {
+      b.addEventListener('click', function () { apply(b.getAttribute('data-m') === 'or' ? 'or' : 'total'); });
+    });
+    paint();
+    return true;
+  }
+
   /* 单名详情里的一行：这一名为什么和规则读不一样 */
   function polyLine(s, ctx) {
     var po = (ctx && ctx.poly) || null;
@@ -1810,11 +1888,12 @@ ${prevLine(ctx, list)}
 ${diffLine(list, { dialect: dialect })}
 <div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW, [ctx.wx1 || [], ctx.wx2 || []], ctx.elementW)}</div>
 <div class="mini" style="margin:-2px 0 8px;color:#8b95a6">数字后面的 core／stat／est／calc 是来源标记（谁算的），逐条解释在下面「每个数字是谁说的」。</div>
-<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th></tr></thead><tbody>`;
+${polySwitch(ctx)}
+<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th></tr></thead><tbody id="pvBody">`;
     /* P139：主表的「五格」换成 NameEvaluation 口径（天／人／地／总），旧熊崎氏五格（含外格）挪到详情。
        没算出来的（单字名、缺笔画、无生辰）直接给「—」，不拿旧数冒充新数。 */
     list.forEach((s, i) => {
-      h += `<tr><td>${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${s.or == null ? "" : '<span class="mini" style="color:#3145a5"> 读音已调</span>'}</td>
+      h += `<tr class="pvr" data-total="${s.total.toFixed(6)}" data-or="${(s.or == null ? s.total : s.or).toFixed(6)}"><td class="rk">${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${s.or == null ? "" : '<span class="mini" style="color:#3145a5"> 读音已调</span>'}</td>
 <td class="mini">${(() => { const w = neWu(s); return w ? `${w.tian}/${w.ren}/${w.di}/${w.zong}` : "—"; })()}</td>
 <td>${esc(s.sancai)}</td><td class="mini">${s.tones.join("-")}</td>
 <td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td></tr>`;
@@ -1876,12 +1955,12 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     }
 
     // 逐名详情
-    h += `<h2>${ctx.compare && list.length > 1 ? "四" : "三"}、逐个看</h2>`;
+    h += `<h2>${ctx.compare && list.length > 1 ? "四" : "三"}、逐个看</h2><div id="pvCards">`;
     list.forEach((s, i) => {
       const chars = [...s.given].map(c => MAP[c] || { c: c });
       const p = s.parts || {};
-      h += `<div class="card">
-  <div class="name">${tRank(i)}. ${esc(s.name)}<span class="sc">${s.total.toFixed(3)}</span>${TI && TI[i].tieN > 1 ? `<span class="mini" style="color:#8b95a6;margin-left:6px">与另外 ${TI[i].tieN - 1} 个名字并列（分差 &lt; 0.003，不分先后）</span>` : ""}</div>
+      h += `<div class="card pvd" data-total="${s.total.toFixed(6)}" data-or="${(s.or == null ? s.total : s.or).toFixed(6)}">
+  <div class="name"><span class="rk">${tRank(i)}.</span> ${esc(s.name)}<span class="sc">${s.total.toFixed(3)}</span>${TI && TI[i].tieN > 1 ? `<span class="mini" style="color:#8b95a6;margin-left:6px">与另外 ${TI[i].tieN - 1} 个名字并列（分差 &lt; 0.003，不分先后）</span>` : ""}</div>
   ${(s.cl && s.cl.length) ? `<div class="mini" style="color:#3145a5">连读提示（不参与打分）：${esc(s.cl.join("；"))}</div>` : ""}
   <div class="tw"><table class="chr"><thead><tr><th>字</th><th>拼音</th><th>字义五行</th><th>证据</th><th>库层</th><th>雅度</th><th>康/简</th><th>依据</th></tr></thead><tbody>
   ${chars.map(c => `<tr><td><b>${esc(c.c)}</b></td><td>${esc(c.p)}</td><td>${esc(c.w)}</td><td>${esc(c.g)}</td>
@@ -1918,6 +1997,7 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
 </div>`;
     });
 
+    h += `</div>`;
     // P48：先给「为什么这么少」，再给口径总表；分享码不带统计时如实说明
     h += (ctx.stat ? whyBlock(ctx.stat, ctx.strictStat, ctx.relaxFutile)
       : (ctx.fromCode ? '<details class="cal" style="margin:10px 0"><summary>这次为什么只凑出这么几个（点开看）</summary><div class="mini" style="margin-top:8px;color:#666">这份报告是从分享码解出来的：码里只带名字、分数和命盘，没带「每道闸拦掉多少」的统计。想要那组数字，请在生成页重跑一次。</div></details>' : ""));
@@ -1958,12 +2038,35 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     return h;
   }
 
+  /* P208：导出的独立报告原来直接把 CURRENT 原样交进来，而 CURRENT.list 里的 Scored 并没有
+     pack 里那两样（or 与 po）——所以「读音调整」块和「看哪一版」开关在导出文件里根本不出现。
+     这里补一次：用页面上的 APP.ruleTotals 把 or 算出来、把这次生效的覆盖表挂到 ctx.poly 上。
+     拷贝一层再写，不动 CURRENT 里的对象（否则用户撤掉覆盖后，页面上会留着一份过期的 or）。 */
+  function hydrate(ctx) {
+    if (!ctx || !ctx.list) return ctx;
+    const out = Object.assign({}, ctx, { list: ctx.list.map(s => Object.assign({}, s)) });
+    const po = (global.APP && APP.getPolyOv) ? APP.getPolyOv() : {};
+    const _po = {};
+    Object.keys(po).forEach(k => { if (po[k]) _po[k] = po[k]; });
+    if (!Object.keys(_po).length) return out;
+    out.poly = _po;
+    out.polyW = (global.APP && APP.rulePhonWeight) ? APP.rulePhonWeight() : null;
+    const hit = out.list.filter(s => [...String(s.given || "")].some(c => _po[c]));
+    if (hit.length && global.APP && APP.ruleTotals) {
+      let m = {};
+      try { m = APP.ruleTotals(hit.map(s => s.name)) || {}; } catch (e) { m = {}; }
+      out.list.forEach(s => { if (m[s.name] != null) s.or = Math.round(m[s.name] * 1000) / 1000; });
+    }
+    return out;
+  }
+
   function build(ctx) {
+    ctx = hydrate(ctx);
     _gate = (ctx && ctx.gate) || "auto";      // P47：报告里的门槛说明跟着这次实际用的那一态
     return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>起名报告 · ${esc(ctx.surname)}姓</title>
-<style>${CSS}</style></head><body><div class="wrap">${body(ctx)}</div></body></html>`;
+<style>${CSS}</style></head><body><div class="wrap">${body(ctx)}</div>${(ctx.list || []).some(s => s.or != null) ? `<script>(${polySwitchBind.toString()})();<\/script>` : ""}</body></html>`;
   }
 
   /* ---------- 只读页数据编解码 ---------- */
@@ -2871,5 +2974,5 @@ ${APP.tieSrc()}
     return { rows: rows, bad: bad };
   }
 
-  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable, cmpCells, cmpCard, polyBlock, polyLine };
+  global.REPORT = { CSS, body, build, card, praiseFor, link, decode, pack, unpack, voteCode, voteParse, voteTally, SHARE_BASE, esc, whyBlock, probeTable, prevLine, histTable, whyShort, histGroups, fpKey, fpTxt, fpShort, diffLine, diffTxt, diffTxtAt, recBlock, cardWhy, contribs, PART_LB, credBlock, family, famFacts, tieCard, coverTxt, credLines, credCard, credSnap, credFromSnap, blindLine, tabooLine, xiyongBlock, wxBasis, WX_LU, cmpTable, cmpCells, cmpCard, polyBlock, polyLine, polySwitch, polySwitchBind };
 })(typeof window !== "undefined" ? window : globalThis);
