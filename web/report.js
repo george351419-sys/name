@@ -492,6 +492,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--sub);font-weight:600;font-size:12px}
 .sc{font-variant-numeric:tabular-nums;color:var(--brand);font-weight:700}
+td.po{font-variant-numeric:tabular-nums;white-space:nowrap;color:#3145a5;font-size:12px}
+td.po.dim{color:#8b95a6}
+th:nth-last-child(1):not(:first-child){white-space:nowrap}
 .mini{font-size:12px;color:var(--sub);line-height:1.65}
 .name{font-size:19px;font-weight:700;margin-bottom:8px}
 .name span{margin-left:10px}
@@ -524,6 +527,8 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   .cand td:nth-child(1){width:22px;color:var(--sub);font-size:12px}
   .cand td:nth-child(2){flex:1;font-size:15px;white-space:nowrap}
   .cand td.rk{width:auto!important;min-width:52px!important;white-space:nowrap!important;font-size:12px}
+  .cand td.po{order:3!important;font-size:11.5px;color:#3145a5;white-space:nowrap;border-top:1px dashed #f0f3f8;padding-top:4px;margin-top:4px;padding-right:10px}
+  .cand td.po.dim{color:#8b95a6}
   .cand td:nth-child(7){font-size:15px;margin-left:6px;white-space:nowrap}
   .cand td:nth-child(3),.cand td:nth-child(4),.cand td:nth-child(5),.cand td:nth-child(6){order:3;font-size:11.5px;color:var(--sub);padding-right:10px;border-top:1px dashed #f0f3f8;padding-top:4px;margin-top:4px}
   .cand tbody tr::after{content:"";order:2;flex-basis:100%;height:0}
@@ -1726,6 +1731,21 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
      三件必须做对：① 换的不只是数字，还有顺序与名次（否则「第 45 名」和「0.708」自相矛盾）；
      ② 并列按分差 < 0.003 共享名次（与生成页同一套），不能变成「谁先谁后」；
      ③ 报告其它段落（推荐语、口径块）仍是生成时那一版——必须写在开关旁边，不能让人以为整份都换了。 */
+  /* P209：两版并排。上一轮要「点开关」才看得到另一版，可你想知道的其实是
+     「哪几个名字被读音这件事动过」——这件事一列就能答，不需要切。
+     口径与原样一致：or 为空的名字（没用到被改的字）就用总分本身，同属真值；
+     名次用与引擎 tieIndex 同一套锚值判法（分差 < 0.003 共享名次）。 */
+  function orCol(list) {
+    if (!list || !list.some(s => s.or != null)) return null;
+    const v = list.map(s => (s.or == null ? s.total : s.or));
+    const order = v.map((x, i) => i).sort((a, b) => v[b] - v[a]);
+    const rank = new Array(list.length);
+    let base = null, r = 0;
+    order.forEach((i, k) => { if (base === null || Math.abs(v[i] - base) >= 0.003) { r = k + 1; base = v[i]; } rank[i] = r; });
+    const cnt = {}; rank.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+    return { v: v, rank: rank, cnt: cnt, moved: v.filter((x, i) => Math.abs(x - list[i].total) > 1e-9).length };
+  }
+
   function polySwitch(ctx) {
     var hit = (ctx.list || []).filter(function (s) { return s.or != null; });
     if (!hit.length) return "";
@@ -1792,7 +1812,7 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
         });
       }
       if (note) note.innerHTML = mode === 'or'
-        ? '现在按规则读重排：名次、并列、分数都换成「不覆盖」那一版（这一盘 ' + rows.length + ' 个名字里，有 ' + useN + ' 个分数真的变了）。<b>报告其它段落（推荐语、口径块、逐名里的顺口明细）仍是生成时那一版</b>，不跟着动。'
+        ? '现在按规则读重排：名次、并列、分数都换成「不覆盖」那一版（这一盘 ' + rows.length + ' 个名字里，有 ' + useN + ' 个分数真的变了）。<b>其实不用切：表最右边那一列本来就是两版并排</b>；这个开关只是把整张表的顺序也换成那一版。'
         : '现在是生成时那一版：下面的顺序、名次、并列都按「你指定的读音」算（这一盘 ' + useN + ' 个名字的分数与规则读不同）。';
       paint();
     }
@@ -1887,6 +1907,7 @@ ${row("忌音", s => (s.cantHit || []).length ? `<span style="color:#a2540a">${e
 
     // 候选表（P103：名次用并列制——分差 < 0.003 共享名次，不印不存在的先后）
     const TI = (typeof APP !== "undefined" && APP.tieIndex) ? APP.tieIndex(list) : null;
+    const ORC = orCol(list);
     const tRank = i => TI ? TI[i].rank : i + 1;
     const tTie = i => (TI && TI[i].tieN > 1) ? '<span class="mini" style="color:#8b95a6"> 并列' + TI[i].tieN + "</span>" : "";
     h += `<h2>${ctx.compare && list.length > 1 ? "三" : "二"}、候选（按综合分排序）</h2>
@@ -1895,14 +1916,15 @@ ${diffLine(list, { dialect: dialect })}
 <div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW, [ctx.wx1 || [], ctx.wx2 || []], ctx.elementW)}</div>
 <div class="mini" style="margin:-2px 0 8px;color:#8b95a6">数字后面的 core／stat／est／calc 是来源标记（谁算的），逐条解释在下面「每个数字是谁说的」。</div>
 ${polySwitch(ctx)}
-<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th></tr></thead><tbody id="pvBody">`;
+<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th>${ORC ? '<th>按规则读 分·#' + srcTag("cal") + '</th>' : ''}</tr></thead><tbody id="pvBody">`;
     /* P139：主表的「五格」换成 NameEvaluation 口径（天／人／地／总），旧熊崎氏五格（含外格）挪到详情。
        没算出来的（单字名、缺笔画、无生辰）直接给「—」，不拿旧数冒充新数。 */
     list.forEach((s, i) => {
-      h += `<tr class="pvr" data-total="${s.total.toFixed(6)}" data-or="${(s.or == null ? s.total : s.or).toFixed(6)}"><td class="rk">${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${s.or == null ? "" : '<span class="mini" style="color:#3145a5"> 读音已调</span>'}</td>
+      const _mv = ORC && Math.abs(ORC.v[i] - s.total) > 1e-9;
+      h += `<tr class="pvr" data-total="${s.total.toFixed(6)}" data-or="${(s.or == null ? s.total : s.or).toFixed(6)}"${_mv ? ' style="background:#f2f7ff"' : ''}><td class="rk">${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${s.or == null ? "" : '<span class="mini" style="color:#3145a5"> 读音已调</span>'}</td>
 <td class="mini">${(() => { const w = neWu(s); return w ? `${w.tian}/${w.ren}/${w.di}/${w.zong}` : "—"; })()}</td>
 <td>${esc(s.sancai)}</td><td class="mini">${s.tones.join("-")}</td>
-<td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td></tr>`;
+<td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td>${ORC ? `<td class="po${_mv ? "" : " dim"}">${ORC.v[i].toFixed(3)} · ${ORC.rank[i]}${ORC.cnt[ORC.rank[i]] > 1 ? " 并列" + ORC.cnt[ORC.rank[i]] : ""}</td>` : ""}</tr>`;
     });
     h += `</tbody></table></div>`;
     if (TI) h += `<div class="mini" style="margin:4px 0 0;color:#6b7688">${APP.tieNote(list, TI)}</div>`;
