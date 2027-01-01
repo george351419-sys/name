@@ -523,6 +523,7 @@ th{color:var(--sub);font-weight:600;font-size:12px}
   .cand td{border:0;padding:0}
   .cand td:nth-child(1){width:22px;color:var(--sub);font-size:12px}
   .cand td:nth-child(2){flex:1;font-size:15px;white-space:nowrap}
+  .cand td.rk{width:auto!important;min-width:52px!important;white-space:nowrap!important;font-size:12px}
   .cand td:nth-child(7){font-size:15px;margin-left:6px;white-space:nowrap}
   .cand td:nth-child(3),.cand td:nth-child(4),.cand td:nth-child(5),.cand td:nth-child(6){order:3;font-size:11.5px;color:var(--sub);padding-right:10px;border-top:1px dashed #f0f3f8;padding-top:4px;margin-top:4px}
   .cand tbody tr::after{content:"";order:2;flex-basis:100%;height:0}
