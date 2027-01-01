@@ -1763,7 +1763,12 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
     }
     function apply(m) {
       mode = m;
-      var hit = rows.length;
+      /* 这一盘真正因为改读音而变了分的名字有几个——不是 rows.length。
+         第一版这里写成 rows.length，手机上一读就是「52 个名字用了指定读法」，与事实不符：
+         实际只有 1 个名字（陈朝雨）的分数会变，其余 51 个两版一模一样。 */
+      var useN = rows.filter(function (r) {
+        return Math.abs(parseFloat(r.getAttribute('data-total')) - parseFloat(r.getAttribute('data-or'))) > 1e-9;
+      }).length;
       /* 名次只从候选表算一遍：详情与表是同一批名、同一顺序，两边按各自排序后的位置对齐 */
       var sr = rows.slice().sort(function (a, b) { return val(b) - val(a); });
       /* 并列判断必须和引擎 tieIndex 一字不差：以「本档第一个值」为锚（anchor），
@@ -1787,8 +1792,8 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
         });
       }
       if (note) note.innerHTML = mode === 'or'
-        ? '现在按规则读重排：名次、并列、分数都换成「不覆盖」那一版（' + hit + ' 个名字用了指定读法，先全部还原）。<b>报告其它段落（推荐语、口径块、逐名里的顺口明细）仍是生成时那一版</b>，不跟着动。'
-        : '现在是生成时那一版：' + hit + ' 个名字按你指定的读音算，下面的顺序、名次、并列都按它。';
+        ? '现在按规则读重排：名次、并列、分数都换成「不覆盖」那一版（这一盘 ' + rows.length + ' 个名字里，有 ' + useN + ' 个分数真的变了）。<b>报告其它段落（推荐语、口径块、逐名里的顺口明细）仍是生成时那一版</b>，不跟着动。'
+        : '现在是生成时那一版：下面的顺序、名次、并列都按「你指定的读音」算（这一盘 ' + useN + ' 个名字的分数与规则读不同）。';
       paint();
     }
     [].slice.call(sw.querySelectorAll('button')).forEach(function (b) {
