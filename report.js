@@ -529,6 +529,8 @@ th:nth-last-child(1):not(:first-child){white-space:nowrap}
   .cand td.rk{width:auto!important;min-width:52px!important;white-space:nowrap!important;font-size:12px}
   .cand td.po{order:3!important;font-size:11.5px;color:#3145a5;white-space:nowrap;border-top:1px dashed #f0f3f8;padding-top:4px;margin-top:4px;padding-right:10px}
   .cand td.po.dim{color:#8b95a6}
+  /* 手机端：没多音字的那 51 行不要各留一条孤零零的「—」占一整行 */
+  .cand td.po.na{display:none}
   .cand td:nth-child(7){font-size:15px;margin-left:6px;white-space:nowrap}
   .cand td:nth-child(3),.cand td:nth-child(4),.cand td:nth-child(5),.cand td:nth-child(6){order:3;font-size:11.5px;color:var(--sub);padding-right:10px;border-top:1px dashed #f0f3f8;padding-top:4px;margin-top:4px}
   .cand tbody tr::after{content:"";order:2;flex-basis:100%;height:0}
@@ -1941,7 +1943,7 @@ ${polySwitch(ctx)}
       h += `<tr class="pvr" data-total="${s.total.toFixed(6)}" data-or="${(s.or == null ? s.total : s.or).toFixed(6)}"${_mv ? ' style="background:#f2f7ff"' : ''}><td class="rk">${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${_polyTag(s)}${_ovHit(s, ctx) ? '<span class="mini" style="color:#3145a5"> 读音已调</span>' : ''}</td>
 <td class="mini">${(() => { const w = neWu(s); return w ? `${w.tian}/${w.ren}/${w.di}/${w.zong}` : "—"; })()}</td>
 <td>${esc(s.sancai)}</td><td class="mini">${s.tones.join("-")}</td>
-<td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td>${ORC ? `<td class="po${_mv ? "" : " dim"}">${s.or == null ? "—" : ORC.v[i].toFixed(3) + " · " + ORC.rank[i] + (ORC.cnt[ORC.rank[i]] > 1 ? " 并列" + ORC.cnt[ORC.rank[i]] : "")}</td>` : ""}</tr>`;
+<td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td>${ORC ? `<td class="po${_mv ? "" : " dim"}${s.or == null ? " na" : ""}">${s.or == null ? "—" : ORC.v[i].toFixed(3) + " · " + ORC.rank[i] + (ORC.cnt[ORC.rank[i]] > 1 ? " 并列" + ORC.cnt[ORC.rank[i]] : "")}</td>` : ""}</tr>`;
     });
     h += `</tbody></table></div>`;
     if (TI) h += `<div class="mini" style="margin:4px 0 0;color:#6b7688">${APP.tieNote(list, TI)}</div>`;
