@@ -1735,6 +1735,23 @@ tr.tot td{font-family:ui-monospace,Menlo,monospace;color:#8b95a6}
      「哪几个名字被读音这件事动过」——这件事一列就能答，不需要切。
      口径与原样一致：or 为空的名字（没用到被改的字）就用总分本身，同属真值；
      名次用与引擎 tieIndex 同一套锚值判法（分差 < 0.003 共享名次）。 */
+  /* P210：多音字第一眼就在台面上——名字里有多音字就挂一个小标，鼠标停上去列出全部读法与名用读。
+     不依赖「你有没有手动改过」：改过有「读音已调」，没改过也有「多音」，两者并存不冲突。 */
+  /* P210：「读音已调」只在真的改过时出现。以前判据是「or 不为空」，而 P210 起 or 对多音字名常年都有，
+     照旧写就会把「一个字没改」的盘也标成改过——B 盘一跑就露了。 */
+  function _ovHit(s, ctx) {
+    const po = (ctx && ctx.poly) || {};
+    return [...String(s.given || "")].some(c => po[c]);
+  }
+
+  function _polyTag(s) {
+    if (!global.APP || !APP.polyHas || !APP.polyReads) return "";
+    const hit = [...String(s.given || "")].filter(c => APP.polyHas(c));
+    if (!hit.length) return "";
+    const txt = hit.map(c => c + "（" + APP.polyReads(c).join("／") + "，名用读 " + APP.polyReads(c)[0] + "）").join("；");
+    return '<span class="mini" title="' + esc(txt) + '" style="color:#8a5410;border:1px solid #f0e0c4;background:#fdf3e3;border-radius:4px;padding:0 4px;margin-left:4px">多音</span>';
+  }
+
   function orCol(list) {
     if (!list || !list.some(s => s.or != null)) return null;
     const v = list.map(s => (s.or == null ? s.total : s.or));
@@ -1916,18 +1933,19 @@ ${diffLine(list, { dialect: dialect })}
 <div class="mini" style="margin-bottom:6px">${wLine(dialect, ctx.dupW, dual, ctx.quota ? Object.assign({}, ctx.quota, { want: list.topAsked || list.length, got: list.length }) : null, ctx.shapeW, [ctx.wx1 || [], ctx.wx2 || []], ctx.elementW)}</div>
 <div class="mini" style="margin:-2px 0 8px;color:#8b95a6">数字后面的 core／stat／est／calc 是来源标记（谁算的），逐条解释在下面「每个数字是谁说的」。</div>
 ${polySwitch(ctx)}
-<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th>${ORC ? '<th>按规则读 分·#' + srcTag("cal") + '</th>' : ''}</tr></thead><tbody id="pvBody">`;
+<div class="tw"><table class="cand"><thead><tr><th>#</th><th>姓名</th><th>五格·梅花 天/人/地/总${srcTag("stat")}</th><th>三才（旧·对照）</th><th>调型</th><th>${ctx.dupMode === "sound" ? "同音/年" : "同名/年（区间）"}${srcTag("est")}</th><th>分${srcTag("cal")}</th>${ORC ? '<th>不覆盖 分·#' + srcTag("cal") + '</th>' : ''}</tr></thead><tbody id="pvBody">`;
     /* P139：主表的「五格」换成 NameEvaluation 口径（天／人／地／总），旧熊崎氏五格（含外格）挪到详情。
        没算出来的（单字名、缺笔画、无生辰）直接给「—」，不拿旧数冒充新数。 */
     list.forEach((s, i) => {
       const _mv = ORC && Math.abs(ORC.v[i] - s.total) > 1e-9;
-      h += `<tr class="pvr" data-total="${s.total.toFixed(6)}" data-or="${(s.or == null ? s.total : s.or).toFixed(6)}"${_mv ? ' style="background:#f2f7ff"' : ''}><td class="rk">${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${s.or == null ? "" : '<span class="mini" style="color:#3145a5"> 读音已调</span>'}</td>
+      h += `<tr class="pvr" data-total="${s.total.toFixed(6)}" data-or="${(s.or == null ? s.total : s.or).toFixed(6)}"${_mv ? ' style="background:#f2f7ff"' : ''}><td class="rk">${tRank(i)}${tTie(i)}</td><td><b>${esc(s.name)}</b>${_polyTag(s)}${_ovHit(s, ctx) ? '<span class="mini" style="color:#3145a5"> 读音已调</span>' : ''}</td>
 <td class="mini">${(() => { const w = neWu(s); return w ? `${w.tian}/${w.ren}/${w.di}/${w.zong}` : "—"; })()}</td>
 <td>${esc(s.sancai)}</td><td class="mini">${s.tones.join("-")}</td>
-<td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td>${ORC ? `<td class="po${_mv ? "" : " dim"}">${ORC.v[i].toFixed(3)} · ${ORC.rank[i]}${ORC.cnt[ORC.rank[i]] > 1 ? " 并列" + ORC.cnt[ORC.rank[i]] : ""}</td>` : ""}</tr>`;
+<td class="mini">${ctx.dupMode === "sound" ? fmtDup(s.dupSound != null ? s.dupSound : s.dup) : (ivYr(s, ctx.surname) || fmtDup(s.dup))}</td><td class="sc">${s.total.toFixed(3)}</td>${ORC ? `<td class="po${_mv ? "" : " dim"}">${s.or == null ? "—" : ORC.v[i].toFixed(3) + " · " + ORC.rank[i] + (ORC.cnt[ORC.rank[i]] > 1 ? " 并列" + ORC.cnt[ORC.rank[i]] : "")}</td>` : ""}</tr>`;
     });
     h += `</tbody></table></div>`;
     if (TI) h += `<div class="mini" style="margin:4px 0 0;color:#6b7688">${APP.tieNote(list, TI)}</div>`;
+    if (ORC) h += `<div class="mini" style="margin:4px 0 0;color:#5b6b8c">最右边那列「不覆盖」是<b>诊断</b>：这个名字在「不改任何读音」时会得多少分、排第几。<b>灰</b>＝与左边相同（读音对它是中性的），<b>蓝</b>＝不同（整行会带底色）。名字旁挂<b style="color:#8a5410">多音</b>标的，说明它含多音字——鼠标停上去能看到全部读法和「名用读」是哪一读。</div>`;
     // P104：并列档里怎么挑——纸上不给表（会多一页），指到生成页那个可点的比较器
     if (TI && TI.some(t => t.tieN > 1)) {
       h += `<div class="mini" style="margin:2px 0 0;color:#8b95a6">同一档里的名字，纸上只给分；要并排看它们在「同名量级／顺口明细／粤语收口／已知坑／换口径稳不稳」上的差别，到生成页点那个「并列N·比一比」。</div>`;
@@ -2076,10 +2094,13 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     const po = (global.APP && APP.getPolyOv) ? APP.getPolyOv() : {};
     const _po = {};
     Object.keys(po).forEach(k => { if (po[k]) _po[k] = po[k]; });
-    if (!Object.keys(_po).length) return out;
-    out.poly = _po;
-    out.polyW = (global.APP && APP.rulePhonWeight) ? APP.rulePhonWeight() : null;
-    const hit = out.list.filter(s => [...String(s.given || "")].some(c => _po[c]));
+    if (Object.keys(_po).length) {
+      out.poly = _po;
+      out.polyW = (global.APP && APP.rulePhonWeight) ? APP.rulePhonWeight() : null;
+    }
+    /* P210：即使一个字都没改过，含多音字的名字也要带 or——诊断列常年显示 */
+    const polyHas = (global.APP && APP.polyHas) ? APP.polyHas : null;
+    const hit = out.list.filter(s => [...String(s.given || "")].some(c => _po[c] || (polyHas && polyHas(c))));
     if (hit.length && global.APP && APP.ruleTotals) {
       let m = {};
       try { m = APP.ruleTotals(hit.map(s => s.name)) || {}; } catch (e) { m = {}; }
@@ -2108,9 +2129,11 @@ q 的影响是<b>等比</b>的：现在这一栏按 ${qNow.toFixed(2)} 算；${q
     const _pov = (global.APP && APP.getPolyOv) ? APP.getPolyOv() : {};
     const _po = {};
     Object.keys(_pov).forEach(k => { if (_pov[k]) _po[k] = _pov[k]; });
+    /* P209 之前：只有「你手动改过读音」才把 or 带进码里。
+       P210：改成「只要这个名字含多音字就带」——诊断列要常年显示，不能等用户动手才出现。 */
     let _ruleMap = {};
-    if (Object.keys(_po).length && global.APP && APP.ruleTotals) {
-      const _hitNames = ctx.list.filter(s => [...String(s.given || "")].some(c => _po[c])).map(s => s.name);
+    if (global.APP && APP.ruleTotals && APP.polyHas) {
+      const _hitNames = ctx.list.filter(s => [...String(s.given || "")].some(c => _po[c] || APP.polyHas(c))).map(s => s.name);
       if (_hitNames.length) { try { _ruleMap = APP.ruleTotals(_hitNames) || {}; } catch (e) { _ruleMap = {}; } }
     }
     const list = ctx.list.map(s => {

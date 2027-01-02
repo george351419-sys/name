@@ -368,6 +368,7 @@
     for (const [, rd] of (t[1] || [])) if (rd && out.indexOf(rd) < 0) out.push(rd);
     return out;
   }
+  function polyHas(ch) { return polyReads(ch).length > 1; }   // P210：这个名字里有没有「另一种读法」可诊断
   function setPolyOv(m) { POLYOV = {}; Object.keys(m || {}).forEach(k => { if (polyReads(k).indexOf(m[k]) >= 0) POLYOV[k] = m[k]; }); }
   function getPolyOv() { return Object.assign({}, POLYOV); }
   function polyResolve(full, ch) {
@@ -2313,5 +2314,5 @@
     /* P205：把多音字解析暴露出去——对账脚本要能逐名比较 Python 与浏览器给出的读音 */
     polyResolve, DUOYIN,
     /* P206：读音覆盖（用户指定读）——页面点一下即切换，重算顺口度与名次 */
-    polyReads, setPolyOv, getPolyOv, ruleTotals, rulePhonWeight };
+    polyReads, polyHas, setPolyOv, getPolyOv, ruleTotals, rulePhonWeight };
 })(typeof window !== "undefined" ? window : globalThis);
